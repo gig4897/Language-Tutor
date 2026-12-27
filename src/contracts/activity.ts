@@ -130,6 +130,8 @@ export interface TextToken {
   known: boolean;
   /** One of the plan's new items, pre-glossed. */
   isNew: boolean;
+  /** Per-item romanisation fading (rule 10); falls back to the plan's setting when absent. */
+  romanization?: 'shown' | 'on-tap' | 'off';
 }
 
 export interface Sentence {
@@ -139,6 +141,8 @@ export interface Sentence {
   tokens: TextToken[];
   /** For dialogues. */
   speaker?: string;
+  /** Variety label, e.g. 'msa' / 'egy' for Arabic, 'br' / 'pt' for Portuguese. */
+  variety?: string;
 }
 
 export interface ComprehensionQuestion {

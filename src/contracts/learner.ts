@@ -319,6 +319,8 @@ export interface StrandBalance {
   share: Record<Strand, number>;
   /** The strand furthest below its target share — what the stream should serve next. */
   mostNeeded: Strand;
+  /** Target share per strand right now (0.25 each, with the early-hours allowance for study). */
+  target?: Record<Strand, number>;
 }
 
 export interface WeekProgress {
@@ -355,6 +357,8 @@ export interface LearnerState {
   seenCulture: Record<string, number>;
   /** Study ms at the last checkpoint; a new one is due ~5 study hours later. */
   lastCheckpointAtStudyMs: number;
+  /** Can-do milestones: tasks whose goal the learner has achieved, with the first date. */
+  canDo?: Array<{ taskId: string; achievedAt: number }>;
   /** Count of events folded in (for cache invalidation). */
   eventCount: number;
 }

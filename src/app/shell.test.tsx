@@ -1,0 +1,131 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_A11Y } from '@/contracts/learner';
+import { A11yProvider, ToastProvider, useA11yStore } from '@/ui';
+import { useLangStore } from './hooks';
+import { routes } from './router';
+import { createSampleServices, ServicesProvider } from './services';
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <A11yProvider>
+      <ToastProvider>
+        <ServicesProvider services={createSampleServices()}>
+          <RouterProvider router={router} />
+        </ServicesProvider>
+      </ToastProvider>
+    </A11yProvider>,
+  );
+  return router;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  useA11yStore.setState({ prefs: { ...DEFAULT_A11Y } });
+  useLangStore.setState({ chosen: 'es' });
+});
+afterEach(cleanup);
+
+describe('app shell', () => {
+  it('has exactly four destinations, in both navigations, and marks the current one', async () => {
+    renderAt('/learn');
+    await screen.findByRole('heading', { level: 1, name: 'Learn' });
+    const navs = screen.getAllByRole('navigation', { name: 'Primary' });
+    expect(navs).toHaveLength(2); // side rail (wide) and tab bar (phones); CSS shows one
+    for (const nav of navs) {
+      const links = within(nav).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(['Learn', 'Lens', 'Dictionary', 'Progress']);
+      expect(within(nav).getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page');
+    }
+    expect(screen.getAllByRole('link', { name: /Account and settings/ }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/learn', 'Learn'],
+    ['/lens', 'Lens'],
+    ['/dictionary', 'Dictionary'],
+    ['/progress', 'Progress'],
+    ['/settings', 'Settings'],
+    ['/connect', 'Connect a model'],
+  ])('renders %s inside the shell with its title', async (path, title) => {
+    renderAt(path);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(document.title).toContain(title);
+    expect(screen.getByRole('main')).toBeInTheDocument();
+  });
+
+  it('renders the full-screen routes without the shell navigation', async () => {
+    renderAt('/welcome');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('One continuous conversation');
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+    cleanup();
+    renderAt('/connect/callback');
+    // the sample hub has no pending sign-in, so the callback reports that calmly and offers a way back
+    expect(await screen.findByText('The model was not connected')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to connecting a model' })).toHaveAttribute('href', '/connect');
+    cleanup();
+    renderAt('/nowhere');
+    expect(await screen.findByText('There is nothing at this address')).toBeInTheDocument();
+  });
+
+  it('sends first-time visitors to the welcome and everyone else to learning', async () => {
+    useLangStore.setState({ chosen: null });
+    const first = renderAt('/');
+    await waitFor(() => expect(first.state.location.pathname).toBe('/welcome'));
+    cleanup();
+    useLangStore.setState({ chosen: 'zh' });
+    const returning = renderAt('/');
+    await waitFor(() => expect(returning.state.location.pathname).toBe('/learn'));
+  });
+
+  it('moves focus to the new screen on navigation', async () => {
+    const router = renderAt('/learn');
+    await screen.findByRole('heading', { level: 1, name: 'Learn' });
+    await act(async () => {
+      await router.navigate('/progress');
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Progress' });
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+  });
+
+  it('switches the learning language from the header and keeps it', async () => {
+    renderAt('/learn');
+    await screen.findByRole('heading', { level: 1, name: 'Learn' });
+    fireEvent.click(screen.getAllByRole('button', { name: /change language/i })[0]!);
+    const sheet = await screen.findByRole('dialog', { name: 'Which language?' });
+    fireEvent.click(within(sheet).getByRole('radio', { name: /Arabic/ }));
+    expect(useLangStore.getState().chosen).toBe('ar');
+    expect(localStorage.getItem('continuo.lang.v1')).toBe('ar');
+    // Arabic target text now renders right-to-left inside the left-to-right interface
+    await waitFor(() => expect(document.querySelector('main p.tl')).toHaveAttribute('dir', 'rtl'));
+  });
+
+  it('settings holds only language, model, account and accessibility — and the controls work', async () => {
+    renderAt('/settings');
+    await screen.findByRole('heading', { level: 1, name: 'Settings' });
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Language', 'Model', 'Account', 'Accessibility']);
+    fireEvent.click(screen.getByRole('radio', { name: '130 percent' }));
+    expect(document.documentElement.style.getPropertyValue('--text-scale')).toBe('1.3');
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByRole('switch', { name: 'Higher contrast' }));
+    expect(document.documentElement.dataset.contrast).toBe('high');
+    fireEvent.click(screen.getByRole('switch', { name: 'Always show romanisation' }));
+    expect(useA11yStore.getState().prefs.alwaysRomanize).toBe(true);
+    fireEvent.click(screen.getByRole('switch', { name: 'Type instead of speaking' }));
+    expect(useA11yStore.getState().prefs.noMic).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Slower' }));
+    expect(useA11yStore.getState().prefs.speechRate).toBe(0.75);
+  });
+
+  it('the gallery mounts with every section', async () => {
+    renderAt('/__gallery?lang=ar');
+    expect(await screen.findByRole('heading', { level: 1, name: 'One continuous thread' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(expect.arrayContaining(['Foundations', 'Primitives', 'Language components', 'Patterns']));
+  });
+});
