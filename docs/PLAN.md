@@ -74,6 +74,26 @@ ungrounded LLM grammar explanations.
 - **Honest but not demoralising.** Memory decay drives scheduling, not the score. The chart shows a 14-day smoothed value with a confidence band and a peak marker. After a break the band widens first; the mean moves only on new evidence. The score is never tied to time-on-app.
 - Secondary: "≈ words known", and hours-to-next-level as a range from the learner's own rate.
 
+## 4a. Which models are good enough
+
+"Any LLM" does not mean every LLM is fit to teach. A model is qualified **per language** by an
+exam built from the vetted content, so most of it is scored automatically:
+
+- **Structure** — valid structured output for the app's real schemas.
+- **Grammar / correction** — the vetted cloze drills and wrong→right pairs; must not "fix" correct sentences.
+- **Vocabulary** — multiple choice from the lexicon across frequency bands.
+- **Script** — writes in the right script, no transliteration or mixing.
+- **Constraint** — stays within the learner's vocabulary (≥ 95% coverage within one repair).
+- **Conduct** — in character, no unrequested correction or translation, within the length budget.
+- **Debrief** — finds planted errors without inventing new ones.
+- **Speed** — time to first token, tokens per second.
+
+A judged sample (a strong model grading naturalness) checks that the automatic scores track real
+quality. Results are published in `docs/models/` as a model × language table (good / marginal /
+poor), and a short version of the same exam runs in the app when a learner connects a model, so
+they are told "good for Spanish, expect mistakes in Bengali" before they start. Thresholds are
+calibrated against a ladder of real models (small local models up to frontier cloud models).
+
 ## 5. Architecture
 
 ```
@@ -116,6 +136,7 @@ Directory ownership is exclusive; teams meet only through `src/contracts`.
 | Data pipeline | `scripts/packs`, `scripts/images`, `public/packs`, `src/lang`, `src/content` |
 | Design system + shell | `src/ui`, `src/app` |
 | Content × 7 languages | `content/<lang>` |
+| Model qualification | `src/qualify`, `scripts/qualify`, `docs/models` |
 
 **Wave 2 — screens and images (parallel):** learning stream · Lens + dictionary · progress, onboarding, settings · image curation from Wikimedia Commons.
 

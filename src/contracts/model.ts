@@ -120,6 +120,25 @@ export interface ModelConnection {
   createdAt: number;
   /** Speech endpoints this same account can serve (auto-detected), so no extra setup is needed. */
   speech?: { tts: boolean; stt: boolean };
+  /**
+   * How well this model did on the per-language qualification exam (src/qualify), keyed by
+   * language code. Missing = not yet checked for that language.
+   */
+  fitness?: Partial<Record<string, ModelFitness>>;
+}
+
+/** Result of the in-app model check for one language. */
+export interface ModelFitness {
+  /** good = fit to tutor this language; marginal = usable, expect mistakes; poor = not recommended. */
+  verdict: 'good' | 'marginal' | 'poor';
+  /** Overall exam score 0..1. */
+  score: number;
+  /** Section scores 0..1 (e.g. structure, grammar, vocabulary, script, constraint, conduct). */
+  sections: Record<string, number>;
+  /** Plain-language notes for the learner ("Often mixes scripts", "Slow: 3 words/sec"). */
+  notes: string[];
+  examVersion: string;
+  checkedAt: number;
 }
 
 export interface ProviderPreset {

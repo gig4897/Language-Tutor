@@ -18,6 +18,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `scripts/packs/`, `scripts/images/`, `public/packs/`, `public/media/` | Build-time data pipeline and its output | Data pipeline |
 | `content/<lang>/` | Authored JSON content | Content teams |
 | `src/ui/`, `src/app/`, `index.html`, `public/` icons | Design system, shell, screens, PWA | UI |
+| `src/qualify/`, `scripts/qualify/`, `docs/models/` | Model qualification exam, runner, published results | Model qualification |
 | `e2e/` | Browser tests | QA |
 
 ## Rules for agents working in parallel
