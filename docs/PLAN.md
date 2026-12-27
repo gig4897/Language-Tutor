@@ -71,7 +71,7 @@ ungrounded LLM grammar explanations.
 - **Free production** is graded by a CEFR-anchored rubric (two passes) plus objective measures (speech rate, pauses, lexical diversity, errors per 100 tokens).
 - **Checkpoint** every ~5 study hours, 3 minutes: yes/no vocabulary test with pseudowords, elicited imitation, one timed speaking prompt.
 - **Headline** = 100 × (0.30 listening + 0.30 speaking + 0.20 reading + 0.20 writing). Weights are a product choice favouring oral skills.
-- **Honest but not demoralising.** Memory decay drives scheduling, not the score. The chart shows a 14-day smoothed value with a confidence band and a peak marker. After a break the band widens first; the mean moves only on new evidence. The score is never tied to time-on-app.
+- **Honest about setbacks (owner decision).** Fluency slips when a learner stops studying, and the score says so: during time away the estimate declines with the learner's own predicted forgetting (their memory model, item by item) and the confidence band widens; on return it recovers as memory is refreshed. The history has a point for every day, studied or not, with a peak marker. Flashcard reviews do not move ability, and the score is never tied to time-on-app.
 - Secondary: "≈ words known", and hours-to-next-level as a range from the learner's own rate.
 
 ## 4a. Which models are good enough

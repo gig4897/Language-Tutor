@@ -294,6 +294,8 @@ export interface FluencyPoint {
   /** Lower / upper confidence band. */
   lo: number;
   hi: number;
+  /** Active study time on this day, ms (0 on days away — the history has a point for EVERY day). */
+  studyMs?: number;
 }
 
 export interface FluencySummary {
@@ -302,6 +304,15 @@ export interface FluencySummary {
   hi: number;
   /** Highest smoothed score so far. */
   peak: number;
+  /** When the learner last studied (ms epoch), and the estimate on that day. */
+  lastStudiedAt?: number;
+  atLastStudy?: number;
+  /**
+   * How much of today's estimate is lost to time away, in score points (≥ 0). Fluency really
+   * does slip without practice: the estimate declines with the learner's own predicted
+   * forgetting and recovers as they return. Shown honestly, never hidden.
+   */
+  awayLoss?: number;
   /** CEFR level the score falls in, and progress (0..1) through that level. */
   cefr: Cefr | 'pre-A1';
   levelProgress: number;
