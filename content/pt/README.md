@@ -1,7 +1,8 @@
 # Portuguese content pack (`content/pt`)
 
 Authored 2026-12-27 for English-speaking adult learners. AI-drafted and AI-cross-checked, not yet
-reviewed by a human teacher: corrections by pull request are welcome.
+reviewed by a human teacher: corrections by pull request are welcome. An independent second
+review (2026-12-27), with every change and what remains uncertain, is recorded in `REVIEW.md`.
 
 ## Variety
 
