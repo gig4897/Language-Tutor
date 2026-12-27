@@ -28,7 +28,17 @@ Main risk: Google owns every component separately and could unify them (but neve
 - Languages: Mandarin, Hindi, Spanish, Arabic, French, Bengali, Portuguese (largest by total speakers after English). Learner's native language: English.
 - **Own model only.** No built-in tutor and no operator key. Learners connect a cloud key, sign in with OpenRouter, or point at their own model server.
 - **Local models are served, not embedded.** A learner running Ollama/LM Studio exposes it over HTTPS (Tailscale Serve or similar) and pastes the address; that works from a phone. No in-browser or on-phone inference.
-- Hosting: Netlify (app + API functions) and Neon (Postgres).
+- **Learners control their data; the project holds none.** There are no central accounts. To
+  follow a learner between devices, the learner (or a household) runs one small self-hosted
+  package — the app, the sync API and a pass-through to their own model — on their own machine,
+  reached from a phone over Tailscale, exactly as their model is. Without a server the app still
+  works fully, with data on the device and export / import / delete always available.
+- **Goal:** open-source, self-hostable, state-of-the-art language learning built on real data and
+  evidence-based method. Code licence: **AGPL-3.0**. Course content and generated packs:
+  CC BY-SA 4.0. Images: per-file licences recorded in each manifest.
+- **Fluency shows setbacks.** The estimate declines during time away and the history shows every day.
+- **Model qualification:** models are tested per language to find what meets minimum requirements.
+- Public site: Netlify, **app only** (static; no database, no accounts). Neon is not used.
 
 ## 3. The method: task-based Four Strands with spaced retrieval
 
@@ -104,19 +114,28 @@ Browser / installed PWA (React + Vite)
      ├─ Speech hub: device voices · provider speech endpoints · record-and-transcribe
      ├─ Content packs (static, cached): lexicon · dictionary shards · grammar · script · tasks · culture · slang · images
      └─ IndexedDB: append-only event log · derived caches · key vault
-            │  same-origin /api
-Netlify Functions (Hono): Better Auth (email + password) · POST /api/sync (push + pull by cursor)
+            │  same-origin /api — present ONLY when the app is served by a learner's own server
+Self-hosted server (Hono on Node): accounts for the household (email + password) ·
+  POST /api/sync (push + pull by cursor) · /api/model/* pass-through to the learner's model server ·
+  serves the app itself, so app, sync and model share one origin (no CORS or mixed-content setup)
             │
-Neon Postgres: auth tables · events(user_id, id, seq, payload)
+Postgres (in the same docker compose): auth tables · events(user_id, id, seq, payload)
 ```
+
+Two ways to run it, same code:
+
+- **App only** (the public site, or any static host): no server, no accounts. Everything lives on
+  the device; the learner connects a model by key or HTTPS address; export / import moves data.
+- **Own server** (`docker compose up`, then Tailscale Serve): adds sign-in for the household,
+  sync between devices, and a same-origin route to a local model.
 
 Key choices:
 
 - **Event log is the source of truth.** Learner state is derived by replaying events through pure reducers, so sync is a set union and scoring never depends on the model.
 - **Keys never leave the device** and are never synced. Strict CSP, no third-party scripts.
 - **Works without a model**: reviews, script drills, dictionary and checkpoints run from the packs.
-- **Self-hostable**: the API is a standard `Request → Response` app; plain Postgres works.
-- **Auth** is self-hosted Better Auth on the same origin (first-party cookies work in installed iOS web apps; no dependency on a beta SDK).
+- **Self-hosting is the primary way to sync**: the API is a standard `Request → Response` app on plain Postgres; nothing depends on a hosted service.
+- **Auth** is Better Auth running on the learner's own server, same origin as the app (first-party cookies work in installed iOS web apps).
 
 ## 6. Teams and waves
 

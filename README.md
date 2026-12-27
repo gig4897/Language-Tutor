@@ -15,3 +15,11 @@ pnpm install
 pnpm dev        # app
 pnpm dev:api    # API (needs DATABASE_URL, see .env.example)
 ```
+
+## Licence
+
+- Code: [AGPL-3.0](LICENSE).
+- Course content (`content/`) and generated packs (`public/packs/`): CC BY-SA 4.0 — see
+  `public/packs/ATTRIBUTION.md` for sources.
+- Images (`public/media/`): each file's licence and author are in `content/<lang>/images.json`
+  and `public/media/CREDITS.md`.
