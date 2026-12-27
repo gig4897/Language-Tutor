@@ -1,0 +1,139 @@
+/**
+ * Speech contracts. Like the LLM, speech is pluggable and the learner never has to configure
+ * it: the app picks the best available provider per language automatically.
+ *
+ *   Speaking out (TTS): device voices by default; the connected provider's speech endpoint
+ *   (OpenAI-compatible /audio/speech, ElevenLabs) when the device has no voice for the language.
+ *
+ *   Listening in (STT): record with MediaRecorder and transcribe with the connected provider's
+ *   endpoint (OpenAI-compatible /audio/transcriptions); the browser's built-in recognition where
+ *   it is reliable (desktop/Android Chrome). Installed iOS web apps cannot use built-in
+ *   recognition, so recording + transcription is the primary path.
+ *
+ * Speech recognition is NEVER used to gate progress: if nothing is available, or the learner
+ * turned the microphone off, every speaking activity accepts typing instead.
+ */
+import type { LangCode } from './languages';
+
+export interface SpeakOptions {
+  lang: LangCode;
+  /** Rate multiplier (accessibility setting × activity setting). */
+  rate?: number;
+  /**
+   * Voice variation index. Perception drills pass 0..n to hear the same word in different
+   * voices (high-variability training); providers map it onto whatever voices they have.
+   */
+  voice?: number;
+  signal?: AbortSignal;
+  /** Called as playback reaches each word, when the provider can report it. */
+  onBoundary?: (charIndex: number) => void;
+}
+
+export interface TtsProvider {
+  readonly id: string;
+  readonly label: string;
+  /** Number of distinct voices available for the language (0 = cannot speak it). */
+  voices(lang: LangCode): Promise<number>;
+  /** Resolves when playback ends (or rejects with SpeechError). */
+  speak(text: string, options: SpeakOptions): Promise<void>;
+  stop(): void;
+}
+
+export interface TranscriptWord {
+  word: string;
+  startMs: number;
+  endMs: number;
+}
+
+export interface Transcript {
+  text: string;
+  /** 0..1 when the provider reports it. */
+  confidence?: number;
+  words?: TranscriptWord[];
+  /** Length of the audio the learner produced, ms. */
+  durationMs: number;
+  /** Share of the recording that was silence/pauses > 250 ms, if measurable. */
+  pauseRatio?: number;
+}
+
+export interface ListenOptions {
+  lang: LangCode;
+  /** Words or phrases likely to be said, to bias recognition where supported. */
+  hints?: string[];
+  /** Stop automatically after this much silence, ms (default 1800). */
+  silenceMs?: number;
+  /** Hard stop, ms (default 60000). */
+  maxMs?: number;
+  signal?: AbortSignal;
+  /** Live input level 0..1, for the mic animation. */
+  onLevel?: (level: number) => void;
+  /** Interim text, when the provider streams it. */
+  onInterim?: (text: string) => void;
+}
+
+export interface ListeningSession {
+  /** Stop recording and resolve with the transcript. */
+  stop(): Promise<Transcript>;
+  cancel(): void;
+  /** Resolves on its own if silence or maxMs ends the turn. */
+  readonly done: Promise<Transcript>;
+}
+
+export interface SttProvider {
+  readonly id: string;
+  readonly label: string;
+  available(lang: LangCode): Promise<boolean>;
+  listen(options: ListenOptions): Promise<ListeningSession>;
+}
+
+export type SpeechErrorCode =
+  | 'no-voice' // no TTS voice for this language
+  | 'no-recognizer' // no STT available
+  | 'mic-denied'
+  | 'mic-unavailable'
+  | 'network'
+  | 'auth'
+  | 'aborted'
+  | 'unknown';
+
+export class SpeechError extends Error {
+  constructor(
+    public readonly code: SpeechErrorCode,
+    message: string,
+    public readonly hint?: string,
+  ) {
+    super(message);
+    this.name = 'SpeechError';
+  }
+}
+
+/** What speech the app can do right now for a language — drives which activities are offered. */
+export interface SpeechStatus {
+  canSpeak: boolean;
+  canListen: boolean;
+  ttsProvider: string | null;
+  sttProvider: string | null;
+  /** Distinct voices available (≥ 2 enables proper high-variability perception drills). */
+  voiceCount: number;
+}
+
+/** The speech front door used by the UI. Implemented in src/speech. */
+export interface SpeechHub {
+  status(lang: LangCode): Promise<SpeechStatus>;
+  speak(text: string, options: SpeakOptions): Promise<void>;
+  stop(): void;
+  listen(options: ListenOptions): Promise<ListeningSession>;
+}
+
+/**
+ * Honest pronunciation feedback: we can say whether a recogniser understood the learner, not
+ * how native they sound. `understood` compares the transcript to the target after normalising.
+ */
+export interface IntelligibilityResult {
+  understood: boolean;
+  /** 0..1 token-level match between target and transcript. */
+  match: number;
+  /** Per-target-token: was it heard? */
+  heard: Array<{ token: string; ok: boolean }>;
+  transcript: string;
+}

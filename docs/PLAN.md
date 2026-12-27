@@ -1,0 +1,131 @@
+# Continuo — plan
+
+_Working name; change it in `src/app/brand.ts`. Plan dated 2026-12-27._
+
+A language-learning harness: an installable web app where **any LLM the learner chooses** acts as
+the tutor, while the teaching method, scheduling and scoring are fixed by the app and grounded in
+second-language-acquisition research.
+
+## 1. Is this new?
+
+Researched 2026-12-27 across ~40 commercial and open-source products.
+
+| Part of the idea | Status |
+| --- | --- |
+| Open tutor that accepts any LLM | **Exists** (FreeLingo, Sotto, Sprigo, DeepGlottt, Lector) — all self-hosted or home-network |
+| Spaced-repetition memory, login sync | Commodity |
+| No chapters + an honest fluency score | **Unserved.** Open tutors are CEFR units with XP/streaks; chapterless apps show no score; Duolingo's score tracks course position |
+| Camera + dictionary encounters feeding the learner model | **Unserved.** Camera object ID exists only as standalone vocabulary apps |
+| Verified, dated slang + culture-checked imagery | **Unserved.** Google's slang experiment warns it may invent slang |
+| All seven languages, incl. Hindi, Bengali, Arabic | **Unserved** as a set; Bengali is the clearest gap |
+| Any-LLM **and** hosted cross-device login | **Unserved** |
+
+**Verdict:** the combination is new. We lean on the five unserved rows.
+Main risk: Google owns every component separately and could unify them (but never with model choice).
+
+## 2. Decisions from the owner
+
+- Languages: Mandarin, Hindi, Spanish, Arabic, French, Bengali, Portuguese (largest by total speakers after English). Learner's native language: English.
+- **Own model only.** No built-in tutor and no operator key. Learners connect a cloud key, sign in with OpenRouter, or point at their own model server.
+- **Local models are served, not embedded.** A learner running Ollama/LM Studio exposes it over HTTPS (Tailscale Serve or similar) and pastes the address; that works from a phone. No in-browser or on-phone inference.
+- Hosting: Netlify (app + API functions) and Neon (Postgres).
+
+## 3. The method: task-based Four Strands with spaced retrieval
+
+Paul Nation's Four Strands set the time budget; the two meaning-focused strands are delivered as
+communicative tasks with reactive focus on form; deliberate study runs on spaced retrieval (FSRS).
+Each ingredient has meta-analytic support, and no single-ingredient method beats the blend.
+"Input only, no speaking, no study" has no controlled evidence behind it. The equal four-way split
+is Nation's design heuristic, not a tested finding.
+
+"Learning style" in the brief is read as *teaching method*. Matching lessons to visual/auditory
+"learning styles" is not supported by evidence and is not built.
+
+### Product rules (each is testable)
+
+1. **Strand balance.** Over a rolling 7 days each strand — meaning-focused input, meaning-focused output, language-focused learning, fluency — gets 25% ± 10 of active time. Language-focused never exceeds 30%, except the first ~10 hours (up to 40% for script and sounds).
+2. **Input coverage.** Unglossed input text is 95–98% known running tokens, verified in code against the learner model before display. Fluency texts are 99–100% known.
+3. **Context first.** A new item is met in context with audio, an English gloss and an image where one exists, then enters the scheduler. It counts as *known* only after ~10 spaced encounters including successful recall.
+4. **Recall over recognition.** ≥ 70% of deliberate-study prompts require recall or production. No multiple-choice word banks after an item's second exposure.
+5. **Scheduling.** FSRS, desired retention 0.90 (0.85 if reviews exceed 25% of session time). Reviews are sentence-embedded and interleaved.
+6. **Output every session.** Each session has at least one task with a real-world goal. From A2 the tutor speaks at most 2× the learner's tokens within a task.
+7. **Feedback policy.** Never interrupt a speaking task; at most one in-flow correction per turn and only if meaning is blocked. After the task: up to 3 errors, each prompted for self-repair if the form was seen before (else modelled), with a note of ≤ 2 sentences and a retry. Errors become scheduled items.
+8. **Fluency strand.** ≥ 15–20% of time on fully known material under mild time pressure. No new language here.
+9. **Perception before production.** High-variability perception drills on each language's hard contrasts, ~3–5 min per session for the first ~10 hours.
+10. **Script.** Native script from session 1. Romanisation is a per-item fading scaffold: shown at first, on tap after ~5 exposures, gone at mastery (unless the learner turns on "always show" in accessibility).
+11. **Model guardrails.** The tutor never hands over an answer or translation before the learner attempts. Grammar explanations come from the vetted grammar pack, not free generation.
+12. **Motivation.** No hearts, loss-framed streaks, leagues or XP. Progress feedback is competence information only: fluency score, words known, can-do milestones, and a forgiving "days this week" goal.
+13. **Real-world encounters count.** Anything looked up or captured with the camera enters the learner model and is recycled in later input.
+14. **Vetted culture and slang.** The tutor teaches slang and cultural claims only from the dated, sourced store. Every image has verified provenance and may only illustrate content from the same country.
+
+### Things common apps do that we deliberately don't
+
+Tap-to-match as the core loop · streak-loss mechanics · ratcheting "progress" sold as proficiency ·
+permanent romanisation · correcting every error · single-voice audio · "fluent in 3 months" claims ·
+ungrounded LLM grammar explanations.
+
+## 4. Fluency score
+
+- **Scale** 0–600, 100 per CEFR level (100 = A1 achieved … 600 = C2).
+- **Model** Elo/IRT-style. Four abilities (listening, speaking, reading, writing), each with an uncertainty. Every word, grammar point and task has a difficulty on the same scale (frequency rank / CEFR tag). Only *unassisted first attempts* move ability.
+- **Free production** is graded by a CEFR-anchored rubric (two passes) plus objective measures (speech rate, pauses, lexical diversity, errors per 100 tokens).
+- **Checkpoint** every ~5 study hours, 3 minutes: yes/no vocabulary test with pseudowords, elicited imitation, one timed speaking prompt.
+- **Headline** = 100 × (0.30 listening + 0.30 speaking + 0.20 reading + 0.20 writing). Weights are a product choice favouring oral skills.
+- **Honest but not demoralising.** Memory decay drives scheduling, not the score. The chart shows a 14-day smoothed value with a confidence band and a peak marker. After a break the band widens first; the mean moves only on new evidence. The score is never tied to time-on-app.
+- Secondary: "≈ words known", and hours-to-next-level as a range from the learner's own rate.
+
+## 5. Architecture
+
+```
+Browser / installed PWA (React + Vite)
+  UI ── Engine (deterministic): event reducers · FSRS · fluency model · strand balancer · next activity
+     ├─ Tutor brain: prompts + schemas → content; coverage check → repair/gloss; debrief; lens
+     ├─ Model hub: OpenAI-compatible + Anthropic adapters · capability probe · key vault (device only)
+     ├─ Speech hub: device voices · provider speech endpoints · record-and-transcribe
+     ├─ Content packs (static, cached): lexicon · dictionary shards · grammar · script · tasks · culture · slang · images
+     └─ IndexedDB: append-only event log · derived caches · key vault
+            │  same-origin /api
+Netlify Functions (Hono): Better Auth (email + password) · POST /api/sync (push + pull by cursor)
+            │
+Neon Postgres: auth tables · events(user_id, id, seq, payload)
+```
+
+Key choices:
+
+- **Event log is the source of truth.** Learner state is derived by replaying events through pure reducers, so sync is a set union and scoring never depends on the model.
+- **Keys never leave the device** and are never synced. Strict CSP, no third-party scripts.
+- **Works without a model**: reviews, script drills, dictionary and checkpoints run from the packs.
+- **Self-hostable**: the API is a standard `Request → Response` app; plain Postgres works.
+- **Auth** is self-hosted Better Auth on the same origin (first-party cookies work in installed iOS web apps; no dependency on a beta SDK).
+
+## 6. Teams and waves
+
+Directory ownership is exclusive; teams meet only through `src/contracts`.
+
+**Wave 0 — orchestrator:** scaffold, contracts, content schemas + validator, this plan.
+
+**Wave 1 — libraries and content (parallel)**
+
+| Team | Owns |
+| --- | --- |
+| Engine | `src/engine` |
+| Model harness | `src/llm` |
+| Tutor brain | `src/tutor` |
+| Speech | `src/speech` |
+| Backend + sync | `server`, `netlify`, `src/data` |
+| Data pipeline | `scripts/packs`, `scripts/images`, `public/packs`, `src/lang`, `src/content` |
+| Design system + shell | `src/ui`, `src/app` |
+| Content × 7 languages | `content/<lang>` |
+
+**Wave 2 — screens and images (parallel):** learning stream · Lens + dictionary · progress, onboarding, settings · image curation from Wikimedia Commons.
+
+**Wave 3 — integration:** wire-up, browser end-to-end tests, code and security review, deploy.
+
+## 7. Known constraints and risks
+
+1. **Model variance.** Small models fail structured output and make language errors. Mitigation: capability probe, validation + one repair, deterministic fallbacks, pedagogy in code.
+2. **Bengali, Hindi, Arabic** are weakest for model quality, voices and example sentences. They are tested first; grammar comes only from the vetted pack.
+3. **iPhone.** Built-in speech recognition is unreliable in installed web apps, so speech input records audio and sends it to the learner's provider. No background sync; we sync on open.
+4. **Self-hosted models** need an HTTPS address reachable from the device and the app's origin in the server's allowed origins.
+5. **Authored content is AI-drafted and AI-cross-checked, not reviewed by human experts.** It lives in `content/` as plain JSON so native speakers can correct it by pull request.
+6. **Licensing.** Dictionary data is CC BY-SA and ships as a separately licensed dataset with attribution. The code licence is undecided (owner's call).
