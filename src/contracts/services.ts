@@ -32,6 +32,11 @@ export interface LanguageTools {
   normalize(lang: LangCode, text: string): string;
   /** Lenient answer comparison (typo distance scaled to length; accent slips flagged not failed). */
   compare(lang: LangCode, expected: string[], given: string): { correct: boolean; close: boolean; accentOnly: boolean };
+  /**
+   * Load a language's lexicon indexes ahead of time. `normalize` / `compare` are synchronous, so
+   * call this once when the learner picks a language (e.g. zh pinyin answers need it).
+   */
+  preload?(lang: LangCode): Promise<void>;
 }
 
 /* ─────────────── event storage + sync (src/data) ─────────────── */

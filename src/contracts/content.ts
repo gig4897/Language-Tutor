@@ -425,4 +425,6 @@ export interface ContentRepo {
   lookup(lang: z.infer<typeof zLang>, form: string): Promise<DictEntry[]>;
   /** Prefix / fuzzy search for the dictionary screen. English queries search glosses. */
   search(lang: z.infer<typeof zLang>, query: string, limit?: number): Promise<DictEntry[]>;
+  /** The pack manifest (sources and licences, for the attribution screen); null if unavailable. */
+  manifest?(lang: z.infer<typeof zLang>): Promise<PackManifest | null>;
 }
