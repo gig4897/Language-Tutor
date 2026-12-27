@@ -9,7 +9,11 @@
  * the ones just pushed by this device (the client de-duplicates by id). The server never
  * interprets payloads beyond size limits: learner state is derived on the client.
  *
- *   DELETE /api/account   → deletes the account and every event it owns.
+ * The client may send `X-Sync-Account: <account id>`; if it does not match the session's account
+ * the server answers 409 `account_mismatch` (protects against a sign-in racing a sync). When an
+ * account's quota is exhausted the server answers 507 `quota_exceeded`.
+ *
+ *   DELETE /api/account   { password? } → deletes the account and every event it owns.
  *   GET    /api/health    → { ok: true }
  *   /api/auth/*           → Better Auth (email + password sessions).
  */

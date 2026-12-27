@@ -77,6 +77,8 @@ export type ModelErrorCode =
   | 'context-length'
   | 'bad-output' // could not produce valid structured output
   | 'unsupported' // capability missing (e.g. vision)
+  | 'refused' // the model declined to answer
+  | 'unavailable' // provider is down or overloaded (after retries)
   | 'aborted'
   | 'unknown';
 
@@ -138,7 +140,7 @@ export interface ProviderPreset {
   /** Setup steps shown for self-hosted presets (allowed origins, HTTPS tunnel). */
   setup?: string[];
   /** Speech models this provider serves on the same key (OpenAI-compatible audio endpoints). */
-  speech?: { ttsModel?: string; ttsVoices?: string[]; sttModel?: string };
+  speech?: { ttsModel?: string; ttsVoices?: string[]; ttsLanguages?: string[]; sttModel?: string };
 }
 
 /** Result of testing a connection before saving it. */
@@ -159,6 +161,14 @@ export interface ModelHub {
   active(): Promise<TutorModel | null>;
   test(draft: Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey' | 'capabilities'>, secret?: string): Promise<ConnectionTest>;
   save(draft: Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey'>, secret?: string): Promise<ModelConnection>;
+  /** Change a saved connection (e.g. pick another model); pass `secret` to replace the key. */
+  update(
+    id: string,
+    patch: Partial<Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey'>>,
+    secret?: string,
+  ): Promise<ModelConnection>;
+  /** Re-run the capability probe on a saved connection and store the result. */
+  probe(id: string): Promise<ConnectionTest>;
   setActive(id: string): Promise<void>;
   remove(id: string): Promise<void>;
   /** Begin OpenRouter sign-in; resolves after redirect back with a saved connection. */

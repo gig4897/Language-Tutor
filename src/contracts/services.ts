@@ -39,9 +39,17 @@ export interface LanguageTools {
 export interface EventStore {
   /** Append events (envelope fields are filled in) and notify subscribers. */
   append(events: NewEvent[]): Promise<LearnEvent[]>;
-  /** All events for a language (plus account-level events when lang is null), in replay order. */
+  /**
+   * Events of the current owner in replay order (ts, id). `all(lang)` returns that language's
+   * events PLUS account-level events (lang null); `all(null)` returns account-level events only.
+   */
   all(lang: LangCode | null): Promise<LearnEvent[]>;
   count(): Promise<number>;
+  /**
+   * The listener receives events that just became visible: appended locally, pulled from another
+   * device (possibly older than what is already there), or revealed by an account switch. An
+   * empty array means "reload everything".
+   */
   subscribe(listener: (added: LearnEvent[]) => void): () => void;
   /** Stable id of this device. */
   deviceId(): Promise<string>;
@@ -73,8 +81,11 @@ export interface AuthClient {
   signUp(email: string, password: string, name?: string): Promise<Account>;
   signIn(email: string, password: string): Promise<Account>;
   signOut(): Promise<void>;
-  /** Permanently delete the account and all synced data. */
-  deleteAccount(): Promise<void>;
+  /**
+   * Permanently delete the account and all synced data. If the sign-in is more than a day old
+   * the server requires the password again (rejects with code 'reauth_required' without it).
+   */
+  deleteAccount(password?: string): Promise<void>;
   subscribe(listener: (account: Account | null) => void): () => void;
 }
 
