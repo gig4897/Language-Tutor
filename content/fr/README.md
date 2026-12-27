@@ -2,6 +2,8 @@
 
 Authored content for the French course. Everything here is AI-drafted and AI-cross-checked,
 not yet reviewed by a human teacher; corrections by pull request are welcome.
+A second, independent cross-check was done on 2026-12-27: what was checked, what was changed
+and what remains uncertain is recorded in [`REVIEW.md`](REVIEW.md).
 
 ## Variety
 
