@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addressSpaceFor,
+  classifyReach,
+  createTransport,
+  joinUrl,
+  normalizeBaseUrl,
+} from './reach';
+
+describe('classifyReach', () => {
+  it.each([
+    ['https://api.openai.com/v1', 'public'],
+    ['https://openrouter.ai/api/v1', 'public'],
+    ['https://8.8.8.8/v1', 'public'],
+    ['https://172.32.0.1/v1', 'public'],
+    ['https://100.128.0.1/v1', 'public'],
+    ['http://localhost:11434/v1', 'loopback'],
+    ['http://LOCALHOST:1234/v1', 'loopback'],
+    ['http://ollama.localhost:11434', 'loopback'],
+    ['http://127.0.0.1:11434/v1', 'loopback'],
+    ['http://127.5.5.5/v1', 'loopback'],
+    ['http://[::1]:8080/v1', 'loopback'],
+    ['http://0.0.0.0:11434/v1', 'loopback'],
+    ['http://[::ffff:127.0.0.1]:8080', 'loopback'],
+    ['http://192.168.1.20:11434/v1', 'private'],
+    ['http://10.0.0.5:8000/v1', 'private'],
+    ['http://172.16.4.4/v1', 'private'],
+    ['http://172.31.255.1/v1', 'private'],
+    ['http://169.254.10.10/v1', 'private'],
+    ['http://100.101.102.103:11434/v1', 'private'],
+    ['https://my-mac.tail1234.ts.net/v1', 'private'],
+    ['http://studio.local:1234/v1', 'private'],
+    ['http://nas.lan/v1', 'private'],
+    ['http://gpu-box:8000/v1', 'private'],
+    ['http://[fd12:3456::1]:8080/v1', 'private'],
+    ['http://[fe80::1]:8080/v1', 'private'],
+    ['http://[2001:db8::1]/v1', 'public'],
+    ['not a url', 'public'],
+  ] as const)('%s → %s', (url, reach) => {
+    expect(classifyReach(url)).toBe(reach);
+  });
+});
+
+describe('addressSpaceFor', () => {
+  it('declares a space only for http:// to loopback or private hosts', () => {
+    expect(addressSpaceFor('http://localhost:11434/v1/chat/completions')).toBe('loopback');
+    expect(addressSpaceFor('http://192.168.1.20:11434/v1')).toBe('local');
+    expect(addressSpaceFor('http://gpu-box:8000/v1')).toBe('local');
+    expect(addressSpaceFor('https://my-mac.tail1234.ts.net/v1')).toBeUndefined();
+    expect(addressSpaceFor('https://localhost:8443/v1')).toBeUndefined();
+    expect(addressSpaceFor('https://api.openai.com/v1')).toBeUndefined();
+    expect(addressSpaceFor('http://example.com/v1')).toBeUndefined();
+  });
+});
+
+function recorder(
+  behaviour: (
+    init: RequestInit & { targetAddressSpace?: string },
+    index: number,
+  ) => Response | Promise<Response>,
+) {
+  const inits: (RequestInit & { targetAddressSpace?: string })[] = [];
+  const fetchImpl = (async (_input: RequestInfo | URL, init: RequestInit = {}) => {
+    inits.push(init);
+    return behaviour(init, inits.length - 1);
+  }) as typeof fetch;
+  return { fetch: fetchImpl, inits };
+}
+
+const ok = () => new Response('{}', { status: 200 });
+
+describe('transport', () => {
+  it('passes targetAddressSpace for a loopback http:// endpoint', async () => {
+    const { fetch, inits } = recorder(ok);
+    const transport = createTransport({ fetch, acceptsTargetAddressSpace: () => true });
+    await transport.send(
+      'http://localhost:11434/v1/models',
+      { method: 'GET' },
+      { reach: 'loopback' },
+    );
+    expect(inits[0]!.targetAddressSpace).toBe('loopback');
+    expect(inits[0]!.method).toBe('GET');
+  });
+
+  it('passes "local" for a private http:// endpoint and nothing for https:// or public hosts', async () => {
+    const { fetch, inits } = recorder(ok);
+    const transport = createTransport({ fetch, acceptsTargetAddressSpace: () => true });
+    await transport.send('http://192.168.1.20:1234/v1/models', {}, { reach: 'private' });
+    await transport.send('https://my-mac.tail1234.ts.net/v1/models', {}, { reach: 'private' });
+    await transport.send('https://api.openai.com/v1/models', {}, { reach: 'public' });
+    expect(inits.map((i) => i.targetAddressSpace)).toEqual(['local', undefined, undefined]);
+  });
+
+  it('retries without the option when it causes a TypeError (Safari), and stops sending it to that host', async () => {
+    const { fetch, inits } = recorder((init) => {
+      if ('targetAddressSpace' in init)
+        throw new TypeError("Failed to construct 'Request': invalid enum value");
+      return ok();
+    });
+    const transport = createTransport({ fetch, acceptsTargetAddressSpace: () => true });
+    const first = await transport.send(
+      'http://localhost:11434/v1/models',
+      {},
+      { reach: 'loopback' },
+    );
+    expect(first.status).toBe(200);
+    expect(inits).toHaveLength(2);
+    expect('targetAddressSpace' in inits[1]!).toBe(false);
+    await transport.send('http://localhost:11434/v1/chat/completions', {}, { reach: 'loopback' });
+    expect(inits).toHaveLength(3);
+    expect('targetAddressSpace' in inits[2]!).toBe(false);
+  });
+
+  it('never sends the option when feature detection says the browser rejects it', async () => {
+    const { fetch, inits } = recorder(ok);
+    const transport = createTransport({ fetch, acceptsTargetAddressSpace: () => false });
+    await transport.send('http://localhost:11434/v1/models', {}, { reach: 'loopback' });
+    expect(inits).toHaveLength(1);
+    expect('targetAddressSpace' in inits[0]!).toBe(false);
+  });
+
+  it('keeps sending the option when both attempts fail (the server is simply down)', async () => {
+    const { fetch, inits } = recorder(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    const transport = createTransport({
+      fetch,
+      origin: 'https://app.example.com',
+      acceptsTargetAddressSpace: () => true,
+      queryPermission: async () => 'granted',
+    });
+    const err = await transport
+      .send('http://localhost:11434/v1/models', {}, { reach: 'loopback', selfHosted: true })
+      .catch((e) => e);
+    expect(err).toMatchObject({ name: 'ModelError', code: 'network' });
+    expect(err.hint).toMatch(/allowed origins/);
+    expect(inits).toHaveLength(2);
+    await transport
+      .send('http://localhost:11434/v1/models', {}, { reach: 'loopback', selfHosted: true })
+      .catch(() => undefined);
+    expect('targetAddressSpace' in inits[2]!).toBe(true);
+  });
+
+  it('reports a blocked browser permission as a permission error', async () => {
+    const { fetch } = recorder(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    const asked: string[] = [];
+    const transport = createTransport({
+      fetch,
+      acceptsTargetAddressSpace: () => true,
+      queryPermission: async (reach) => {
+        asked.push(reach);
+        return 'denied';
+      },
+    });
+    const err = await transport
+      .send('http://192.168.1.20:1234/v1/models', {}, { reach: 'private', selfHosted: true })
+      .catch((e) => e);
+    expect(err).toMatchObject({ code: 'permission' });
+    expect(asked).toEqual(['private']);
+  });
+
+  it('does not retry or reinterpret an abort', async () => {
+    const controller = new AbortController();
+    const { fetch, inits } = recorder(() => {
+      controller.abort();
+      throw new DOMException('Aborted', 'AbortError');
+    });
+    const transport = createTransport({ fetch, acceptsTargetAddressSpace: () => true });
+    const err = await transport
+      .send(
+        'http://localhost:11434/v1/models',
+        { signal: controller.signal },
+        { reach: 'loopback' },
+      )
+      .catch((e) => e);
+    expect(err).toMatchObject({ code: 'aborted' });
+    expect(inits).toHaveLength(1);
+  });
+
+  it('explains mixed content for an http:// LAN address from an https page', async () => {
+    const { fetch } = recorder(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    const transport = createTransport({
+      fetch,
+      origin: 'https://app.example.com',
+      acceptsTargetAddressSpace: () => true,
+      queryPermission: async () => 'prompt',
+    });
+    const err = await transport
+      .send('http://192.168.1.20:1234/v1/models', {}, { reach: 'private', selfHosted: true })
+      .catch((e) => e);
+    expect(err.hint).toMatch(/https:\/\//);
+    expect(err.hint).toMatch(/Tailscale Serve/);
+  });
+
+  it('returns non-2xx responses untouched', async () => {
+    const transport = createTransport({
+      fetch: (async () => new Response('nope', { status: 401 })) as typeof fetch,
+    });
+    expect(
+      (await transport.send('https://api.example.com/v1/models', {}, { reach: 'public' })).status,
+    ).toBe(401);
+  });
+});
+
+describe('normalizeBaseUrl', () => {
+  it.each([
+    ['localhost:11434', 'http://localhost:11434/v1'],
+    ['localhost:11434/v1/', 'http://localhost:11434/v1'],
+    ['http://localhost:1234/v1/chat/completions', 'http://localhost:1234/v1'],
+    ['my-mac.tail1234.ts.net', 'https://my-mac.tail1234.ts.net/v1'],
+    ['https://my-mac.tail1234.ts.net/', 'https://my-mac.tail1234.ts.net/v1'],
+    ['192.168.1.20:8000/v1', 'http://192.168.1.20:8000/v1'],
+    ['api.deepseek.com', 'https://api.deepseek.com/v1'],
+    ['https://api.deepseek.com', 'https://api.deepseek.com/v1'],
+    [
+      'https://generativelanguage.googleapis.com/v1beta/openai/',
+      'https://generativelanguage.googleapis.com/v1beta/openai',
+    ],
+    ['https://openrouter.ai/api/v1/models', 'https://openrouter.ai/api/v1'],
+    ['  https://api.anthropic.com/v1/messages ', 'https://api.anthropic.com/v1'],
+    ['', ''],
+  ])('%s → %s', (input, expected) => {
+    expect(normalizeBaseUrl(input)).toBe(expected);
+  });
+});
+
+describe('joinUrl', () => {
+  it('joins relative paths', () => {
+    expect(joinUrl('https://api.openai.com/v1', '/audio/speech')).toBe(
+      'https://api.openai.com/v1/audio/speech',
+    );
+    expect(joinUrl('https://api.openai.com/v1/', 'models?limit=5')).toBe(
+      'https://api.openai.com/v1/models?limit=5',
+    );
+  });
+
+  it('refuses absolute and protocol-relative targets so a key cannot be sent elsewhere', () => {
+    expect(() => joinUrl('https://api.openai.com/v1', 'https://evil.example/steal')).toThrow(
+      TypeError,
+    );
+    expect(() => joinUrl('https://api.openai.com/v1', '//evil.example/steal')).toThrow(TypeError);
+    expect(() => joinUrl('https://api.openai.com/v1', '\\\\evil.example')).toThrow(TypeError);
+  });
+});

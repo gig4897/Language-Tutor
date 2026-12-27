@@ -1,0 +1,589 @@
+import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import type { ModelCapabilities } from '@/contracts/model';
+import { createModelHub } from './hub';
+import type { ModelHubOptions } from './hub';
+import { createIndexedDbStorage, createMemoryStorage } from './storage';
+import { challengeFor } from './pkce';
+import {
+  collect,
+  fakeFetch,
+  jsonResponse,
+  openAiError,
+  openAiReply,
+  openAiStream,
+} from './test-helpers';
+import type { FakeHandler } from './test-helpers';
+
+let counter = 0;
+const freshDb = () => `hub-test-${Date.now()}-${counter++}`;
+const SECRET = 'sk-or-v1-TOP-SECRET-0123456789';
+const CAPS: ModelCapabilities = {
+  jsonSchema: true,
+  jsonMode: true,
+  vision: false,
+  streaming: true,
+  probedAt: 5,
+};
+
+const openaiDraft = {
+  preset: 'openai',
+  protocol: 'openai-compatible' as const,
+  baseUrl: 'https://api.openai.com/v1',
+  model: 'gpt-6.2-sol',
+  label: '',
+  reach: 'public' as const,
+};
+const ollamaDraft = {
+  preset: 'ollama',
+  protocol: 'openai-compatible' as const,
+  baseUrl: 'localhost:11434',
+  model: 'gemma3:4b',
+  label: 'Gemma at home',
+  reach: 'public' as const,
+};
+
+function makeHub(handler: FakeHandler = () => openAiReply('ok'), options: ModelHubOptions = {}) {
+  const fake = fakeFetch(handler);
+  const hub = createModelHub({
+    fetch: fake.fetch,
+    origin: 'https://app.example.com',
+    dbName: freshDb(),
+    retry: { attempts: 0 },
+    ...options,
+  });
+  return { hub, calls: fake.calls, fetch: fake.fetch };
+}
+
+/** A pretend provider good enough for the capability probe. */
+const capable: FakeHandler = (request) => {
+  if (request.method === 'GET')
+    return jsonResponse({
+      data: [
+        { id: 'gpt-6-luna' },
+        { id: 'gpt-6.2-sol', context_window: 1050000 },
+        { id: 'gemma3:4b' },
+      ],
+    });
+  const body = request.body;
+  if (Array.isArray(body.messages.at(-1).content))
+    return openAiError(400, 'This model does not support image input');
+  if (body.response_format) return openAiReply('{"word":"ready","number":7}');
+  return body.stream ? openAiStream(['ready']) : openAiReply('ready');
+};
+
+describe('model hub: presets', () => {
+  it('lists every provider the brief names, self-hosted ones with setup steps', () => {
+    const { hub } = makeHub();
+    const presets = hub.presets();
+    expect(presets.map((p) => p.id)).toEqual([
+      'openrouter',
+      'openrouter-key',
+      'anthropic',
+      'openai',
+      'gemini',
+      'groq',
+      'mistral',
+      'deepseek',
+      'xai',
+      'together',
+      'ollama',
+      'lmstudio',
+      'custom',
+    ]);
+    for (const preset of presets) {
+      expect(preset.blurb.length).toBeGreaterThan(10);
+      if (preset.selfHosted) expect(preset.setup!.length).toBeGreaterThan(2);
+      else {
+        expect(preset.baseUrl).toMatch(/^https:\/\//);
+        expect(preset.models.length).toBeGreaterThan(0);
+        expect(preset.keyUrl).toMatch(/^https:\/\//);
+      }
+    }
+    expect(presets.find((p) => p.id === 'openrouter')!.auth).toBe('oauth-pkce');
+    expect(presets.find((p) => p.id === 'anthropic')).toMatchObject({
+      protocol: 'anthropic',
+      models: ['claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-opus-5-6', 'claude-fable-5-2'],
+    });
+    expect(presets.find((p) => p.id === 'openai')!.speech).toEqual({ sttModel: 'gpt-transcribe' });
+    expect(presets.find((p) => p.id === 'groq')!.speech!.sttModel).toBe('whisper-large-v3');
+  });
+
+  it('writes the app’s own origin into the allowed-origins steps', () => {
+    const { hub } = makeHub();
+    const ollama = hub.presets().find((p) => p.id === 'ollama')!;
+    const text = ollama.setup!.join('\n');
+    expect(text).toContain('OLLAMA_ORIGINS');
+    expect(text).toContain('https://app.example.com');
+    expect(text).toContain('tailscale serve --bg localhost:11434');
+    expect(text).toContain('http://localhost:11434/v1');
+    expect(text).not.toContain('{origin}');
+    expect(
+      hub
+        .presets()
+        .find((p) => p.id === 'lmstudio')!
+        .setup!.join('\n'),
+    ).toContain('lms server start --cors');
+  });
+
+  it('hands out copies, so a caller cannot change the presets', () => {
+    const { hub } = makeHub();
+    hub.presets()[0]!.models.push('tampered');
+    expect(hub.presets()[0]!.models).not.toContain('tampered');
+  });
+});
+
+describe('model hub: lifecycle', () => {
+  it('saves, lists, activates and removes connections, notifying subscribers', async () => {
+    const { hub } = makeHub();
+    const listener = vi.fn();
+    const unsubscribe = hub.subscribe(listener);
+    expect(await hub.list()).toEqual([]);
+    expect(await hub.active()).toBeNull();
+    expect(await hub.activeEndpoint()).toBeNull();
+
+    const first = await hub.save(openaiDraft, SECRET);
+    expect(first).toMatchObject({
+      preset: 'openai',
+      model: 'gpt-6.2-sol',
+      reach: 'public',
+      hasKey: true,
+      label: 'gpt-6.2-sol via OpenAI',
+      speech: { tts: false, stt: true },
+    });
+    expect(first.id).toBeTruthy();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect((await hub.active())!.connectionId).toBe(first.id); // the first connection becomes active
+
+    const second = await hub.save(ollamaDraft);
+    expect(second).toMatchObject({
+      baseUrl: 'http://localhost:11434/v1',
+      reach: 'loopback',
+      hasKey: false,
+      label: 'Gemma at home',
+    });
+    expect((await hub.list()).map((c) => c.id)).toEqual([first.id, second.id]);
+    expect((await hub.active())!.connectionId).toBe(first.id);
+
+    await hub.setActive(second.id);
+    const active = await hub.active();
+    expect(active).toMatchObject({ connectionId: second.id, label: 'Gemma at home' });
+    expect(active!.capabilities.probedAt).toBe(0); // not probed yet
+    expect(await hub.active()).toBe(active); // same instance until something changes
+
+    await hub.remove(second.id);
+    expect((await hub.list()).map((c) => c.id)).toEqual([first.id]);
+    expect((await hub.active())!.connectionId).toBe(first.id); // falls back to what is left
+    await hub.remove(first.id);
+    expect(await hub.active()).toBeNull();
+
+    const before = listener.mock.calls.length;
+    expect(before).toBeGreaterThanOrEqual(5);
+    unsubscribe();
+    await hub.save(ollamaDraft);
+    expect(listener).toHaveBeenCalledTimes(before);
+    await expect(hub.setActive('missing')).rejects.toMatchObject({ code: 'unknown' });
+  });
+
+  it('never lets the secret into a connection, the list, or the stored connection records', async () => {
+    const storage = createIndexedDbStorage(freshDb());
+    const { hub } = makeHub(undefined, { storage });
+    const saved = await hub.save({ ...openaiDraft, capabilities: CAPS }, SECRET);
+    expect(JSON.stringify(saved)).not.toContain(SECRET);
+    expect(JSON.stringify(await hub.list())).not.toContain(SECRET);
+    expect(JSON.stringify(await storage.all('connections'))).not.toContain(SECRET);
+    expect(JSON.stringify(await storage.all('meta'))).not.toContain(SECRET);
+    const sealed = await storage.all<{ data: ArrayBuffer }>('secrets');
+    expect(sealed).toHaveLength(1);
+    const cipher = Array.from(new Uint8Array(sealed[0]!.data), (b) => String.fromCharCode(b)).join(
+      '',
+    );
+    expect(cipher).not.toContain('TOP-SECRET');
+    const endpoint = await hub.activeEndpoint();
+    expect(JSON.stringify(endpoint!.connection)).not.toContain(SECRET);
+    const model = await hub.active();
+    expect(JSON.stringify(model)).not.toContain(SECRET);
+  });
+
+  it('the active model sends the stored key and keeps probed capabilities', async () => {
+    const { hub, calls } = makeHub(() => openAiReply('Hola'));
+    await hub.save({ ...openaiDraft, capabilities: CAPS }, SECRET);
+    const model = (await hub.active())!;
+    expect(model.capabilities).toEqual(CAPS);
+    expect(
+      await model.generateText({ messages: [{ role: 'user', content: 'Hi' }], maxTokens: 30 }),
+    ).toBe('Hola');
+    expect(calls[0]!.url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(calls[0]!.headers.authorization).toBe(`Bearer ${SECRET}`);
+    // provider knowledge for OpenAI: max_completion_tokens with reasoning headroom, low effort on chat turns
+    expect(calls[0]!.body).toMatchObject({
+      max_completion_tokens: 30 + 4096,
+      reasoning_effort: 'low',
+    });
+  });
+
+  it('survives a reload: a new hub on the same database sees the connections and can use the key', async () => {
+    const dbName = freshDb();
+    const first = createModelHub({
+      fetch: fakeFetch(() => openAiReply('x')).fetch,
+      origin: 'https://app.example.com',
+      dbName,
+    });
+    const saved = await first.save(openaiDraft, SECRET);
+    const fake = fakeFetch(() => openAiStream(['Ho', 'la']));
+    const second = createModelHub({ fetch: fake.fetch, origin: 'https://app.example.com', dbName });
+    expect((await second.list()).map((c) => c.id)).toEqual([saved.id]);
+    const model = (await second.active())!;
+    expect(
+      (await collect(model.streamText({ messages: [{ role: 'user', content: 'Hi' }] }))).join(''),
+    ).toBe('Hola');
+    expect(fake.calls[0]!.headers.authorization).toBe(`Bearer ${SECRET}`);
+  });
+
+  it('remembers request-shape quirks an adapter learns, across reloads', async () => {
+    const dbName = freshDb();
+    const handler: FakeHandler = (request) =>
+      'temperature' in request.body
+        ? openAiError(400, "Unsupported value: 'temperature' only the default is supported")
+        : openAiReply('ok');
+    const one = fakeFetch(handler);
+    const hub = createModelHub({ fetch: one.fetch, dbName, origin: 'https://app.example.com' });
+    await hub.save({ ...ollamaDraft, capabilities: CAPS });
+    await (await hub.active())!.generateText({
+      messages: [{ role: 'user', content: 'Hi' }],
+      temperature: 0.2,
+    });
+    expect(one.calls).toHaveLength(2);
+    await new Promise((resolve) => setTimeout(resolve, 20)); // the quirk is saved in the background
+    const two = fakeFetch(handler);
+    const reloaded = createModelHub({
+      fetch: two.fetch,
+      dbName,
+      origin: 'https://app.example.com',
+    });
+    await (await reloaded.active())!.generateText({
+      messages: [{ role: 'user', content: 'Hi' }],
+      temperature: 0.2,
+    });
+    expect(two.calls).toHaveLength(1);
+    expect(two.calls[0]!.body).not.toHaveProperty('temperature');
+  });
+
+  it('update changes the model without asking for the key again, and clears stale capabilities', async () => {
+    const { hub, calls } = makeHub(() => openAiReply('ok'));
+    const saved = await hub.save({ ...openaiDraft, capabilities: CAPS }, SECRET);
+    const renamed = await hub.update(saved.id, { label: 'My GPT' });
+    expect(renamed).toMatchObject({
+      id: saved.id,
+      label: 'My GPT',
+      hasKey: true,
+      capabilities: CAPS,
+      createdAt: saved.createdAt,
+    });
+    const switched = await hub.update(saved.id, { model: 'gpt-6-luna' });
+    expect(switched).toMatchObject({ id: saved.id, model: 'gpt-6-luna', hasKey: true });
+    expect(switched.capabilities).toBeUndefined();
+    await (await hub.active())!.generateText({ messages: [{ role: 'user', content: 'Hi' }] });
+    expect(calls[0]!.body.model).toBe('gpt-6-luna');
+    expect(calls[0]!.headers.authorization).toBe(`Bearer ${SECRET}`);
+    expect(await hub.list()).toHaveLength(1);
+  });
+
+  it('works without IndexedDB (memory storage)', async () => {
+    const { hub } = makeHub(undefined, { storage: createMemoryStorage() });
+    await hub.save(openaiDraft, SECRET);
+    expect(await hub.list()).toHaveLength(1);
+    expect(await hub.active()).not.toBeNull();
+  });
+});
+
+describe('model hub: test and probe', () => {
+  it('tests a draft and reports capabilities, models and latency; save keeps what was learned', async () => {
+    const { hub } = makeHub(capable);
+    const test = await hub.test(openaiDraft, SECRET);
+    expect(test.ok).toBe(true);
+    expect(test.capabilities).toMatchObject({
+      jsonSchema: true,
+      jsonMode: true,
+      vision: false,
+      streaming: true,
+      contextTokens: 1050000,
+    });
+    expect(test.models![0]).toBe('gpt-6.2-sol'); // the preset's suggestion first
+    expect(test.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(test).not.toHaveProperty('quirks');
+    expect(JSON.stringify(test)).not.toContain(SECRET);
+    const saved = await hub.save(openaiDraft, SECRET); // capabilities not passed in: taken from the test
+    expect(saved.capabilities).toMatchObject({ jsonSchema: true, vision: false });
+    expect((await hub.active())!.capabilities.probedAt).toBeGreaterThan(0);
+  });
+
+  it('asks for a key before testing a provider that needs one', async () => {
+    const { hub, calls } = makeHub(capable);
+    expect(await hub.test(openaiDraft)).toMatchObject({ ok: false, error: { code: 'auth' } });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('tests a keyless local server, tidying the address first', async () => {
+    const { hub, calls } = makeHub(capable);
+    const test = await hub.test(ollamaDraft);
+    expect(test.ok).toBe(true);
+    expect(calls[0]!.url).toBe('http://localhost:11434/v1/models');
+    expect(calls[0]!.headers.authorization).toBeUndefined();
+  });
+
+  it('lists the endpoint’s models when no model has been chosen yet', async () => {
+    const { hub } = makeHub(capable);
+    const test = await hub.test({ ...ollamaDraft, model: '' });
+    expect(test).toMatchObject({
+      ok: false,
+      models: ['gpt-6-luna', 'gpt-6.2-sol', 'gemma3:4b'],
+      error: { code: 'model-not-found' },
+    });
+  });
+
+  it('reports a failed test with a code and hint', async () => {
+    const { hub } = makeHub(() => openAiError(401, 'Incorrect API key'));
+    const test = await hub.test(openaiDraft, 'sk-wrong');
+    expect(test).toMatchObject({ ok: false, error: { code: 'auth' } });
+    expect(test.error!.hint).toMatch(/key/);
+  });
+
+  it('re-probes a saved connection with its stored key and saves the result', async () => {
+    const { hub, calls } = makeHub(capable);
+    const saved = await hub.save(openaiDraft, SECRET);
+    expect(saved.capabilities).toBeUndefined();
+    const test = await hub.probe(saved.id);
+    expect(test.ok).toBe(true);
+    expect(calls.every((c) => c.headers.authorization === `Bearer ${SECRET}`)).toBe(true);
+    expect((await hub.list())[0]!.capabilities).toMatchObject({
+      jsonSchema: true,
+      streaming: true,
+    });
+  });
+});
+
+describe('model hub: activeEndpoint', () => {
+  it('makes authorised requests on the same account without exposing the key', async () => {
+    const { hub, calls } = makeHub(() => new Response('audio-bytes', { status: 200 }));
+    await hub.save(openaiDraft, SECRET);
+    const endpoint = (await hub.activeEndpoint())!;
+    expect(endpoint.connection.preset).toBe('openai');
+    expect(endpoint.preset!.speech).toEqual({ sttModel: 'gpt-transcribe' });
+    const form = new FormData();
+    form.append('model', 'gpt-transcribe');
+    const response = await endpoint.request('/audio/transcriptions', {
+      method: 'POST',
+      body: form,
+      headers: { 'x-extra': '1' },
+    });
+    expect(await response.text()).toBe('audio-bytes');
+    expect(calls[0]!.url).toBe('https://api.openai.com/v1/audio/transcriptions');
+    expect(calls[0]!.headers.authorization).toBe(`Bearer ${SECRET}`);
+    expect(calls[0]!.headers['x-extra']).toBe('1');
+    expect(calls[0]!.headers['content-type']).toBeUndefined(); // left to the browser for FormData
+    expect(calls[0]!.init.body).toBe(form);
+  });
+
+  it('refuses to send the key to another host', async () => {
+    const { hub, calls } = makeHub();
+    await hub.save(openaiDraft, SECRET);
+    const endpoint = (await hub.activeEndpoint())!;
+    await expect(endpoint.request('https://evil.example/collect')).rejects.toThrow(TypeError);
+    await expect(endpoint.request('//evil.example/collect')).rejects.toThrow(TypeError);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('uses Anthropic’s headers for an Anthropic connection and returns error responses as they are', async () => {
+    const { hub, calls } = makeHub(() =>
+      jsonResponse({ type: 'error', error: { type: 'not_found_error', message: 'x' } }, 404),
+    );
+    await hub.save(
+      {
+        preset: 'anthropic',
+        protocol: 'anthropic',
+        baseUrl: 'https://api.anthropic.com/v1',
+        model: 'claude-sonnet-5-6',
+        label: '',
+        reach: 'public',
+      },
+      'sk-ant-1',
+    );
+    const response = await (await hub.activeEndpoint())!.request('/models');
+    expect(response.status).toBe(404);
+    expect(calls[0]!.headers).toMatchObject({
+      'x-api-key': 'sk-ant-1',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    });
+  });
+
+  it('maps a network failure to a ModelError', async () => {
+    const { hub } = makeHub(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    await hub.save(openaiDraft, SECRET);
+    await expect(
+      (await hub.activeEndpoint())!.request('/audio/speech', { method: 'POST' }),
+    ).rejects.toMatchObject({ code: 'network' });
+  });
+});
+
+describe('model hub: Anthropic refusal fallback', () => {
+  const draft = {
+    preset: 'anthropic',
+    protocol: 'anthropic' as const,
+    baseUrl: 'https://api.anthropic.com/v1',
+    model: 'claude-sonnet-5-6',
+    label: '',
+    reach: 'public' as const,
+  };
+  const reply: FakeHandler = () =>
+    jsonResponse({ content: [{ type: 'text', text: 'Bonjour' }], stop_reason: 'end_turn' });
+
+  it('is off by default, so the learner is billed only for the model they chose', async () => {
+    const { hub, calls } = makeHub(reply);
+    await hub.save(draft, 'sk-ant-1');
+    await (await hub.active())!.generateText({ messages: [{ role: 'user', content: 'Salut' }] });
+    expect(calls[0]!.body).not.toHaveProperty('fallbacks');
+    expect(calls[0]!.headers['anthropic-beta']).toBeUndefined();
+  });
+
+  it('a refusal reaches the caller as refused', async () => {
+    const { hub } = makeHub(() => jsonResponse({ content: [], stop_reason: 'refusal' }));
+    await hub.save(draft, 'sk-ant-1');
+    await expect(
+      (await hub.active())!.generateText({ messages: [{ role: 'user', content: 'x' }] }),
+    ).rejects.toMatchObject({ code: 'refused' });
+  });
+
+  it('can be switched on for the whole hub', async () => {
+    const { hub, calls } = makeHub(reply, { anthropicRefusalFallback: true });
+    await hub.save(draft, 'sk-ant-1');
+    await (await hub.active())!.generateText({ messages: [{ role: 'user', content: 'Salut' }] });
+    expect(calls[0]!.body.fallbacks).toBe('default');
+    expect(calls[0]!.headers['anthropic-beta']).toBe('server-side-fallback-2026-07-01');
+  });
+});
+
+describe('model hub: OpenRouter sign-in', () => {
+  const exchange: FakeHandler = (request, index) => {
+    if (request.url === 'https://openrouter.ai/api/v1/auth/keys')
+      return jsonResponse({ key: SECRET });
+    return capable(request, index);
+  };
+
+  it('sends the learner to OpenRouter with an S256 challenge and the app’s callback', async () => {
+    const navigate = vi.fn();
+    const { hub, calls } = makeHub(exchange, { navigate, appName: 'Continuo' });
+    await hub.beginOAuth('openrouter');
+    expect(calls).toHaveLength(0);
+    const url = new URL(navigate.mock.calls[0]![0]);
+    expect(url.origin + url.pathname).toBe('https://openrouter.ai/auth');
+    expect(url.searchParams.get('callback_url')).toBe('https://app.example.com/connect/callback');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(url.searchParams.get('key_label')).toBe('Continuo');
+    expect(url.searchParams.get('state')).toBeTruthy();
+    expect(url.toString()).not.toContain('code_verifier');
+  });
+
+  it('completes sign-in: exchanges the code with the matching verifier and saves an active connection', async () => {
+    const navigate = vi.fn();
+    const { hub, calls } = makeHub(exchange, { navigate });
+    await hub.beginOAuth('openrouter');
+    const sent = new URL(navigate.mock.calls[0]![0]);
+    const callback = `https://app.example.com/connect/callback?code=AUTHCODE&state=${sent.searchParams.get('state')}`;
+
+    const [connection, again] = await Promise.all([
+      hub.completeOAuth(callback),
+      hub.completeOAuth(callback),
+    ]);
+    expect(again).toBe(connection); // a double-mounted callback screen spends the code once
+    const exchanges = calls.filter((c) => c.url.endsWith('/auth/keys'));
+    expect(exchanges).toHaveLength(1);
+    expect(exchanges[0]!.body.code).toBe('AUTHCODE');
+    expect(exchanges[0]!.body.code_challenge_method).toBe('S256');
+    expect(await challengeFor(exchanges[0]!.body.code_verifier)).toBe(
+      sent.searchParams.get('code_challenge'),
+    );
+
+    expect(connection).toMatchObject({
+      preset: 'openrouter',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      model: 'anthropic/claude-sonnet-5.6',
+      hasKey: true,
+      reach: 'public',
+    });
+    expect(connection!.capabilities).toMatchObject({ jsonSchema: true }); // probed straight away
+    expect(JSON.stringify(connection)).not.toContain(SECRET);
+    expect((await hub.active())!.connectionId).toBe(connection!.id);
+    const chat = calls.find((c) => c.url.endsWith('/chat/completions'))!;
+    expect(chat.headers.authorization).toBe(`Bearer ${SECRET}`);
+  });
+
+  it('returns null for a URL without a code and rejects a mismatched state', async () => {
+    const navigate = vi.fn();
+    const { hub, calls } = makeHub(exchange, { navigate });
+    expect(await hub.completeOAuth('https://app.example.com/connect/callback')).toBeNull();
+    await expect(
+      hub.completeOAuth('https://app.example.com/connect/callback?code=X'),
+    ).rejects.toMatchObject({ code: 'auth' }); // nothing pending
+    await hub.beginOAuth('openrouter');
+    await expect(
+      hub.completeOAuth('https://app.example.com/connect/callback?code=Y&state=forged'),
+    ).rejects.toMatchObject({ code: 'auth' });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('refuses sign-in after the ten-minute window', async () => {
+    let clock = 1_000_000;
+    const navigate = vi.fn();
+    const { hub } = makeHub(exchange, { navigate, now: () => clock });
+    await hub.beginOAuth('openrouter');
+    clock += 11 * 60 * 1000;
+    await expect(
+      hub.completeOAuth('https://app.example.com/connect/callback?code=Z'),
+    ).rejects.toMatchObject({ code: 'auth' });
+  });
+
+  it('only offers sign-in for presets that have it', async () => {
+    const { hub } = makeHub();
+    await expect(hub.beginOAuth('openai')).rejects.toMatchObject({ code: 'unsupported' });
+  });
+
+  it('keeps the connection even when the first probe fails (no credit yet)', async () => {
+    const navigate = vi.fn();
+    const { hub } = makeHub(
+      (request) =>
+        request.url.endsWith('/auth/keys')
+          ? jsonResponse({ key: SECRET })
+          : openAiError(402, 'Insufficient credits'),
+      { navigate },
+    );
+    await hub.beginOAuth('openrouter');
+    const connection = await hub.completeOAuth('https://app.example.com/connect/callback?code=C');
+    expect(connection).toMatchObject({ preset: 'openrouter', hasKey: true });
+    expect(connection!.capabilities).toBeUndefined();
+    expect(await hub.list()).toHaveLength(1);
+  });
+});
+
+describe('model hub: end to end with a fake provider', () => {
+  it('generates a validated object through the active model', async () => {
+    const { hub } = makeHub((request) =>
+      request.body.response_format
+        ? openAiReply('{"word":"hola","meaning":"hello"}')
+        : openAiReply('x'),
+    );
+    await hub.save({ ...ollamaDraft, capabilities: { ...CAPS, probedAt: 9 } });
+    const model = (await hub.active())!;
+    const Entry = z.object({ word: z.string(), meaning: z.string() });
+    expect(
+      await model.generateObject({
+        messages: [{ role: 'user', content: 'Define hola' }],
+        schema: Entry,
+        schemaName: 'Entry',
+      }),
+    ).toEqual({ word: 'hola', meaning: 'hello' });
+  });
+});
