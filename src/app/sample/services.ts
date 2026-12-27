@@ -337,7 +337,14 @@ function createTutor(tools: LanguageTools, engine: Engine): Tutor {
       return { reply: task.opening, goalMet: false, criteriaMet: task.scenario.successCriteria.map(() => false) };
     },
     async debrief() {
-      return { goalMet: true, errors: [], level: 1.8, confidence: 0.7, wentWell: 'You asked for what you wanted in a full sentence.' };
+      return {
+        goalMet: true,
+        errors: [],
+        level: 1.8,
+        confidence: 0.7,
+        wentWell: 'You asked for what you wanted in a full sentence.',
+        measures: { tokens: 24, lexicalDiversity: 0.7, lexicalSophistication: 1, errorsPer100: 4 },
+      };
     },
     async lens({ mode, lang }) {
       const example = sampleSentence(lang);

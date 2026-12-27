@@ -11,7 +11,7 @@
  */
 import type { CultureNote, GrammarPoint, ImageAsset, LexEntry, ScriptUnit, SlangEntry, SoundContrast, TaskScenario, Text } from './content';
 import type { LangCode } from './languages';
-import type { ItemState, LearnerError, PromptKind, Skill, Strand } from './learner';
+import type { ItemState, LearnerError, ProductionMeasures, PromptKind, Skill, Strand } from './learner';
 
 export const ACTIVITY_KINDS = [
   'review', // language · spaced retrieval of due items, sentence-embedded, interleaved
@@ -289,6 +289,8 @@ export interface TaskDebrief {
   confidence: number;
   /** One sentence of specific, honest praise (competence feedback, not cheerleading). */
   wentWell: string;
+  /** Objective measures of the learner's side of the conversation, computed deterministically. */
+  measures: ProductionMeasures;
 }
 
 /** Result of a camera capture. */

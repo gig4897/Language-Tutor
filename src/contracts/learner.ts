@@ -117,7 +117,11 @@ export interface ItemReviewEvent extends EventBase {
   rating: Rating;
   /** Response time in ms. */
   ms: number;
-  /** True if a hint, gloss or romanisation reveal was used — updates memory but not ability. */
+  /**
+   * True if a hint, gloss or romanisation reveal was used — it then does not count as a recall.
+   * Reviews never move ability either way: spaced repetition holds success near 90 %, so review
+   * outcomes say nothing about level. Ability moves only on ability.evidence / production.scored.
+   */
   assisted: boolean;
   activityId?: string;
 }
@@ -186,7 +190,8 @@ export interface ActivityCompletedEvent extends EventBase {
   type: 'activity.completed';
   activityId: string;
   kind: string; // ActivityKind — kept as string so old logs survive new kinds
-  strand: Strand;
+  /** null for measurement activities (checkpoints), which are excluded from strand balance. */
+  strand: Strand | null;
   /** Active time in ms (idle time excluded). */
   ms: number;
   completed: boolean;
@@ -341,6 +346,8 @@ export interface LearnerError {
   itemId?: string;
   /** Times this error has been successfully self-repaired since. */
   repaired: number;
+  activityId?: string;
+  skill?: 'speaking' | 'writing';
 }
 
 /** Everything the UI and the stream need for one language, derived from the event log. */

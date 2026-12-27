@@ -120,7 +120,7 @@ export interface Engine {
     previous?: ActivityPlan;
   }): Promise<ActivityPlan>;
   /** The compact learner description handed to the model. */
-  learnerContext(state: LearnerState, profile: Profile, lexicon: LexEntry[]): LearnerContext;
+  learnerContext(state: LearnerState, profile: Profile, lexicon: LexEntry[], now?: number): LearnerContext;
   /**
    * Probability (0..1) that the learner knows a lexical item right now: from its memory state
    * if it has one, otherwise from ability versus the item's difficulty `b` — so a learner
