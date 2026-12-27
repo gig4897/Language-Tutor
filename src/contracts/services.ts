@@ -6,7 +6,7 @@
 import type { ActivityContent, ActivityPlan, LearnerContext, LensResult, Sentence, TaskContent, TaskDebrief, TaskTurnResult, TextToken } from './activity';
 import type { ContentRepo, LexEntry } from './content';
 import type { LangCode } from './languages';
-import type { ItemState, LearnEvent, LearnerState, NewEvent, Profile } from './learner';
+import type { LearnEvent, LearnerState, NewEvent, Profile } from './learner';
 import type { ChatMessage, TutorModel } from './model';
 
 /* ─────────────── language tooling (src/lang) ─────────────── */
@@ -110,8 +110,14 @@ export interface Engine {
   }): Promise<ActivityPlan>;
   /** The compact learner description handed to the model. */
   learnerContext(state: LearnerState, profile: Profile, lexicon: LexEntry[]): LearnerContext;
-  /** Is this lexical item known well enough to count toward coverage? */
-  isKnown(item: ItemState | undefined, now: number): boolean;
+  /**
+   * Probability (0..1) that the learner knows a lexical item right now: from its memory state
+   * if it has one, otherwise from ability versus the item's difficulty `b` — so a learner
+   * placed at B1 is not treated as knowing nothing.
+   */
+  pKnown(state: LearnerState, itemId: string, b: number, now: number): number;
+  /** pKnown ≥ 0.85. This is what the coverage checker counts as known. */
+  isKnown(state: LearnerState, itemId: string, b: number, now: number): boolean;
   /** Share of word tokens that are known; glossed new items are excluded from the count. */
   coverage(tokens: TextToken[]): number;
   /** Events to emit for a quick placement (self-report + short adaptive vocab probe). */

@@ -6,3 +6,5 @@ export * from './model';
 export * from './speech';
 export * from './services';
 export * from './sync-protocol';
+export * from './difficulty';
+export * from './dict-key';

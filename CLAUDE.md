@@ -17,7 +17,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `server/`, `netlify/` | Hono API, Better Auth, SQL | Backend + sync |
 | `scripts/packs/`, `scripts/images/`, `public/packs/`, `public/media/` | Build-time data pipeline and its output | Data pipeline |
 | `content/<lang>/` | Authored JSON content | Content teams |
-| `src/ui/`, `src/app/` | Design system, shell, screens | UI |
+| `src/ui/`, `src/app/`, `index.html`, `public/` icons | Design system, shell, screens, PWA | UI |
 | `e2e/` | Browser tests | QA |
 
 ## Rules for agents working in parallel
