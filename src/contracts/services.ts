@@ -94,6 +94,35 @@ export interface AuthClient {
   subscribe(listener: (account: Account | null) => void): () => void;
 }
 
+/* ─────────────── data ownership (src/data) ─────────────── */
+
+/**
+ * What the server that served this app offers. The project runs no central service: the public
+ * site is the app only (no server at all), and a learner who wants sync runs their own server,
+ * which then serves the app, the sync API and a pass-through to their model from one origin.
+ */
+export interface ServerInfo {
+  /** False when the app is hosted statically with no API (app-only mode). */
+  available: boolean;
+  /** Household accounts and sync between devices. */
+  sync: boolean;
+  /** A same-origin pass-through to the household's own model server, at `/api/model/v1`. */
+  model: boolean;
+  /** A same-origin pass-through to a self-hosted speech server, at `/api/speech/v1`. */
+  speech: boolean;
+  version?: string;
+}
+
+/** The learner's data is theirs: they can take it, move it and erase it without anyone's help. */
+export interface DataPortability {
+  /** Everything stored for the current learner on this device, as one JSON document. */
+  exportAll(): Promise<Blob>;
+  /** Merge an export into this device (set union by event id — safe to repeat). */
+  importAll(file: Blob): Promise<{ added: number; total: number }>;
+  /** Erase everything this app stored on this device: events, saved keys, cached packs. */
+  eraseDevice(): Promise<void>;
+}
+
 /* ─────────────── learning engine (src/engine) ─────────────── */
 
 /**

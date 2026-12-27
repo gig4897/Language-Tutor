@@ -8,7 +8,7 @@
  */
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { AuthClient, ContentRepo, Engine, EventStore, LanguageTools, ModelHub, SpeechHub, SyncEngine, Tutor } from '@/contracts';
+import type { AuthClient, ContentRepo, DataPortability, Engine, EventStore, LanguageTools, ModelHub, ServerInfo, SpeechHub, SyncEngine, Tutor } from '@/contracts';
 
 export interface Services {
   /** Pure learning engine: reducers, scheduling, fluency model, next activity. (src/engine) */
@@ -29,6 +29,13 @@ export interface Services {
   models: ModelHub;
   /** Text-to-speech and speech-to-text. (src/speech) */
   speech: SpeechHub;
+  /**
+   * What the server behind this app offers. In app-only hosting `available` is false: there are
+   * no accounts and no sync, and every account/sync affordance must be hidden (not disabled).
+   */
+  server: ServerInfo;
+  /** Export, import and erase the learner's data on this device. (src/data) */
+  portability: DataPortability;
 }
 
 const ServicesContext = createContext<Services | null>(null);
@@ -53,6 +60,8 @@ export const useSync = (): SyncEngine => useServices().sync;
 export const useAuth = (): AuthClient => useServices().auth;
 export const useModelHub = (): ModelHub => useServices().models;
 export const useSpeech = (): SpeechHub => useServices().speech;
+export const useServer = (): ServerInfo => useServices().server;
+export const usePortability = (): DataPortability => useServices().portability;
 
 /** In-memory fakes with sample data, for the shell, the gallery and tests. */
 export { createSampleServices } from './sample/services';

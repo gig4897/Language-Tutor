@@ -5,7 +5,7 @@
  * Add `?sample=1` to the URL (or build with VITE_SAMPLE=1) to run on in-memory sample data,
  * which is what the component gallery and screenshots use.
  */
-import type { TutorDeps } from '@/contracts';
+import type { DataPortability, ServerInfo, TutorDeps } from '@/contracts';
 import { createContentRepo } from '@/content';
 import { createAuthClient, createEventStore, createSyncEngine, requestPersistentStorage } from '@/data';
 import { createEngine } from '@/engine';
@@ -32,6 +32,54 @@ function wantsSample(): boolean {
 /** True while the app runs on sample data — the shell shows a small notice so nobody is misled. */
 export const USING_SAMPLE_SERVICES = wantsSample();
 
+const NO_SERVER: ServerInfo = { available: false, sync: false, model: false, speech: false };
+const SERVER_CACHE_KEY = 'continuo.server.v1';
+
+/**
+ * Ask whatever served this app what it offers. A static host answers with a 404 (or the
+ * single-page fallback), which means app-only mode. The last answer is cached so an offline
+ * start still knows whether this device belongs to a server.
+ */
+async function probeServer(): Promise<ServerInfo> {
+  const cached = (): ServerInfo => {
+    try {
+      const raw = globalThis.localStorage?.getItem(SERVER_CACHE_KEY);
+      return raw ? { ...NO_SERVER, ...(JSON.parse(raw) as Partial<ServerInfo>) } : NO_SERVER;
+    } catch {
+      return NO_SERVER;
+    }
+  };
+  try {
+    const response = await fetch('/api/health', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(2500) });
+    if (!response.ok || !(response.headers.get('content-type') ?? '').includes('application/json')) {
+      // A definite "no server here" (not a network failure): remember it.
+      try {
+        globalThis.localStorage?.setItem(SERVER_CACHE_KEY, JSON.stringify(NO_SERVER));
+      } catch {
+        /* not persisted */
+      }
+      return NO_SERVER;
+    }
+    const body = (await response.json()) as { ok?: boolean; sync?: boolean; model?: boolean; speech?: boolean; version?: string };
+    const info: ServerInfo = {
+      available: body.ok === true,
+      // Older servers answer { ok: true } only: they have sync and nothing else.
+      sync: body.ok === true && body.sync !== false,
+      model: body.model === true,
+      speech: body.speech === true,
+      version: body.version,
+    };
+    try {
+      globalThis.localStorage?.setItem(SERVER_CACHE_KEY, JSON.stringify(info));
+    } catch {
+      /* not persisted */
+    }
+    return info;
+  } catch {
+    return cached(); // offline or timed out: trust what we knew
+  }
+}
+
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined> =>
   Promise.race([promise, new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), ms))]);
 
@@ -40,6 +88,8 @@ export async function createServices(): Promise<Services> {
     const { createSampleServices } = await import('./sample/services');
     return createSampleServices();
   }
+
+  const server = await probeServer();
 
   const engine = createEngine();
   const content = createContentRepo();
@@ -66,8 +116,21 @@ export async function createServices(): Promise<Services> {
 
   // Do not hold the first paint hostage to the network: the session check and the model lookup
   // get a short head start, then the app opens with whatever is known and updates when they land.
-  await Promise.all([withTimeout(sync.ready(), 2500), withTimeout(refreshModel(), 1500)]);
+  await Promise.all([server.sync ? withTimeout(sync.ready(), 2500) : undefined, withTimeout(refreshModel(), 1500)]);
   void requestPersistentStorage();
 
-  return { engine, tutor, content, tools, events, sync, auth, models, speech };
+  // Interim until src/data exports its own implementation (createDataPortability).
+  const portability: DataPortability = {
+    async exportAll() {
+      throw new Error('Export is not available yet.');
+    },
+    async importAll() {
+      throw new Error('Import is not available yet.');
+    },
+    async eraseDevice() {
+      throw new Error('Erase is not available yet.');
+    },
+  };
+
+  return { engine, tutor, content, tools, events, sync, auth, models, speech, server, portability };
 }

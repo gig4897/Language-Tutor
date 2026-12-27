@@ -535,5 +535,11 @@ export function createSampleServices(): Services {
     auth,
     models: createModels(),
     speech: createSpeech(),
+    server: { available: true, sync: true, model: false, speech: false, version: 'sample' },
+    portability: {
+      exportAll: async () => new Blob([JSON.stringify({ format: 'continuo-export', version: 1, events: await events.all(null) })], { type: 'application/json' }),
+      importAll: async () => ({ added: 0, total: 0 }),
+      eraseDevice: async () => {},
+    },
   };
 }
