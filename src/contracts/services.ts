@@ -80,6 +80,12 @@ export interface AuthClient {
 
 /* ─────────────── learning engine (src/engine) ─────────────── */
 
+/**
+ * Besides this interface, src/engine exports a `record` namespace of pure helpers that turn an
+ * activity outcome into the events to append (one helper per activity kind, plus lookups and
+ * lens captures). UI code MUST use those helpers instead of hand-building events, so that what
+ * counts as evidence is decided in exactly one place.
+ */
 export interface Engine {
   /** Fold the full event log for one language into learner state (pure, deterministic). */
   reduce(lang: LangCode, events: LearnEvent[], lexicon: LexEntry[], now: number): LearnerState;

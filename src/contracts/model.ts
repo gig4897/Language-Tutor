@@ -137,6 +137,8 @@ export interface ProviderPreset {
   selfHosted: boolean;
   /** Setup steps shown for self-hosted presets (allowed origins, HTTPS tunnel). */
   setup?: string[];
+  /** Speech models this provider serves on the same key (OpenAI-compatible audio endpoints). */
+  speech?: { ttsModel?: string; ttsVoices?: string[]; sttModel?: string };
 }
 
 /** Result of testing a connection before saving it. */
@@ -164,4 +166,16 @@ export interface ModelHub {
   completeOAuth(url: string): Promise<ModelConnection | null>;
   /** Fires when the active connection changes. */
   subscribe(listener: () => void): () => void;
+  /**
+   * For sibling services (speech) that call other endpoints of the same account: an authorised
+   * request function bound to the active connection. The secret itself never leaves src/llm.
+   * `path` is relative to the connection's base URL, e.g. "/audio/speech".
+   */
+  activeEndpoint(): Promise<ActiveEndpoint | null>;
+}
+
+export interface ActiveEndpoint {
+  connection: ModelConnection;
+  preset: ProviderPreset | null;
+  request(path: string, init?: RequestInit): Promise<Response>;
 }
