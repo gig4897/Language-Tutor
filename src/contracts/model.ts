@@ -119,7 +119,7 @@ export interface ModelConnection {
   capabilities?: ModelCapabilities;
   createdAt: number;
   /** Speech endpoints this same account can serve (auto-detected), so no extra setup is needed. */
-  speech?: { tts: boolean; stt: boolean };
+  speech?: { tts: boolean; stt: boolean; ttsModel?: string; ttsVoices?: string[]; sttModel?: string };
   /**
    * How well this model did on the per-language qualification exam (src/qualify), keyed by
    * language code. Missing = not yet checked for that language.
@@ -159,7 +159,15 @@ export interface ProviderPreset {
   /** Setup steps shown for self-hosted presets (allowed origins, HTTPS tunnel). */
   setup?: string[];
   /** Speech models this provider serves on the same key (OpenAI-compatible audio endpoints). */
-  speech?: { ttsModel?: string; ttsVoices?: string[]; ttsLanguages?: string[]; sttModel?: string };
+  speech?: {
+    ttsModel?: string;
+    ttsVoices?: string[];
+    /** Language codes the TTS model can speak; absent = assume all. */
+    ttsLanguages?: string[];
+    sttModel?: string;
+    /** Language codes the STT model can transcribe; absent = assume all. */
+    sttLanguages?: string[];
+  };
 }
 
 /** Result of testing a connection before saving it. */

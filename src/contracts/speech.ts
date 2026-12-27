@@ -93,6 +93,8 @@ export type SpeechErrorCode =
   | 'mic-unavailable'
   | 'network'
   | 'auth'
+  | 'quota' // provider rate limit or out of credit
+  | 'needs-gesture' // audio is locked until the learner taps (iOS)
   | 'aborted'
   | 'unknown';
 
@@ -115,6 +117,8 @@ export interface SpeechStatus {
   sttProvider: string | null;
   /** Distinct voices available (≥ 2 enables proper high-variability perception drills). */
   voiceCount: number;
+  /** 'poor' when only a robotic fallback voice exists; null when nothing can speak. */
+  ttsQuality?: 'good' | 'poor' | null;
 }
 
 /** The speech front door used by the UI. Implemented in src/speech. */
@@ -123,6 +127,8 @@ export interface SpeechHub {
   speak(text: string, options: SpeakOptions): Promise<void>;
   stop(): void;
   listen(options: ListenOptions): Promise<ListeningSession>;
+  /** Fires when what speech can do may have changed (voices loaded, connection switched). */
+  subscribe(listener: () => void): () => void;
 }
 
 /**
