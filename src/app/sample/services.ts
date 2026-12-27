@@ -441,6 +441,7 @@ function createSpeech(): SpeechHub {
     async status() {
       return { canSpeak: true, canListen: true, ttsProvider: 'sample', sttProvider: 'sample', voiceCount: 1 };
     },
+    subscribe: () => () => {},
     speak(text, options) {
       cancel?.();
       return new Promise<void>((resolve, reject) => {
