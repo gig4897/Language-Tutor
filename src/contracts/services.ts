@@ -155,7 +155,7 @@ export interface Tutor {
    * model fails) builds the activity deterministically from the packs. Generated text is
    * always verified with the coverage checker and repaired or glossed before it is returned.
    */
-  realise(plan: ActivityPlan, state: LearnerState, context: LearnerContext): Promise<ActivityContent>;
+  realise(plan: ActivityPlan, state: LearnerState, context: LearnerContext, previous?: ActivityContent): Promise<ActivityContent>;
   /** One learner turn in a live task. Streams the reply text via onDelta as it arrives. */
   taskTurn(input: {
     task: TaskContent;
@@ -167,7 +167,16 @@ export interface Tutor {
     signal?: AbortSignal;
   }): Promise<TaskTurnResult>;
   /** After a task: choose ≤3 errors, grade the production (two passes), find something specific that went well. */
-  debrief(input: { task: TaskContent; history: ChatMessage[]; state: LearnerState; context: LearnerContext }): Promise<TaskDebrief>;
+  debrief(input: {
+    task: TaskContent;
+    history: ChatMessage[];
+    state: LearnerState;
+    context: LearnerContext;
+    /** True if the learner spoke (rather than typed) their turns. */
+    spoken?: boolean;
+    /** Speaking time and pauses across the learner's turns, when spoken. */
+    timing?: { durationMs: number; pausesMs?: number[]; pauseRatio?: number };
+  }): Promise<TaskDebrief>;
   /** Camera: read text or name an object in the frame. */
   lens(input: { mode: 'text' | 'object'; imageDataUrl: string; lang: LangCode; state: LearnerState }): Promise<LensResult>;
   /** Tokenise + gloss arbitrary target-language text against the learner model (for tap-to-gloss). */

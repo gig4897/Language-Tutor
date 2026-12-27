@@ -184,6 +184,17 @@ export interface StoryContent {
   image?: ImageAsset;
   /** Shown under culture/slang content: "As of 2026-11 · source". */
   provenance?: { asOf: string; sources: string[] };
+  /** How the text was produced and checked (for honesty in the UI and for diagnostics). */
+  verification?: {
+    source: 'model' | 'pack';
+    attempts: number;
+    repaired: boolean;
+    /** Coverage before unknown words were glossed. */
+    rawCoverage: number;
+    extraGlossed: string[];
+    droppedLines: number;
+    inBand: boolean;
+  };
 }
 
 export interface ReviewContent {
@@ -209,7 +220,7 @@ export interface PerceptionContent {
   kind: 'perception';
   contrast: SoundContrast;
   /** Each trial plays one word (in a varying voice) and asks which of the pair it was. */
-  trials: Array<{ play: Text; options: [Text, Text]; answerIndex: 0 | 1 }>;
+  trials: Array<{ play: Text; options: [Text, Text]; answerIndex: 0 | 1; /** Voice index to speak it with. */ voice?: number }>;
 }
 
 export interface TaskContent {

@@ -1,0 +1,154 @@
+/** Runtime context shared by the realisers, plus the helpers that describe the learner to the model. */
+import type { z } from 'zod';
+import { ModelError } from '@/contracts';
+import type {
+  ActivityContent,
+  ActivityPlan,
+  ChatMessage,
+  ContentRepo,
+  Engine,
+  LangCode,
+  LanguageTools,
+  LearnerContext,
+  LearnerState,
+  LexEntry,
+  TutorModel,
+} from '@/contracts';
+import { isAbort } from './errors';
+import type { Packs } from './packs';
+import { varietyOf } from './prompts/shared';
+import type { Pitch } from './prompts/shared';
+import type { Annotator } from './text';
+import { kindOfId, uniq } from './util';
+
+export interface Ctx {
+  model: TutorModel | null;
+  content: ContentRepo;
+  tools: LanguageTools;
+  engine: Engine;
+  packs: Packs;
+  annotator: Annotator;
+  now: () => number;
+  /** Content realised earlier in this session, by plan id — retell and repeat build on it. */
+  realised: Map<string, ActivityContent>;
+  /** Goal steps met so far in the live task(s) of this session, so progress never goes backwards. */
+  taskProgress: Map<string, { met: boolean[]; learnerTurns: number }>;
+}
+
+/** Above this many known words we describe the vocabulary by frequency band instead of listing it. */
+export const ALLOWED_LIST_MAX = 320;
+/** Below this many known words no text can stay inside the list: the learner is treated as a beginner. */
+export const BEGINNER_VOCABULARY = 40;
+
+/** How to describe this learner's language to the model. */
+export async function buildPitch(
+  ctx: Ctx,
+  lang: LangCode,
+  state: LearnerState,
+  context: LearnerContext,
+): Promise<Pitch> {
+  const known = await ctx.annotator.knownEntries(lang, state);
+  const grammar = await ctx.packs.grammar(lang);
+  const titles = context.grammarSeen
+    .map((id) => grammar.find((g) => g.id === id)?.title)
+    .filter((t): t is string => !!t);
+  const pitch: Pitch = {
+    cefr: context.cefrLabel,
+    level: context.level,
+    topRank: Math.max(context.knownTopRank, 50),
+    extra: context.knownExtra,
+    avoid: context.unknownInBand,
+    grammar: titles,
+  };
+  if (known.length <= ALLOWED_LIST_MAX) {
+    const captured = [...state.items.values()]
+      .filter(
+        (i) =>
+          i.kind === 'lex' &&
+          i.snapshot?.text &&
+          ctx.engine.isKnown(state, i.itemId, i.b, ctx.now()),
+      )
+      .map((i) => i.snapshot?.text as string);
+    pitch.allowed = uniq([...known.map((e) => e.lemma), ...captured]);
+    pitch.beginner = pitch.allowed.length < BEGINNER_VOCABULARY;
+  }
+  return pitch;
+}
+
+/** Lexicon entries for a list of item ids (non-lexical ids are skipped). */
+export async function entriesFor(
+  ctx: Ctx,
+  lang: LangCode,
+  ids: readonly string[],
+): Promise<LexEntry[]> {
+  const lex = await ctx.packs.lexicon(lang);
+  return ids
+    .filter((id) => kindOfId(id) === 'lex')
+    .map((id) => lex.byId.get(id))
+    .filter((e): e is LexEntry => !!e);
+}
+
+export interface AskOptions<T> {
+  id: string;
+  messages: ChatMessage[];
+  schema: z.ZodType<T>;
+  temperature?: number;
+  maxTokens?: number;
+  signal?: AbortSignal;
+}
+
+/** One structured call. The harness owns the JSON ladder and its own repair; we only name the schema. */
+export function ask<T>(model: TutorModel, options: AskOptions<T>): Promise<T> {
+  return model.generateObject<T>({
+    messages: options.messages,
+    schema: options.schema,
+    schemaName: options.id.replace(/[^a-zA-Z0-9_]/g, '_'),
+    temperature: options.temperature ?? 0.7,
+    maxTokens: options.maxTokens,
+    signal: options.signal,
+    repairs: 1,
+  });
+}
+
+/** Run a model step; return undefined on any failure except an abort (which always propagates). */
+export async function attempt<T>(run: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isAbort(error)) throw error;
+    return undefined;
+  }
+}
+
+export function isBadOutput(error: unknown): boolean {
+  return error instanceof ModelError && error.code === 'bad-output';
+}
+
+/**
+ * Annotation options every sentence built for a plan shares: the plan's romanisation setting
+ * and the variety label (Arabic msa/egy, Portuguese br/pt). `explicit` is the label on the pack
+ * content the sentence came from, when it has one.
+ */
+export function styleOf(
+  plan: ActivityPlan,
+  use: 'reading' | 'conversation',
+  explicit?: string,
+): { romanization: ActivityPlan['constraints']['romanization']; variety?: string } {
+  return {
+    romanization: plan.constraints.romanization,
+    variety: varietyOf(plan.lang, use, explicit),
+  };
+}
+
+/** Variety of a lexicon entry's examples: Arabic entries are tagged 'msa' or 'egy', Portuguese ones 'pt' when European. */
+export function entryVariety(entry: Pick<LexEntry, 'tags'> | undefined): string | undefined {
+  return entry?.tags?.find((t) => t === 'msa' || t === 'egy' || t === 'pt' || t === 'br');
+}
+
+/** Skill to attach to comprehension questions, alternating when the plan covers both. */
+export function inputSkill(plan: ActivityPlan, index: number): 'listening' | 'reading' {
+  const listening = plan.skills.includes('listening');
+  const reading = plan.skills.includes('reading');
+  if (listening && reading) return index % 2 === 0 ? 'reading' : 'listening';
+  return listening ? 'listening' : 'reading';
+}
