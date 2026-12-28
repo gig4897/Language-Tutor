@@ -74,9 +74,11 @@ Slang carries `asOf: 2026-12-27`. Fast-moving youth and internet terms are due f
 
 Added to give the B1–B2 range enough material for several hundred conversations. Nothing that
 existed was changed, reordered or removed: new entries are appended at the end of each file, and
-the 40 earlier tasks gained only a `variations` field. `images.json` and `imageId` were not touched,
-and the new tasks carry no `imageId`. AI-drafted and self-checked; **not yet cross-checked by the
-independent reviewer** (the review in `REVIEW.md` predates this section).
+the 40 earlier tasks gained only a `variations` field (and five of them a `kind`, see below).
+`images.json` and `imageId` were not touched,
+and the new tasks carry no `imageId`. AI-drafted and self-checked, then cross-checked by a second,
+independent AI reviewer on 2026-12-28: what was checked, what was changed and what remains
+uncertain is in the last section of [`REVIEW.md`](REVIEW.md). Not yet reviewed by a human teacher.
 
 | File | Added | New total |
 | --- | --- | --- |
@@ -106,10 +108,11 @@ independent reviewer** (the review in `REVIEW.md` predates this section).
   item, a budget, a hurry, a misunderstanding, an order to change, a different angle on a personal
   topic, and `switch-sides` on the discussions. Prices in variations are consistent with the base
   task's `tutorFacts`.
-- The 40 earlier tasks have no `kind` (the schema reads that as `situation`), although a few are
-  really personal or discussion tasks (`housewarming-bordeaux`, `weekend-chat-liege`,
-  `debate-remote-work-paris`, `film-discussion-lyon`, `anglicisms-debate-quebec`). They were left
-  as they are because existing fields may not be edited.
+- Of the 40 earlier tasks, five are really personal or discussion tasks and were given a `kind` at
+  the cross-check: `housewarming-bordeaux` and `weekend-chat-liege` (`personal`);
+  `debate-remote-work-paris`, `film-discussion-lyon` and `anglicisms-debate-quebec` (`discussion`).
+  The other 35 have no `kind`, which the schema reads as `situation`. Pack totals: 14 personal,
+  13 discussion, 49 situation.
 
 ### Grammar
 
@@ -150,4 +153,6 @@ Bastions; pirogues to Mar Lodj leaving from Ndangane; the TER journey time betwe
 Diamniadio; the summer closure of avenue du Mont-Royal to cars (2026 edition confirmed); the five
 working days for declaring water damage to an insurer in France; *essencerie* as a Senegalese word
 for a petrol station; *c'est plate* in Québec. Other place names are well-known ones given from
-general knowledge; prices, times and people are invented, as in the rest of the pack.
+general knowledge; prices, times and people are invented, as in the rest of the pack. The
+cross-check verified further points (the renamed boulevard in Abidjan, the deposit-return periods,
+what Luxembourg banks ask for, Dutch in Brussels schools, the fixed book price): see `REVIEW.md`.
