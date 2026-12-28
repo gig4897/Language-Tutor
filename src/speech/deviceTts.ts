@@ -16,7 +16,7 @@ import { chunkText } from './chunk';
 import type { TextChunk } from './chunk';
 import type { SpeechEnv, UtteranceLike, VoiceLike } from './env';
 import { aborted, HINTS, quiet, throwIfAborted } from './errors';
-import { rankVoices, splitByQuality } from './voices';
+import { onlyNetworkVoices, rankVoices, splitByQuality } from './voices';
 import type { RankedVoice, VoiceQuality } from './voices';
 
 export interface DeviceVoiceInfo {
@@ -78,7 +78,14 @@ export class DeviceTts implements TtsProvider {
   private unlocked = false;
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly env: SpeechEnv) {
+  /**
+   * `allowNetworkVoices` says whether the learner has agreed to network voices, which send the
+   * spoken text to the browser's vendor. Without it they are never used.
+   */
+  constructor(
+    private readonly env: SpeechEnv,
+    private readonly options: { allowNetworkVoices?: () => boolean } = {},
+  ) {
     env.synth?.addEventListener?.('voiceschanged', this.handleVoicesChanged);
   }
 
@@ -126,7 +133,19 @@ export class DeviceTts implements TtsProvider {
   }
 
   private async ranked(lang: LangCode): Promise<RankedVoice[]> {
-    return rankVoices(await this.loadVoices(), lang, { online: this.env.online() });
+    return rankVoices(await this.loadVoices(), lang, {
+      online: this.env.online(),
+      network: this.options.allowNetworkVoices?.() === true,
+    });
+  }
+
+  /**
+   * True when the only voices this device lists for the language are network voices (and it is
+   * online): speaking with them means sending the text to the browser's vendor, so the learner
+   * has to be asked first.
+   */
+  async networkOnly(lang: LangCode): Promise<boolean> {
+    return this.env.online() && onlyNetworkVoices(await this.loadVoices(), lang);
   }
 
   /** Device voices for the language, best first — for the lab page and diagnostics. */
@@ -429,6 +448,9 @@ function synthesisError(code: string, lang: LangCode, ios: boolean): SpeechError
   }
 }
 
-export function createDeviceTts(env: SpeechEnv): DeviceTts {
-  return new DeviceTts(env);
+export function createDeviceTts(
+  env: SpeechEnv,
+  options: { allowNetworkVoices?: () => boolean } = {},
+): DeviceTts {
+  return new DeviceTts(env, options);
 }

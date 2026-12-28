@@ -127,6 +127,8 @@ export interface RecognitionLike {
   onend: (() => void) | null;
   onspeechstart?: (() => void) | null;
   onspeechend?: (() => void) | null;
+  /** Chromium 139+: recognise on this device only; start() fails rather than use the network. */
+  processLocally?: boolean;
   start(): void;
   stop(): void;
   abort(): void;
@@ -194,6 +196,19 @@ export interface SpeechEnv {
   createRecognition?: () => RecognitionLike;
   createObjectURL(blob: Blob): string;
   revokeObjectURL(url: string): void;
+  /**
+   * Fetch one of the app's own static files (a pre-recorded clip or its manifest) with a plain
+   * GET. Absent where there is no `fetch`; recordings are then simply not used.
+   */
+  fetchAsset?(url: string): Promise<Response>;
+  /**
+   * Whether the browser can recognise this language entirely on the device, as far as it will
+   * say (`SpeechRecognition.available({ langs, processLocally: true })`). Absent where the
+   * browser cannot be asked — built-in recognition then counts as the vendor's service.
+   */
+  recognitionOnDevice?(bcp47: string): Promise<boolean>;
+  /** Small key–value storage on this device (localStorage). Absent in private or locked-down modes. */
+  storage?: { getItem(key: string): string | null; setItem(key: string, value: string): void };
   platform: PlatformInfo;
   online(): boolean;
   /** Monotonic-enough clock, ms. */
@@ -224,12 +239,58 @@ interface BrowserGlobals {
   SpeechRecognition?: new () => RecognitionLike;
   webkitSpeechRecognition?: new () => RecognitionLike;
   matchMedia?: (query: string) => { matches: boolean };
+  fetch?: (url: string, init?: { credentials?: 'omit' | 'same-origin' }) => Promise<Response>;
+  localStorage?: { getItem(key: string): string | null; setItem(key: string, value: string): void };
   performance?: { now(): number };
   addEventListener?: (type: string, listener: () => void, options?: unknown) => void;
   removeEventListener?: (type: string, listener: () => void, options?: unknown) => void;
 }
 
 const GESTURE_EVENTS = ['touchend', 'click', 'keydown'] as const;
+
+/** localStorage, if the browser lets us have it (reading the property can itself throw). */
+function safeStorage(g: BrowserGlobals): SpeechEnv['storage'] {
+  try {
+    const storage = g.localStorage;
+    if (!storage) return undefined;
+    return {
+      getItem: (key) => {
+        try {
+          return storage.getItem(key);
+        } catch {
+          return null;
+        }
+      },
+      setItem: (key, value) => storage.setItem(key, value),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Asks the browser whether it can recognise a language without the network. Only an explicit
+ * "available" counts: "downloadable" would mean fetching a model first, and no answer at all
+ * means we cannot tell — which is treated as "no".
+ */
+function onDeviceProbe(ctor: unknown): SpeechEnv['recognitionOnDevice'] {
+  const available = (ctor as { available?: unknown } | undefined)?.available;
+  if (typeof available !== 'function') return undefined;
+  return async (bcp47) => {
+    try {
+      const answer: unknown = await (available as (options: unknown) => Promise<unknown>).call(
+        ctor,
+        {
+          langs: [bcp47],
+          processLocally: true,
+        },
+      );
+      return answer === 'available';
+    } catch {
+      return false;
+    }
+  };
+}
 
 /** The real browser. Safe to call anywhere: missing APIs simply come back undefined. */
 export function browserEnv(): SpeechEnv {
@@ -260,6 +321,14 @@ export function browserEnv(): SpeechEnv {
     createRecognition: RecognitionCtor ? () => new RecognitionCtor() : undefined,
     createObjectURL: (blob) => URL.createObjectURL(blob),
     revokeObjectURL: (url) => URL.revokeObjectURL(url),
+    // Static files of this site only: a GET, nothing else.
+    fetchAsset:
+      typeof g.fetch === 'function'
+        ? (url) =>
+            (g.fetch as NonNullable<BrowserGlobals['fetch']>)(url, { credentials: 'same-origin' })
+        : undefined,
+    recognitionOnDevice: onDeviceProbe(RecognitionCtor),
+    storage: safeStorage(g),
     platform: detectPlatform({
       userAgent: nav?.userAgent ?? '',
       platform: nav?.platform,

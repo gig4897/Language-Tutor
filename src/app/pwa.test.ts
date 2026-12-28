@@ -31,6 +31,9 @@ describe('service worker caching rules', () => {
     expect(matches('/packs/zh/dict/17.json')).toEqual(['packs']);
     expect(matches('/media/es/mercado-coyoacan.webp')).toEqual(['media']);
     expect(matches('/assets/fraunces-latin-ext-opsz-normal-abc123.woff2')).toEqual(['fonts']);
+    expect(matches('/audio/bn/1a2b3c-0.mp3')).toEqual(['audioClips']);
+    expect(matches('/audio/bn/manifest.json')).toEqual(['audioManifests']);
+    expect(matches('/audio/bn/1a2b3c-0.mp3', 'GET', 'https://elsewhere.example')).toEqual([]);
     expect(matches('/packs/es/lexicon.json', 'POST')).toEqual([]);
     expect(matches('/packs/es/lexicon.json', 'GET', 'https://elsewhere.example')).toEqual([]);
     expect(matches('/learn')).toEqual([]);
@@ -50,7 +53,8 @@ describe('service worker caching rules', () => {
   it('precaches the app shell but not packs or media, and falls back to it for navigations', () => {
     const workbox = pwaOptions.workbox!;
     expect(workbox.navigateFallback).toBe('/index.html');
-    expect(workbox.globIgnores).toEqual(expect.arrayContaining(['packs/**', 'media/**']));
+    expect(workbox.globIgnores).toEqual(expect.arrayContaining(['packs/**', 'media/**', 'audio/**']));
+    expect((workbox.navigateFallbackDenylist ?? []).some((pattern) => pattern.test('/audio/es/missing.mp3'))).toBe(true);
     expect(workbox.skipWaiting).toBe(false); // updates are prompted, never forced
     expect(pwaOptions.registerType).toBe('prompt');
   });

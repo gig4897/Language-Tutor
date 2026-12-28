@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '@/contracts/languages';
 import { voice } from './testing/fakes';
-import { classifyVoice, localeRank, rankVoices, splitByQuality } from './voices';
+import { classifyVoice, localeRank, rankVoices, splitByQuality, onlyNetworkVoices } from './voices';
 
 describe('localeRank', () => {
   it('follows the speechLocales order', () => {
@@ -106,7 +106,8 @@ describe('rankVoices', () => {
     lang: Parameters<typeof rankVoices>[1],
     voices: Parameters<typeof rankVoices>[0],
     online = true,
-  ) => rankVoices(voices, lang, { online }).map((v) => v.voice.name);
+    network = false,
+  ) => rankVoices(voices, lang, { online, network }).map((v) => v.voice.name);
 
   it('puts the taught variety first, then quality', () => {
     const voices = [
@@ -118,7 +119,7 @@ describe('rankVoices', () => {
     expect(names('es', voices)).toEqual(['Paulina (Enhanced)', 'Paulina', 'Mónica (Enhanced)']);
   });
 
-  it('orders quality: local premium, local enhanced, network, local standard, compact', () => {
+  it('orders quality: premium, enhanced, standard, compact — and leaves network voices out when a local one exists', () => {
     const voices = [
       voice('Compact', 'fr-FR', { voiceURI: 'com.apple.voice.compact.fr-FR.Thomas' }),
       voice('Standard', 'fr-FR'),
@@ -127,14 +128,35 @@ describe('rankVoices', () => {
       voice('Enhanced', 'fr-FR', { voiceURI: 'com.apple.voice.enhanced.fr-FR.Thomas' }),
       voice('Premium', 'fr-FR', { voiceURI: 'com.apple.voice.premium.fr-FR.Amelie' }),
     ];
-    expect(names('fr', voices)).toEqual([
-      'Premium',
-      'Enhanced',
+    const local = ['Premium', 'Enhanced', 'Standard', 'Compact'];
+    expect(names('fr', voices)).toEqual(local);
+    // Agreeing to network voices changes nothing while the device has a voice of its own.
+    expect(names('fr', voices, true, true)).toEqual(local);
+  });
+
+  it('offers network voices only when there is no local voice AND the learner agreed', () => {
+    const voices = [
+      voice('Google français', 'fr-FR', { localService: false }),
+      voice('Microsoft Denise Online (Natural)', 'fr-FR', { localService: false }),
+    ];
+    expect(names('fr', voices)).toEqual([]);
+    expect(names('fr', voices, true, false)).toEqual([]);
+    expect(names('fr', voices, true, true)).toEqual([
       'Microsoft Denise Online (Natural)',
       'Google français',
-      'Standard',
-      'Compact',
     ]);
+    expect(onlyNetworkVoices(voices, 'fr')).toBe(true);
+    expect(onlyNetworkVoices([...voices, voice('Thomas', 'fr-FR')], 'fr')).toBe(false);
+    expect(onlyNetworkVoices(voices, 'bn')).toBe(false);
+  });
+
+  it('counts a voice as local only when the browser says so', () => {
+    expect(classifyVoice(voice('Thomas', 'fr-FR', { localService: true })).local).toBe(true);
+    expect(classifyVoice(voice('Google français', 'fr-FR', { localService: false })).local).toBe(
+      false,
+    );
+    const silent = { name: 'Mystery', lang: 'fr-FR', voiceURI: 'mystery', default: false } as never;
+    expect(classifyVoice(silent).local).toBe(false);
   });
 
   it('keeps robotic voices last even when their locale is the closest', () => {
@@ -166,13 +188,14 @@ describe('rankVoices', () => {
     expect(names('bn', voices)).toEqual([]);
   });
 
-  it('leaves network voices out when offline', () => {
+  it('leaves network voices out when offline, agreed or not', () => {
     const voices = [
       voice('Google हिन्दी', 'hi-IN', { localService: false }),
       voice('Lekha', 'hi-IN'),
     ];
-    expect(names('hi', voices, true)).toEqual(['Google हिन्दी', 'Lekha']);
-    expect(names('hi', voices, false)).toEqual(['Lekha']);
-    expect(names('hi', [voices[0]!], false)).toEqual([]);
+    expect(names('hi', voices, true, true)).toEqual(['Lekha']);
+    expect(names('hi', voices, false, true)).toEqual(['Lekha']);
+    expect(names('hi', [voices[0]!], true, true)).toEqual(['Google हिन्दी']);
+    expect(names('hi', [voices[0]!], false, true)).toEqual([]);
   });
 });

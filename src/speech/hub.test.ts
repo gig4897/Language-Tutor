@@ -25,12 +25,24 @@ const lekha = voice('Lekha', 'hi-IN');
 /** A typical Apple device: every launch language except Bengali. */
 const APPLE_VOICES = [paulina, monica, tingting, thomas, luciana, majed, lekha];
 
-function setup(options: { preset?: ProviderPreset | null; env?: FakeEnvOptions } = {}) {
+function setup(
+  options: {
+    preset?: ProviderPreset | null;
+    env?: FakeEnvOptions;
+    /** What the learner has already answered about the browser vendor's speech services. */
+    consent?: Partial<Record<'listen' | 'speak', boolean>>;
+  } = {},
+) {
   const env = fakeEnv(options.env);
   const modelHub = fakeModelHub(options.preset === undefined ? OPENAI_PRESET : options.preset);
   const hub = createSpeechHub({ modelHub, env });
+  for (const [kind, granted] of Object.entries(options.consent ?? {}))
+    hub.setVendorConsent(kind as 'listen' | 'speak', granted);
   return { env, modelHub, hub };
 }
+
+/** The learner agreed to the browser's built-in recognition. */
+const LISTEN_OK = { listen: true };
 
 const speechRequests = (modelHub: FakeModelHub) =>
   modelHub.requests.filter((r) => r.path === '/audio/speech');
@@ -132,8 +144,12 @@ describe('status matrix', () => {
     });
   });
 
-  it('desktop Chrome with a text-only provider: built-in recognition', async () => {
-    const { hub } = setup({ preset: TEXT_ONLY_PRESET, env: { voices: APPLE_VOICES } });
+  it('desktop Chrome with a text-only provider: built-in recognition, once agreed to', async () => {
+    const { hub } = setup({
+      preset: TEXT_ONLY_PRESET,
+      env: { voices: APPLE_VOICES },
+      consent: LISTEN_OK,
+    });
     expect(await hub.status('fr')).toMatchObject({
       canSpeak: true,
       canListen: true,
@@ -143,8 +159,8 @@ describe('status matrix', () => {
     });
   });
 
-  it('desktop Chrome with no active connection: device voice, built-in recognition', async () => {
-    const { hub } = setup({ preset: null, env: { voices: APPLE_VOICES } });
+  it('desktop Chrome with no active connection: device voice, built-in recognition once agreed to', async () => {
+    const { hub } = setup({ preset: null, env: { voices: APPLE_VOICES }, consent: LISTEN_OK });
     expect(await hub.status('es')).toMatchObject({
       canSpeak: true,
       canListen: true,
@@ -235,13 +251,14 @@ describe('status matrix', () => {
 
   it('offline: local device voices still speak; cloud speech and recognition are gone', async () => {
     const { hub, env } = setup({
-      env: { voices: [paulina, voice('Google español', 'es-US', { localService: false })] },
+      env: { voices: [paulina, monica, voice('Google español', 'es-US', { localService: false })] },
     });
+    // The network voice is never counted while the device has voices of its own.
     expect(await hub.status('es')).toMatchObject({ voiceCount: 2, canListen: true });
     env.setOnline(false);
     expect(await hub.status('es')).toMatchObject({
       canSpeak: true,
-      voiceCount: 1,
+      voiceCount: 2,
       canListen: false,
     });
     expect(await hub.status('bn')).toMatchObject({ canSpeak: false });
@@ -483,8 +500,8 @@ describe('listening', () => {
     expect(modelHub.requests.map((r) => r.path)).toEqual(['/audio/transcriptions']);
   });
 
-  it('uses built-in recognition when the provider has no transcription endpoint', async () => {
-    const { hub, env } = setup({ preset: TEXT_ONLY_PRESET });
+  it('uses built-in recognition when the provider has no transcription endpoint (and the learner agreed)', async () => {
+    const { hub, env } = setup({ preset: TEXT_ONLY_PRESET, consent: LISTEN_OK });
     const session = await hub.listen({ lang: 'es' });
     expect(env.recognitions).toHaveLength(1);
     expect(env.recorders.instances).toHaveLength(0);
@@ -529,8 +546,8 @@ describe('listening', () => {
     second.cancel();
   });
 
-  it('after a 404 from the transcription endpoint, switches to built-in recognition', async () => {
-    const { hub, env, modelHub } = setup({ env: { voices: APPLE_VOICES } });
+  it('after a 404 from the transcription endpoint, switches to built-in recognition (if agreed to)', async () => {
+    const { hub, env, modelHub } = setup({ env: { voices: APPLE_VOICES }, consent: LISTEN_OK });
     modelHub.respond = () => new Response('not found', { status: 404 });
     const first = await hub.listen({ lang: 'es' });
     env.graph.level = 0.2;
@@ -583,6 +600,7 @@ describe('dispose', () => {
   it('exposes its providers and device voices for diagnostics', async () => {
     const { hub } = setup({ env: { voices: APPLE_VOICES } });
     expect(Object.values(hub.providers).map((p) => p.id)).toEqual([
+      'recorded',
       'device',
       'provider',
       'transcribe',

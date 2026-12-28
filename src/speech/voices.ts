@@ -1,10 +1,16 @@
 /**
  * Picking a device voice for a language: which installed voices speak it, and which is best.
  *
- * Order of preference:
+ * Privacy comes first. A network voice sends the text it speaks to the browser's vendor, so:
+ *   - if the device has ANY voice of its own for the language, network voices are not used at all;
+ *   - if it has none, network voices are used only where the caller says the learner agreed.
+ * A voice counts as local only when the browser says so (`localService === true`, or Android's
+ * "-local" voice names); a voice that does not say is treated as a network voice.
+ *
+ * Among the voices that may be used, the order of preference is:
  *   1. voices worth listening to before robotic ones (eSpeak, Eloquence…), whatever their locale;
  *   2. the taught variety first, following `speechLocales` (es-MX before es-ES, pt-BR before pt-PT);
- *   3. quality: local premium → local enhanced/natural → network voices → local standard → compact.
+ *   3. quality: premium → enhanced/natural → standard → compact.
  */
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
@@ -86,7 +92,7 @@ export function classifyVoice(voice: VoiceLike): { quality: VoiceQuality; local:
     ? false
     : /-local\b/.test(id)
       ? true
-      : voice.localService !== false;
+      : voice.localService === true;
   let quality: VoiceQuality;
   if (POOR.test(id)) quality = 'poor';
   else if (PREMIUM.test(id)) quality = local ? 'premium' : 'network';
@@ -115,13 +121,16 @@ function networkBonus(voice: VoiceLike): number {
 }
 
 /**
- * The device voices that can speak `lang`, best first, without duplicates. When offline,
- * network voices are left out.
+ * The device voices that may speak `lang`, best first, without duplicates.
+ *
+ * Local voices always win: when there is one, network voices are left out entirely. When there
+ * is none, network voices are returned only if `network` is true (the learner agreed to send
+ * text to the browser's vendor) and the device is online.
  */
 export function rankVoices(
   voices: readonly VoiceLike[],
   lang: LangCode,
-  options: { online?: boolean } = {},
+  options: { online?: boolean; network?: boolean } = {},
 ): RankedVoice[] {
   const seen = new Set<string>();
   let ranked: RankedVoice[] = [];
@@ -133,8 +142,10 @@ export function rankVoices(
     seen.add(key);
     ranked.push({ voice, localeRank: rank, ...classifyVoice(voice) });
   }
-  // Network voices cannot play without a connection (and hang instead of failing).
-  if (options.online === false) ranked = ranked.filter((v) => v.local);
+  const local = ranked.filter((v) => v.local);
+  if (local.length > 0) ranked = local;
+  // Network voices need the learner's agreement — and a connection (they hang without one).
+  else if (options.network !== true || options.online === false) ranked = [];
 
   return ranked.sort((a, b) => {
     const poor = Number(a.quality === 'poor') - Number(b.quality === 'poor');
@@ -148,6 +159,12 @@ export function rankVoices(
     if (preferred !== 0) return preferred;
     return a.voice.name < b.voice.name ? -1 : a.voice.name > b.voice.name ? 1 : 0;
   });
+}
+
+/** The language has voices on this device's list, but every one of them is a network voice. */
+export function onlyNetworkVoices(voices: readonly VoiceLike[], lang: LangCode): boolean {
+  const speaking = voices.filter((voice) => localeRank(voice.lang, lang) >= 0);
+  return speaking.length > 0 && speaking.every((voice) => !classifyVoice(voice).local);
 }
 
 /** Voices good enough to learn from; robotic ones are kept only as a last resort. */

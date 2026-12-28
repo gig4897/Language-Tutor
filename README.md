@@ -23,3 +23,7 @@ pnpm dev:api    # API (needs DATABASE_URL, see .env.example)
   `public/packs/ATTRIBUTION.md` for sources.
 - Images (`public/media/`): each file's licence and author are in `content/<lang>/images.json`
   and `public/media/CREDITS.md`.
+- Pre-recorded audio (`public/audio/`): **not open-licensed.** It is machine-generated speech
+  made with ElevenLabs and is passed on under ElevenLabs' terms, not under AGPL or CC BY-SA —
+  see `public/audio/NOTICE.md`. The app works without it (delete the folder and it falls back
+  to the device's own voices).

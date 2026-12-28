@@ -361,6 +361,8 @@ export class FakeAudioGraph {
 /* ─────────────── built-in recognition ─────────────── */
 
 export class FakeRecognition implements RecognitionLike {
+  /** Set by the caller when recognition must stay on the device. */
+  processLocally?: boolean;
   lang = '';
   continuous = false;
   interimResults = false;

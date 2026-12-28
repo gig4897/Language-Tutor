@@ -11,6 +11,26 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Missing static files must answer 404, not the app's HTML: a missing audio clip, image or pack
+# file is then "not there" rather than a page pretending to be one. (These rules never shadow
+# files that exist.)
+[[redirects]]
+  from = "/audio/*"
+  to = "/not-found.txt"
+  status = 404
+[[redirects]]
+  from = "/packs/*"
+  to = "/not-found.txt"
+  status = 404
+[[redirects]]
+  from = "/media/*"
+  to = "/not-found.txt"
+  status = 404
+[[redirects]]
+  from = "/assets/*"
+  to = "/not-found.txt"
+  status = 404
+
 # Single-page app fallback (API routes are claimed by the function's own path config).
 [[redirects]]
   from = "/*"

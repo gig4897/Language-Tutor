@@ -11,6 +11,8 @@ const paulinaEnhanced = voice('Paulina (Enhanced)', 'es-MX', {
 const monica = voice('Mónica', 'es-ES');
 const googleEs = voice('Google español de Estados Unidos', 'es-US', { localService: false });
 const tingting = voice('Tingting', 'zh-CN');
+/** The learner has agreed to network voices (see the privacy tests at the end). */
+const AGREED = { allowNetworkVoices: () => true };
 
 /** Rejections we expect: read the code without tripping unhandled-rejection checks. */
 async function codeOf(promise: Promise<unknown>): Promise<string> {
@@ -164,7 +166,7 @@ describe('DeviceTts speaking', () => {
 
   it('speaks long text sentence by sentence with a network voice (Chrome cuts long utterances)', async () => {
     const env = fakeEnv({ voices: [googleEs] });
-    const tts = new DeviceTts(env);
+    const tts = new DeviceTts(env, AGREED);
     const sentence = 'Esta es una frase bastante larga para una voz de red en Chrome. ';
     const text = sentence.repeat(5).trim();
     expect(text.length).toBeGreaterThan(deviceChunkLimit('es', 1, false));
@@ -195,7 +197,7 @@ describe('DeviceTts speaking', () => {
   it('reports word boundaries as offsets in the whole text, across chunks', async () => {
     const env = fakeEnv({ voices: [googleEs] });
     env.synthFake.mode = 'manual';
-    const tts = new DeviceTts(env);
+    const tts = new DeviceTts(env, AGREED);
     const first =
       'Primera frase que es suficientemente larga para llenar por sí sola un trozo entero de texto hablado por la voz de red del navegador Chrome. ';
     expect(first.length).toBeLessThanOrEqual(deviceChunkLimit('es', 1, false));
@@ -232,7 +234,7 @@ describe('DeviceTts speaking', () => {
 
   it('reports the start even for voices that send no word boundaries', async () => {
     const env = fakeEnv({ voices: [googleEs] });
-    const tts = new DeviceTts(env);
+    const tts = new DeviceTts(env, AGREED);
     const offsets: number[] = [];
     const speaking = tts.speak('Hola. Adiós.', { lang: 'es', onBoundary: (i) => offsets.push(i) });
     await vi.advanceTimersByTimeAsync(1);
@@ -445,5 +447,65 @@ describe('DeviceTts unlock (iOS needs speech to start from a tap)', () => {
     expect(env.synthFake.listenerCount).toBe(1);
     tts.dispose();
     expect(env.synthFake.listenerCount).toBe(0);
+  });
+});
+
+describe("DeviceTts and the learner's privacy", () => {
+  it('never speaks with a network voice the learner has not agreed to', async () => {
+    const env = fakeEnv({ voices: [googleEs] });
+    let agreed = false;
+    const tts = new DeviceTts(env, { allowNetworkVoices: () => agreed });
+    expect(await tts.voices('es')).toBe(0);
+    expect(await tts.networkOnly('es')).toBe(true);
+    expect(await codeOf(tts.speak('hola', { lang: 'es' }))).toBe('no-voice');
+    expect(env.synthFake.spoken).toHaveLength(0);
+
+    agreed = true;
+    expect(await tts.voices('es')).toBe(1);
+    void tts.speak('hola', { lang: 'es' });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(env.synthFake.spoken.at(-1)?.voice?.name).toBe(googleEs.name);
+  });
+
+  it('denies by default when nobody says whether the learner agreed', async () => {
+    const env = fakeEnv({ voices: [googleEs] });
+    expect(await new DeviceTts(env).voices('es')).toBe(0);
+    expect(await codeOf(new DeviceTts(env).speak('hola', { lang: 'es' }))).toBe('no-voice');
+    expect(env.synthFake.spoken).toHaveLength(0);
+  });
+
+  it('uses the local voice, and only the local voice, when the device has one — agreed or not', async () => {
+    const env = fakeEnv({ voices: [googleEs, paulina] });
+    const tts = new DeviceTts(env, AGREED);
+    expect(await tts.networkOnly('es')).toBe(false);
+    expect((await tts.listVoices('es')).map((v) => v.name)).toEqual([paulina.name]);
+    // Every voice index lands on the local voice: a drill cannot reach the network one.
+    for (const index of [0, 1, 2]) {
+      void tts.speak('hola', { lang: 'es', voice: index });
+      await vi.advanceTimersByTimeAsync(700);
+      expect(env.synthFake.spoken).toHaveLength(index + 1);
+      expect(env.synthFake.spoken.at(-1)?.voice?.name).toBe(paulina.name);
+    }
+  });
+
+  it('treats a voice that does not say where it runs as a network voice', async () => {
+    const unknown = {
+      name: 'Mystery',
+      lang: 'es-MX',
+      voiceURI: 'mystery',
+      default: false,
+    } as never;
+    const env = fakeEnv({ voices: [unknown] });
+    expect(await new DeviceTts(env).voices('es')).toBe(0);
+    expect(await new DeviceTts(env).networkOnly('es')).toBe(true);
+  });
+
+  it('has no question to ask when offline or when the language has no voice at all', async () => {
+    const env = fakeEnv({ voices: [googleEs] });
+    const tts = new DeviceTts(env, AGREED);
+    expect(await tts.networkOnly('bn')).toBe(false);
+    env.setOnline(false);
+    expect(await tts.networkOnly('es')).toBe(false);
+    expect(await tts.voices('es')).toBe(0);
   });
 });

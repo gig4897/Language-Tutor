@@ -3,7 +3,7 @@
  *
  *   const speech = createSpeechHub({ modelHub });
  *   const status = await speech.status('bn');        // what is possible right now
- *   await speech.speak('নমস্কার', { lang: 'bn' });     // device voice, or the provider's
+ *   await speech.speak('নমস্কার', { lang: 'bn' });     // a recorded clip, a device voice, or the provider's
  *   const session = await speech.listen({ lang: 'bn', onLevel });
  *   const transcript = await session.done;            // or session.stop()
  *   checkIntelligibility(tools, 'bn', target, transcript.text);
@@ -26,6 +26,10 @@ export type {
 export { createDeviceTts, DeviceTts, deviceChunkLimit } from './deviceTts';
 export type { DeviceVoiceInfo } from './deviceTts';
 export { buildSpeechRequest, createProviderTts, ProviderTts } from './providerTts';
+export { createRecordedTts, RecordedTts } from './recordedTts';
+export type { RecordedClip } from './recordedTts';
+export { CONSENT_KEY, VendorConsent } from './consent';
+export type { ConsentAnswer } from './consent';
 export {
   buildTranscriptionForm,
   createTranscribeStt,
@@ -43,7 +47,7 @@ export type { IntelligibilityOptions, ZhReadings } from './intelligibility';
 // Building blocks.
 export { browserEnv, detectPlatform } from './env';
 export type { PlatformInfo, SpeechEnv } from './env';
-export { classifyVoice, localeRank, rankVoices } from './voices';
+export { classifyVoice, localeRank, onlyNetworkVoices, rankVoices } from './voices';
 export type { RankedVoice, VoiceQuality } from './voices';
 export { chunkText } from './chunk';
 export { extensionFor, MIME_CANDIDATES, pickMimeType } from './recorder';

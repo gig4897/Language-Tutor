@@ -4,6 +4,13 @@
  * Only used when the connected provider has no transcription endpoint AND the browser's
  * recognition can be trusted: desktop and Android Chromium. It is never used on iOS (it is
  * unreliable there, and broken in installed web apps) and Firefox has none.
+ *
+ * Privacy: in Chrome and Edge this recognition sends the learner's audio to the browser's
+ * vendor, not to the model the learner connected. So it runs in one of two ways only:
+ *   - 'on-device', when the browser confirms it can recognise the language locally — the
+ *     session is then started with `processLocally`, so it fails rather than use the network;
+ *   - 'vendor', only once the learner has agreed (`allowVendor`).
+ * If the browser cannot be asked, recognition counts as the vendor's.
  */
 import { LANGUAGES } from '@/contracts/languages';
 import { SpeechError } from '@/contracts/speech';
@@ -28,7 +35,10 @@ export class BrowserStt implements SttProvider {
   private networkFailures = 0;
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly env: SpeechEnv) {}
+  constructor(
+    private readonly env: SpeechEnv,
+    private readonly options: { allowVendor?: () => boolean } = {},
+  ) {}
 
   /** Fires when availability changes because recognition turned out not to work. */
   onChange(listener: () => void): () => void {
@@ -42,23 +52,44 @@ export class BrowserStt implements SttProvider {
     for (const listener of this.listeners) listener();
   }
 
-  async available(lang: LangCode): Promise<boolean> {
+  /**
+   * How recognition would run for this language right now: on the device (verified), through
+   * the browser vendor's service, or not at all.
+   */
+  async route(lang: LangCode): Promise<'on-device' | 'vendor' | null> {
     const { env } = this;
-    return (
-      env.createRecognition !== undefined &&
-      env.platform.trustedRecognition &&
-      !this.broken &&
-      !this.unsupported.has(lang) &&
-      // Chromium sends the audio to a recognition service.
-      env.online()
-    );
+    if (
+      env.createRecognition === undefined ||
+      !env.platform.trustedRecognition ||
+      this.broken ||
+      this.unsupported.has(lang)
+    )
+      return null;
+    const onDevice = await env.recognitionOnDevice?.(LANGUAGES[lang].bcp47).catch(() => false);
+    if (onDevice === true) return 'on-device';
+    // Otherwise Chromium sends the audio to a recognition service, which needs a connection.
+    return env.online() ? 'vendor' : null;
+  }
+
+  /** Usable now: on-device recognition, or the vendor's once the learner has agreed to it. */
+  async available(lang: LangCode): Promise<boolean> {
+    const route = await this.route(lang);
+    return route === 'on-device' || (route === 'vendor' && this.options.allowVendor?.() === true);
+  }
+
+  /** Recognition exists here, but only by sending audio to the browser's vendor. */
+  async vendorOnly(lang: LangCode): Promise<boolean> {
+    return (await this.route(lang)) === 'vendor';
   }
 
   async listen(options: ListenOptions): Promise<ListeningSession> {
     const { env } = this;
     const { lang, signal } = options;
     throwIfAborted(signal);
-    if (!(await this.available(lang)) || !env.createRecognition) {
+    const route = await this.route(lang);
+    const allowed =
+      route === 'on-device' || (route === 'vendor' && this.options.allowVendor?.() === true);
+    if (!allowed || !env.createRecognition) {
       throw new SpeechError(
         'no-recognizer',
         'Built-in speech recognition is not available.',
@@ -83,6 +114,8 @@ export class BrowserStt implements SttProvider {
       );
     }
     recognition.lang = LANGUAGES[lang].bcp47;
+    // Hold the browser to its word: with this set it must not fall back to its servers.
+    if (route === 'on-device') recognition.processLocally = true;
     recognition.continuous = continuous;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
@@ -307,6 +340,9 @@ export class BrowserStt implements SttProvider {
   }
 }
 
-export function createBrowserStt(env: SpeechEnv): BrowserStt {
-  return new BrowserStt(env);
+export function createBrowserStt(
+  env: SpeechEnv,
+  options: { allowVendor?: () => boolean } = {},
+): BrowserStt {
+  return new BrowserStt(env, options);
 }

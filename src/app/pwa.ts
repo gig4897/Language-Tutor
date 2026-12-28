@@ -7,9 +7,9 @@ import { BRAND } from './brand';
  *
  * What the service worker does:
  *   • precaches the app shell (HTML, JS, CSS, the Latin display font, icons) so the app opens offline;
- *   • serves any navigation from the cached shell — except /api/, /packs/ and /media/;
- *   • caches content packs (/packs/) stale-while-revalidate and images (/media/) cache-first,
- *     both size-bounded and purged first if the device runs short of space;
+ *   • serves any navigation from the cached shell — except /api/, /packs/, /media/ and /audio/;
+ *   • caches content packs (/packs/) stale-while-revalidate, images (/media/) and pre-recorded
+ *     speech (/audio/) cache-first, all size-bounded and purged first if the device runs short;
  *   • NEVER handles /api/ — no route matches it, so auth and sync always go straight to the network.
  *
  * Updates are prompted, never forced: see src/app/pwa/register.ts and UpdatePrompt.tsx.
@@ -20,9 +20,12 @@ const DAY = 24 * 60 * 60;
 type RouteMatch = (options: { url: URL; sameOrigin: boolean; request: Request }) => boolean;
 
 /** Exported for tests: the runtime-caching matchers, by cache name. */
-export const RUNTIME_MATCHERS: Record<'packs' | 'media' | 'fonts', RouteMatch> = {
+export const RUNTIME_MATCHERS: Record<'packs' | 'media' | 'audioClips' | 'audioManifests' | 'fonts', RouteMatch> = {
   packs: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/packs/'),
   media: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/media/'),
+  // Pre-recorded clips (immutable: their URLs carry a version) and the per-language manifests.
+  audioClips: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/audio\/.+\.mp3$/.test(url.pathname),
+  audioManifests: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/audio\/.+\.json$/.test(url.pathname),
   fonts: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/assets\/.+\.woff2$/.test(url.pathname),
 };
 
@@ -59,9 +62,9 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   workbox: {
     // The app shell. Content packs and media are fetched on demand, not precached.
     globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-    globIgnores: ['packs/**', 'media/**', '**/Gallery-*.js', '**/fraunces-latin-ext-*.woff2', '**/fraunces-vietnamese-*.woff2', '**/fraunces-extra-*.woff2'],
+    globIgnores: ['packs/**', 'media/**', 'audio/**', '**/Gallery-*.js', '**/fraunces-latin-ext-*.woff2', '**/fraunces-vietnamese-*.woff2', '**/fraunces-extra-*.woff2'],
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/api\//, /^\/packs\//, /^\/media\//],
+    navigateFallbackDenylist: [/^\/api\//, /^\/packs\//, /^\/media\//, /^\/audio\//],
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: false,
@@ -84,6 +87,27 @@ export const pwaOptions: Partial<VitePWAOptions> = {
           cacheName: 'media-v1',
           cacheableResponse: { statuses: [200] },
           expiration: { maxEntries: 240, maxAgeSeconds: 60 * DAY, purgeOnQuotaError: true },
+        },
+      },
+      {
+        // Pre-recorded speech. Small files, fetched one at a time as drills need them; kept so
+        // that a drill once heard works offline. Only real audio is cached (a host's HTML
+        // fallback for a missing clip must never be stored as one).
+        urlPattern: RUNTIME_MATCHERS.audioClips,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'audio-v1',
+          cacheableResponse: { statuses: [200], headers: { 'content-type': 'audio/mpeg' } },
+          expiration: { maxEntries: 600, maxAgeSeconds: 90 * DAY, purgeOnQuotaError: true },
+        },
+      },
+      {
+        urlPattern: RUNTIME_MATCHERS.audioManifests,
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'audio-manifests-v1',
+          cacheableResponse: { statuses: [200] },
+          expiration: { maxEntries: 16, maxAgeSeconds: 45 * DAY },
         },
       },
       {
