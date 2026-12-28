@@ -41,10 +41,17 @@ export function shardOf(key: string, shards: number): number {
   return fnv1a32(key) % shards;
 }
 
+/** Key for the English → target reverse index: a single lower-cased English word. */
+export function englishKey(word: string): string {
+  return word.normalize('NFC').trim().toLowerCase().replace(/[\u2019\u02BC]/g, "'");
+}
+
 /** Runtime URL layout of a language's packs (relative to the site root). */
 export const PACK_PATHS = {
   manifest: (lang: LangCode) => `/packs/${lang}/manifest.json`,
   lexicon: (lang: LangCode) => `/packs/${lang}/lexicon.json`,
   dictShard: (lang: LangCode, shard: number) => `/packs/${lang}/dict/${shard}.json`,
   authored: (lang: LangCode, name: string) => `/packs/${lang}/authored/${name}.json`,
+  /** English → target reverse index shard (optional; see PackManifest.enIndex). */
+  enIndexShard: (lang: LangCode, shard: number) => `/packs/${lang}/en/${shard}.json`,
 } as const;

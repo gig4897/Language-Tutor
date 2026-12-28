@@ -3,10 +3,10 @@
  * directory and consumed everywhere else ONLY through these types, so modules can be built and
  * tested independently.
  */
-import type { ActivityContent, ActivityPlan, LearnerContext, LensResult, Sentence, TaskContent, TaskDebrief, TaskTurnResult, TextToken } from './activity';
+import type { ActivityContent, ActivityKind, ActivityPlan, LearnerContext, LensResult, Sentence, TaskContent, TaskDebrief, TaskTurnResult, TextToken } from './activity';
 import type { ContentRepo, LexEntry } from './content';
 import type { LangCode } from './languages';
-import type { LearnEvent, LearnerState, NewEvent, Profile } from './learner';
+import type { LearnEvent, LearnerState, NewEvent, ProductionMeasures, Profile } from './learner';
 import type { ChatMessage, TutorModel } from './model';
 
 /* ─────────────── language tooling (src/lang) ─────────────── */
@@ -154,6 +154,8 @@ export interface Engine {
     minutesLeft?: number;
     /** Kind of the activity just finished, to keep the stream varied. */
     previous?: ActivityPlan;
+    /** Kinds that must not be planned right now (e.g. one that just failed to build). */
+    avoid?: ActivityKind[];
   }): Promise<ActivityPlan>;
   /** The compact learner description handed to the model. */
   learnerContext(state: LearnerState, profile: Profile, lexicon: LexEntry[], now?: number): LearnerContext;
@@ -209,7 +211,23 @@ export interface Tutor {
     timing?: { durationMs: number; pausesMs?: number[]; pauseRatio?: number };
   }): Promise<TaskDebrief>;
   /** Camera: read text or name an object in the frame. */
-  lens(input: { mode: 'text' | 'object'; imageDataUrl: string; lang: LangCode; state: LearnerState }): Promise<LensResult>;
+  lens(input: { mode: 'text' | 'object'; imageDataUrl: string; lang: LangCode; state: LearnerState; signal?: AbortSignal }): Promise<LensResult>;
+  /**
+   * Grade one piece of free production (a checkpoint's open answer, a retell) against the
+   * CEFR-anchored rubric: two independent passes when a model is connected, measures only
+   * (confidence 0) when not. Cheaper than `debrief`, which is for whole task conversations.
+   */
+  gradeProduction(input: {
+    lang: LangCode;
+    text: string;
+    /** What the learner was asked to do, in English. */
+    prompt?: string;
+    skill: 'speaking' | 'writing';
+    state: LearnerState;
+    context: LearnerContext;
+    timing?: { durationMs: number; pausesMs?: number[]; pauseRatio?: number };
+    signal?: AbortSignal;
+  }): Promise<{ level: number; confidence: number; measures: ProductionMeasures }>;
   /** Tokenise + gloss arbitrary target-language text against the learner model (for tap-to-gloss). */
   annotate(lang: LangCode, text: string, state: LearnerState, en?: string): Promise<Sentence>;
   /** A short, grounded answer to "why?" about a sentence — uses the vetted grammar pack, in English up to B1. */

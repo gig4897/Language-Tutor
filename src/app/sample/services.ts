@@ -346,6 +346,9 @@ function createTutor(tools: LanguageTools, engine: Engine): Tutor {
         measures: { tokens: 24, lexicalDiversity: 0.7, lexicalSophistication: 1, errorsPer100: 4 },
       };
     },
+    async gradeProduction() {
+      return { level: 1.8, confidence: 0.7, measures: { tokens: 18, lexicalDiversity: 0.7, lexicalSophistication: 1, errorsPer100: 5 } };
+    },
     async lens({ mode, lang }) {
       const example = sampleSentence(lang);
       const word = example.tokens.find((token) => token.isNew) ?? example.tokens[0]!;

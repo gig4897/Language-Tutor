@@ -51,6 +51,12 @@ export interface ModelCapabilities {
   /** Context window in tokens, if the provider reports it. */
   contextTokens?: number;
   probedAt: number;
+  /**
+   * Capabilities whose test did not get an answer (server dropped, timed out). They are
+   * reported false above but are NOT known to be absent: retry the probe before telling the
+   * learner the model cannot do them.
+   */
+  uncertain?: Array<'jsonSchema' | 'jsonMode' | 'vision'>;
 }
 
 export interface TutorModel {

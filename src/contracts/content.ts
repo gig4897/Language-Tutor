@@ -169,6 +169,12 @@ export const zPackManifest = z.object({
     dir: z.string(),
     entries: z.number().int(),
   }),
+  /**
+   * Optional English → target reverse index over the whole dictionary: shard files map an
+   * `englishKey` word to the best entries (by frequency) whose glosses contain it. A key lives
+   * in shard `fnv1a32(key) % shards`.
+   */
+  enIndex: z.object({ shards: z.number().int().positive(), dir: z.string(), keys: z.number().int() }).optional(),
   authored: z.record(z.string(), z.string()),
   sources: z.array(zPackSource),
   ...packLicence,
