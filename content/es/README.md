@@ -1,7 +1,8 @@
 # Spanish (`es`) authored content
 
 AI-drafted and AI-cross-checked on 2026-12-27; not yet reviewed by a human native speaker.
-Corrections by pull request are welcome.
+Corrections by pull request are welcome. An independent second review was done the same day:
+its changes and open questions are in `REVIEW.md`.
 
 ## Variety
 
@@ -29,6 +30,10 @@ Corrections by pull request are welcome.
   English translation (`en`); no hint is printed in the Spanish text. Where a point contrasts two
   varieties (vosotros, voseo) the drill gives the regional sentence and asks for the neutral form.
 - **Cloze answers are case-sensitive** as written: a capital letter means the gap starts the sentence.
+- **Error pairs** (`commonErrors`): `wrong` is a sentence a careful teacher would change and `right` is
+  the smallest natural fix. A sentence that is only wrong in context carries a parenthesis saying so
+  ("(meant as: …)"); such pairs guide the tutor and are not used to score models.
+- **Grammar examples in a regional form** (vosotros, vos, "diez para las ocho") carry `variety`.
 - **Sound contrasts** teach what English speakers mis-hear. `sound:es:p-t-k-vs-b-d-g` pairs
   unaspirated /p t k/ with /b d g/ because that is the confusion unaspirated stops cause.
 - **Ids** are permanent lowercase ASCII slugs (`gram:es:ser-vs-estar`). Accented letters are dropped
