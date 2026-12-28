@@ -32,16 +32,21 @@ export interface TranscriptProps {
   onLookup: (token: TextToken) => void;
   onRevealMeaning: () => void;
   onCancel: () => void;
+  /** The reply is complete on screen and the learner's turn is open again (the tutor is still settling the turn). */
+  replyComplete?: boolean;
+  /** A message the learner has sent that goes out as soon as the turn before it is settled. */
+  queued?: string | null;
 }
 
-export function Transcript({ lang, conversation, criteria, romanization, tutorName, speak, canSpeak, onLookup, onRevealMeaning, onCancel }: TranscriptProps) {
+export function Transcript({ lang, conversation, criteria, romanization, tutorName, speak, canSpeak, onLookup, onRevealMeaning, onCancel, replyComplete = false, queued = null }: TranscriptProps) {
   const attrs = langAttrs(lang);
   const rtl = attrs.dir === 'rtl';
   const live = conversation.ended === null;
   // A small or busy model can take a long time to start replying: say so, rather than leave three dots.
   const slow = useSlow(conversation.pendingId !== null && conversation.streamed === '', SLOW_REPLY_MS);
   // The line can be complete while the tutor is still working out which goal steps it settled.
-  const settling = useSlow(conversation.pendingId !== null && conversation.streamed !== '', QUIET_STREAM_MS, conversation.streamed.length);
+  // (Only said when the tutor gives no sign that the line is complete; when it does, the learner's turn simply opens.)
+  const settling = useSlow(conversation.pendingId !== null && conversation.streamed !== '' && !replyComplete, QUIET_STREAM_MS, conversation.streamed.length);
   let firstTutor = true;
   // Only the newest line offers its English: that is the one the learner has to answer.
   const newest = conversation.lines.reduce<number | null>((id, line) => (line.who === 'tutor' ? line.id : id), null);
@@ -73,11 +78,36 @@ export function Transcript({ lang, conversation, criteria, romanization, tutorNa
             )}
           </div>
           <span role="status" className={slow || settling ? 'min-w-0 flex-[2] text-sm text-muted' : 'sr-only'}>
-            {slow ? 'Your model is taking its time. You can wait, or stop and send it again.' : settling ? 'Working out where that leaves the conversation. You can start writing your reply.' : 'The reply is on its way'}
+            {replyComplete
+              ? 'That is their reply. It is your turn.'
+              : slow
+                ? 'Your model is taking its time. You can wait, or stop and send it again.'
+                : settling
+                  ? 'Working out where that leaves the conversation. You can start writing your reply.'
+                  : 'The reply is on its way'}
           </span>
-          <Button variant="ghost" size="sm" onClick={onCancel} className="shrink-0">
-            Stop
-          </Button>
+          {replyComplete ? null : (
+            <Button variant="ghost" size="sm" onClick={onCancel} className="shrink-0">
+              Stop
+            </Button>
+          )}
+        </li>
+      ) : null}
+
+      {queued ? (
+        <li className="flex flex-col items-end gap-1.5" data-who="learner" data-status="queued">
+          <div className="max-w-[90%] rounded-lg bg-primary-soft px-4 py-2">
+            <span className="sr-only">You said: </span>
+            <p className="tl tl-sm" {...attrs}>
+              {queued}
+            </p>
+          </div>
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <span role="status">Sending in a moment</span>
+            <button type="button" className="tap-area font-medium text-primary-ink underline underline-offset-2" onClick={onCancel}>
+              Take it back
+            </button>
+          </p>
         </li>
       ) : null}
     </ol>

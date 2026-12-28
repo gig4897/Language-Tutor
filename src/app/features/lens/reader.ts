@@ -15,6 +15,8 @@ export interface LensRequest {
   imageDataUrl: string;
   lang: LangCode;
   state: LearnerState;
+  /** Aborted when the learner cancels, so the model is not kept busy for nobody. */
+  signal?: AbortSignal;
 }
 
 export type LensReader = (request: LensRequest) => Promise<LensResult>;

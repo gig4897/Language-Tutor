@@ -15,6 +15,7 @@ import type { AudioState } from '@/ui';
 import { useServices } from '../../services';
 import { describeFailure, isAbort } from '../task/shared/failure';
 import type { Failure } from '../task/shared/failure';
+import { VendorSpeechQuestion } from '../speech-consent/VendorSpeechQuestion';
 import { useListen } from '../task/shared/useListen';
 import type { ImitationAnswer } from './scoring';
 import { StepHeader } from './StepHeader';
@@ -154,7 +155,8 @@ export function ImitationStep({ lang, sentences, onActivity, onProgress, onDone,
             autoFocus
             enterKeyHint="done"
           />
-          {!mic.available && mic.unavailableReason ? <p className="text-sm text-muted">{mic.unavailableReason}</p> : null}
+          <VendorSpeechQuestion lang={lang} kind="listen" />
+          {!mic.available && mic.unavailableReason && !mic.needsConsent ? <p className="text-sm text-muted">{mic.unavailableReason}</p> : null}
           <Button type="submit" className="self-end" disabled={!typed.trim()}>
             Done
           </Button>

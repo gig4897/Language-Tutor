@@ -1,18 +1,18 @@
 /**
  * Where the result of the per-language model check is kept, and how screens read it.
  *
- * The contract puts it on the connection (`ModelConnection.fitness[lang]`, written with
- * `models.update`). The model hub does not persist that field yet, so the result is also kept
- * in a small device-local store keyed by connection and model; reads prefer the connection and
- * fall back to the local copy. When the hub starts persisting the field, the fallback simply
- * stops being used. Like everything about a connection, none of this is synced.
+ * It lives on the connection (`ModelConnection.fitness[lang]`), written with `models.update`
+ * and kept by the model hub with the rest of the connection — on this device only, never synced.
+ * The hub merges results per language and drops them when the model or address changes, so a
+ * verdict always describes the model that is actually connected.
+ *
+ * Earlier versions kept a copy in localStorage (`continuo.model-fitness.v1`) because the hub did
+ * not persist the field yet. `migrateLegacyFitness` moves any such copy onto the connections
+ * once and removes it.
  */
-import { create } from 'zustand';
 import type { LangCode, ModelConnection, ModelFitness, ModelHub } from '@/contracts';
 
-const STORAGE_KEY = 'continuo.model-fitness.v1';
-
-type Stored = Record<string, { model: string; byLang: Partial<Record<string, ModelFitness>> }>;
+const LEGACY_KEY = 'continuo.model-fitness.v1';
 
 const isFitness = (value: unknown): value is ModelFitness =>
   !!value &&
@@ -21,80 +21,70 @@ const isFitness = (value: unknown): value is ModelFitness =>
   typeof (value as ModelFitness).score === 'number' &&
   Array.isArray((value as ModelFitness).notes);
 
-function load(): Stored {
-  try {
-    const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (!parsed || typeof parsed !== 'object') return {};
-    const out: Stored = {};
-    for (const [id, entry] of Object.entries(parsed as Record<string, unknown>)) {
-      const candidate = entry as { model?: unknown; byLang?: unknown } | null;
-      if (!candidate || typeof candidate.model !== 'string' || !candidate.byLang || typeof candidate.byLang !== 'object') continue;
-      const byLang: Partial<Record<string, ModelFitness>> = {};
-      for (const [lang, fitness] of Object.entries(candidate.byLang as Record<string, unknown>)) if (isFitness(fitness)) byLang[lang] = fitness;
-      out[id] = { model: candidate.model, byLang };
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-function save(stored: Stored): void {
-  try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(stored));
-  } catch {
-    // kept for this visit only
-  }
-}
-
-interface FitnessStore {
-  stored: Stored;
-  put(connection: Pick<ModelConnection, 'id' | 'model'>, lang: LangCode, fitness: ModelFitness): void;
-  forget(connectionId: string): void;
-}
-
-export const useFitnessStore = create<FitnessStore>((set, get) => ({
-  stored: load(),
-  put: (connection, lang, fitness) => {
-    const current = get().stored[connection.id];
-    const byLang = current && current.model === connection.model ? current.byLang : {};
-    const stored = { ...get().stored, [connection.id]: { model: connection.model, byLang: { ...byLang, [lang]: fitness } } };
-    save(stored);
-    set({ stored });
-  },
-  forget: (connectionId) => {
-    if (!(connectionId in get().stored)) return;
-    const { [connectionId]: _gone, ...stored } = get().stored;
-    void _gone;
-    save(stored);
-    set({ stored });
-  },
-}));
-
-function localFitness(stored: Stored, connection: Pick<ModelConnection, 'id' | 'model'>, lang: LangCode): ModelFitness | null {
-  const entry = stored[connection.id];
-  return entry && entry.model === connection.model ? (entry.byLang[lang] ?? null) : null;
-}
-
 /** The check result for one connection and language, or null if it has not been checked. */
-export function fitnessOf(connection: ModelConnection, lang: LangCode, stored: Stored = useFitnessStore.getState().stored): ModelFitness | null {
-  const own = connection.fitness?.[lang];
-  return isFitness(own) ? own : localFitness(stored, connection, lang);
+export function fitnessOf(connection: Pick<ModelConnection, 'fitness'> | null | undefined, lang: LangCode): ModelFitness | null {
+  const own = connection?.fitness?.[lang];
+  return isFitness(own) ? own : null;
 }
 
-/** Reactive read of `fitnessOf`. */
+/**
+ * The same, for components. Connections come from `useModelConnections()`, which re-reads them
+ * whenever the hub changes — so a result stored a moment ago shows up without further wiring.
+ */
 export function useFitness(connection: ModelConnection | null | undefined, lang: LangCode): ModelFitness | null {
-  const stored = useFitnessStore((state) => state.stored);
-  return connection ? fitnessOf(connection, lang, stored) : null;
+  return fitnessOf(connection, lang);
 }
 
-/** Store a check result on the connection (and locally, in case the hub does not keep it). */
-export async function storeFitness(models: ModelHub, connection: ModelConnection, lang: LangCode, fitness: ModelFitness): Promise<void> {
-  useFitnessStore.getState().put(connection, lang, fitness);
+/** Store a check result on the connection. The hub merges it with the other languages' results. */
+export async function storeFitness(models: ModelHub, connection: Pick<ModelConnection, 'id'>, lang: LangCode, fitness: ModelFitness): Promise<void> {
   try {
-    await models.update(connection.id, { fitness: { ...connection.fitness, [lang]: fitness } });
+    await models.update(connection.id, { fitness: { [lang]: fitness } });
   } catch {
-    // The connection may have been removed meanwhile; the local copy is harmless.
+    // The connection was removed while the check ran: there is nothing left to describe.
   }
+}
+
+type LegacyStore = Record<string, { model?: unknown; byLang?: unknown } | null>;
+
+/**
+ * One-time move of results kept by earlier versions in localStorage onto their connections
+ * (only where the connection still exists, still uses the same model, and has no newer result
+ * for that language). The old copy is removed whether or not anything could be moved; if the
+ * connections cannot be read right now it is left for the next start.
+ */
+export async function migrateLegacyFitness(models: ModelHub, storage: Pick<Storage, 'getItem' | 'removeItem'> | undefined = globalThis.localStorage): Promise<number> {
+  let raw: string | null | undefined;
+  try {
+    raw = storage?.getItem(LEGACY_KEY);
+  } catch {
+    return 0;
+  }
+  if (!raw) return 0;
+  let moved = 0;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      const connections = await models.list();
+      for (const connection of connections) {
+        const entry = (parsed as LegacyStore)[connection.id];
+        if (!entry || entry.model !== connection.model || !entry.byLang || typeof entry.byLang !== 'object') continue;
+        const missing: Record<string, ModelFitness> = {};
+        for (const [lang, fitness] of Object.entries(entry.byLang as Record<string, unknown>)) {
+          if (isFitness(fitness) && !isFitness(connection.fitness?.[lang])) missing[lang] = fitness;
+        }
+        if (Object.keys(missing).length === 0) continue;
+        await models.update(connection.id, { fitness: missing });
+        moved += Object.keys(missing).length;
+      }
+    }
+  } catch (error) {
+    // Unreadable JSON is simply dropped below; a hub that cannot be read keeps the copy for next time.
+    if (!(error instanceof SyntaxError)) return moved;
+  }
+  try {
+    storage?.removeItem(LEGACY_KEY);
+  } catch {
+    /* left in place; harmless */
+  }
+  return moved;
 }

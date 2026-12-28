@@ -75,6 +75,13 @@ describe('review — pure helpers', () => {
     expect(buildSteps([cloze(), recognise], knowing(CHAT, ECOLE)).map((s) => s.type)).toEqual(['ask', 'ask']);
   });
 
+  it('plays a first meeting where the tutor put it, and the recall where the tutor put that', () => {
+    const meetSchool = cloze({ itemId: ECOLE, prompt: 'recognize', skill: 'reading', sentence: schoolSentence, gapTokenIndex: 7, answers: ['school'], intro: { text: { text: 'école', en: 'school' }, entry: null, emoji: '🏫' } });
+    const recallSchool = cloze({ itemId: ECOLE, sentence: schoolSentence, gapTokenIndex: 7, answers: ['école'] });
+    const steps = buildSteps([meetSchool, cloze(), recallSchool], knowing(CHAT));
+    expect(steps.map((s) => `${s.type}:${s.prompt.itemId === CHAT ? 'chat' : 'école'}`)).toEqual(['meet:école', 'ask:chat', 'ask:école']);
+  });
+
   it('hides the answer in the gap, and a sentence romanisation that would give it away', () => {
     const zh = makeSentence('You are mine.', [['你', 'lex:zh:你|pron'], ['是', 'lex:zh:是|verb'], ['我', 'lex:zh:我|pron', 'I', { rom: 'wǒ' }], '。'], 'nǐ shì wǒ.');
     const gapped = withGap(zh, 2);
@@ -217,6 +224,37 @@ describe('review — first meetings and meaning prompts', () => {
     const outcome = h.outcome();
     expect(eventsOf(outcome, 'item.introduced')).toEqual([expect.objectContaining({ itemId: CHAT, source: 'frequency' })]);
     expect(eventsOf(outcome, 'item.review')[0]).toMatchObject({ itemId: CHAT, rating: 3 });
+  });
+
+  it('shows the tutor’s first meeting — word, meaning, emoji, sentence — then the easy recall', () => {
+    const meet = cloze({ prompt: 'recognize', skill: 'reading', answers: ['cat'], intro: { text: { text: 'chat', en: 'cat, tomcat' }, entry: null, emoji: '🐈' } });
+    const h = mount(ReviewActivity, { plan, content: review(meet, cloze()), state: makeState('fr') });
+    // One meeting (not two), with what the tutor sent.
+    expect(screen.getByText('new')).toBeInTheDocument();
+    expect(screen.getByText('cat, tomcat')).toBeInTheDocument();
+    expect(screen.getByText('🐈')).toBeInTheDocument();
+    expect(screen.getByText('The cat is sleeping.')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    press('Continue');
+    // Straight to the recall: typed, with a hint on offer.
+    expect(screen.getByRole('button', { name: 'A hint' })).toBeInTheDocument();
+    type('chat');
+    press('Check');
+    press('Continue');
+    const outcome = h.outcome();
+    expect(eventsOf(outcome, 'item.introduced')).toEqual([expect.objectContaining({ itemId: CHAT })]);
+    expect(eventsOf(outcome, 'item.review').map((event) => [event.prompt, event.rating, event.assisted])).toEqual([
+      ['recognize', 2, true], // the meeting: shown, not recalled
+      ['cloze', 3, false],
+    ]);
+  });
+
+  it('shows the picture of a first meeting with its caption and credit', () => {
+    const image = { id: 'img:fr:cat', file: 'media/fr/cat.webp', width: 800, height: 450, alt: 'A cat on a wall in Lyon', caption: 'A cat in Lyon', author: 'A. Photographer', license: 'CC BY-SA 4.0', sourceUrl: 'https://commons.wikimedia.org/', country: 'FR', depicts: ['cat'] };
+    const meet = cloze({ prompt: 'recognize', skill: 'reading', answers: ['cat'], intro: { text: { text: 'chat', en: 'cat' }, entry: null, emoji: '🐈', image: image as never } });
+    mount(ReviewActivity, { plan, content: review(meet, cloze()), state: makeState('fr') });
+    expect(screen.getByRole('img', { name: 'A cat on a wall in Lyon' })).toBeInTheDocument();
+    expect(screen.getByText(/A\. Photographer/)).toBeInTheDocument();
   });
 
   it('records a word that was shown but not yet asked for when the learner stops', () => {

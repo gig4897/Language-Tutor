@@ -197,6 +197,12 @@ export interface Tutor {
     state: LearnerState;
     context: LearnerContext;
     onDelta?: (text: string) => void;
+    /**
+     * Called once the tutor's line has finished streaming. The promise may resolve up to about
+     * ten seconds later (the goal check): re-enable the learner's input on this signal, not on
+     * the promise.
+     */
+    onReplyEnd?: () => void;
     signal?: AbortSignal;
   }): Promise<TaskTurnResult>;
   /** After a task: choose ≤3 errors, grade the production (two passes), find something specific that went well. */

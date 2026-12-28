@@ -53,6 +53,8 @@ export async function registerServiceWorker(options: RegisterOptions = {}): Prom
   } catch {
     return null; // offline on first visit, or blocked: the app still works online
   }
+  // Some embedded browsers and automation tools stub `register` and resolve with nothing.
+  if (!reg) return null;
   registration = reg;
 
   const watched = new WeakSet<ServiceWorker>();

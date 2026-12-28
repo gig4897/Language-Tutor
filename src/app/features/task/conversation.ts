@@ -332,11 +332,10 @@ export interface TaskOutcomeInput {
 /**
  * The events a task leaves behind — all from the engine's `record` helpers.
  *
- * One adjustment is made here because `record.taskFinished` cannot yet be told about help: when
- * the learner used a hint, opened the phrases or revealed a translation, the two "goal reached"
- * `ability.evidence` events are left out (PLAN §4: only unassisted first attempts move ability).
- * The errors, the graded production and the activity record are kept. See the team report for
- * the requested `assisted` parameter that would move this decision into the engine.
+ * When the learner used a hint, opened the phrases or revealed a translation, the task is
+ * recorded as `assisted`: everything is kept (the errors, the graded production, the activity
+ * record), but the engine does not read reaching the goal as evidence of ability (PLAN §4: only
+ * unassisted first attempts move ability). What counts as evidence is decided there, not here.
  */
 export function taskEvents(input: TaskOutcomeInput): NewEvent[] {
   const { plan, state, content, debrief, lines } = input;
@@ -352,9 +351,10 @@ export function taskEvents(input: TaskOutcomeInput): NewEvent[] {
     learnerTokens: talk.learnerTokens,
     ms: input.ms,
     completed: input.completed,
+    assisted: wasAssisted(input.help),
     now: input.now,
   });
-  const kept = wasAssisted(input.help) ? finished.filter((event) => !(event.type === 'ability.evidence' && event.origin === 'task')) : finished;
+  const kept = finished;
 
   // Words tapped for a gloss enter the learner model (rule 13) and count as "not known yet".
   const seen = new Set<string>();

@@ -7,25 +7,14 @@ import type { ReactElement } from 'react';
 import { KIND_STRAND } from '@/contracts/activity';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import { SpeechError } from '@/contracts/speech';
-import type {
-  ActivityKind,
-  ActivityPlan,
-  LangCode,
-  LearnerContext,
-  LearnerState,
-  ListeningSession,
-  NewEvent,
-  Sentence,
-  SpeechHub,
-  TaskContent,
-  TaskScenario,
-  Transcript,
-  TutorModel,
-} from '@/contracts';
+import type { ActivityKind, ActivityPlan, LangCode, LearnerContext, LearnerState, ListeningSession, NewEvent, Sentence, SpeechHub, TaskContent, TaskScenario, Transcript, TutorModel, VendorSpeech } from '@/contracts';
 import { useA11yStore } from '@/ui';
-import { createSampleServices, ServicesProvider } from '../../services';
+import { createSampleServices } from '../../sample/services';
+import { ServicesProvider } from '../../services';
 import type { Services } from '../../services';
 import { ActivitySessionContext } from '../stream/session';
+import { vendorConsentFake } from '../speech-consent/testing';
+import type { VendorConsentFake } from '../speech-consent/testing';
 import type { ActivitySession } from '../stream/session';
 
 /** A sentence whose words are plain, known tokens with lexicon ids (enough for TargetText to render and be tapped). */
@@ -92,16 +81,28 @@ export interface FakeSpeech extends SpeechHub {
   /** Everything passed to `speak`, in order. */
   spoken: string[];
   listens: number;
+  /** The learner's answers about the browser's own speech service. */
+  consent: VendorConsentFake;
 }
 
-/** A speech hub for tests: says nothing aloud, and "hears" the queued transcripts. */
-export function fakeSpeech(options: { canListen?: boolean; canSpeak?: boolean; transcripts?: Array<string | Partial<Transcript>>; listenError?: SpeechError; speakError?: SpeechError } = {}): FakeSpeech {
+/**
+ * A speech hub for tests: says nothing aloud, and "hears" the queued transcripts. `vendorOnly`
+ * marks a route (listening, speaking) as one only the browser's own speech service can serve —
+ * unusable until the learner agrees, as the contract says.
+ */
+export function fakeSpeech(
+  options: { canListen?: boolean; canSpeak?: boolean; transcripts?: Array<string | Partial<Transcript>>; listenError?: SpeechError; speakError?: SpeechError; vendorOnly?: Partial<Record<VendorSpeech, boolean>> } = {},
+): FakeSpeech {
   const queue = [...(options.transcripts ?? [])];
+  const consent = vendorConsentFake(options.vendorOnly);
   const hub: FakeSpeech = {
     spoken: [],
     listens: 0,
-    status: async () => ({ canSpeak: options.canSpeak ?? true, canListen: options.canListen ?? true, ttsProvider: 'fake', sttProvider: options.canListen === false ? null : 'fake', voiceCount: 1 }),
-    subscribe: () => () => {},
+    consent,
+    vendorConsent: consent.vendorConsent,
+    setVendorConsent: consent.setVendorConsent,
+    status: async () => consent.apply({ canSpeak: options.canSpeak ?? true, canListen: options.canListen ?? true, ttsProvider: 'fake', sttProvider: options.canListen === false ? null : 'fake', voiceCount: 1 }),
+    subscribe: consent.subscribe,
     stop: () => {},
     async speak(text, { onBoundary }) {
       hub.spoken.push(text);

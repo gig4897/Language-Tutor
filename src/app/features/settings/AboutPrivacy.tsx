@@ -11,6 +11,7 @@ import { BRAND } from '../../brand';
 import { useActiveLang } from '../../hooks';
 import { useServices } from '../../services';
 import { Section } from '../../shell/Page';
+import { VendorSpeechSettings } from '../speech-consent/VendorSpeechSettings';
 
 const linkClass = 'tap-area inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-4';
 
@@ -37,18 +38,22 @@ export function AboutPrivacy() {
           </li>
           <li>
             <span className="text-ink">Your progress lives on this device</span>
-            {server.sync ? ' and on the server this app is served from, which you or someone in your household runs.' : ' — and on your own server, if you set one up.'}
+            {server.sync
+              ? ' and, once you sign in, on the server this app is served from, which you or someone in your household runs. That is your whole learning history, including the mistakes it logs.'
+              : ' — and on your own server, if you set one up: your learning history, including the mistakes it logs, is then stored on that server too.'}
           </li>
           <li>
             <span className="text-ink">Your model key is stored encrypted on this device</span> and is never synced.
           </li>
           <li>
-            <span className="text-ink">What you send to the tutor</span> — text, audio and photos — goes only to the model you connected.
+            <span className="text-ink">What you send to the tutor</span> — text, audio and photos — goes only to the model you connected, unless you choose your browser’s own speech service, which sends your audio (or the tutor’s
+            words) to the browser’s maker.
           </li>
           <li>
             <span className="text-ink">The course was drafted and cross-checked by AI</span>, not reviewed by human experts. It is plain text in the repository, so anyone can correct it.
           </li>
         </ul>
+        <VendorSpeechSettings />
         <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-muted">
           <span>
             {BRAND.name} {APP_VERSION}

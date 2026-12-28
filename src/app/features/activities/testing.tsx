@@ -6,14 +6,17 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';
 import { createMemoryContentRepo } from '@/content';
-import type { ActivityContent, ActivityPlan, LangCode, LearnerState, ListeningSession, SpeechHub, SpeechStatus, Transcript } from '@/contracts';
+import type { ActivityContent, ActivityPlan, LangCode, LearnerState, ListeningSession, SpeechHub, SpeechStatus, Transcript, VendorSpeech } from '@/contracts';
 import { SpeechError } from '@/contracts/speech';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import { createLanguageTools } from '@/lang';
 import { useA11yStore } from '@/ui';
 import { useLangStore } from '../../hooks';
-import { createSampleServices, ServicesProvider } from '../../services';
+import { createSampleServices } from '../../sample/services';
+import { ServicesProvider } from '../../services';
 import type { Services } from '../../services';
+import { vendorConsentFake } from '../speech-consent/testing';
+import type { VendorConsentFake } from '../speech-consent/testing';
 import { ActivitySessionContext } from '../stream/session';
 import { makeContext, makeState } from '../stream/testing';
 import type { ActivityOutcome, ActivityRenderer } from '../stream/types';
@@ -26,17 +29,27 @@ export interface FakeSpeech extends SpeechHub {
   status_: SpeechStatus;
   /** Make the next speak() fail with this error. */
   failNext: Error | null;
+  /** The learner's answers about the browser's own speech service. */
+  consent: VendorConsentFake;
 }
 
-export function fakeSpeech(status: Partial<SpeechStatus> = {}): FakeSpeech {
+/**
+ * `vendorOnly` marks a route (listening, speaking) as one only the browser's own speech service
+ * can serve: `status_` then says what it could do once the learner agrees.
+ */
+export function fakeSpeech(status: Partial<SpeechStatus> = {}, vendorOnly: Partial<Record<VendorSpeech, boolean>> = {}): FakeSpeech {
+  const consent = vendorConsentFake(vendorOnly);
   const fake: FakeSpeech = {
+    consent,
+    vendorConsent: consent.vendorConsent,
+    setVendorConsent: consent.setVendorConsent,
     spoken: [],
     transcript: '',
     listens: 0,
     failNext: null,
     status_: { canSpeak: true, canListen: false, ttsProvider: 'test', sttProvider: null, voiceCount: 2, ...status },
     async status() {
-      return fake.status_;
+      return consent.apply(fake.status_);
     },
     async speak(text, options) {
       if (fake.failNext) {
@@ -60,7 +73,7 @@ export function fakeSpeech(status: Partial<SpeechStatus> = {}): FakeSpeech {
       setTimeout(() => settle(transcript), 0);
       return { done, stop: async () => (settle(transcript), transcript), cancel() {} };
     },
-    subscribe: () => () => {},
+    subscribe: consent.subscribe,
   };
   return fake;
 }

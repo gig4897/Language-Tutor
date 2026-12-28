@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { LearnEvent, LearnerState, NewEvent, TaskDebrief, Tutor } from '@/contracts';
+import type { LearnEvent, LearnerState, NewEvent, Tutor } from '@/contracts';
 import { createEngine } from '@/engine';
-import { createSampleServices } from '../../services';
+import { createSampleServices } from '../../sample/services';
 import { makePlan } from '../task/testing';
-import { checkpointEvents, describeChange, enoughVocab, gradeOpenAnswer, previewRange, promptAsTask } from './scoring';
+import { checkpointEvents, describeChange, enoughVocab, gradeOpenAnswer, previewRange } from './scoring';
 import type { ImitationAnswer, VocabAnswer } from './scoring';
 
 const engine = createEngine({ timeZone: 'UTC' });
@@ -35,7 +35,7 @@ describe('checkpointEvents', () => {
     expect(events.at(-1)).toMatchObject({ type: 'checkpoint.completed', falseAlarmRate: 0.25, imitation: 0.75 });
   });
 
-  it('counts a typed sentence for listening only', () => {
+  it('counts a typed sentence for listening and writing, never for speaking', () => {
     const imitation: ImitationAnswer[] = [
       { b: 1, score: 1, mode: 'typed' },
       { b: 2, score: 0.4, mode: 'spoken' },
@@ -43,8 +43,13 @@ describe('checkpointEvents', () => {
     ];
     const events = checkpointEvents({ plan, state, answers: { vocab, imitation }, ms: 1, completed: true });
     expect(evidence(events, 'listening').map((event) => (event.type === 'ability.evidence' ? event.b : 0))).toEqual([1, 2, 3]);
-    // Only the sentence that was actually said aloud is evidence of speaking.
+    // Only the sentence that was actually said aloud is evidence of speaking …
     expect(evidence(events, 'speaking').map((event) => (event.type === 'ability.evidence' ? [event.b, event.score] : 0))).toEqual([[2, 0.4]]);
+    // … and the ones typed back are evidence of writing (the engine decides this from `mode`).
+    expect(evidence(events, 'writing').map((event) => (event.type === 'ability.evidence' ? [event.b, event.score] : 0))).toEqual([
+      [1, 1],
+      [3, 0],
+    ]);
   });
 
   it('needs enough answers to count as a checkpoint, and keeps what there is otherwise', () => {
@@ -64,39 +69,28 @@ describe('checkpointEvents', () => {
 
 describe('gradeOpenAnswer', () => {
   const context = engine.learnerContext(state, engine.profile([]), []);
-  const prompt = { text: 'Introduce yourself.', en: 'Introduce yourself.' };
-  const graded = (overrides: Partial<TaskDebrief> = {}): TaskDebrief => ({ goalMet: true, errors: [], level: 1.6, confidence: 0.8, wentWell: '', measures: { tokens: 10, lexicalDiversity: 2, lexicalSophistication: 1, errorsPer100: 0, wordsPerMinute: 5 }, ...overrides });
+  const prompt = { text: 'Présentez-vous.', en: 'Introduce yourself.' };
+  type Grade = Awaited<ReturnType<Tutor['gradeProduction']>>;
+  const graded = (overrides: Partial<Grade> = {}): Grade => ({ level: 1.6, confidence: 0.8, measures: { tokens: 10, lexicalDiversity: 2, lexicalSophistication: 1, errorsPer100: 0, wordsPerMinute: 5 }, ...overrides });
 
-  it('asks the tutor to grade the answer as a one-turn exchange', async () => {
-    const debrief = vi.fn<Tutor['debrief']>(async () => graded());
-    const tutor = { ...createSampleServices().tutor, debrief };
-    const result = await gradeOpenAnswer({ tutor, lang: 'fr', prompt, answer: { text: "Je m'appelle Sam et j'habite à Londres", via: 'spoke', speech: { durationMs: 6000, pauseRatio: 0.3 } }, state, context });
-    const input = debrief.mock.calls[0]?.[0];
-    // Speaking time and pauses go to the tutor, whose measures are then used as they are.
-    expect(input).toMatchObject({ spoken: true, timing: { durationMs: 6000, pauseRatio: 0.3 }, history: [{ role: 'assistant', content: 'Introduce yourself.' }, { role: 'user', content: "Je m'appelle Sam et j'habite à Londres" }] });
-    expect(input?.task.scenario.goal).toBe('Introduce yourself.');
+  it('asks the tutor to grade the one answer against the rubric', async () => {
+    const gradeProduction = vi.fn<Tutor['gradeProduction']>(async () => graded());
+    const result = await gradeOpenAnswer({ tutor: { gradeProduction }, lang: 'fr', prompt, answer: { text: "Je m'appelle Sam et j'habite à Londres", via: 'spoke', speech: { durationMs: 6000, pauseRatio: 0.3 } }, state, context });
+    // The answer, what was asked (in English), the skill, and the speaking time and pauses.
+    expect(gradeProduction.mock.calls[0]?.[0]).toMatchObject({ lang: 'fr', text: "Je m'appelle Sam et j'habite à Londres", prompt: 'Introduce yourself.', skill: 'speaking', timing: { durationMs: 6000, pauseRatio: 0.3 }, state, context });
     expect(result).toEqual({ skill: 'speaking', level: 1.6, confidence: 0.8, measures: graded().measures });
   });
 
   it('passes no speaking time for a typed answer, and returns nothing when it was not really graded', async () => {
-    const debrief = vi.fn<Tutor['debrief']>(async () => graded());
-    const tutor = { ...createSampleServices().tutor, debrief };
-    const typed = await gradeOpenAnswer({ tutor, lang: 'fr', prompt, answer: { text: 'Je suis Sam', via: 'typed' }, state, context });
+    const gradeProduction = vi.fn<Tutor['gradeProduction']>(async () => graded());
+    const typed = await gradeOpenAnswer({ tutor: { gradeProduction }, lang: 'fr', prompt, answer: { text: 'Je suis Sam', via: 'typed' }, state, context });
     expect(typed?.skill).toBe('writing');
-    expect(debrief.mock.calls[0]?.[0].spoken).toBe(false);
-    expect(debrief.mock.calls[0]?.[0].timing).toBeUndefined();
+    expect(gradeProduction.mock.calls[0]?.[0].skill).toBe('writing');
+    expect(gradeProduction.mock.calls[0]?.[0].timing).toBeUndefined();
 
     // No model: the tutor returns the learner's own level with no confidence — not a grade.
-    const ungraded = { ...createSampleServices().tutor, debrief: vi.fn<Tutor['debrief']>(async () => graded({ confidence: 0 })) };
+    const ungraded = { gradeProduction: vi.fn<Tutor['gradeProduction']>(async () => graded({ confidence: 0 })) };
     expect(await gradeOpenAnswer({ tutor: ungraded, lang: 'fr', prompt, answer: { text: 'Je suis Sam', via: 'typed' }, state, context })).toBeUndefined();
-  });
-
-  it('builds a schema-valid stand-in task', () => {
-    const task = promptAsTask('fr', prompt, 2.4);
-    expect(task.scenario).toMatchObject({ id: 'task:fr:checkpoint-prompt', cefr: 'A2' });
-    expect(task.opening.text).toBe('Introduce yourself.');
-    expect(promptAsTask('fr', prompt, 0).scenario.cefr).toBe('A1');
-    expect(promptAsTask('fr', prompt, 9).scenario.cefr).toBe('C2');
   });
 });
 

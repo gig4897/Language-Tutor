@@ -467,6 +467,7 @@ async function pump(
   stream: ReplyStream,
   stateMs: number,
   signal?: AbortSignal,
+  onClosed?: () => void,
 ): Promise<boolean> {
   const controller = new AbortController();
   const onAbort = () => controller.abort();
@@ -489,10 +490,12 @@ async function pump(
       }
       if (got.done) return false;
       stream.push(got.value);
-      if (!deadline && stream.closed)
+      if (!deadline && stream.closed) {
         deadline = new Promise((resolve) => {
           timer = setTimeout(() => resolve('late'), stateMs);
         });
+        onClosed?.();
+      }
     }
   } finally {
     if (timer) clearTimeout(timer);
@@ -509,6 +512,13 @@ export interface TurnInput {
   state: LearnerState;
   context: LearnerContext;
   onDelta?: (text: string) => void;
+  /**
+   * Called once, when the character's line is on screen in full and only bookkeeping remains
+   * (the state block, the goal check — up to `stateMs + judgeMs` more). The learner can start
+   * their next turn from here; the returned result still decides what the turn settled.
+   * (Beyond the Tutor contract.)
+   */
+  onReplyEnd?: () => void;
   signal?: AbortSignal;
 }
 
@@ -555,12 +565,26 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   };
 
   const stream = new ReplyStream(lang, budget, input.onDelta, marks, agrees);
+  let ended = false;
+  const replyEnd = () => {
+    if (ended) return;
+    ended = true;
+    try {
+      input.onReplyEnd?.();
+    } catch {
+      /* a listener must not break the turn */
+    }
+  };
   let streamError: unknown;
   let late = false;
   try {
     const options = { messages: turnPrompt.build(brief), temperature: 0.7, maxTokens: 600 };
     if (model.capabilities.streaming)
-      late = await pump(model, options, stream, ctx.limits.stateMs, signal);
+      late = await pump(model, options, stream, ctx.limits.stateMs, signal, () => {
+        // The line is complete and shown as written: say so while the state block is still coming.
+        // (A line held back — over budget, or wrong about a fact — is settled further down.)
+        if (stream.released.trim() && !stream.rejected) replyEnd();
+      });
     else stream.push(await model.generateText({ ...options, signal }));
   } catch (error) {
     if (isAbort(error) || signal?.aborted) throw error;
@@ -624,6 +648,8 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
       'Try sending your message again. If this keeps happening, a stronger model will hold a conversation better.',
     );
   }
+  // Whatever was repaired or re-asked, the line is final now; what follows is the goal check.
+  replyEnd();
 
   // Progress accumulates within a task: a step that has happened stays happened — unless the
   // judge, asked to confirm the finish, finds less; then its stricter reading replaces the claim.

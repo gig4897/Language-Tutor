@@ -18,6 +18,7 @@ import { record } from '@/engine';
 import { AudioButton, Button, cn, langAttrs, MicButton, ProgressRing, TargetText, TextField } from '@/ui';
 import type { MicState } from '@/ui';
 import { useServices } from '../../services';
+import { VendorSpeechQuestion } from '../speech-consent/VendorSpeechQuestion';
 import { useAbilities } from '../stream/capabilities';
 import { useActivitySession } from '../stream/session';
 import type { ActivityProps } from '../stream/types';
@@ -474,6 +475,8 @@ function Retell(props: ActivityProps<FluencyContent>) {
             {rounds.length > 1 && round === 0 ? `Then again in ${rounds.slice(1).join(' and ')}. ` : ''}
             Nothing here is marked.
           </p>
+          {/* Telling it back aloud wants the microphone; if the only way to it is the browser's own service, ask once. */}
+          <VendorSpeechQuestion lang={lang} kind="listen" />
           <RetellMode mode={mode} canSpeak={abilities.canSpeak} micReason={abilities.micReason} onChange={setMode} />
         </div>
       ) : null}

@@ -11,8 +11,12 @@
  *    needs a model is planned and realised speculatively. When the activity ends, a fresh plan
  *    is made from the new state; the speculative one is used only if it is the same kind.
  *    Activities that run from the packs are always built from fresh state (it is instant).
- *  - If realising fails, the learner gets an activity that needs no model and one quiet line
- *    saying what happened (the error's own hint).
+ *  - If realising fails, the engine is asked again with that kind in its `avoid` list. When the
+ *    model (or the network) was the trouble the learner gets an activity that needs no model and
+ *    one quiet line saying what happened (the error's own hint); when the packs simply had no
+ *    material for the kind, the stream moves on to another kind without a word.
+ *  - What a retell, a shadowing round or a feedback activity builds on is handed to the tutor
+ *    as `previous`, and is kept on the device so that it is still there after a reload.
  *  - Leaving mid-activity loses nothing: what was done is recorded with `completed: false`,
  *    at once when the app is still open, or on the next visit after a reload or a closed tab.
  *  - There is always a natural stopping point: after each activity the stream waits for
@@ -32,7 +36,6 @@ import type {
   LexEntry,
   NewEvent,
   Profile,
-  Strand,
   Tutor,
 } from '@/contracts';
 import { record } from '@/engine';
@@ -133,18 +136,11 @@ export const MODEL_COOLDOWN_MS = 3 * 60_000;
 /** A pack-only kind that could not be built is not attempted again for this long. */
 export const RETRY_UNBUILDABLE_MS = 10 * 60_000;
 
-const RECOVERY_ATTEMPTS = 5;
-const WEEK_MS = 7 * 24 * 60 * 60_000;
+/** How many other kinds are tried, one after another, when an activity cannot be built. */
+const RECOVERY_ATTEMPTS = 6;
 
-/**
- * The same view, with some strands shown as having had a full week of time already — the only
- * way to make the engine look at another strand when one cannot be served right now.
- */
-function asIfServed(view: View, strands: ReadonlySet<Strand>): View {
-  const ms = { ...view.state.strands.ms };
-  for (const strand of strands) ms[strand] = (ms[strand] ?? 0) + WEEK_MS;
-  return { ...view, state: { ...view.state, strands: { ...view.state.strands, ms } } };
-}
+/** How many recent activities' content is kept for a later retell, shadow or feedback to build on. */
+const REMEMBERED_CONTENTS = 6;
 
 const INITIAL: StreamSnapshot = {
   status: 'idle',
@@ -159,16 +155,6 @@ const INITIAL: StreamSnapshot = {
   firstTime: false,
 };
 
-/**
- * The engine plans a no-model review of first-time words with those words in `newItemIds`;
- * the tutor builds review prompts from `reviewItemIds` alone. Hand it both, so that review can
- * be built. (The plan the renderer and the record helpers see is the engine's own.)
- */
-export function planForTutor(plan: ActivityPlan): ActivityPlan {
-  if (plan.kind !== 'review' || plan.newItemIds.length === 0) return plan;
-  return { ...plan, reviewItemIds: [...new Set([...plan.reviewItemIds, ...plan.newItemIds])] };
-}
-
 function hintOf(error: unknown): string | null {
   const hint = (error as { hint?: unknown } | null)?.hint;
   return typeof hint === 'string' && hint.trim() ? hint.trim() : null;
@@ -176,6 +162,13 @@ function hintOf(error: unknown): string | null {
 
 function isModelTrouble(error: unknown): boolean {
   return (error as { name?: unknown } | null)?.name === 'ModelError';
+}
+
+/** The tutor's own "this cannot be built" (`TutorError`), told apart from a model or network failure. */
+function tutorTrouble(error: unknown): { code: string; avoid: boolean } | null {
+  const e = error as { name?: unknown; code?: unknown; avoid?: unknown } | null;
+  if (e?.name !== 'TutorError') return null;
+  return { code: typeof e.code === 'string' ? e.code : '', avoid: e.avoid !== false };
 }
 
 const sentence = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
@@ -287,6 +280,9 @@ export class StreamController {
       const now = this.now();
       const saved = this.env.storage.load(this.lang);
       if (saved) this.stored = saved.day === dayOf(now) ? saved : { day: dayOf(now), summaries: {}, draft: saved.draft };
+      // What the last few activities were made of, so a retell, shadow or feedback planned
+      // after a reload still has the text (or the conversation) it builds on.
+      for (const { id, content } of this.env.storage.loadContents?.(this.lang) ?? []) this.contents.set(id, content);
 
       // Something was left unfinished when the page last closed: record it, then start clean.
       const draft = this.stored.draft;
@@ -331,7 +327,18 @@ export class StreamController {
     return this.view;
   }
 
-  private planFrom(view: View, override: Partial<Capabilities> = {}, previous: ActivityPlan | undefined = this.lastPlan): Promise<ActivityPlan> {
+  /** Kinds that could not be built a moment ago: the engine is told not to plan them just yet. */
+  private avoiding(): ActivityKind[] {
+    const now = this.now();
+    const kinds: ActivityKind[] = [];
+    for (const [kind, failedAt] of this.unbuildable) {
+      if (now - failedAt < RETRY_UNBUILDABLE_MS) kinds.push(kind);
+      else this.unbuildable.delete(kind);
+    }
+    return kinds;
+  }
+
+  private planFrom(view: View, override: Partial<Capabilities> = {}, previous: ActivityPlan | undefined = this.lastPlan, avoid: readonly ActivityKind[] = this.avoiding()): Promise<ActivityPlan> {
     const minutesLeft = this.minutesLeft();
     return this.env.engine.nextActivity({
       state: view.state,
@@ -342,10 +349,14 @@ export class StreamController {
       ...override,
       ...(minutesLeft === null ? {} : { minutesLeft }),
       ...(previous ? { previous } : {}),
+      ...(avoid.length > 0 ? { avoid: [...avoid] } : {}),
     });
   }
 
-  /** The earlier activity a plan builds on (its seed names one), else the one just before it. */
+  /**
+   * The earlier activity a plan builds on: the one its seed names, else the one just before
+   * it — from this sitting, or (after a reload) from what was kept on the device.
+   */
   private previousFor(plan: ActivityPlan, justBefore: ActivityContent | null): ActivityContent | undefined {
     const named = plan.seed.previousActivityId ? this.contents.get(plan.seed.previousActivityId) : undefined;
     return named ?? justBefore ?? undefined;
@@ -359,7 +370,7 @@ export class StreamController {
       if (!this.env.hasRenderer(plan.kind)) return { ok: true, content: null };
       try {
         const { tutor } = this.env;
-        const content = previous ? await tutor.realise(planForTutor(plan), view.state, view.context, previous) : await tutor.realise(planForTutor(plan), view.state, view.context);
+        const content = previous ? await tutor.realise(plan, view.state, view.context, previous) : await tutor.realise(plan, view.state, view.context);
         return { ok: true, content };
       } catch (error) {
         return { ok: false, error };
@@ -392,12 +403,8 @@ export class StreamController {
       const speculative = this.speculative;
       this.speculative = null;
       const reuse = speculative && speculative.plan.kind === fresh.kind && fresh.needsModel && speculative.plan.needsModel;
-      // The packs had no material for this kind a moment ago: do not try (and fail) again just yet.
-      const failedAt = this.unbuildable.get(fresh.kind);
-      if (!fresh.needsModel && failedAt !== undefined && this.now() - failedAt < RETRY_UNBUILDABLE_MS) {
-        await this.recover(fresh, null, view, epoch);
-        return;
-      }
+      // (A kind that could not be built a moment ago is in the `avoid` list the engine was given.
+      // If it comes back all the same, there was nothing else to offer, and it is tried again.)
       const prepared = reuse ? speculative : this.prepare(fresh, view);
       this.next = prepared;
       this.publishNext();
@@ -470,36 +477,47 @@ export class StreamController {
   };
 
   /**
-   * Realising failed: find something that can run from the packs. If a model (or the network)
-   * was the trouble, say so in one line with the error's own hint; if the packs simply had no
-   * material for a pack-only activity, there is nothing for the learner to do about it, so the
-   * stream just carries on with something else.
+   * Realising failed. The engine is asked again with the kind that failed in its `avoid` list,
+   * until something can be built.
    *
-   * The engine has no way to be told "not that kind". When it offers the same kind again, it is
-   * asked once more with the strands that could not be served shown as already well served, so
-   * that it turns to another strand.
+   *  - The model (or the network) was the trouble: plan without a model for a while, and say so
+   *    in one line with the error's own hint.
+   *  - The tutor said the kind cannot be built right now (`TutorError`, e.g. "not enough
+   *    material" for a fluency activity): there is nothing for the learner to do about it, so
+   *    the stream just carries on with another kind, and does not try that one again for a while.
+   *
+   * A kind the engine returns although it is on the list means it had nothing else to offer.
    */
   private async recover(failed: ActivityPlan, error: unknown, view: View, epoch: number): Promise<void> {
-    const now = this.now();
-    if (isModelTrouble(error)) this.modelCooldownUntil = now + MODEL_COOLDOWN_MS;
-    this.unbuildable.set(failed.kind, now);
     const hint = hintOf(error);
     const label = kindLabel(failed.kind, this.lang).toLowerCase();
     const notice = failed.needsModel || isModelTrouble(error) ? `The ${label} could not be prepared just now. ${hint ? `${sentence(hint)} ` : ''}Here is something that needs no model instead.` : null;
 
-    const tried = new Set<string>([failed.kind]);
-    const served = new Set<Strand>();
-    if (!failed.needsModel && failed.strand) served.add(failed.strand);
+    // For this round only; what should stay off the menu for longer goes into `unbuildable`.
+    const avoid = new Set<ActivityKind>(this.avoiding());
+    let withoutModel = false;
+    const note = (plan: ActivityPlan, problem: unknown) => {
+      const now = this.now();
+      avoid.add(plan.kind);
+      const tutor = tutorTrouble(problem);
+      if (isModelTrouble(problem)) {
+        this.modelCooldownUntil = now + MODEL_COOLDOWN_MS;
+        withoutModel = true;
+      } else if (tutor?.code === 'needs-model' || (plan.needsModel && !tutor)) {
+        withoutModel = true;
+      }
+      // The packs (or the learner's own material) cannot carry this kind yet: leave it be for a
+      // while. A model's bad day is covered by the cooldown instead, so that the kind comes
+      // straight back when the model does.
+      if (!isModelTrouble(problem) && (tutor ? tutor.avoid : !plan.needsModel)) this.unbuildable.set(plan.kind, now);
+    };
+    note(failed, error);
+
     let lastError = error;
     for (let attempt = 0; attempt < RECOVERY_ATTEMPTS; attempt++) {
-      const plan = await this.planFrom(served.size > 0 ? asIfServed(view, served) : view, { hasModel: false }, failed);
+      const plan = await this.planFrom(view, withoutModel ? { hasModel: false } : {}, failed, [...avoid]);
       if (epoch !== this.epoch) return;
-      if (tried.has(plan.kind)) {
-        if (!plan.strand || served.has(plan.strand)) break; // the engine has nothing else to offer
-        served.add(plan.strand);
-        continue;
-      }
-      tried.add(plan.kind);
+      if (avoid.has(plan.kind)) break; // the engine has nothing else to offer
       const prepared = this.prepare(plan, view);
       const settled = await prepared.result;
       if (epoch !== this.epoch) return;
@@ -511,8 +529,7 @@ export class StreamController {
         return;
       }
       lastError = settled.error;
-      this.unbuildable.set(plan.kind, now);
-      if (plan.strand) served.add(plan.strand);
+      note(plan, settled.error);
     }
     this.block(lastError);
   }
@@ -572,7 +589,11 @@ export class StreamController {
     if (current.content) {
       this.contents.delete(current.plan.id);
       this.contents.set(current.plan.id, current.content);
-      while (this.contents.size > 12) this.contents.delete(this.contents.keys().next().value as string);
+      while (this.contents.size > REMEMBERED_CONTENTS) this.contents.delete(this.contents.keys().next().value as string);
+      this.env.storage.saveContents?.(
+        this.lang,
+        [...this.contents].map(([id, content]) => ({ id, content })),
+      );
     }
     this.set({ status: 'active', current, upcoming: null, blocked: null, timeUp: false });
     this.speculate(current);

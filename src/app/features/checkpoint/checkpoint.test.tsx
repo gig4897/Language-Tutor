@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CheckpointContent, LearnEvent, NewEvent, TaskDebrief, Tutor } from '@/contracts';
+import type { CheckpointContent, LearnEvent, NewEvent, Tutor } from '@/contracts';
 import type { Services } from '../../services';
 import type { ActivityOutcome } from '../stream/types';
 import { fakeSpeech, learnerOf, makePlan, makeServices, renderActivity, resetA11y, sessionSpy, setA11y } from '../task/testing';
@@ -27,15 +27,20 @@ const CONTENT: CheckpointContent = {
   speakingPrompt: { text: 'Introduce yourself.', en: 'Introduce yourself.' },
 };
 
-const GRADE: TaskDebrief = { goalMet: true, errors: [], level: 1.5, confidence: 0.8, wentWell: '', measures: { tokens: 8, lexicalDiversity: 2.5, lexicalSophistication: 1, errorsPer100: 0 } };
+type Grade = Awaited<ReturnType<Tutor['gradeProduction']>>;
+const GRADE: Grade = { level: 1.5, confidence: 0.8, measures: { tokens: 8, lexicalDiversity: 2.5, lexicalSophistication: 1, errorsPer100: 0 } };
 
-function mount(options: { speech?: FakeSpeech; model?: boolean; content?: CheckpointContent; sharper?: boolean; debrief?: TaskDebrief | Error } = {}) {
+function mount(options: { speech?: FakeSpeech; model?: boolean; content?: CheckpointContent; sharper?: boolean; grade?: Grade | Error } = {}) {
   const speech = options.speech ?? fakeSpeech();
   const base = makeServices({ speech }, { model: options.model ?? false });
-  const debrief = vi.fn<Tutor['debrief']>(async () => {
-    const result = options.debrief ?? GRADE;
+  const gradeProduction = vi.fn<Tutor['gradeProduction']>(async () => {
+    const result = options.grade ?? GRADE;
     if (result instanceof Error) throw result;
     return result;
+  });
+  // The open answer must not go through the conversation debrief any more.
+  const debrief = vi.fn<Tutor['debrief']>(async () => {
+    throw new Error('the checkpoint must grade with gradeProduction, not debrief');
   });
   // The sample engine's score never moves; this one narrows the band once a checkpoint is in the log.
   const reduce: Services['engine']['reduce'] = (lang, events: LearnEvent[], lexicon, now) => {
@@ -43,12 +48,12 @@ function mount(options: { speech?: FakeSpeech; model?: boolean; content?: Checkp
     if (!options.sharper || !events.some((event) => event.type === 'checkpoint.completed')) return state;
     return { ...state, fluency: { ...state.fluency, score: state.fluency.score + 4, lo: state.fluency.lo + 12, hi: state.fluency.hi - 9 } };
   };
-  const services: Services = { ...base, engine: { ...base.engine, reduce }, tutor: { ...base.tutor, debrief } };
+  const services: Services = { ...base, engine: { ...base.engine, reduce }, tutor: { ...base.tutor, debrief, gradeProduction } };
   const { state, context } = learnerOf(base);
   const onDone = vi.fn<(outcome: ActivityOutcome) => void>();
   const session = sessionSpy();
   renderActivity(<CheckpointActivity plan={makePlan('checkpoint', 'fr', { strand: null })} content={options.content ?? CONTENT} state={state} context={context} onDone={onDone} />, services, session);
-  return { onDone, session, speech, debrief, state, user: userEvent.setup() };
+  return { onDone, session, speech, debrief, gradeProduction, state, user: userEvent.setup() };
 }
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -229,7 +234,7 @@ describe('the open answer', () => {
   it('is graded by the model when one is connected, and recorded as production', async () => {
     setA11y({ noAudio: true }); // keep this test to the words and the open answer
     const speech = fakeSpeech({ canListen: false });
-    const { user, onDone, debrief } = mount({ speech, model: true });
+    const { user, onDone, debrief, gradeProduction } = mount({ speech, model: true });
     expect(await screen.findByText(/Write a little about something in French/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Begin' }));
     await screen.findByTestId('vocab-step');
@@ -243,8 +248,9 @@ describe('the open answer', () => {
     await user.click(screen.getByRole('button', { name: 'Use this answer' }));
 
     await screen.findByTestId('result');
-    expect(debrief).toHaveBeenCalledTimes(1);
-    expect(debrief.mock.calls[0]?.[0]).toMatchObject({ spoken: false, history: [{ role: 'assistant', content: 'Introduce yourself.' }, { role: 'user', content: "Je m'appelle Sam. J'habite à Londres." }] });
+    expect(gradeProduction).toHaveBeenCalledTimes(1);
+    expect(debrief).not.toHaveBeenCalled();
+    expect(gradeProduction.mock.calls[0]?.[0]).toMatchObject({ lang: 'fr', skill: 'writing', prompt: 'Introduce yourself.', text: "Je m'appelle Sam. J'habite à Londres." });
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     const scored = outcomeOf(onDone).events.find((event) => event.type === 'production.scored');
     expect(scored).toMatchObject({ skill: 'writing', level: 1.5, confidence: 0.8 });
@@ -252,7 +258,7 @@ describe('the open answer', () => {
 
   it('can be skipped, and a grading failure does not hold the check up', async () => {
     setA11y({ noAudio: true });
-    const { user, onDone, debrief } = mount({ speech: fakeSpeech({ canListen: false }), model: true, debrief: new Error('model down') });
+    const { user, onDone, gradeProduction } = mount({ speech: fakeSpeech({ canListen: false }), model: true, grade: new Error('model down') });
     await screen.findByText(/Write a little about something/);
     await user.click(screen.getByRole('button', { name: 'Begin' }));
     await screen.findByTestId('vocab-step');
@@ -261,7 +267,7 @@ describe('the open answer', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Your answer in French' }), { target: { value: 'Je suis Sam.' } });
     await user.click(screen.getByRole('button', { name: 'Use this answer' }));
     await screen.findByTestId('result');
-    expect(debrief).toHaveBeenCalledTimes(1);
+    expect(gradeProduction).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     const { events, completed } = outcomeOf(onDone);
     expect(completed).toBe(true);

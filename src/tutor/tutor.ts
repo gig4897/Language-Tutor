@@ -11,6 +11,7 @@ import type {
   LearnerContext,
   LearnerState,
   Sentence,
+  TaskTurnResult,
   Tutor,
   TutorDeps,
 } from '@/contracts';
@@ -30,6 +31,7 @@ import { realiseReview } from './realise/review';
 import { realiseTask } from './realise/task';
 import { realiseText } from './realise/text';
 import { taskTurn } from './task-turn';
+import type { TurnInput } from './task-turn';
 import { Annotator } from './text';
 import type { RomanizationFor } from './text';
 
@@ -47,9 +49,13 @@ export interface TutorOptions {
   limits?: Partial<Limits>;
 }
 
-/** The Tutor contract, with the richer debrief result this implementation returns. */
+/**
+ * The Tutor contract, with the richer debrief result this implementation returns and the
+ * optional `onReplyEnd` signal on a task turn (the line is complete; bookkeeping follows).
+ */
 export interface TutorBrain extends Tutor {
   debrief(input: DebriefInput): Promise<DebriefResult>;
+  taskTurn(input: TurnInput): Promise<TaskTurnResult>;
 }
 
 const REMEMBERED_ACTIVITIES = 24;

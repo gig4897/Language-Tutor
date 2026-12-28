@@ -235,43 +235,41 @@ function SignOutDialog({ open, onClose, status, onSyncNow, syncing }: { open: bo
   );
 }
 
-/** Deleting is permanent, so it is confirmed — and with the password when the sign-in is not recent. */
+/**
+ * Deleting is permanent, so it is confirmed — with the password, every time: the server asks
+ * for it however recent the sign-in (a signed-in device left unlocked must not be enough to
+ * destroy an account), and locks the check for a while after a few wrong ones.
+ */
 function DeleteAccountDialog({ open, onClose, email }: { open: boolean; onClose: () => void; email: string }) {
   const { auth } = useServices();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
-  const [needsPassword, setNeedsPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<{ field: 'password' | 'form'; message: string } | null>(null);
 
   const close = () => {
-    setNeedsPassword(false);
     setPassword('');
     setError(null);
     onClose();
   };
 
   const remove = async () => {
-    if (needsPassword && !password) {
+    if (!password) {
       setError({ field: 'password', message: 'Enter your password to confirm.' });
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await auth.deleteAccount(needsPassword ? password : undefined);
+      await auth.deleteAccount(password);
       toast({ tone: 'info', title: 'Account deleted', description: 'Your account and everything synced to it are gone from this server.' });
       close();
     } catch (failure) {
       const code = authCode(failure);
-      if (code === 'reauth_required') {
-        // The sign-in is more than a day old: the server wants the password before it deletes.
-        setNeedsPassword(true);
-        setError(needsPassword ? { field: 'password', message: authMessage(failure) } : null);
-      } else if (code === 'wrong_password' || code === 'invalid_credentials') {
-        setNeedsPassword(true);
+      if (code === 'reauth_required' || code === 'wrong_password' || code === 'invalid_credentials') {
         setError({ field: 'password', message: authMessage(failure) });
       } else {
+        // Including "too many wrong passwords": the server has locked the check for a while.
         setError({ field: 'form', message: authMessage(failure) });
       }
     } finally {
@@ -298,25 +296,26 @@ function DeleteAccountDialog({ open, onClose, email }: { open: boolean; onClose:
       }
     >
       <p className="text-sm text-muted">Model connections and keys were never part of your account; they stay on this device until you remove them.</p>
-      {needsPassword ? (
-        <form
-          className="mt-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!busy) void remove();
+      <form
+        className="mt-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy) void remove();
+        }}
+      >
+        <TextField
+          label="Your password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            if (error?.field === 'password') setError(null);
           }}
-        >
-          <TextField
-            label="Your password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            hint="It has been a while since you signed in, so we ask once more before deleting."
-            error={error?.field === 'password' ? error.message : undefined}
-          />
-        </form>
-      ) : null}
+          hint="Deleting an account always needs its password, however recently you signed in."
+          error={error?.field === 'password' ? error.message : undefined}
+        />
+      </form>
       {error?.field === 'form' ? (
         <Banner tone="correction" live className="mt-4" title="Your account was not deleted">
           {error.message}

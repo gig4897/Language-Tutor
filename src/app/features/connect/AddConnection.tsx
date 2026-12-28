@@ -12,6 +12,7 @@ import { modelFailure } from '../account/format';
 import { SignInSheet } from '../account/SignInSheet';
 import { useAccount } from '../../hooks';
 import { useServices } from '../../services';
+import { stepText, testConnection, useProbeRun, wasStopped } from './probe-run';
 import { failureTitle, TestResult } from './TestResult';
 
 export type Way = 'server-model' | 'signin' | 'key' | 'own';
@@ -157,7 +158,8 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
   const [reveal, setReveal] = useState(false);
   const [model, setModel] = useState(preset.models[0] ?? '');
   const [listed, setListed] = useState<string[]>([]);
-  const [testing, setTesting] = useState(false);
+  const probe = useProbeRun();
+  const testing = probe.running;
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<FormResult | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -191,26 +193,27 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
       return;
     }
     setProblem(null);
-    setTesting(true);
     setResult(null);
     try {
-      let outcome = await hub.test(draftFor(chosen), secret.trim() || undefined);
-      if (outcome.models?.length) setListed(outcome.models);
-      // No model chosen yet: the endpoint answered with what it serves. That is progress, not a failure.
-      if (!outcome.ok && !chosen.trim() && outcome.error?.code === 'model-not-found' && outcome.models?.length) {
-        const only = outcome.models.length === 1 ? outcome.models[0] : undefined;
-        if (!only) {
-          setResult({ kind: 'choose', count: outcome.models.length });
-          return;
+      await probe.start(async (run) => {
+        let outcome = await testConnection(hub, draftFor(chosen), secret.trim() || undefined, run);
+        if (outcome.models?.length) setListed(outcome.models);
+        // No model chosen yet: the endpoint answered with what it serves. That is progress, not a failure.
+        if (!outcome.ok && !chosen.trim() && outcome.error?.code === 'model-not-found' && outcome.models?.length) {
+          const only = outcome.models.length === 1 ? outcome.models[0] : undefined;
+          if (!only) {
+            setResult({ kind: 'choose', count: outcome.models.length });
+            return;
+          }
+          setModel(only);
+          outcome = await testConnection(hub, draftFor(only), secret.trim() || undefined, run);
         }
-        setModel(only);
-        outcome = await hub.test(draftFor(only), secret.trim() || undefined);
-      }
-      setResult({ kind: 'test', test: outcome });
+        // Stopped by the learner: there is nothing to report, and nothing was saved.
+        if (run.signal?.aborted || wasStopped(outcome)) return;
+        setResult({ kind: 'test', test: outcome });
+      });
     } catch (error) {
       setResult({ kind: 'test', test: { ok: false, error: modelFailure(error) } });
-    } finally {
-      setTesting(false);
     }
   };
 
@@ -360,10 +363,15 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
             Save and use this model
           </Button>
         ) : null}
+        {testing ? (
+          <Button variant="ghost" onClick={probe.stop}>
+            Stop the test
+          </Button>
+        ) : null}
       </div>
       {testing ? (
         <p className="text-sm text-muted" role="status">
-          Asking the model a few small questions. A model on your own computer can take a minute to load the first time.
+          {stepText(probe.step)}
         </p>
       ) : null}
     </form>

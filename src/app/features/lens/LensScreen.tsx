@@ -67,6 +67,8 @@ export function LensScreen() {
   const [showPrivacy, setShowPrivacy] = useState(() => !privacySeen());
   const [historyOpen, setHistoryOpen] = useState(false);
   const request = useRef(0);
+  /** Cancels the read under way: "Cancel" must free the model, not just hide the spinner. */
+  const reading = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const usable = vision.status === 'ready' && !blocked;
@@ -78,6 +80,8 @@ export function LensScreen() {
     if (langRef.current === lang) return;
     langRef.current = lang;
     request.current++;
+    reading.current?.abort();
+    reading.current = null;
     setPhase('ready');
     setShot(null);
     setResult(null);
@@ -86,10 +90,18 @@ export function LensScreen() {
   // A newly connected model gets a fresh chance.
   useEffect(() => setBlocked(null), [vision.status, vision.label]);
   // Anything in flight belongs to the screen that started it.
-  useEffect(() => () => void request.current++, []);
+  useEffect(
+    () => () => {
+      request.current++;
+      reading.current?.abort();
+    },
+    [],
+  );
 
   const reset = useCallback(() => {
     request.current++;
+    reading.current?.abort();
+    reading.current = null;
     setPhase('ready');
     setShot(null);
     setResult(null);
@@ -101,6 +113,9 @@ export function LensScreen() {
       const state = learner.state;
       if (!state) return;
       const id = ++request.current;
+      reading.current?.abort();
+      const controller = new AbortController();
+      reading.current = controller;
       setShot(image);
       setProblem(null);
       setResult(null);
@@ -112,7 +127,7 @@ export function LensScreen() {
       }
       setShowPrivacy(false);
       try {
-        const found = await reader({ mode: as, imageDataUrl: image, lang, state });
+        const found = await reader({ mode: as, imageDataUrl: image, lang, state, signal: controller.signal });
         if (id !== request.current) return;
         setResult(found);
         setPhase('result');
@@ -126,6 +141,8 @@ export function LensScreen() {
           setProblem(what);
           setPhase('failed');
         }
+      } finally {
+        if (reading.current === controller) reading.current = null;
       }
     },
     [learner.state, reader, lang, reset],
@@ -176,6 +193,35 @@ export function LensScreen() {
       <div className="absolute inset-0 z-20 flex items-center justify-center">
         <Spinner size="lg" label="Getting ready" />
       </div>
+    );
+  } else if (!usable && vision.status === 'unsure' && !blocked) {
+    // The check for images got no answer last time: that is not a "no". Offer to find out.
+    panel = (
+      <VfMessage
+        icon={<PlugZap className="size-9" strokeWidth={1.5} />}
+        title="Not sure yet whether this model can see pictures"
+        actions={
+          <>
+            {vision.testing ? (
+              <VfButton onClick={vision.stopTest}>Stop the test</VfButton>
+            ) : (
+              <VfButton variant="solid" leading={<RefreshCw className="size-4" />} onClick={vision.retest}>
+                Test it again
+              </VfButton>
+            )}
+            <VfLink to="/connect">Open your models</VfLink>
+          </>
+        }
+        footnote="The dictionary works without a model: look up any word and add it to yours."
+      >
+        {vision.testing ? (
+          <p role="status">Asking {vision.label ?? 'the model'} whether it can read a picture…</p>
+        ) : (
+          <p>
+            When {vision.label ?? 'the connected model'} was tested, the question about pictures got no answer — the model may have been busy or still loading. Test it again to find out. Everything else works meanwhile.
+          </p>
+        )}
+      </VfMessage>
     );
   } else if (!usable) {
     const blind = vision.status === 'blind' || blocked !== null;

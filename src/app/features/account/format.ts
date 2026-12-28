@@ -35,7 +35,11 @@ export const plural = (count: number, one: string, many: string = `${one}s`): st
  */
 export function authMessage(error: unknown): string {
   if (error instanceof AuthError) {
-    if (error.code === 'rate_limited' && error.retryAfter) return `Too many attempts. Try again in ${plural(Math.ceil(error.retryAfter), 'second')}.`;
+    if (error.code === 'rate_limited' && error.retryAfter) {
+      // A lockout after wrong passwords lasts minutes: say it in minutes, as the server does.
+      const seconds = Math.ceil(error.retryAfter);
+      return seconds >= 90 ? `Too many attempts. Try again in about ${plural(Math.ceil(seconds / 60), 'minute')}.` : `Too many attempts. Try again in ${plural(seconds, 'second')}.`;
+    }
     return error.message;
   }
   return 'That did not work. Nothing was changed — try again in a moment.';

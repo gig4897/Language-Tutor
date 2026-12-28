@@ -228,18 +228,20 @@ describe('account — signed in', () => {
     expect(clearLocalData).not.toHaveBeenCalled();
   });
 
-  it('deleting the account is confirmed, and asks for the password when the sign-in is old', async () => {
+  it('deleting the account is confirmed and always asks for the password', async () => {
     const { auth } = setup(ANA);
-    auth.deleteAccount.mockRejectedValueOnce(new AuthError('reauth_required')).mockRejectedValueOnce(new AuthError('wrong_password'));
+    auth.deleteAccount.mockRejectedValueOnce(new AuthError('wrong_password'));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete account…' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete your account?' });
     expect(within(dialog).getByText(/permanently deletes the account for ana@example\.com .* on this server.* It cannot be undone/)).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText('Your password')).not.toBeInTheDocument();
+    // The password is asked for straight away — the server requires it however recent the sign-in.
+    const password = within(dialog).getByLabelText('Your password');
+    expect(within(dialog).getByText(/always needs its password/)).toBeInTheDocument();
 
+    // Without it nothing is sent.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
-    const password = await within(dialog).findByLabelText('Your password');
-    expect(auth.deleteAccount).toHaveBeenLastCalledWith(undefined);
-    expect(screen.getByText('ana@example.com')).toBeInTheDocument(); // still signed in
+    expect(await within(dialog).findByText('Enter your password to confirm.')).toBeInTheDocument();
+    expect(auth.deleteAccount).not.toHaveBeenCalled();
 
     fireEvent.change(password, { target: { value: 'wrong one' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
@@ -249,7 +251,20 @@ describe('account — signed in', () => {
     fireEvent.change(password, { target: { value: 'correct horse battery' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
     await waitFor(() => expect(auth.deleteAccount).toHaveBeenLastCalledWith('correct horse battery'));
-    expect(await screen.findByText('You are using the app as a guest')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Delete your account?' })).not.toBeInTheDocument());
+  });
+
+  it('says so, and for how long, when too many wrong passwords have locked the check', async () => {
+    const { auth } = setup(ANA);
+    auth.deleteAccount.mockRejectedValueOnce(new AuthError('rate_limited', { status: 429, retryAfter: 900 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete account…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete your account?' });
+    fireEvent.change(within(dialog).getByLabelText('Your password'), { target: { value: 'a sixth wrong guess' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
+    expect(await within(dialog).findByText('Your account was not deleted')).toBeInTheDocument();
+    expect(within(dialog).getByText('Too many attempts. Try again in about 15 minutes.')).toBeInTheDocument();
+    // Nothing was deleted, and the dialog is still there to try again later.
+    expect(screen.getByRole('dialog', { name: 'Delete your account?' })).toBeInTheDocument();
   });
 
   it('“Keep my account” deletes nothing', async () => {

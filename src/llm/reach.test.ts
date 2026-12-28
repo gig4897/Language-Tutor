@@ -268,6 +268,111 @@ describe('transport: redirects', () => {
   });
 });
 
+describe('transport: a model the learner serves themselves gets a few requests at a time', () => {
+  const OWN = { reach: 'private', selfHosted: true } as const;
+
+  /** A server that answers each request only when the test says so, and counts what is running. */
+  function slowServer() {
+    const open: Array<{ url: string; finish: (text?: string) => void }> = [];
+    let peak = 0;
+    const fetchFn = ((input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((resolve, reject) => {
+        const entry = {
+          url: String(input),
+          finish: (text = 'ok') => {
+            open.splice(open.indexOf(entry), 1);
+            resolve(new Response(text, { status: 200 }));
+          },
+        };
+        init?.signal?.addEventListener('abort', () => {
+          open.splice(open.indexOf(entry), 1);
+          reject(new DOMException('aborted', 'AbortError'));
+        });
+        open.push(entry);
+        peak = Math.max(peak, open.length);
+      })) as typeof fetch;
+    return { fetchFn, open, peak: () => peak };
+  }
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('holds the fourth request until one of the first three has been read to the end', async () => {
+    const server = slowServer();
+    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example' });
+    const sent = [1, 2, 3, 4, 5].map((n) => transport.send(`http://192.168.1.20:11434/v1/chat/completions?n=${n}`, { method: 'POST' }, OWN));
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['1', '2', '3']);
+
+    // Answered, but not read yet: the model is still busy with it (a stream), so the turn is kept.
+    server.open[0]!.finish('first');
+    const first = await sent[0]!;
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['2', '3']);
+    expect(await first.text()).toBe('first');
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['2', '3', '4']);
+
+    // Each caller reads its reply as it comes, as the adapters do; the fifth gets its turn then.
+    const texts = sent.slice(1).map((pending) => pending.then((response) => response.text()));
+    for (let i = 0; i < 4; i++) {
+      server.open[0]?.finish();
+      await tick();
+      await tick();
+    }
+    expect(await Promise.all(texts)).toEqual(['ok', 'ok', 'ok', 'ok']);
+    expect(server.peak()).toBe(3);
+  });
+
+  it('gives the turn back when a response is cancelled or the request fails', async () => {
+    const server = slowServer();
+    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example', ownServerConcurrency: 1 });
+    const one = transport.send('http://localhost:11434/v1/a', {}, { reach: 'loopback', selfHosted: true });
+    const two = transport.send('http://localhost:11434/v1/b', {}, { reach: 'loopback', selfHosted: true });
+    await tick();
+    server.open[0]!.finish();
+    await (await one).body!.cancel();
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['b']);
+
+    // The one in flight is aborted by its caller: the next in line goes ahead.
+    const controller = new AbortController();
+    const three = transport.send('http://localhost:11434/v1/c', { signal: controller.signal }, { reach: 'loopback', selfHosted: true });
+    const four = transport.send('http://localhost:11434/v1/d', {}, { reach: 'loopback', selfHosted: true });
+    server.open[0]!.finish();
+    await (await two).text();
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['c']);
+    controller.abort();
+    await expect(three).rejects.toMatchObject({ code: 'aborted' });
+    await tick();
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['d']);
+    server.open[0]!.finish();
+    expect(await (await four).text()).toBe('ok');
+  });
+
+  it('a request cancelled while it waits never reaches the server', async () => {
+    const server = slowServer();
+    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example', ownServerConcurrency: 1 });
+    void transport.send('http://localhost:11434/v1/a', {}, { reach: 'loopback', selfHosted: true });
+    const controller = new AbortController();
+    const waiting = transport.send('http://localhost:11434/v1/b', { signal: controller.signal }, { reach: 'loopback', selfHosted: true });
+    await tick();
+    controller.abort();
+    await expect(waiting).rejects.toMatchObject({ code: 'aborted' });
+    expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['a']);
+  });
+
+  it('covers the household server’s pass-through (same origin), and leaves cloud providers alone', async () => {
+    const server = slowServer();
+    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://home.example' });
+    for (let n = 1; n <= 5; n++) void transport.send(`https://home.example/api/model/v1/chat/completions?n=${n}`, {}, { reach: 'public' });
+    await tick();
+    expect(server.open).toHaveLength(3);
+    for (let n = 1; n <= 6; n++) void transport.send(`https://openrouter.ai/api/v1/chat/completions?n=${n}`, {}, { reach: 'public' });
+    await tick();
+    expect(server.open).toHaveLength(3 + 6);
+  });
+});
+
 describe('normalizeBaseUrl', () => {
   it.each([
     ['localhost:11434', 'http://localhost:11434/v1'],

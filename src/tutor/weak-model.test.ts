@@ -271,6 +271,32 @@ describe('time limits', () => {
     expect(second.criteriaMet).toEqual([true, false]);
   });
 
+  it('says when the line is complete, before the goal check has answered', async () => {
+    const task = await makeTask();
+    const order: string[] = [];
+    // No state block, so a judge call follows — and this judge never answers in time.
+    const model = new FakeModel().stream('Claro, un café con leche.').object('task_judge', () => {
+      order.push('judge asked');
+      return NEVER();
+    });
+    const turn = await setup(model, { judgeMs: 10 }).taskTurn({
+      ...turnInput(task, 'Quiero un café con leche.'),
+      onDelta: () => order.push('delta'),
+      onReplyEnd: () => order.push('reply end'),
+    });
+    order.push('resolved');
+    expect(turn.reply.text).toBe('Claro, un café con leche.');
+    expect(order).toEqual(['delta', 'reply end', 'judge asked', 'resolved']);
+  });
+
+  it('says the line is complete as soon as the state block starts, and only once', async () => {
+    const task = await makeTask();
+    let ends = 0;
+    const model = new FakeModel().stream('Claro.', '\n###\n', 'done: none\nunderstood: yes');
+    await setup(model).taskTurn({ ...turnInput(task, 'Hola'), onReplyEnd: () => ends++ });
+    expect(ends).toBe(1);
+  });
+
   it('does not announce an unconfirmed finish, stops asking after two time-outs, and lets the debrief judge', async () => {
     const task = await makeTask();
     const claim = 'Claro.\n###\ndone: 1, 2';

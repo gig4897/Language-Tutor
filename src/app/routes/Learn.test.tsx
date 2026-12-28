@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import { useA11yStore } from '@/ui';
 import { useLangStore } from '../hooks';
-import { createSampleServices, ServicesProvider } from '../services';
+import { createSampleServices } from '../sample/services';
+import { ServicesProvider } from '../services';
 import type { Services } from '../services';
 import Learn from './Learn';
 

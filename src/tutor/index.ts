@@ -21,6 +21,7 @@ export type { TutorErrorCode } from './errors';
 export { PROMPTS_VERSION } from './prompts/shared';
 
 export { TALK_RATIO, MIN_REPLY_TOKENS, BEGINNER_REPLY_TOKENS } from './task-turn';
+export type { TurnInput } from './task-turn';
 export { MAX_DEBRIEF_ERRORS } from './debrief';
 export type { DebriefInput, DebriefResult, GradeProductionInput, ProductionGrade } from './debrief';
 export { DEFAULT_LIMITS } from './ctx';

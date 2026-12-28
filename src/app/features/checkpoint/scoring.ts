@@ -3,10 +3,8 @@
  * what the answers become (events, through the engine's `record` helpers), how one open answer
  * gets graded, and what the score's range will be once the events are in.
  */
-import { CEFR_LEVELS } from '@/contracts/languages';
 import type {
   ActivityPlan,
-  ChatMessage,
   ContentRepo,
   Engine,
   EventStore,
@@ -17,7 +15,6 @@ import type {
   LearnerState,
   NewEvent,
   ProductionMeasures,
-  TaskContent,
   Text,
   Tutor,
 } from '@/contracts';
@@ -57,32 +54,23 @@ export interface CheckpointAnswers {
 /**
  * Events for a finished (or abandoned) checkpoint, from `record.checkpointFinished`.
  *
- * One adjustment: the helper reads every imitation sentence as evidence of listening AND
- * speaking. A sentence that was typed (no microphone) says nothing about speaking, so its
- * speaking evidence is left out here. The helper emits, per sentence and in order, one
- * listening and one speaking observation — the k-th speaking observation belongs to the k-th
- * sentence. See the team report for the requested `mode` field that would move this into the
- * engine.
+ * Each real word goes in with its lexicon `itemId` (so the engine can tell an answer about a
+ * word studied here from one about a word it had only assumed known), and each imitation
+ * sentence with its `mode`: said aloud it is evidence of listening and speaking, typed back of
+ * listening and writing. What counts as evidence is decided in the engine, not here.
  */
 export function checkpointEvents(input: { plan: ActivityPlan; state: LearnerState; answers: CheckpointAnswers; ms: number; completed: boolean; now?: number }): NewEvent[] {
   const { answers } = input;
   const imitation = answers.imitation.filter((sentence) => Number.isFinite(sentence.b) && Number.isFinite(sentence.score));
-  const events = record.checkpointFinished({
+  return record.checkpointFinished({
     plan: input.plan,
     state: input.state,
-    vocab: answers.vocab.map((word) => ({ real: word.real, yes: word.yes, ...(word.rank !== undefined ? { rank: word.rank } : {}), ...(word.itemId ? { itemId: word.itemId } : {}) })),
-    ...(imitation.length > 0 ? { imitation: imitation.map(({ b, score }) => ({ b, score })) } : {}),
+    vocab: answers.vocab.map((word) => ({ real: word.real, yes: word.yes, ...(word.rank !== undefined ? { rank: word.rank } : {}), ...(word.real && word.itemId ? { itemId: word.itemId } : {}) })),
+    ...(imitation.length > 0 ? { imitation: imitation.map(({ b, score, mode }) => ({ b, score, mode })) } : {}),
     ...(answers.production ? { production: answers.production } : {}),
     ms: input.ms,
     completed: input.completed,
     now: input.now,
-  });
-  if (!imitation.some((sentence) => sentence.mode === 'typed')) return events;
-  let spoken = 0;
-  return events.filter((event) => {
-    if (event.type !== 'ability.evidence' || event.origin !== 'checkpoint' || event.skill !== 'speaking') return true;
-    const sentence = imitation[spoken++];
-    return sentence?.mode !== 'typed';
   });
 }
 
@@ -93,38 +81,6 @@ export function enoughVocab(answers: readonly VocabAnswer[]): boolean {
 
 /* ───────────────────────────── the open answer ───────────────────────────── */
 
-const cefrFor = (level: number): (typeof CEFR_LEVELS)[number] => CEFR_LEVELS[Math.min(CEFR_LEVELS.length - 1, Math.max(0, Math.floor(level) - 1))] ?? 'A1';
-
-/**
- * The contract has no "grade this piece of free production" call yet, so the open answer is
- * handed to `tutor.debrief` dressed as a one-turn task: the prompt as the tutor's line, the
- * answer as the learner's. Only the rubric level, the graders' agreement and the measures are
- * used. Kept in one place so a dedicated tutor method can replace it.
- */
-export function promptAsTask(lang: LangCode, prompt: Text, level: number): TaskContent {
-  return {
-    kind: 'task',
-    scenario: {
-      id: `task:${lang}:checkpoint-prompt`,
-      title: 'Checkpoint: one open answer',
-      cefr: cefrFor(level),
-      canDo: prompt.en,
-      setting: { country: 'ZZ', place: 'A short calibration check', scene: 'The learner answers one open prompt, alone, in their own words.' },
-      learnerRole: 'A learner answering one open prompt',
-      tutorRole: 'An examiner who asks one question and listens',
-      goal: prompt.en,
-      successCriteria: ['Answers the prompt in the target language'],
-      tutorFacts: [],
-      usefulChunks: [],
-      targetGrammar: [],
-      register: 'neutral',
-    },
-    opening: { text: prompt.text, en: prompt.en, tokens: [] },
-    systemPrompt: `checkpoint-prompt:${prompt.en}`,
-    maxTurns: 1,
-  };
-}
-
 export interface OpenAnswer {
   text: string;
   via: 'spoke' | 'typed';
@@ -133,29 +89,29 @@ export interface OpenAnswer {
 }
 
 /**
- * Grade the open answer. Returns undefined when nothing usable came back (no model connected,
- * the model failed, or the two grading passes could not be compared) — the checkpoint then
- * simply goes without this part.
+ * Grade the open answer with the tutor's rubric (`tutor.gradeProduction`: two independent
+ * passes over the one text, plus objective measures). Returns undefined when nothing usable came
+ * back (no model connected, the model failed, or neither pass answered — confidence 0) — the
+ * checkpoint then simply goes without this part.
  */
-export async function gradeOpenAnswer(input: { tutor: Tutor; lang: LangCode; prompt: Text; answer: OpenAnswer; state: LearnerState; context: LearnerContext }): Promise<ProductionAnswer | undefined> {
+export async function gradeOpenAnswer(input: { tutor: Pick<Tutor, 'gradeProduction'>; lang: LangCode; prompt: Text; answer: OpenAnswer; state: LearnerState; context: LearnerContext; signal?: AbortSignal }): Promise<ProductionAnswer | undefined> {
   const { answer } = input;
   const spoken = answer.via === 'spoke';
-  const history: ChatMessage[] = [
-    { role: 'assistant', content: input.prompt.text },
-    { role: 'user', content: answer.text },
-  ];
+  const skill = spoken ? 'speaking' : 'writing';
   const duration = answer.speech?.durationMs ?? 0;
-  const graded = await input.tutor.debrief({
-    task: promptAsTask(input.lang, input.prompt, input.context.level),
-    history,
+  const graded = await input.tutor.gradeProduction({
+    lang: input.lang,
+    text: answer.text,
+    prompt: input.prompt.en,
+    skill,
     state: input.state,
     context: input.context,
-    spoken,
-    // Speaking time and pauses, so the tutor's measures include the rate.
+    // Speaking time and pauses, so the measures include the rate.
     ...(spoken && duration >= 1000 ? { timing: { durationMs: duration, ...(typeof answer.speech?.pauseRatio === 'number' ? { pauseRatio: answer.speech.pauseRatio } : {}) } } : {}),
+    ...(input.signal ? { signal: input.signal } : {}),
   });
   if (!Number.isFinite(graded.level) || !(graded.confidence > 0)) return undefined;
-  return { skill: spoken ? 'speaking' : 'writing', level: graded.level, confidence: graded.confidence, measures: graded.measures };
+  return { skill, level: graded.level, confidence: graded.confidence, measures: graded.measures };
 }
 
 /* ───────────────────────────── the range afterwards ───────────────────────────── */

@@ -103,6 +103,8 @@ a small Spanish pack. Neither is shipped content.
 ## Beyond the contract
 
 - `debrief` also returns `errorCount` and `passes`, and accepts `spoken` and `timing`.
+- `taskTurn` accepts `onReplyEnd`: called once when the character's line is complete on screen and
+  only bookkeeping (state block, goal check) remains, so the UI can open the learner's turn early.
 - Story content carries `verification`; perception trials carry `voice` (0–3).
 - `TutorError` (`needs-model` · `missing-content` · `not-enough-material` · `unverifiable`) for
   failures that are not the model's. It carries the plan's `kind`; `avoid` is true when retrying

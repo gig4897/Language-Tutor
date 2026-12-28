@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { LangCode } from '@/contracts';
 import { Button, buttonClasses, Chip, cn, Skeleton, Stream, StreamCard } from '@/ui';
+import { VendorSpeechQuestion } from '../speech-consent/VendorSpeechQuestion';
 import { ActivityHost } from './ActivityHost';
 import type { LearnerAbilities } from './capabilities';
 import type { StreamController, StreamSnapshot } from './controller';
@@ -74,6 +75,8 @@ export function StreamView({ snapshot, controller, abilities, lang }: StreamView
           <StreamCard key={current.plan.id} kind={kindLabel(current.plan.kind, lang)} strand={current.plan.strand} reason={current.plan.reason} minutes={current.plan.estMinutes}>
             <div ref={top} className="scroll-mt-24" />
             {note}
+            {/* The first time the tutor's voice is wanted and only the browser's online voice could speak: ask once. */}
+            <VendorSpeechQuestion lang={lang} kind="speak" className="mb-4" />
             <div data-stream-focus tabIndex={-1} role="group" aria-label={`${kindLabel(current.plan.kind, lang)}: ${current.plan.reason}`} className="outline-none">
               <ActivityHost key={current.plan.id} activity={current} controller={controller} />
             </div>

@@ -8,9 +8,10 @@ import { Button, Card, Chip, Dialog, Tag, TextField } from '@/ui';
 import { modelFailure } from '../account/format';
 import { useServices } from '../../services';
 import { clearCheck } from './check-store';
-import { useFitness, useFitnessStore } from './fitness';
+import { useFitness } from './fitness';
 import { FitnessPanel } from './FitnessPanel';
 import type { CheckState } from './FitnessPanel';
+import { probeConnection, stepText, useProbeRun, wasStopped } from './probe-run';
 import { CapabilityList, TestResult } from './TestResult';
 
 function whereItRuns(connection: ModelConnection, presetName: string | undefined): string {
@@ -49,6 +50,7 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
   const [listed, setListed] = useState<string[] | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const probe = useProbeRun();
 
   const presetName = hub.presets().find((preset) => preset.id === connection.preset)?.name;
 
@@ -67,9 +69,10 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
   const retest = () =>
     act('test', async () => {
       setTest(null);
-      const outcome = await hub.probe(connection.id);
+      const outcome = await probe.start((run) => probeConnection(hub, connection.id, run));
       if (outcome.models?.length) setListed(outcome.models);
-      setTest(outcome);
+      // Stopped by the learner: what was known before still stands.
+      if (!wasStopped(outcome)) setTest(outcome);
     });
 
   const openEditor = () => {
@@ -92,10 +95,11 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
         return;
       }
       const label = connection.label.endsWith(' on this server') ? `${next} on this server` : '';
+      // (The hub drops the old model's check results along with the change.)
       const updated = await hub.update(connection.id, { model: next, label });
-      useFitnessStore.getState().forget(connection.id);
       setEditing(false);
-      const outcome = await hub.probe(connection.id);
+      const outcome = await probe.start((run) => probeConnection(hub, connection.id, run));
+      if (wasStopped(outcome)) return;
       setTest(outcome);
       if (outcome.ok) onModelChanged(updated);
     });
@@ -104,7 +108,6 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
     act('remove', async () => {
       clearCheck(connection.id);
       await hub.remove(connection.id);
-      useFitnessStore.getState().forget(connection.id);
       setConfirmRemove(false);
     });
 
@@ -165,7 +168,20 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
         </form>
       ) : null}
 
-      {test ? <TestResult result={test} className="mt-4" /> : !editing && connection.capabilities ? <CapabilityList capabilities={connection.capabilities} className="mt-3 flex flex-col gap-1.5" /> : null}
+      {probe.running ? (
+        <div className="mt-4 flex items-start gap-3 rounded-lg bg-sunken p-3">
+          <p className="min-w-0 flex-1 text-sm text-muted" role="status">
+            {stepText(probe.step)}
+          </p>
+          <Button variant="ghost" size="sm" onClick={probe.stop}>
+            Stop
+          </Button>
+        </div>
+      ) : test ? (
+        <TestResult result={test} className="mt-4" />
+      ) : !editing && connection.capabilities ? (
+        <CapabilityList capabilities={connection.capabilities} className="mt-3 flex flex-col gap-1.5" />
+      ) : null}
 
       {active ? (
         <div className="mt-4">

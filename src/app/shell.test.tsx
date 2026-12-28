@@ -6,7 +6,8 @@ import { DEFAULT_A11Y } from '@/contracts/learner';
 import { A11yProvider, ToastProvider, useA11yStore } from '@/ui';
 import { useLangStore } from './hooks';
 import { routes } from './router';
-import { createSampleServices, ServicesProvider } from './services';
+import { createSampleServices } from './sample/services';
+import { ServicesProvider } from './services';
 
 function renderAt(path: string, services = createSampleServices()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

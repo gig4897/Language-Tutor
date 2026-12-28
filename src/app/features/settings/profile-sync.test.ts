@@ -3,7 +3,7 @@ import { createEngine, record } from '@/engine';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import type { LangCode, LearnEvent, NewEvent } from '@/contracts';
 import { useA11yStore } from '@/ui';
-import { createSampleServices } from '../../services';
+import { createSampleServices } from '../../sample/services';
 import { ProfileSync } from './profile-sync';
 import type { LangBinding } from './profile-sync';
 

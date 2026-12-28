@@ -201,7 +201,7 @@ describe('settings — language, model, accessibility, about', () => {
   });
 
   it('the model card links to Connect and shows the check result for this language', async () => {
-    const hub = createFakeHub({ keepsFitness: true });
+    const hub = createFakeHub();
     hub.seed({ id: 'c1', fitness: { fr: { verdict: 'marginal', score: 0.66, sections: {}, notes: [], examVersion: '1', checkedAt: 1 } } });
     renderScreen(<Settings />, { services: makeServices({ models: hub, server: APP_ONLY }), path: '/settings' });
     expect(await screen.findByText('gemma3:4b on this computer')).toBeInTheDocument();
@@ -229,9 +229,14 @@ describe('settings — language, model, accessibility, about', () => {
     renderScreen(<Settings />, { services, path: '/settings' });
     const about = await screen.findByRole('region', { name: 'About and privacy' });
     expect(about.textContent).toMatch(/No analytics and no central server\./);
-    expect(about.textContent).toMatch(/Your progress lives on this device — and on your own server, if you set one up\./);
+    // Every sentence here has to be true, including where the learning history goes on a server of one's own.
+    expect(about.textContent).toMatch(/Your progress lives on this device — and on your own server, if you set one up: your learning history, including the mistakes it logs, is then stored on that server too\./);
     expect(about.textContent).toMatch(/Your model key is stored encrypted on this device and is never synced\./);
-    expect(about.textContent).toMatch(/text, audio and photos — goes only to the model you connected\./);
+    expect(about.textContent).toMatch(/text, audio and photos — goes only to the model you connected, unless you choose your browser’s own speech service, which sends your audio \(or the tutor’s\s+words\) to the browser’s maker\./);
+    expect(about.textContent).not.toMatch(/nowhere else/);
+    // The two answers about the browser's speech service are shown here, where they can be changed.
+    expect(within(about).getByRole('switch', { name: 'Use the browser’s speech recognition' })).toBeInTheDocument();
+    expect(within(about).getByRole('switch', { name: 'Use the browser’s online voices' })).toBeInTheDocument();
     expect(about.textContent).toMatch(/drafted and cross-checked by AI, not reviewed by human experts/);
     expect(within(about).getByText(`Licence: ${BRAND.license}`)).toBeInTheDocument();
     expect(within(about).getByRole('link', { name: /Source code/ })).toHaveAttribute('href', BRAND.repoUrl);

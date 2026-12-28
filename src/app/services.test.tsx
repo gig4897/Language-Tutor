@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LANG_CODES } from '@/contracts/languages';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import { createServices } from './composition';
-import { createSampleServices, ServicesProvider, useEngine, useServices, useSpeech } from './services';
+import { createSampleServices } from './sample/services';
+import { ServicesProvider, useEngine, useServices, useSpeech } from './services';
 import type { Services } from './services';
 
 afterEach(cleanup);

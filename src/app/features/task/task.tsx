@@ -261,6 +261,8 @@ export default function TaskActivity({ plan, content, state: learner, context, o
           help.current.meaningsRevealed += 1;
         }}
         onCancel={conversation.cancel}
+        replyComplete={conversation.settling}
+        queued={conversation.queued?.text ?? null}
       />
 
       <div ref={foot} className="scroll-mb-[calc(var(--tabbar-h)+var(--safe-bottom)+1.5rem)]">

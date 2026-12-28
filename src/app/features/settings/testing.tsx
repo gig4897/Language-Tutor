@@ -22,7 +22,8 @@ import type {
 } from '@/contracts';
 import { A11yProvider, ToastProvider, useA11yStore } from '@/ui';
 import { useLangStore } from '../../hooks';
-import { createSampleServices, ServicesProvider } from '../../services';
+import { createSampleServices } from '../../sample/services';
+import { ServicesProvider } from '../../services';
 import type { Services } from '../../services';
 
 export const OWN_SERVER: ServerInfo = { available: true, sync: true, model: false, speech: false, version: 'test' };
@@ -120,12 +121,21 @@ export interface FakeHub extends ModelHub {
   tests: Array<{ draft: { preset: string; baseUrl: string; model: string; label: string }; secret?: string }>;
   removed: string[];
   oauthBegun: string[];
-  /** Whether the hub keeps `fitness` on a connection (the real one does not yet). */
-  keepsFitness: boolean;
+  /**
+   * When set, `test` and `probe` report these steps through `onProgress` and then wait until the
+   * returned promise settles or the run's signal aborts (which answers with an `aborted` error),
+   * like the real hub's third / second argument.
+   */
+  slow: { steps: Array<'models' | 'reply' | 'json' | 'vision'>; until: Promise<void> } | null;
+  /** The run options the last `test` or `probe` was given. */
+  lastRun: { onProgress?: (step: 'models' | 'reply' | 'json' | 'vision') => void; signal?: AbortSignal } | undefined;
   seed(connection: Partial<ModelConnection> & { id: string }): ModelConnection;
 }
 
-export function createFakeHub(options: { keepsFitness?: boolean } = {}): FakeHub {
+type FakeRun = FakeHub['lastRun'];
+const ABORTED: ConnectionTest = { ok: false, error: { code: 'aborted', message: 'The test was stopped.' } };
+
+export function createFakeHub(): FakeHub {
   let connections: ModelConnection[] = [];
   let activeId: string | null = null;
   let counter = 0;
@@ -143,12 +153,23 @@ export function createFakeHub(options: { keepsFitness?: boolean } = {}): FakeHub
       throw new Error('not used');
     },
   });
+  /** Report the scripted steps, then wait for the script or for a cancel. Resolves true when cancelled. */
+  const waitOrAbort = async (run: FakeRun): Promise<boolean> => {
+    hub.lastRun = run;
+    const slow = hub.slow;
+    if (!slow) return false;
+    for (const step of slow.steps) run?.onProgress?.(step);
+    const signal = run?.signal;
+    if (signal?.aborted) return true;
+    return Promise.race([slow.until.then(() => false), new Promise<boolean>((resolve) => signal?.addEventListener('abort', () => resolve(true), { once: true }))]);
+  };
   const hub: FakeHub = {
     answer: { ok: true, latencyMs: 800, capabilities: CAPABLE },
     tests: [],
     removed: [],
     oauthBegun: [],
-    keepsFitness: options.keepsFitness ?? false,
+    slow: null,
+    lastRun: undefined,
     seed(partial) {
       const connection: ModelConnection = {
         preset: 'ollama',
@@ -173,14 +194,15 @@ export function createFakeHub(options: { keepsFitness?: boolean } = {}): FakeHub
       const connection = connections.find((candidate) => candidate.id === activeId);
       return connection ? modelFor(connection) : null;
     },
-    async test(draft, secret) {
+    async test(draft, secret, ...extra: unknown[]) {
       hub.tests.push({ draft: { preset: draft.preset, baseUrl: draft.baseUrl, model: draft.model, label: draft.label }, secret });
+      if (await waitOrAbort(extra[0] as FakeRun)) return ABORTED;
       return typeof hub.answer === 'function' ? hub.answer(draft.model) : hub.answer;
     },
     async save(draft, secret) {
       const id = `conn-${++counter}`;
       const { fitness, ...rest } = draft;
-      const connection: ModelConnection = { ...rest, id, createdAt: counter, hasKey: Boolean(secret), label: draft.label || `${draft.model} via test`, ...(hub.keepsFitness && fitness ? { fitness } : {}) };
+      const connection: ModelConnection = { ...rest, id, createdAt: counter, hasKey: Boolean(secret), label: draft.label || `${draft.model} via test`, ...(fitness ? { fitness } : {}) };
       connections = [...connections, connection];
       activeId ??= id;
       notify();
@@ -191,13 +213,18 @@ export function createFakeHub(options: { keepsFitness?: boolean } = {}): FakeHub
       if (!current) throw new Error('No such connection');
       const { fitness, ...rest } = patch;
       const next: ModelConnection = { ...current, ...rest, hasKey: secret ? true : current.hasKey, label: patch.label === '' ? `${patch.model ?? current.model} via test` : (patch.label ?? current.label) };
-      if (hub.keepsFitness && fitness) next.fitness = fitness;
+      // Like the real hub: results are merged per language, and go when the model or address changes.
+      const unchanged = next.model === current.model && next.baseUrl === current.baseUrl;
+      const merged = unchanged ? { ...current.fitness, ...fitness } : fitness;
+      if (merged && Object.keys(merged).length > 0) next.fitness = merged;
+      else delete next.fitness;
       connections = connections.map((connection) => (connection.id === id ? next : connection));
       notify();
       return next;
     },
-    async probe(id) {
+    async probe(id, ...extra: unknown[]) {
       const current = connections.find((connection) => connection.id === id);
+      if (await waitOrAbort(extra[0] as FakeRun)) return ABORTED;
       return typeof hub.answer === 'function' ? hub.answer(current?.model ?? '') : hub.answer;
     },
     async setActive(id) {

@@ -139,8 +139,21 @@ export interface Transport {
   isSameOrigin?(url: string): boolean;
 }
 
+/**
+ * Requests this device keeps running at once on a model the learner serves themselves (their own
+ * model server, or the household server's pass-through). Such a machine answers them one after
+ * another anyway, and the pass-through refuses a fifth from one account (`UPSTREAM_MAX_CONCURRENT`,
+ * default 4) — while one debrief alone asks five things at once. Further requests wait their
+ * turn here instead of being refused there. Cloud providers are not held back.
+ */
+export const OWN_SERVER_MAX_CONCURRENT = 3;
+/** A response nobody is reading any more gives its turn back after this long. */
+const HELD_IDLE_MS = 150_000;
+
 export interface TransportOptions {
   fetch?: typeof fetch;
+  /** How many requests to a self-served model may run at once (default `OWN_SERVER_MAX_CONCURRENT`). */
+  ownServerConcurrency?: number;
   /** Origin of the page (defaults to location.origin); decides the mixed-content hint. */
   origin?: string;
   /** Override feature detection (tests). */
@@ -188,6 +201,95 @@ function isRedirect(response: Response): boolean {
   return response.type === 'opaqueredirect' || [301, 302, 303, 307, 308].includes(response.status);
 }
 
+/** A first-come, first-served limit on how many things run at once. */
+class Gate {
+  private running = 0;
+  private readonly waiting: Array<() => void> = [];
+
+  constructor(private readonly limit: number) {}
+
+  /** Resolves with a `release` to call exactly once when done. Rejects if the signal aborts first. */
+  acquire(signal?: AbortSignal | null): Promise<() => void> {
+    const take = (): (() => void) => {
+      this.running += 1;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        this.running -= 1;
+        this.waiting.shift()?.();
+      };
+    };
+    if (this.running < this.limit) return Promise.resolve(take());
+    return new Promise((resolve, reject) => {
+      const abortError = () => signal?.reason ?? new DOMException('The request was cancelled.', 'AbortError');
+      if (signal?.aborted) {
+        reject(abortError());
+        return;
+      }
+      const go = () => {
+        signal?.removeEventListener('abort', onAbort);
+        resolve(take());
+      };
+      const onAbort = () => {
+        const at = this.waiting.indexOf(go);
+        if (at >= 0) this.waiting.splice(at, 1);
+        reject(abortError());
+      };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      this.waiting.push(go);
+    });
+  }
+}
+
+/**
+ * The same response, whose turn is given back when its body has been read to the end, is
+ * cancelled, fails — or has not been touched for a long while. (A streamed reply occupies the
+ * model until its last byte, so the turn is held for as long as the body is.)
+ */
+function heldUntilRead(response: Response, release: () => void): Response {
+  if (!response.body || [101, 204, 205, 304].includes(response.status)) {
+    release();
+    return response;
+  }
+  const reader = response.body.getReader();
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  const done = () => {
+    if (idle) clearTimeout(idle);
+    release();
+  };
+  const touch = () => {
+    if (idle) clearTimeout(idle);
+    idle = setTimeout(release, HELD_IDLE_MS);
+  };
+  touch();
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      touch();
+      try {
+        const { done: ended, value } = await reader.read();
+        if (ended) {
+          done();
+          controller.close();
+        } else {
+          controller.enqueue(value);
+        }
+      } catch (err) {
+        done();
+        controller.error(err);
+      }
+    },
+    cancel(reason) {
+      done();
+      return reader.cancel(reason);
+    },
+  });
+  const copy = new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+  // `url` is read-only on a constructed Response: keep the original's where something asks for it.
+  Object.defineProperty(copy, 'url', { value: response.url, configurable: true });
+  return copy;
+}
+
 const redirectError = () =>
   new ModelError('network', 'The address answered with a redirect.', NETWORK_HINTS.redirect);
 
@@ -215,6 +317,17 @@ export function createTransport(options: TransportOptions = {}): Transport {
     } catch {
       return false;
     }
+  };
+  /** One gate per self-served model server (by origin). */
+  const gates = new Map<string, Gate>();
+  const ownLimit = Math.max(1, Math.floor(options.ownServerConcurrency ?? OWN_SERVER_MAX_CONCURRENT));
+  const gateFor = (origin: string): Gate => {
+    let gate = gates.get(origin);
+    if (!gate) {
+      gate = new Gate(ownLimit);
+      gates.set(origin, gate);
+    }
+    return gate;
   };
   /** Origins where declaring the address space made the request fail and leaving it out worked. */
   const withoutSpace = new Set<string>();
@@ -303,17 +416,31 @@ export function createTransport(options: TransportOptions = {}): Transport {
       // The app's own server is never "another address space", whatever its address looks like.
       let space = sameOrigin ? undefined : addressSpaceFor(url, endpoint.reach);
       if (space && (withoutSpace.has(origin) || !(accepted ??= accepts()))) space = undefined;
+      // A model the learner serves themselves gets a few requests at a time; the rest wait here.
+      const own = sameOrigin || endpoint.selfHosted === true || endpoint.reach !== 'public';
+      let release: (() => void) | undefined;
+      if (own) {
+        try {
+          release = await gateFor(origin).acquire(signal);
+        } catch (err) {
+          throw await explain(err, url, endpoint, signal);
+        }
+      }
       let response: Response;
       try {
         response = await perform(url, init, space, origin, signal);
       } catch (err) {
+        release?.();
         if (secret && err instanceof TypeError && !signal?.aborted && !isOffline()) {
           if (await redirects(url, space, signal)) throw redirectError();
         }
         throw await explain(err, url, endpoint, signal);
       }
-      if (isRedirect(response)) throw redirectError();
-      return response;
+      if (isRedirect(response)) {
+        release?.();
+        throw redirectError();
+      }
+      return release ? heldUntilRead(response, release) : response;
     },
   };
 }

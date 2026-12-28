@@ -12,7 +12,8 @@ import type { DictEntry, LangCode, LearnEvent, LensResult, LexEntry, ModelCapabi
 import { createMemoryContentRepo, makeLexEntry } from '@/content';
 import { createEngine } from '@/engine';
 import { A11yProvider, ToastProvider } from '@/ui';
-import { createSampleServices, ServicesProvider } from '../../services';
+import { createSampleServices } from '../../sample/services';
+import { ServicesProvider } from '../../services';
 import type { Services } from '../../services';
 
 export const FR_LEXICON: LexEntry[] = [

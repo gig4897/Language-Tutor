@@ -7,8 +7,10 @@
  * romanisation → the answer) is there when wanted, and using it marks the answer as assisted.
  * Meaning prompts (recognize, listen) are think-then-check, graded honestly by the learner.
  *
- * A word that has never been met is shown first, in its sentence, with its meaning and audio
- * (rule 3), and asked for only afterwards.
+ * A word that has never been met is shown first, in its sentence, with its meaning, audio and
+ * its emoji or picture (rule 3), and asked for only afterwards. The tutor marks such a first
+ * meeting with `intro` on the prompt and places the easy recall a few prompts later; the order
+ * it gives is the order played.
  *
  * Grades come from `record.grade`, events from `record.review`.
  */
@@ -18,7 +20,7 @@ import type { FormEvent, ReactNode } from 'react';
 import type { LangCode, LearnerState, NewEvent, PromptKind, Rating, ReviewContent, ReviewPrompt, Sentence, Skill, TextToken } from '@/contracts';
 import { LANGUAGES } from '@/contracts/languages';
 import { record } from '@/engine';
-import { AudioButton, Button, cn, langAttrs, Tag, TargetText, TextField } from '@/ui';
+import { AudioButton, Button, cn, ImageFigure, langAttrs, Tag, TargetText, TextField } from '@/ui';
 import { useLearner } from '../../state/learner';
 import { useServices } from '../../services';
 import { useAbilities } from '../stream/capabilities';
@@ -44,12 +46,19 @@ export interface ReviewStep {
 const isMeaningPrompt = (kind: PromptKind) => kind === 'recognize' || kind === 'listen';
 
 /**
- * The order of play: words never met before are shown first (each in its sentence, with its
- * meaning), then every prompt is asked. A meaning prompt for a brand-new word is the meeting
- * itself, so it is not asked again.
+ * The order of play.
+ *
+ * A prompt that carries `intro` is a first meeting the tutor built (the word, its meaning, its
+ * emoji or picture, its sentence): it is shown where the tutor put it, and the recall the tutor
+ * placed a few prompts later is asked there — so the set is played in the order given.
+ *
+ * A never-met word that arrives without one (older content, a model-made set) is still not
+ * tested cold: it is shown first, then every prompt is asked. A meaning prompt for such a word
+ * is the meeting itself, so it is not asked again.
  */
 export function buildSteps(prompts: readonly ReviewPrompt[], state: Pick<LearnerState, 'items'>): ReviewStep[] {
-  const fresh = (prompt: ReviewPrompt) => !state.items.has(prompt.itemId);
+  const introduced = new Set(prompts.filter((prompt) => prompt.intro).map((prompt) => prompt.itemId));
+  const fresh = (prompt: ReviewPrompt) => !state.items.has(prompt.itemId) && !introduced.has(prompt.itemId);
   const seen = new Set<string>();
   const meets: ReviewStep[] = [];
   for (const prompt of prompts) {
@@ -57,8 +66,12 @@ export function buildSteps(prompts: readonly ReviewPrompt[], state: Pick<Learner
     seen.add(prompt.itemId);
     meets.push({ type: 'meet', prompt });
   }
-  const asks: ReviewStep[] = prompts.filter((prompt) => !(fresh(prompt) && isMeaningPrompt(prompt.prompt))).map((prompt) => ({ type: 'ask', prompt }));
-  return [...meets, ...asks];
+  const rest: ReviewStep[] = [];
+  for (const prompt of prompts) {
+    if (prompt.intro) rest.push({ type: 'meet', prompt });
+    else if (!(fresh(prompt) && isMeaningPrompt(prompt.prompt))) rest.push({ type: 'ask', prompt });
+  }
+  return [...meets, ...rest];
 }
 
 /** Index of the token that carries the item, or -1 when the whole sentence is the item. */
@@ -112,6 +125,7 @@ export function hintLadder(prompt: ReviewPrompt, lang: LangCode): HintStep[] {
 
 /** What the item means, for a first meeting and for showing the answer. */
 export function meaningOf(prompt: ReviewPrompt): string {
+  if (prompt.intro?.text.en) return prompt.intro.text.en;
   if (isMeaningPrompt(prompt.prompt)) return prompt.answers.slice(0, 3).join(', ');
   const index = itemTokenIndex(prompt);
   const gloss = index >= 0 ? prompt.sentence.tokens[index]?.gloss : undefined;
@@ -379,16 +393,21 @@ function Meet({ prompt, lang, plan, player, onLookup }: PieceProps & { onLookup:
   const showRom = useShowRomanization(lang, plan.constraints.romanization);
   const index = itemTokenIndex(prompt);
   const token = index >= 0 ? prompt.sentence.tokens[index] : undefined;
-  const entry = useMemo(() => lexicon.find((item) => item.id === prompt.itemId), [lexicon, prompt.itemId]);
-  const word = entry?.lemma ?? token?.surface ?? prompt.sentence.text;
-  const rom = entry?.rom ?? token?.rom ?? (index < 0 ? prompt.sentence.rom : undefined);
+  // The tutor's own first-meeting material wins; the lexicon fills in for prompts without it.
+  const intro = prompt.intro;
+  const entry = useMemo(() => intro?.entry ?? lexicon.find((item) => item.id === prompt.itemId), [intro, lexicon, prompt.itemId]);
+  const word = intro?.text.text ?? entry?.lemma ?? token?.surface ?? prompt.sentence.text;
+  const rom = intro?.text.rom ?? entry?.rom ?? token?.rom ?? (index < 0 ? prompt.sentence.rom : undefined);
+  const emoji = intro?.emoji ?? entry?.emoji;
+  const image = intro?.image;
   const wholeSentence = index < 0 || prompt.sentence.tokens.filter((t) => t.isWord).length <= 1;
   return (
     <div className="flex flex-col gap-4">
+      {image ? <ImageFigure image={image} aspect="16/9" className="max-w-md" /> : null}
       <div className="flex items-center gap-4 rounded-lg bg-saffron-soft p-4">
-        {entry?.emoji ? (
+        {emoji && !image ? (
           <span aria-hidden="true" className="shrink-0 text-4xl">
-            {entry.emoji}
+            {emoji}
           </span>
         ) : null}
         <div className="min-w-0 flex-1">

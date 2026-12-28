@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ActivityPlan, NewEvent } from '@/contracts';
 import { ModelError } from '@/contracts/model';
 import { record } from '@/engine';
-import { MODEL_COOLDOWN_MS, planForTutor, StreamController } from './controller';
+import { MODEL_COOLDOWN_MS, StreamController } from './controller';
 import { contentFor, fakeStream, makePlan, makeState, settle } from './testing';
 import type { FakeStream } from './testing';
 
@@ -287,27 +287,64 @@ describe('the stream controller', () => {
       expect(controller.getSnapshot().upcoming?.plan.kind).toBe('story');
     });
 
-    it('quietly turns to another strand when the packs have no material for a pack-only activity', async () => {
+    const notEnough = () => Object.assign(new Error('not enough known sentences'), { name: 'TutorError', code: 'not-enough-material', avoid: true, hint: 'Read or review a little more first.' });
+
+    it('quietly moves on to another kind when the packs have no material for a pack-only activity', async () => {
       const fake = fakeStream();
       const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
-      fake.failKinds.set('speedread', Object.assign(new Error('not enough known sentences'), { name: 'TutorError', hint: 'Connect a model in Settings to use this.' }));
-      // The engine wants fluency work until that strand looks well served.
-      fake.setPlanner((input) => makePlan(input.state.strands.ms.fluency > 6 * 24 * 3_600_000 ? 'script' : 'speedread'));
+      fake.failKinds.set('speedread', notEnough());
+      // The engine wants fluency work unless it is told not to plan it.
+      fake.setPlanner((input) => makePlan(input.avoid?.includes('speedread') ? 'script' : 'speedread'));
       const controller = await started(fake);
       const snapshot = controller.getSnapshot();
       expect(snapshot).toMatchObject({ status: 'active', current: { plan: { kind: 'script' } } });
+      // The engine was asked again with the kind that failed in its avoid list — and with the learner's real state.
+      expect(fake.planCalls[0]?.avoid).toBeUndefined();
+      expect(fake.planCalls[1]?.avoid).toEqual(['speedread']);
+      expect(fake.planCalls[1]?.state).toBe(fake.planCalls[0]?.state);
       // Nothing the learner can act on happened: no line about it, and certainly no nudge to connect a model.
       expect(snapshot.notice).toBeNull();
-      // The activity is built from the learner's real state, not the one shown to the engine.
-      expect(snapshot.current?.state.strands.ms.fluency).toBeLessThan(6 * 24 * 3_600_000);
       expect(fake.events.log).toHaveLength(0);
 
-      // Next time the engine offers it, it is not attempted again so soon.
+      // It stays off the menu for a while: the next plan is asked for with it still avoided.
       const attempts = fake.realiseCalls.filter((call) => call.plan.kind === 'speedread').length;
       controller.finish({ events: done(snapshot.current!.plan), completed: true });
       await settle();
+      expect(fake.planCalls.at(-1)?.avoid).toEqual(['speedread']);
       expect(fake.realiseCalls.filter((call) => call.plan.kind === 'speedread')).toHaveLength(attempts);
       expect(controller.getSnapshot().upcoming?.plan.kind).toBe('script');
+
+      // … and is offered again later.
+      fake.clock.now += 11 * 60_000;
+      controller.keepGoing();
+      controller.finish({ events: done(controller.getSnapshot().current!.plan), completed: true });
+      await settle();
+      // Asked without the list, the engine offers it, and it is tried once more (it fails again here).
+      expect(fake.planCalls.at(-2)?.avoid).toBeUndefined();
+      expect(fake.realiseCalls.filter((call) => call.plan.kind === 'speedread')).toHaveLength(attempts + 1);
+      quiet.mockRestore();
+    });
+
+    it('keeps the model when the trouble was the material, not the model', async () => {
+      const fake = fakeStream();
+      fake.failKinds.set('shadow', notEnough());
+      fake.setPlanner((input) => makePlan(input.avoid?.includes('shadow') ? (input.hasModel ? 'story' : 'review') : 'shadow'));
+      const controller = await started(fake, { hasModel: true, canListen: true, canSpeak: true });
+      expect(fake.planCalls[1]).toMatchObject({ hasModel: true, avoid: ['shadow'] });
+      expect(controller.getSnapshot()).toMatchObject({ status: 'active', current: { plan: { kind: 'story' } }, notice: null });
+    });
+
+    it('avoids each kind that fails in turn, and stops when the engine has nothing else', async () => {
+      const fake = fakeStream();
+      const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+      fake.failKinds.set('speedread', notEnough());
+      fake.failKinds.set('shadow', notEnough());
+      // An engine with only two things to offer: when both are avoided it ignores the list.
+      fake.setPlanner((input) => makePlan(input.avoid?.includes('speedread') && !input.avoid.includes('shadow') ? 'shadow' : 'speedread'));
+      const controller = await started(fake);
+      expect(fake.planCalls.map((call) => call.avoid)).toEqual([undefined, ['speedread'], ['speedread', 'shadow']]);
+      expect(fake.realiseCalls.map((call) => call.plan.kind)).toEqual(['speedread', 'shadow']);
+      expect(controller.getSnapshot()).toMatchObject({ status: 'blocked', blocked: { hint: 'Read or review a little more first.' } });
       quiet.mockRestore();
     });
 
@@ -511,12 +548,28 @@ describe('the stream controller', () => {
   });
 });
 
-describe('planForTutor', () => {
-  it('hands a no-model review its first-time words as items to build prompts for', () => {
-    const plan = makePlan('review', { reviewItemIds: ['lex:fr:a|det'], newItemIds: ['lex:fr:de|prep', 'lex:fr:a|det'] });
-    expect(planForTutor(plan).reviewItemIds).toEqual(['lex:fr:a|det', 'lex:fr:de|prep']);
-    expect(planForTutor(plan).id).toBe(plan.id);
-    const story = makePlan('story', { newItemIds: ['lex:fr:de|prep'] });
-    expect(planForTutor(story)).toBe(story);
+describe('what an activity builds on', () => {
+  it('hands the tutor the engine’s own plan: first-time words stay in newItemIds', async () => {
+    const fake = fakeStream();
+    fake.setPlanner(() => makePlan('review', { reviewItemIds: ['lex:fr:a|det'], newItemIds: ['lex:fr:de|prep'] }));
+    await started(fake);
+    expect(fake.realiseCalls[0]?.plan).toMatchObject({ reviewItemIds: ['lex:fr:a|det'], newItemIds: ['lex:fr:de|prep'] });
+  });
+
+  it('still has the earlier activity’s content after a reload', async () => {
+    const first = fakeStream();
+    first.setPlanner(() => makePlan('speedread'));
+    const before = await started(first);
+    const story = before.getSnapshot().current!;
+    before.finish({ events: done(story.plan), completed: true });
+    await settle();
+
+    // A new page: the same device storage, a fresh controller and a tutor with no memory.
+    const second = fakeStream();
+    second.env.storage = first.storage;
+    second.setPlanner(() => makePlan('shadow', { seed: { previousActivityId: story.plan.id } }));
+    await started(second);
+    expect(second.realiseCalls[0]?.plan.kind).toBe('shadow');
+    expect(second.realiseCalls[0]?.previous).toEqual(story.content);
   });
 });

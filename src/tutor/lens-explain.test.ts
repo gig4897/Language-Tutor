@@ -48,6 +48,18 @@ describe('lens', () => {
     ).rejects.toMatchObject({ code: 'unsupported' });
   });
 
+  it('does not say "cannot" when the check for images simply got no answer', async () => {
+    const error = await setup(new FakeModel({ vision: false, uncertain: ['vision'] }))
+      .lens({ mode: 'text', imageDataUrl: IMAGE, lang: 'es', state })
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: 'unsupported' });
+    expect((error as ModelError).message).toBe(
+      'It is not known yet whether Fake model can read images.',
+    );
+    expect((error as ModelError).message).not.toContain('cannot');
+    expect((error as ModelError).hint).toMatch(/Test the connection again/);
+  });
+
   it('text mode: sends the image, asks only for lines and meanings, and resolves candidates locally', async () => {
     const model = new FakeModel({ vision: true }).object('lens_text', {
       lines: [

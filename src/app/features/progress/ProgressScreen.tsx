@@ -213,7 +213,10 @@ function Full({
           value={fluency.wordsKnown.toLocaleString('en')}
           note={
             fluency.vocabEstimate && fluency.vocabEstimate.value > fluency.wordsKnown
-              ? `with solid evidence. Probably about ${fluency.vocabEstimate.value.toLocaleString('en')} in all (${fluency.vocabEstimate.lo.toLocaleString('en')}–${fluency.vocabEstimate.hi.toLocaleString('en')}).`
+              ? `with solid evidence. Probably about ${fluency.vocabEstimate.value.toLocaleString('en')} in all${
+                  // A range is only worth showing when it is one ("10–10" says nothing).
+                  fluency.vocabEstimate.hi > fluency.vocabEstimate.lo ? ` (${fluency.vocabEstimate.lo.toLocaleString('en')}–${fluency.vocabEstimate.hi.toLocaleString('en')})` : ''
+                }.`
               : 'with solid evidence: met about ten times, recalled unaided, and holding.'
           }
         />

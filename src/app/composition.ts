@@ -14,6 +14,7 @@ import { createLanguageTools } from '@/lang';
 import { createModelHub } from '@/llm';
 import { createSpeechHub } from '@/speech';
 import { createTutor } from '@/tutor';
+import { migrateLegacyFitness } from './features/connect/fitness';
 import type { Services } from './services';
 
 function wantsSample(): boolean {
@@ -118,6 +119,8 @@ export async function createServices(): Promise<Services> {
   const portability = createDataPortability({ events });
 
   const models = createModelHub();
+  // Model-check results used to be copied to localStorage; they live on the connections now.
+  void migrateLegacyFitness(models).catch(() => undefined);
   const speech = createSpeechHub({ modelHub: models });
 
   // The tutor reads `deps.model` lazily, so connecting or switching a model takes effect at once.

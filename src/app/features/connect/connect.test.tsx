@@ -7,7 +7,7 @@ import { APP_ONLY, CAPABLE, createFakeHub, makeServices, OWN_SERVER, renderScree
 import type { FakeHub } from '../settings/testing';
 import { useCheckStore } from './check-store';
 import { ConnectScreen } from './ConnectScreen';
-import { useFitnessStore } from './fitness';
+import { migrateLegacyFitness } from './fitness';
 import type { ModelCheck } from './quick-check';
 
 const fitness = (verdict: ModelFitness['verdict'], notes: string[] = []): ModelFitness => ({
@@ -32,7 +32,6 @@ const choose = async (way: RegExp) => fireEvent.click(await screen.findByRole('r
 beforeEach(() => {
   resetDevice('fr');
   useCheckStore.setState({ checks: {} });
-  useFitnessStore.setState({ stored: {} });
 });
 afterEach(cleanup);
 
@@ -43,7 +42,11 @@ describe('connect — the ways in', () => {
     expect(ways.map((way) => way.textContent)).toEqual([expect.stringContaining('Sign in with OpenRouter'), expect.stringContaining('Paste a key'), expect.stringContaining('My own model server')]);
     expect(screen.getByText('Keys stay on this device.')).toBeInTheDocument();
     expect(screen.getByText(/never synced and never sent to this project/)).toBeInTheDocument();
-    expect(screen.getByText(/goes straight from this browser to the\s+model you connected/)).toBeInTheDocument();
+    // True as written: the one exception (the browser's own speech service) is named, and nothing says "nowhere else".
+    expect(screen.getByText(/What you write, say or photograph goes only to the model you connected/)).toBeInTheDocument();
+    expect(screen.getByText(/unless you choose your browser’s own speech service, which sends your audio, or the tutor’s words, to the browser’s maker/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/model you connected — and nowhere else/);
+    expect(document.body.textContent).not.toMatch(/stored on this server/); // app-only: there is no server
     // works without a model, and says what one adds — without nagging
     expect(screen.getByText(/Without a model, reviews, script and sound practice, the dictionary and your progress all work/)).toBeInTheDocument();
   });
@@ -104,6 +107,52 @@ describe('connect — the ways in', () => {
     expect(runCheck).toHaveBeenCalledTimes(1);
     expect(runCheck.mock.calls[0]![0]).toMatchObject({ lang: 'fr' });
     expect((await hub.list())[0]).toMatchObject({ model: 'gemma3:4b', capabilities: { vision: false } });
+  });
+
+  it('says what the test is waiting for, and can be stopped without a verdict', async () => {
+    const hub = createFakeHub();
+    let finish: () => void = () => {};
+    hub.slow = { steps: ['models', 'reply'], until: new Promise<void>((resolve) => (finish = resolve)) };
+    setup({ hub });
+    await choose(/Paste a key/);
+    fireEvent.change(screen.getByLabelText('Anthropic key'), { target: { value: 'sk-secret' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    // The step the hub reported last, in plain words.
+    expect(await screen.findByText(/Waiting for a first short reply/)).toBeInTheDocument();
+    expect(hub.lastRun?.signal?.aborted).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop the test' }));
+    expect(hub.lastRun?.signal?.aborted).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop the test' })).not.toBeInTheDocument());
+    // Stopped is not a failure: no verdict, nothing to save, and the form is ready to test again.
+    expect(screen.queryByText('The test was stopped')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save and use this model' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Test the connection' })).toBeInTheDocument();
+
+    // And a test that is allowed to finish still gives its verdict.
+    hub.slow = { steps: ['json'], until: Promise.resolve() };
+    fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    expect(await screen.findByText(/It answered in 0\.8 s/)).toBeInTheDocument();
+    finish();
+  });
+
+  it('an ability whose check got no answer is “could not check — test again”, never “cannot”', async () => {
+    const hub = createFakeHub();
+    hub.answer = { ok: true, latencyMs: 4100, capabilities: { ...CAPABLE, jsonSchema: false, jsonMode: false, vision: false, uncertain: ['jsonSchema', 'jsonMode', 'vision'] } };
+    setup({ hub });
+    await choose(/Paste a key/);
+    fireEvent.change(screen.getByLabelText('Anthropic key'), { target: { value: 'sk-secret' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    expect(await screen.findByText(/Could not check whether it can read images — it did not reply in time\. Test again before using the camera\./)).toBeInTheDocument();
+    expect(screen.getByText(/Could not check whether it gives well-formed answers/)).toBeInTheDocument();
+    expect(screen.queryByText(/Cannot read images/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Only writes free text/)).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-capability="unknown"]')).toHaveLength(2);
+
+    // A definite "no" still says so.
+    hub.answer = { ok: true, latencyMs: 900, capabilities: { ...CAPABLE, vision: false } };
+    fireEvent.click(screen.getByRole('button', { name: 'Test again' }));
+    expect(await screen.findByText(/Cannot read images\. The camera needs a model that can/)).toBeInTheDocument();
   });
 
   it('paste a key: the key is required, tested, and handed to the hub — never shown again', async () => {
@@ -192,6 +241,13 @@ describe('connect — this server’s model (own-server hosting)', () => {
     expect(within(card).getByRole('heading', { name: 'house-model on this server' })).toBeInTheDocument();
   });
 
+  it('says where the learning history is kept and how requests travel, when the app is served by a server of one’s own', async () => {
+    setup({ server: serverWithModel });
+    await screen.findByRole('radiogroup', { name: 'How to connect' });
+    expect(screen.getByText(/goes only to the model you connected\s+\(by way of your own server, when you use its model\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Your learning history, including the mistakes it logs, is stored on this server as well as on this device\./)).toBeInTheDocument();
+  });
+
   it('is not offered when the server has no model, or when there is no server', async () => {
     setup({ server: OWN_SERVER });
     await screen.findByRole('radiogroup', { name: 'How to connect' });
@@ -205,8 +261,7 @@ describe('connect — the per-language model check', () => {
     ['poor', 'Not recommended for French', /not recommended as your tutor/],
   ] as const)('shows a %s result honestly, with its notes', async (verdict, tag, sentence) => {
     const hub = createFakeHub();
-    const connection = hub.seed({ id: 'c1' });
-    useFitnessStore.getState().put(connection, 'fr', fitness(verdict, ['Often answers in English', 'Slow: 3 words a second']));
+    hub.seed({ id: 'c1', fitness: { fr: fitness(verdict, ['Often answers in English', 'Slow: 3 words a second']) } });
     setup({ hub });
     const card = await screen.findByRole('article');
     expect(within(card).getByText(tag)).toBeInTheDocument();
@@ -217,11 +272,13 @@ describe('connect — the per-language model check', () => {
     expect(within(card).getByText('Structured answers')).toBeInTheDocument(); // the parts it was made of
   });
 
-  it('reads the result from the connection when the hub keeps it there', async () => {
-    const hub = createFakeHub({ keepsFitness: true });
-    hub.seed({ id: 'c1', fitness: { fr: fitness('good') } });
+  it('reads the result from the connection, for the language being learned only', async () => {
+    const hub = createFakeHub();
+    hub.seed({ id: 'c1', fitness: { fr: fitness('good'), bn: fitness('poor') } });
     setup({ hub });
-    expect(await within(await screen.findByRole('article')).findByText('Good for French')).toBeInTheDocument();
+    const card = await screen.findByRole('article');
+    expect(await within(card).findByText('Good for French')).toBeInTheDocument();
+    expect(within(card).queryByText(/Not recommended/)).toBeNull();
   });
 
   it('shows progress, can be stopped, and says there is no result when it was', async () => {
@@ -248,8 +305,7 @@ describe('connect — the per-language model check', () => {
 
   it('a check that fails says why, keeps any earlier result, and leaves the model usable', async () => {
     const hub = createFakeHub();
-    const connection = hub.seed({ id: 'c1' });
-    useFitnessStore.getState().put(connection, 'fr', fitness('good'));
+    hub.seed({ id: 'c1', fitness: { fr: fitness('good') } });
     const runCheck = vi.fn<ModelCheck>().mockRejectedValue(new ModelError('quota', 'limit', 'You have hit this provider’s rate limit — wait a moment.'));
     setup({ hub, runCheck });
     const card = await screen.findByRole('article');
@@ -259,15 +315,39 @@ describe('connect — the per-language model check', () => {
     expect(within(card).getByText('Good for French')).toBeInTheDocument();
   });
 
-  it('stores the result on the connection through the hub and keeps a local copy', async () => {
-    const hub = createFakeHub({ keepsFitness: true });
-    hub.seed({ id: 'c1' });
+  it('stores the result on the connection through the hub — and nowhere else', async () => {
+    const hub = createFakeHub();
+    hub.seed({ id: 'c1', fitness: { bn: fitness('poor') } });
     const update = vi.spyOn(hub, 'update');
     setup({ hub, runCheck: vi.fn<ModelCheck>(async () => fitness('marginal', ['Mixes scripts'])) });
     fireEvent.click(await screen.findByRole('button', { name: 'Check it for French' }));
     expect(await screen.findByText('Expect mistakes in French')).toBeInTheDocument();
     expect(update).toHaveBeenCalledWith('c1', { fitness: { fr: expect.objectContaining({ verdict: 'marginal' }) } });
-    expect(useFitnessStore.getState().stored.c1?.byLang.fr?.verdict).toBe('marginal');
+    // The other language's result is still there, and no device-local copy is written.
+    expect((await hub.list())[0]?.fitness).toMatchObject({ fr: { verdict: 'marginal' }, bn: { verdict: 'poor' } });
+    expect(localStorage.getItem('continuo.model-fitness.v1')).toBeNull();
+  });
+
+  it('moves a result kept by an earlier version onto its connection, once', async () => {
+    const hub = createFakeHub();
+    hub.seed({ id: 'c1', model: 'gemma3:4b', fitness: { es: fitness('good') } });
+    hub.seed({ id: 'c2', model: 'other-model' });
+    localStorage.setItem(
+      'continuo.model-fitness.v1',
+      JSON.stringify({
+        c1: { model: 'gemma3:4b', byLang: { fr: fitness('marginal'), es: fitness('poor'), xx: { verdict: 'nonsense' } } },
+        c2: { model: 'a-model-it-no-longer-uses', byLang: { fr: fitness('good') } },
+        gone: { model: 'm', byLang: { fr: fitness('good') } },
+      }),
+    );
+    expect(await migrateLegacyFitness(hub)).toBe(1);
+    const [first, second] = await hub.list();
+    // Moved where it was missing; a newer result on the connection wins; another model's result is not carried over.
+    expect(first?.fitness).toMatchObject({ fr: { verdict: 'marginal' }, es: { verdict: 'good' } });
+    expect(first?.fitness?.xx).toBeUndefined();
+    expect(second?.fitness).toBeUndefined();
+    expect(localStorage.getItem('continuo.model-fitness.v1')).toBeNull();
+    expect(await migrateLegacyFitness(hub)).toBe(0);
   });
 });
 

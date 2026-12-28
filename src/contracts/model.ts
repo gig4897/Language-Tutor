@@ -187,12 +187,23 @@ export interface ConnectionTest {
   latencyMs?: number;
 }
 
+/** Progress and cancellation for a connection test or capability probe. */
+export interface ProbeRunOptions {
+  /** Called as each step starts: listing models, a first reply, structured output, images. */
+  onProgress?: (step: 'models' | 'reply' | 'json' | 'vision') => void;
+  signal?: AbortSignal;
+}
+
 /** The connection manager the UI talks to. Implemented in src/llm. */
 export interface ModelHub {
   presets(): ProviderPreset[];
   list(): Promise<ModelConnection[]>;
   active(): Promise<TutorModel | null>;
-  test(draft: Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey' | 'capabilities'>, secret?: string): Promise<ConnectionTest>;
+  test(
+    draft: Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey' | 'capabilities'>,
+    secret?: string,
+    options?: ProbeRunOptions,
+  ): Promise<ConnectionTest>;
   save(draft: Omit<ModelConnection, 'id' | 'createdAt' | 'hasKey'>, secret?: string): Promise<ModelConnection>;
   /** Change a saved connection (e.g. pick another model); pass `secret` to replace the key. */
   update(
@@ -201,7 +212,7 @@ export interface ModelHub {
     secret?: string,
   ): Promise<ModelConnection>;
   /** Re-run the capability probe on a saved connection and store the result. */
-  probe(id: string): Promise<ConnectionTest>;
+  probe(id: string, options?: ProbeRunOptions): Promise<ConnectionTest>;
   setActive(id: string): Promise<void>;
   remove(id: string): Promise<void>;
   /** Begin OpenRouter sign-in; resolves after redirect back with a saved connection. */

@@ -55,7 +55,8 @@ export default function Example() {
 models, speech }` — the contract interfaces. Never import another team's module. Ready-made
 hooks in `src/app/hooks.ts`: `useActiveLang()`, `useAccount()`, `useSyncStatus()`,
 `useModelConnections()`, `useSpeechStatus(lang)`, `useSpeak()`, `useOnline()`.
-In tests wrap with `<ServicesProvider services={createSampleServices()}>`.
+In tests wrap with `<ServicesProvider services={createSampleServices()}>` (from `src/app/sample/services`; it is not
+re-exported by `services.tsx`, so the sample stays out of the main bundle).
 
 Layout: mobile-first (360–430 px). Tab bar on phones; a compact rail from 900 px (`desk:`),
 a labelled rail and wider columns from 1180 px (`wide:`). Put the primary action where the thumb

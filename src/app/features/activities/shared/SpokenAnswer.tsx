@@ -13,6 +13,7 @@ import { checkIntelligibility } from '@/speech';
 import { Button, langAttrs, MicButton, TextField } from '@/ui';
 import type { MicState } from '@/ui';
 import { useServices } from '../../../services';
+import { VendorSpeechQuestion } from '../../speech-consent/VendorSpeechQuestion';
 import { useAbilities } from '../../stream/capabilities';
 
 export type SpokenResult = ({ via: 'mic' } & IntelligibilityResult) | { via: 'typed'; text: string; correct: boolean; close: boolean; accentOnly: boolean } | { via: 'self' };
@@ -119,6 +120,8 @@ export function SpokenAnswer({ lang, targets, onResult, selfReport, prompt, type
           {problem}
         </p>
       ) : null}
+      {/* A spoken answer is wanted, and the only way to hear it is the browser's own service: ask once. */}
+      <VendorSpeechQuestion lang={lang} kind="listen" className="mb-3" />
       {showTyping ? (
         <form onSubmit={submit} className="flex flex-col gap-3">
           <TextField

@@ -39,8 +39,16 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
       'No model is connected, so there is nothing to read the picture with.',
       VISION_HINT,
     );
-  if (!model.capabilities.vision)
+  if (!model.capabilities.vision) {
+    // A check that got no answer is not a "no": say that it is not known, not that it cannot.
+    if (model.capabilities.uncertain?.includes('vision'))
+      throw new ModelError(
+        'unsupported',
+        `It is not known yet whether ${model.label} can read images.`,
+        'The check for images got no answer when this model was tested. Test the connection again, then try the camera.',
+      );
     throw new ModelError('unsupported', `${model.label} cannot read images.`, VISION_HINT);
+  }
   const { lang, state, signal } = input;
   const cancelled = () => {
     if (signal?.aborted) throw new ModelError('aborted', 'The camera request was cancelled.');

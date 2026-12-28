@@ -11,6 +11,7 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode, Transcript } from '@/contracts';
 import { Banner, Button, IconButton, langAttrs, MicButton, TextField } from '@/ui';
+import { VendorSpeechQuestion } from '../../speech-consent/VendorSpeechQuestion';
 import { useListen } from './useListen';
 
 export interface SpokenTiming {
@@ -196,6 +197,8 @@ export function Composer({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      {/* The microphone is wanted here, and the only way to it is the browser's own service: ask once. */}
+      {prefer === 'speak' ? <VendorSpeechQuestion lang={lang} kind="listen" onAnswered={(granted) => (granted ? undefined : field.current?.focus({ preventScroll: true }))} /> : null}
       {heard ? (
         <p id={noteId} className="text-sm text-muted">
           This is what was heard. Change anything that is not what you said, then send it.
@@ -241,7 +244,7 @@ export function Composer({
           >
             {heard ? 'Say it again' : 'Speak instead'}
           </Button>
-        ) : prefer === 'speak' && mic.unavailableReason ? (
+        ) : prefer === 'speak' && mic.unavailableReason && !mic.needsConsent ? (
           <p className="min-w-0 flex-1 text-sm text-muted">{mic.unavailableReason}</p>
         ) : null}
         {multiline ? (

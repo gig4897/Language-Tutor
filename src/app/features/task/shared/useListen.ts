@@ -60,6 +60,8 @@ export interface ListenController {
   /** Still finding out whether speech input exists here. */
   checking: boolean;
   unavailableReason: string | null;
+  /** The only way to listen here is the browser's own service, and the learner has not been asked yet. */
+  needsConsent: boolean;
   /** The last thing that went wrong, until the next attempt. */
   failure: Failure | null;
   start: () => void;
@@ -200,6 +202,7 @@ export function useListen(lang: LangCode, options: ListenOptions): ListenControl
     available: !noMic && !gone && status?.canListen === true,
     checking: status === null && !noMic,
     unavailableReason,
+    needsConsent: !noMic && !gone && status?.listenNeedsConsent === true,
     failure,
     start,
     stop,

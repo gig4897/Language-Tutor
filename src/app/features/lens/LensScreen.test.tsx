@@ -111,6 +111,40 @@ describe('lens — what it needs', () => {
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
+  it('with a model whose check for images got no answer: says it is not known, and tests again on request', async () => {
+    permission = 'granted';
+    let current = fakeModel({ vision: false, uncertain: ['vision'] }, 'gemma on my server');
+    const services = await createTestServices({ model: current });
+    const listeners = new Set<() => void>();
+    const probe = vi.fn(async (_id: string, run?: { signal?: AbortSignal }) => {
+      expect(run?.signal).toBeInstanceOf(AbortSignal);
+      current = fakeModel({}, 'gemma on my server'); // this time the question was answered: it can see
+      listeners.forEach((listener) => listener());
+      return { ok: true };
+    });
+    services.models = {
+      ...services.models,
+      active: async () => current,
+      probe,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+    };
+    renderAt(<LensScreen />, services, '/lens');
+    expect(await screen.findByRole('heading', { name: 'Not sure yet whether this model can see pictures' })).toBeInTheDocument();
+    // Never "cannot": the check simply got no answer.
+    expect(screen.queryByText(/cannot see pictures/)).toBeNull();
+    expect(screen.queryByText(/only reads text/)).toBeNull();
+    expect(screen.getByText(/the question about pictures got no answer/)).toBeInTheDocument();
+    expect(getUserMedia).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Test it again' }));
+    await waitFor(() => expect(probe).toHaveBeenCalledWith('test', expect.anything()));
+    // Settled: the camera is on offer.
+    expect(await shutter()).toBeInTheDocument();
+  });
+
   it('asks for the camera only after a tap, and says where the photo goes first', async () => {
     await show();
     const turnOn = await screen.findByRole('button', { name: 'Turn on the camera' });
@@ -358,7 +392,11 @@ describe('lens — when reading fails', () => {
     await screen.findByRole('button', { name: 'Choose a photo' });
     await choosePhoto();
     expect(await screen.findByText('Reading the words…')).toBeInTheDocument();
+    const signal = services.lens.mock.calls[0]![0].signal;
+    expect(signal?.aborted).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    // Cancel really cancels: the request to the model is aborted, not just hidden.
+    expect(signal?.aborted).toBe(true);
     await act(async () => finish(TEXT_RESULT));
     await settle();
     expect(screen.queryByRole('button', { name: /^Add \d/ })).not.toBeInTheDocument();

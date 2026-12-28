@@ -234,6 +234,70 @@ describe('conversation', () => {
     }
   });
 
+  it('opens the learner’s turn as soon as the reply is complete, and sends a held message when the turn settles', async () => {
+    const first = deferred<TaskTurnResult>();
+    const { user, taskTurn } = mount([
+      async (input) => {
+        input.onDelta?.('Bonjour ! Et avec ça ?');
+        // The line is on screen in full; the goal check is still running.
+        (input as { onReplyEnd?: () => void }).onReplyEnd?.();
+        return first.promise;
+      },
+      reply('Très bien.', 2),
+    ]);
+    await start(user);
+    await say(user, 'Bonjour, un café');
+    const arriving = await screen.findByTestId('reply-arriving');
+    await waitFor(() => expect(arriving).toHaveTextContent('Bonjour ! Et avec ça ?'));
+    // Nothing left to stop, and the send button is live again.
+    expect(within(arriving).queryByRole('button', { name: 'Stop' })).toBeNull();
+    await user.type(await field(), 'Un croissant');
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).not.toHaveAttribute('aria-disabled', 'true');
+    await user.click(send);
+    // Held, shown as theirs, not yet with the tutor — and only one message can be held.
+    expect(document.querySelector('[data-status="queued"]')).toHaveTextContent('Un croissant');
+    expect(taskTurn).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Wait for the reply' })).toHaveAttribute('aria-disabled', 'true');
+
+    await act(async () => first.resolve(reply('Bonjour ! Et avec ça ?', 1)));
+    await waitFor(() => expect(taskTurn).toHaveBeenCalledTimes(2));
+    // The held message went out after the reply it answers, with the right history.
+    expect(taskTurn.mock.calls[1]?.[0]).toMatchObject({ learnerSaid: 'Un croissant' });
+    expect(taskTurn.mock.calls[1]?.[0].history.map((message) => message.content)).toEqual(['Bonjour ! Vous désirez ?', 'Bonjour, un café', 'Bonjour ! Et avec ça ?']);
+    await waitFor(() => expect(rows('tutor')).toHaveLength(3));
+    expect(rows('learner')).toHaveLength(2);
+    expect(document.querySelector('[data-status="queued"]')).toBeNull();
+  });
+
+  it('a held message can be taken back, and is handed back if the turn before it fails', async () => {
+    const first = deferred<TaskTurnResult>();
+    const { user, taskTurn } = mount([
+      async (input) => {
+        input.onDelta?.('Bonjour !');
+        (input as { onReplyEnd?: () => void }).onReplyEnd?.();
+        return first.promise;
+      },
+    ]);
+    await start(user);
+    await say(user, 'Bonjour');
+    await waitFor(() => expect(screen.getByTestId('reply-arriving')).toHaveTextContent('Bonjour !'));
+    await say(user, 'Un café');
+    expect(document.querySelector('[data-status="queued"]')).toHaveTextContent('Un café');
+    await user.click(screen.getByRole('button', { name: 'Take it back' }));
+    expect(document.querySelector('[data-status="queued"]')).toBeNull();
+    expect(await field()).toHaveValue('Un café');
+
+    // Sent again, and this time the turn it follows fails: the words come back to the field.
+    await user.clear(await field());
+    await say(user, 'Un thé');
+    expect(document.querySelector('[data-status="queued"]')).toHaveTextContent('Un thé');
+    await act(async () => first.reject(new Error('boom')));
+    await screen.findByText('The reply did not arrive');
+    expect(document.querySelector('[data-status="queued"]')).toBeNull();
+    expect(taskTurn).toHaveBeenCalledTimes(1);
+  });
+
   it('lets any word be tapped for its meaning, and records the lookup', async () => {
     const { user, onDone } = mount([reply('Merci !', 3)]);
     await start(user);

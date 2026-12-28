@@ -30,7 +30,7 @@ export interface ConnectScreenProps {
 }
 
 export function ConnectScreen({ runCheck = runModelCheck }: ConnectScreenProps) {
-  const { models, content, tools } = useServices();
+  const { models, content, tools, server } = useServices();
   const { lang, info, hasChosen } = useActiveLang();
   const { connections, active, loading } = useModelConnections();
   const checks = useCheckStore((state) => state.checks);
@@ -150,8 +150,10 @@ export function ConnectScreen({ runCheck = runModelCheck }: ConnectScreenProps) 
           <div className="mt-8 flex items-start gap-3 rounded-lg border border-line p-4 text-sm text-muted">
             <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>
-              <span className="font-semibold text-ink">Keys stay on this device.</span> They are stored encrypted here, never synced and never sent to this project. What you say, write or photograph goes straight from this browser to the
-              model you connected — and nowhere else. Learning {info.name} with a model costs whatever your provider charges; a model on your own computer costs nothing.
+              <span className="font-semibold text-ink">Keys stay on this device.</span> They are stored encrypted here, never synced and never sent to this project. What you write, say or photograph goes only to the model you connected
+              {server.model ? ' (by way of your own server, when you use its model)' : ''} — unless you choose your browser’s own speech service, which sends your audio, or the tutor’s words, to the browser’s maker.{' '}
+              {server.sync ? 'Your learning history, including the mistakes it logs, is stored on this server as well as on this device. ' : ''}
+              Learning {info.name} with a model costs whatever your provider charges; a model on your own computer costs nothing.
             </p>
           </div>
         </>

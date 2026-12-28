@@ -63,5 +63,6 @@ export const useSpeech = (): SpeechHub => useServices().speech;
 export const useServer = (): ServerInfo => useServices().server;
 export const usePortability = (): DataPortability => useServices().portability;
 
-/** In-memory fakes with sample data, for the shell, the gallery and tests. */
-export { createSampleServices } from './sample/services';
+// The in-memory sample services live in ./sample/services. They are NOT re-exported here: the
+// composition root loads them with a dynamic import only when `?sample=1` asks for them, so they
+// stay out of the app's first download. Tests import `createSampleServices` from there directly.
