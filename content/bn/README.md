@@ -143,10 +143,12 @@ should check against them):
 ## Conversational-track expansion (2026-12-28)
 
 Added by the Bengali conversational-track team to take the intermediate material deep enough for
-several hundred conversations. AI-drafted and self-checked in a second pass; **not yet seen by the
-independent reviewer or by a native-speaking teacher**. Nothing that existed was changed, reordered
-or removed: new entries are appended at the end of each file, and the only change to the 40
-original tasks is the new `variations` field. `imageId` fields and `images.json` were not touched.
+several hundred conversations. AI-drafted, self-checked in a second pass, and then cross-checked by
+a second, independent AI reviewer on the same day (see `REVIEW.md`, "Conversational-track expansion
+— cross-check", for what was changed and what is still open); **not yet seen by a native-speaking
+teacher**. Nothing that existed was changed, reordered or removed: new entries are appended at the
+end of each file, and the only change to the 40 original tasks is the new `variations` field.
+`imageId` fields and `images.json` were not touched.
 The counts in the "Files" table above are those of the first round; the totals now are:
 
 | File | Added | Total now |
@@ -187,6 +189,10 @@ person joins, the other side misunderstands, the roles are reversed); personal t
 (five or ten years ago, the other person's story, a disagreement); every discussion has a
 `switch-sides` variation. A variation gives a new `goal` or `successCriteria` only where the twist
 changes them, and extra `usefulChunks` only where it needs language the base task does not supply.
+The cross-check held the variations to that rule: 58 of them had a twist that made the base goal
+impossible or beside the point (the dish has run out, the fare can no longer be 80 taka, the
+conversation is now about something else) but no goal of their own, and were given one, 33 of them
+with their own success criteria; 161 of the 228 variations now state their own goal.
 
 ### Grammar
 
@@ -228,7 +234,8 @@ getting round a missing word (এটা একটা জিনিস, যা দ
 agreeing, conceding and disagreeing politely, reacting, telling a story, changing the subject,
 closing a visit or a phone call, and repairing a slip. `bhai-apa` (`bd`) and `dada-didi` (`wb`)
 carry the note on who addresses whom with which kinship word on each side of the border, and
-`tumi-korei-bolun` is the invitation to drop আপনি. The glue words আচ্ছা, তাই নাকি, মানে, তো, আসলে,
+`tumi-korei-bolun` is what a younger person says to let an older one drop আপনি (the speaker goes
+on saying আপনি, hence বলুন). The glue words আচ্ছা, তাই নাকি, মানে, তো, আসলে,
 ঠিক আছে and একটু were already in the first hundred phrases and were not repeated.
 
 ### Romanisation of the new material
@@ -255,22 +262,34 @@ word, with the romanisation the first round gave the same word (1,575 distinct w
   কপি kôpi (like কফি kôphi), অটো ôṭo; -ওয়ালা is -wala as in রিকশাওয়ালা (বাড়িওয়ালা baṛiwala);
   মিটিংয়ের is written miṭinger, as it is said. জিজ্ঞেস is jiggesh.
 
-### What a reviewer should look at first
+### After the cross-check: what was settled and what is still open
 
-- **ô / o in the words listed above**, especially bôdole, shongkha / shongkhepe, nijossho,
-  proshôngge, aṛômbor, tripôl and kobji: no pronouncing dictionary was available.
-- **Whether three "wrong" examples would really be rejected by every speaker**: তোমাকে বিশ্রাম নেওয়া
-  উচিত (`advice-and-should-have`), আপনি কলকাতায় থাকেন, থাকেন না? (`tag-questions-and-checking`),
-  and যত পড়ি, যত ভালো লাগে (`preferences-and-finer-comparison`).
-- **Drills that depend on their hint** to exclude a second answer: `softening-requests` (না
-  against তো; যাবে against যায়), `compound-verbs-dewa-newa` and
-  `compound-verbs-sudden-and-unplanned` (the choice of second verb), `contrast-linkers` (উল্টো
-  against বরং), `quotative-bole` (যেন against যাতে; বলে against নামে).
-- **Local detail in `tutorFacts` that is true to life rather than invented**: the refund rule for a
-  cancelled train in `cancelled-train-at-njp`, the general diary procedure in
-  `report-a-lost-phone-dhanmondi-thana`, the documents asked of a foreigner in
-  `open-a-bank-account-motijheel` (presented as "this bank asks for"), and the account of Khulna's
-  economy in `how-home-has-changed-train-to-khulna`. They were written from general knowledge and
-  were not checked against a source on the day.
-- **Culture notes** on forms of address (কাকু, মেসোমশাই, মাসিমা, খালাম্মা, খালা for a cook, স্যার for a
-  teacher), on the general diary, and on the UNESCO listing of Santiniketan (2023).
+The first team listed the points below as the ones it was least sure of. The second reviewer went
+through each of them (details and every change are in `REVIEW.md`):
+
+- **ô / o in the new words.** Kept as written. bôdole (the noun বদল + -এ) against bôdle (the
+  participle), nijossho, proshôngge, aṛômbor, tripôl, kobji and miṭinger follow the README rules and
+  the published standard pronunciations the first cross-check used (জয়ধ্বনি জয়োদ্‌ধোনি, সংবাদপত্র
+  শঙ্‌বাদ্‌পত্‌ত্রো, কবিতা কোবিতা). **Still open:** সংখ্যা `shongkha` and সংক্ষেপে `shongkhepe`. The rule
+  "o before a ya-phala or ক্ষ" is applied across the ং, as the standard lists do across a reph
+  (চর্যাপদ চোর্‌জাপদ্, মর্যাদা মোর্‌জাদা), but Wiktionary gives [ʃɔŋkʰa] and [ʃɔŋkʰep], and no pronouncing
+  dictionary could be opened.
+- **The three doubtful "wrong" examples.** তোমাকে … উচিত stays as an error, but its note now says
+  what is true: the standard takes the possessive, and carrying the -কে form over from -তে হবে is
+  not standard (not "never said"). থাকেন, থাকেন না? is now marked "(as a tag)": a repeated verb is
+  heard as a second question, not as a tag. যত … যত is simply wrong and stays.
+- **Drills that depend on a hint.** All 86 drills were tested again for a second answer; 13 hints
+  were tightened (see `REVIEW.md`). A drill is still only as unambiguous as its sentence, its English
+  and its hint, and the answer checker compares spellings exactly.
+- **Local detail.** Checked against sources on 2026-12-28: the Indian Railways refund rule for a
+  cancelled train, the general diary for a lost phone, the closure of Khulna's state jute mills and
+  its newsprint mill, the UNESCO listing of Santiniketan (2023), the refund deductions of Bangladesh
+  Railway, and the roads between Agartala and Udaipur. Two facts were wrong and were corrected, and one was toned down. The
+  bank's requirements in `open-a-bank-account-motijheel` are worded as "this bank asks for" and were
+  not checked against any one bank.
+- **Forms of address.** The notes in `bhai-apa`, `dada-didi` and `tumi-korei-bolun` were rewritten;
+  the culture notes on কাকু, মেসোমশাই, মাসিমা, খালাম্মা, খালা and স্যার were read and left as they were.
+
+For a native-speaking teacher, in order of importance: the 86 new drills and 55 "wrong / right"
+pairs; the two open romanisations; and whether a few everyday phrases in the tasks are what a
+speaker would really say there (listed in `REVIEW.md`).

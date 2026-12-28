@@ -165,3 +165,198 @@ Rule applied: an entry stays only if two independent sources could actually be o
 - **The three removed slang entries** and whether `সেই` / `প্যারা` are heard in West Bengal as well
   as Bangladesh (the pack says BD only).
 - Task prices, fares, timetables and platform numbers are invented scenario facts, as intended.
+
+# Conversational-track expansion — cross-check (2026-12-28)
+
+Reviewer: second, independent AI reviewer (not the team that wrote the expansion). Not yet reviewed
+by a native-speaking teacher. Scope: only what the expansion added (`git diff fbb2572 --
+content/bn/`): 36 tasks, the 228 variations on all 76 tasks, 15 grammar points, 60 phrases.
+
+`pnpm validate:content bn` after the review: 0 errors, 0 warnings. No id, no `imageId` and nothing
+in `images.json` was touched. Nothing older than the expansion was changed except `variations`
+entries.
+
+## What was checked
+
+| File | Checked | Changed |
+| --- | --- | --- |
+| `grammar.json` | the 15 new points: every explanation, all 90 examples, all 55 `commonErrors` pairs, all 86 drills (answer right; a second answer looked for in another tense, mood, politeness level, synonym, spelling variant and vector verb, reading each drill as the model exam shows it, without its grammar point) | 1 example replaced, 2 `commonErrors` notes and 1 `wrong` string, 1 explanation sentence, 13 drill hints |
+| `chunks.json` | the 60 new phrases: wording, register label, literal gloss, usage note | 3 usage notes |
+| `tasks.json` | the 36 new tasks in full; all 228 variations; every Bengali phrase in both (365 strings); `targetGrammar` ids, `kind`, `variety`; local facts | 1 phrase, 4 tutor facts, 2 culture notes; 58 variations given their own goal (33 of them with success criteria) |
+| romanisation | all 600 new Bengali / `rom` pairs aligned token by token; the 628 word forms new to the pack read one by one against the README rules; homograph splits (করে, বলে, পড়ে, চলে, বদলে) checked in context | none |
+
+Verb morphology (person and the three politeness levels, stem-vowel alternation, না / নি / নেই / নয়,
+vector verbs, the -এ and -লে participles, future commands) was read form by form in every new
+string: no wrong form was found. Spelling follows the pack's standard throughout (করব, হলো, ভালো,
+মতো, কখনো, এখনো; কি for yes/no and কী for "what" in every one of the new strings). Bangladesh and
+West Bengal words sit on the right side in every task.
+
+## Substantive changes
+
+### grammar.json
+
+- `gram:bn:cause-and-consequence-linkers`, example 3 — অনুষ্ঠানটা ধরতে পারিনি is an English calque
+  ("catch the event"; ধরা is what one does to a train or a bus) — now ফলে আমরা সময়মতো অনুষ্ঠানে
+  পৌঁছাতে পারিনি, "as a result we did not get to the event in time".
+- `gram:bn:advice-and-should-have` — the explanation and the first `commonErrors` note said that
+  উচিত "never" takes the -কে form. The standard construction is certainly the possessive (তোমার
+  যাওয়া উচিত; so the pack's own first round, and the linguistic literature consulted), but -কে by
+  analogy with -তে হবে could not be shown to be unheard — now "not the -কে form" and "carrying it
+  over to উচিত is not standard". The pair itself stays.
+- `gram:bn:tag-questions-and-checking` — `wrong` example আপনি কলকাতায় থাকেন, থাকেন না? is not
+  ungrammatical as two utterances — now marked "(as a tag)", and the note says that a repeated verb
+  is heard as a second, separate question.
+- Drills where a second answer fitted. Hints tightened (the sentences were sound):
+  - `tag-questions-and-checking` drill 1 (এনেছ ____?): না? fitted as well as তো — now "(the one-word
+    particle that expects yes and shows a little worry; not না)". Drill 2 (যাবে না ____?): বুঝি and
+    তো fitted as well as নাকি — now "(one word: the surprised 'or what?'; not বুঝি or তো)". Drill 0:
+    hint now says the tag is the fixed one, "literally 'that-so, no?'".
+  - `compound-verbs-dewa-newa` drill 2: পৌঁছিয়ে দেব is as good as পৌঁছে দেব — hint now "the short
+    form, without -িয়ে". Drill 4: the future command রেখো fitted — now "familiar command for now,
+    not the future command". Drill 5: নেবেন fitted — now "the polite command, not the future".
+  - `compound-verbs-sudden-and-unplanned` drill 4: হয়ে উঠল না is as natural as হয়ে ওঠেনি — hint
+    "(one word: the -নি form)" added.
+  - `cause-and-consequence-linkers` drill 2: the hint "(one word, beginning নই-)" gave the answer
+    away — now "(one word; not না হলে / নাহলে or নয়তো)".
+  - `contrast-linkers` drill 2: the hint named the stem বদল — now "(the everyday postposition; not
+    পরিবর্তে or জায়গায়)". Drill 5: উলটো is an accepted spelling of উল্টো — hint now names the conjunct.
+  - `softening-requests` drill 4 (দরজাটা ____ বন্ধ করবেন?): প্লিজ and কি fitted "the softening word" —
+    now "the softening word that literally means 'a little'".
+  - `cause-and-consequence-linkers` drill 3 (নামতে ____): the colloquial যেয়ে stands beside গিয়ে —
+    hint now adds "the standard participle of যাওয়া".
+  - `advice-and-should-have` drill 4 (বলে দেখলে ____): পারতে ("you could have") fitted — hint now
+    "familiar; a suggestion for now, in the present".
+- Checked and left: every other hint pins its answer without spelling it out (না against তো, যাবে
+  against যায়, অথচ against কিন্তু, উল্টো against বরং, যেন against যাতে, বলে against নামে, the four
+  vector verbs by their literal meanings). Hints of the kind "(verbal noun of যাওয়া + ই)" turn a
+  drill into a test of forming the word, which is acceptable.
+
+### chunks.json
+
+- `chunk:bn:tumi-korei-bolun` — the note said the invitation "comes from the older or senior
+  person". With বলুন the speaker is still saying আপনি, so this is what the YOUNGER person says to
+  an older one ("you needn't call me আপনি") — note rewritten, with the mutual form between equals
+  (আমরা তুমি করে বলি?) and the warning not to start saying তুমি to an elder uninvited.
+- `chunk:bn:dada-didi` — "to most Bangladeshis দাদা means a father's father: say ভাই there" was
+  loosely put — now: usual in West Bengal and Tripura; in Bangladesh used mainly among Hindus and in
+  addressing them; in Muslim families, the majority there, দাদা is a father's father and the
+  everyday forms are ভাই and আপা. (Source for the association: the culture note of Michigan State
+  University's open textbook *Basic Bangla*.)
+- `chunk:bn:bhai-apa` — added "or a little older", and that Hindu Bangladeshis are often addressed
+  as দাদা and দিদি instead: follow what others call the person.
+
+### tasks.json
+
+- `task:bn:bad-line-call-to-a-driver-agartala`, variation `he-rings-you` — "the other road, by way
+  of Bishalgarh" cannot be the alternative: Bishalgarh is on the ordinary road out of Agartala
+  towards both Udaipur and Melaghar — now "by way of Melaghar and Kakraban … about 20 km longer"
+  (Agartala–Melaghar 47 km, Melaghar–Udaipur 22 km by road).
+- `task:bn:train-ticket-to-sylhet`, variation `a-day-later` — "a quarter of the fare deducted" is
+  Bangladesh Railway's deduction 24 to 48 hours before departure; the learner holds a ticket for
+  tomorrow morning — now "at less than a day's notice half the fare is kept back" (the published
+  scale: 50 per cent refunded between 12 and 24 hours before departure).
+- `task:bn:cancelled-train-at-njp` — the refund rule is right (automatic refund of e-tickets on a
+  cancelled train; a counter ticket surrendered within three days) — wording made exact: "a train
+  cancelled by the railway", "within three days of the scheduled departure".
+- `task:bn:how-home-has-changed-train-to-khulna` — the closures are right (the newsprint mill shut
+  in November 2002, the state jute mills on 1 July 2020), but the same report says that most
+  shrimp-processing plants now stand idle and that the port has not brought the industry hoped
+  for; "shrimp farming and the port at Mongla now bring in the money" claimed too much — now
+  "people now look to shrimp farming and the port at Mongla for work".
+- `task:bn:report-a-lost-phone-dhanmondi-thana` — procedure confirmed (a GD for a loss, free, with
+  IMEI, phone number and model; theft is a different procedure); the culture note now adds that a
+  GD can also be made through the police's online GD service.
+- `task:bn:flat-share-interview-sylhet` — culture note is true (the মেস, the part-time cook) and
+  carries no judgement; "a woman who comes in to cook … usually addressed as খালা" softened to "a
+  part-time cook … often addressed as খালা".
+- `task:bn:job-interview-chattogram`, variation `a-gap-in-your-record` — পরিবারের জন্য দিয়েছিলাম
+  ("gave for the family") — now পরিবারকে দিয়েছিলাম.
+- **Goals for variations.** The contract merges a variation's goal into the scenario and keeps the
+  base goal when the variation has none. In 58 variations (44 on the original tasks, 14 on the new
+  ones) the twist made the base goal impossible or irrelevant: buy kacchi when the kacchi has run
+  out, a fare of 80 taka when the puller will not go below 100 with the extra stop, a room "during
+  the fair" when the visit is now after it, opening a bank account when the conversation is about a
+  swallowed card. Each now has its own `goal`, and 33 of them their own `successCriteria` where the
+  base criteria could no longer be observed. Every figure in a new goal was checked against the
+  variation's `tutorFacts` so that the goal can be reached. Twists, facts and phrases were not
+  changed.
+  Variations given a goal (an asterisk marks those also given success criteria):
+  `rickshaw-to-new-market`: in-a-hurry, a-stop-on-the-way; `buy-mangoes-karwan-bazar`:
+  only-200-taka; `phuchka-at-vivekananda-park`: doi-phuchka*; `metro-ticket-esplanade`:
+  wrong-platform*, two-tickets-two-stops*; `hotel-check-in-coxs-bazar`: room-not-ready*,
+  one-more-night*; `snacks-at-kamalapur-station`: no-cold-water; `small-talk-in-agartala`:
+  his-grandson*; `train-ticket-to-sylhet`: a-day-later*, the-night-train*;
+  `bargain-at-new-market`: it-does-not-fit, a-fixed-price-shop*; `cng-to-the-airport`:
+  extra-for-luggage, wrong-terminal*, the-jam-is-not-moving*; `kacchi-in-old-dhaka`:
+  kacchi-finished, a-friend-who-eats-no-meat, a-mistake-in-the-bill*; `prepaid-taxi-from-howrah`:
+  a-long-queue*, extra-for-the-bags*, he-cannot-find-it*; `secondhand-books-college-street`:
+  no-feluda-today, pages-missing, for-a-ten-year-old; `buy-a-sim-card`: one-week-only,
+  still-no-signal*, data-used-up*; `guesthouse-in-santiniketan`: fully-booked*,
+  beyond-your-budget, after-the-fair; `chat-on-the-train-to-bolpur`: what-you-do*;
+  `complain-about-a-hotel-room`: a-noisy-wedding; `book-a-sundarbans-tour`: shorter-and-cheaper;
+  `enrol-in-a-bengali-course`: after-the-deadline, which-level; `plan-a-night-of-pandals`:
+  with-his-grandmother; `hire-a-car-to-neermahal`: he-asks-for-more-afterwards*;
+  `wrong-item-delivered`: the-refund-has-not-come*, needed-by-friday; `recover-a-rental-deposit`:
+  from-abroad; `interview-at-shaheed-minar`: live-on-the-radio;
+  `raise-a-concern-at-the-para-club`: the-pandal-blocks-the-lane;
+  `daily-routine-with-a-neighbour-rajshahi`: friday; `lunch-talk-about-food-salt-lake`:
+  no-meat-or-fish*, she-found-it-bland*; `explain-your-job-on-the-launch`: easy-money*;
+  `tell-about-a-trip-patenga`: she-does-not-believe-you*; `swap-songs-and-films-santiniketan`:
+  she-dislikes-your-favourite*; `noisy-neighbour-upstairs-kasba`: a-party*, only-the-workman*;
+  `injured-wrist-clinic-rajshahi`: no-better-after-ten-days*; `open-a-bank-account-motijheel`:
+  the-machine-kept-your-card*; `organise-a-farewell-lunch-khulna`: thursday-is-impossible;
+  `clear-the-air-with-a-colleague-new-town`: a-message-misread*;
+  `talk-a-neighbour-through-a-video-call-khulna`: everything-goes-wrong*;
+  `leaking-roof-landlord-agartala`: your-things-are-ruined*.
+
+## The first team's "least sure" list
+
+- **bôdole / bôdle** — right: the postposition is the noun বদল [bɔdol] + -এ, the participle is
+  [bɔdle].
+- **nijossho, proshôngge, aṛômbor, tripôl, kobji, miṭinger** — kept. They follow the README rules and
+  agree with the standard pronunciations printed for exam candidates (জয়ধ্বনি জয়োদ্‌ধোনি for an
+  inherent vowel before a doubled consonant; সংবাদপত্র শঙ্‌বাদ্‌পত্‌ত্রো for a root that keeps ô inside a
+  longer word; কবিতা কোবিতা for o before i).
+- **shongkha, shongkhepe** — kept, and still open: see below.
+- **তোমাকে … উচিত**, **থাকেন, থাকেন না?** — see grammar changes above. **যত … যত** is wrong; kept.
+- **Hint-dependent drills** — see grammar changes above.
+- **Real-world detail** — Indian Railways refund: confirmed. General diary: confirmed. Khulna: the
+  closures and the salinity are confirmed; the sentence on shrimp and the port was toned down (see
+  above). Santiniketan on the UNESCO
+  World Heritage List, 2023: confirmed. Bank documents: worded as "this bank asks for"; plausible
+  (passport, work permit, employer's letter, nominee with photograph) but not checked against a
+  bank. Flat-share culture note: true; softened as above.
+- **`dada-didi`, `bhai-apa`** — rewritten as above.
+
+## What remains uncertain
+
+- **সংখ্যা `shongkha`, সংক্ষেপে `shongkhepe`.** The README rule (o before a ya-phala or ক্ষ) is here
+  applied across ং. The standard lists do the same across a reph (চর্যাপদ চোর্‌জাপদ্, মর্যাদা
+  মোর্‌জাদা), and সন্ধ্যা is shondha in the pack already; but Wiktionary has [ʃɔŋkʰa] and [ʃɔŋkʰep],
+  gives both vowels for সন্ধ্যা, and ô is certainly heard. One entry in a pronouncing dictionary would
+  settle both words; neither is a drill answer.
+- **উচিত with -কে.** Treated as an error because it is not standard; whether a teacher would rather
+  call it "heard but avoided" is a matter of wording. Thompson's grammar was not available.
+- **Phrases to put to a native speaker** (all correct Bengali; the question is whether they are the
+  most natural choice there): প্রথম পর্বটা দেখেই আমি আটকে গেছি for "hooked from the first episode"
+  (`swap-songs-and-films-santiniketan`); তোমার সঙ্গে কখনো এ রকম হয়েছে? (`tell-about-a-trip-patenga`);
+  তফাতটা এখানে যে … (`how-home-has-changed-train-to-khulna`); বিকেলে আপনার সময় হয়?
+  (`daily-routine-with-a-neighbour-rajshahi`); টাকা কেটেছে, কিন্তু নোট বের হয়নি
+  (`open-a-bank-account-motijheel`); কী যে বলি … glossed "How shall I put it" (`chunk:bn:ki-je-boli`;
+  it is as often "I don't know what to say"). সত্যি বলতে কী is also written সত্যি বলতে কি.
+- **Spelling variants in drill answers** are fenced off by hints (ইচ্ছা / ইচ্ছে, এখনো / এখনও, হতো /
+  হত, উল্টো / উলটো, পৌঁছে / পৌঁছিয়ে, করিনি / করি নি), not by the answer checker, which still compares
+  exactly. Folding these pairs in the Bengali answer normaliser remains the proper fix.
+- **Sources.** The Indian Railways rule was confirmed from quotations of the official refund rules
+  and two secondary sources; the official page itself answered HTTP 503 on the day. Bangladesh
+  Railway's scale is as reported in March 2021 and may have changed. Scenario details that were not
+  checked because they are the kind the brief allows to be invented or cannot be pinned down:
+  prices, fares, timetables, platform numbers, the smart card and return tickets at Esplanade, the
+  hours of the Sonajhuri market (today it runs on most days, though it is still known as the
+  Saturday market).
+- **`kind` on the 40 original tasks** is absent (which the contract reads as "situation"), although
+  `debate-dhaka-traffic`, `pick-a-film-for-the-club` and `interview-at-shaheed-minar` are discussions
+  and `small-talk-in-agartala`, `chat-on-the-train-to-bolpur` and `meet-the-host-family` are
+  personal. Not changed: outside the scope of this review.
+- **The 58 new variation goals** were written by the reviewer and checked against the facts, but not
+  played.
