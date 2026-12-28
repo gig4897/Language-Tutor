@@ -38,7 +38,7 @@ Frequency: Word counts from Simplified-Chinese OpenSubtitles2018 (already word-s
 
 ## Hindi (`hi`)
 
-5,000 lexicon entries · 37,120 dictionary entries in 130 shards · built 2026-12-28
+5,000 lexicon entries · 37,092 dictionary entries in 130 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Frequency: Hindi subtitles are thin (0.74 M tokens), so frequency is a 60/40 log
 
 ## Spanish (`es`)
 
-5,000 lexicon entries · 53,651 dictionary entries in 134 shards · built 2026-12-28
+5,000 lexicon entries · 53,654 dictionary entries in 134 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Frequency: Surface counts from OpenSubtitles2018, mapped to lemmas with Wiktiona
 
 ## Arabic (`ar`)
 
-5,000 lexicon entries · 53,799 dictionary entries in 167 shards · built 2026-12-28
+5,000 lexicon entries · 53,873 dictionary entries in 167 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Frequency: Surface counts from OpenSubtitles2018 (Arabic subtitles are written i
 
 ## French (`fr`)
 
-5,000 lexicon entries · 50,150 dictionary entries in 128 shards · built 2026-12-28
+5,000 lexicon entries · 50,038 dictionary entries in 128 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Frequency: Surface counts from OpenSubtitles2018, mapped to lemmas with Wiktiona
 
 ## Bengali (`bn`)
 
-4,231 lexicon entries · 47,024 dictionary entries in 143 shards · built 2026-12-28
+4,195 lexicon entries · 46,851 dictionary entries in 142 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ Frequency: Bengali subtitles are thin and noisy (2.6 M tokens), so frequency is 
 
 ## Portuguese (`pt`)
 
-5,000 lexicon entries · 52,955 dictionary entries in 131 shards · built 2026-12-28
+5,000 lexicon entries · 52,566 dictionary entries in 130 shards · built 2026-12-28
 
 | Source | Licence | Retrieved |
 | --- | --- | --- |
