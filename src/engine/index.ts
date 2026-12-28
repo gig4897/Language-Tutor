@@ -18,7 +18,8 @@ export { romanizationFor } from './romanization';
 export type { EngineError, EngineExtras, EngineItem, EngineState, RecentActivity } from './state';
 /** Lower-level pieces, exported for tests and tooling. */
 export { selectActivity, loadPacks, type NextActivityInput, type Packs } from './selector';
-export { errorItemId, isErrorItemId } from './ids';
+export { errorItemId, isErrorItemId, variationKey } from './ids';
+export { chooseTask, taskKindOf, tasksAtLevel, type TaskChoice, type TaskChoiceInput } from './task-choice';
 export { retrievability, intervalDays } from './memory';
 export { expectedScore } from './ability';
 export { cefrLabel } from './context';

@@ -9,7 +9,11 @@
  *   • never shows a price or time that contradicts the scenario's facts (see facts.ts);
  *   • never waits on bookkeeping: state block and goal check are time-limited, and what they
  *     could not settle is judged on the next turn;
- *   • never corrects in flow, except to pass on a single recast when meaning was blocked.
+ *   • never corrects in flow, except to pass on a single recast when meaning was blocked;
+ *   • does not pass off half a line as the reply: when the stream breaks off mid-sentence the
+ *     finished sentences are kept, or the line is asked for once more;
+ *   • makes one short, bounded attempt to put right a word no pack knows (a model's typo),
+ *     keeping the line as it was unless the repair is a spelling change and nothing else.
  */
 import { LANGUAGES, ModelError } from '@/contracts';
 import type {
@@ -590,12 +594,56 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
     if (isAbort(error) || signal?.aborted) throw error;
     streamError = error;
   }
+  // Was the line followed by its state block (or anything else that ends it)? Asked before
+  // `finish`, which closes whatever has arrived.
+  const sealed = stream.closed;
   let reply = stream.finish();
   const parsed = parseTurn(stream.text, marks);
   // Cut short before "done": whatever stands in "en" may be half a translation.
   if (late && parsed.done === undefined) delete parsed.en;
 
   const wrong = stream.rejected;
+  // A line that broke off: the stream failed part-way, or it stopped with neither an end to the
+  // sentence nor the state block this model has been sending. Half a word is not a reply
+  // ("أَهْلًا بِ"): the finished sentences are kept; with none, the line is asked for once more.
+  const brokeOff =
+    !!reply &&
+    !sealed &&
+    !wrong &&
+    !ENDS_A_SENTENCE.test(reply) &&
+    (!!streamError || ctx.habits.sealed >= SEALED_HABIT);
+  if (sealed) ctx.habits.sealed++;
+  if (brokeOff) {
+    let mended = wholeSentences(reply);
+    if (!mended) {
+      const raw = await within(
+        ctx.limits.factRepairMs,
+        (s) =>
+          model.generateText({
+            messages: turnPrompt.lineOnly(brief),
+            temperature: 0.5,
+            maxTokens: 200,
+            signal: s,
+          }),
+        signal,
+      );
+      cancelled();
+      const line = raw
+        ? firstSentenceWithin(
+            lang,
+            visibleReply(raw, true, marks),
+            budget.strict ? budget.tokens : BEGINNER_REPLY_TOKENS * 2,
+          )
+        : '';
+      if (line && (!agrees || agrees(line))) mended = line;
+    }
+    if (mended) {
+      // The result carries the whole line; the UI swaps it in for the half that was streamed.
+      reply = mended;
+      streamError = undefined;
+    } else if (streamError) throw streamError;
+  }
+
   if (wrong && !streamError) {
     // One cheap, bounded repair of the sentence that got a fact wrong; failing that it is dropped.
     const raw = await within(
@@ -650,6 +698,9 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   }
   // Whatever was repaired or re-asked, the line is final now; what follows is the goal check.
   replyEnd();
+  // … and, alongside it, one look at the spelling. It never holds the turn longer than the
+  // goal check would on its own by more than `spellMs`.
+  const spelling = mendSpelling(ctx, model, brief, state, reply, scenario, transcript, signal);
 
   // Progress accumulates within a task: a step that has happened stays happened — unless the
   // judge, asked to confirm the finish, finds less; then its stricter reading replaces the claim.
@@ -704,9 +755,13 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   while (ctx.taskProgress.size > 8)
     ctx.taskProgress.delete(ctx.taskProgress.keys().next().value as string);
 
-  // The model's translation is kept only when it describes exactly the line we kept.
+  // The model's translation is kept only when it describes exactly the line we kept (a
+  // corrected spelling does not change what the line means).
+  const translated = parsed.reply === reply;
+  reply = await spelling;
+  cancelled();
   const sentence = await ctx.annotator.sentence(lang, reply, state, {
-    en: parsed.reply === reply ? parsed.en : undefined,
+    en: translated ? parsed.en : undefined,
     names: CHARACTER_NAMES[lang],
     variety: brief.variety,
   });
@@ -725,6 +780,165 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
     result.inflow = { recast: parsed.meant };
   }
   return result;
+}
+
+/** How many sealed turns it takes before a missing state block counts as a sign of a cut. */
+const SEALED_HABIT = 1;
+const ENDS_A_SENTENCE = /[.!?…。！？।॥؟]["'»”’)\]]*\s*$/u;
+
+/** The leading sentences of a line that were finished; '' when not even the first was. */
+function wholeSentences(text: string): string {
+  let out = '';
+  for (const piece of splitSentences(text)) {
+    if (!ENDS_A_SENTENCE.test(piece)) break;
+    out += piece;
+  }
+  return out.trim();
+}
+
+/** More unknown words than this in one line is not a typo: it is a line the packs cannot read. */
+const MAX_SUSPECT_WORDS = 2;
+const MIN_SUSPECT_LETTERS = 4;
+/** Fewer words than this say too little about what language a line is in. */
+const MIN_WORDS_TO_JUDGE = 4;
+/** Lines asked for again to no avail before the packs, not the model, are taken to be the limit. */
+const MAX_UNREADABLE = 2;
+
+/**
+ * A word of the tutor's line that is in neither the word list nor the dictionary, and is not a
+ * name or a number, is probably a typo ("baguettte"). One short call asks for the spelling to
+ * be put right. The repaired line is used only if it is the same line — the same words in the
+ * same places — except for those words, each now a word the packs know and close to what was
+ * written. Otherwise the line stays as it was, and the words are not asked about again.
+ * Never throws and never takes longer than `limits.spellMs`.
+ *
+ * A line in which most words are unknown is another matter: it is not in the language at all
+ * (a model's working notes that leaked into its answer: `er à Rennes !" (14 words). Fits < 30
+ * words constraint.`). Then the line is asked for once more, on its own, and used if it reads
+ * as the language; that call may take up to `limits.factRepairMs`.
+ */
+export async function mendSpelling(
+  ctx: Ctx,
+  model: TutorModel,
+  brief: TurnBrief,
+  state: LearnerState,
+  line: string,
+  scenario: TaskScenario,
+  transcript: Transcript,
+  signal?: AbortSignal,
+): Promise<string> {
+  const lang = brief.lang;
+  try {
+    const names = CHARACTER_NAMES[lang];
+    const read = (text: string) => ctx.annotator.sentence(lang, text, state, { names });
+    const unknown = (t: { isWord: boolean; known: boolean; gloss?: string; itemIds: string[] }) =>
+      t.isWord && !t.known && !t.gloss && t.itemIds.length === 0;
+    const before = (await read(line)).tokens;
+    // Words of the scenario (places, the character's name) and anything the learner said are
+    // not the model's typos.
+    const given = new Set<string>();
+    const mentioned = [
+      scenario.tutorRole,
+      scenario.learnerRole,
+      scenario.setting.place,
+      scenario.setting.scene,
+      ...scenario.tutorFacts,
+      ...scenario.usefulChunks.map((chunk) => chunk.text),
+      ...transcript.filter((t) => t.who === 'learner').map((t) => t.text),
+    ].join(' ');
+    for (const word of mentioned.match(/[\p{L}\p{M}\p{N}'’-]+/gu) ?? []) given.add(normKey(lang, word));
+    const latin = LANGUAGES[lang].script === 'latin';
+    const suspects = before.filter((t) => {
+      if (!unknown(t)) return false;
+      const key = normKey(lang, t.surface);
+      if ((t.surface.match(/\p{L}/gu)?.length ?? 0) < (lang === 'zh' ? 2 : MIN_SUSPECT_LETTERS)) return false;
+      if (latin && /^\p{Lu}/u.test(t.surface)) return false; // most likely a name
+      return !given.has(key) && !ctx.habits.spelledAsMeant.has(`${lang}:${key}`);
+    });
+    const all = before.filter((t) => t.isWord);
+    const unread = (tokens: typeof before) => tokens.filter((t) => unknown(t) && !given.has(normKey(lang, t.surface))).length;
+    if (
+      all.length >= MIN_WORDS_TO_JUDGE &&
+      unread(before) * 2 > all.length &&
+      ctx.habits.unreadable < MAX_UNREADABLE
+    ) {
+      const raw = await within(
+        ctx.limits.factRepairMs,
+        (s) =>
+          model.generateText({
+            messages: turnPrompt.lineOnly(brief),
+            temperature: 0.5,
+            maxTokens: 200,
+            signal: s,
+          }),
+        signal,
+      );
+      const again = raw
+        ? firstSentenceWithin(lang, visibleReply(raw, true, learnerMarks(scenario.learnerRole)), brief.maxWords)
+        : '';
+      if (!again) return line;
+      const words = (await read(again)).tokens.filter((t) => t.isWord);
+      if (words.length > 0 && unread(words) * 2 <= words.length) return again;
+      ctx.habits.unreadable++;
+      return line;
+    }
+    if (suspects.length === 0 || suspects.length > MAX_SUSPECT_WORDS) return line;
+    const asMeant = () => {
+      for (const t of suspects) ctx.habits.spelledAsMeant.add(`${lang}:${normKey(lang, t.surface)}`);
+      return line;
+    };
+
+    const raw = await within(
+      ctx.limits.spellMs,
+      (s) =>
+        model.generateText({
+          messages: turnPrompt.fixSpelling(
+            brief,
+            line,
+            suspects.map((t) => t.surface),
+          ),
+          temperature: 0,
+          maxTokens: 200,
+          signal: s,
+        }),
+      signal,
+    );
+    if (raw === undefined) return line; // too slow or failed: nothing learned about the words
+    const fixed = cleanLine(visibleReply(raw, true, learnerMarks(scenario.learnerRole)));
+    if (!fixed || fixed === line) return asMeant();
+
+    // Spelling only: every token as it was, except the suspects — and those now known words.
+    const after = (await read(fixed)).tokens;
+    if (after.length !== before.length) return asMeant();
+    let changed = 0;
+    for (let i = 0; i < before.length; i++) {
+      const was = before[i]!;
+      const now = after[i]!;
+      if (was.surface === now.surface) continue;
+      if (!suspects.includes(was) || !now.isWord || unknown(now)) return asMeant();
+      if (editDistance(normKey(lang, was.surface), normKey(lang, now.surface)) > 2) return asMeant();
+      changed++;
+    }
+    return changed > 0 ? fixed : asMeant();
+  } catch {
+    return line;
+  }
+}
+
+function editDistance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++)
+      row[j] = Math.min(
+        (prev[j] as number) + 1,
+        (row[j - 1] as number) + 1,
+        (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    prev = row;
+  }
+  return prev[b.length] as number;
 }
 
 function firstSentence(text: string): string {

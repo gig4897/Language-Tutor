@@ -34,6 +34,21 @@ export interface Ctx {
   limits: Limits;
   /** Goal steps met so far in the live task(s) of this session, so progress never goes backwards. */
   taskProgress: Map<string, TaskProgress>;
+  /** What this session has learned about how the model writes its turns. */
+  habits: TurnHabits;
+}
+
+export interface TurnHabits {
+  /** Turns whose line was followed by its state block: a model that sends it and then does not was cut off. */
+  sealed: number;
+  /** Words no pack knows that a spelling repair left as they were (names, rare words): not asked about again. */
+  spelledAsMeant: Set<string>;
+  /**
+   * Times a line that the packs could not read was asked for again and came back no more
+   * readable. After a couple, the packs are the limit (a language they cover thinly), not the
+   * model, and asking again stops.
+   */
+  unreadable: number;
 }
 
 /** What the tutor remembers about a live task between turns (this session only). */
@@ -56,8 +71,10 @@ export interface Limits {
   stateMs: number;
   /** Goal check after a turn whose state block was missing or unverified. */
   judgeMs: number;
-  /** One cheap repair of a reply that contradicts a scenario fact. */
+  /** One cheap repair of a reply that contradicts a scenario fact, or that broke off mid-line. */
   factRepairMs: number;
+  /** One spelling repair of a word in a reply that no pack knows. The reply never waits longer. */
+  spellMs: number;
   /** Everything the debrief asks of the model, in total. */
   debriefMs: number;
   /** Both grading passes of `gradeProduction`, in total. */
@@ -68,6 +85,7 @@ export const DEFAULT_LIMITS: Limits = {
   stateMs: 6000,
   judgeMs: 4000,
   factRepairMs: 6000,
+  spellMs: 2500,
   debriefMs: 60000,
   gradeMs: 30000,
 };

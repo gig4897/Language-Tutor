@@ -108,9 +108,12 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
     );
 
   const resolved = await resolveWord(ctx, lang, state, lex, name, out.en);
+  // What the thing in the picture is, as the model that saw it put it: "baguette (bread)".
+  // The word list's first sense may be another meaning of the word altogether ("stick, rod");
+  // its entry travels with the candidate and is shown as secondary.
   const label: Text = {
     text: name,
-    en: resolved.entry?.glosses[0] ?? (out.en?.trim() || resolved.gloss || name),
+    en: cleanLine(out.en ?? '') || resolved.entry?.glosses[0] || resolved.gloss || name,
   };
   // The language tools first; then the lexicon's authored reading; a model's only for hi/bn.
   const labelRom =

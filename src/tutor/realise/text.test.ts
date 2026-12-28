@@ -285,9 +285,15 @@ describe('story: verify → repair → gloss', () => {
     expect(story.verification).toMatchObject({ attempts: 1, repaired: false, inBand: true });
     expect(story.verification.rawCoverage).toBeLessThan(0.3);
     const words = story.sentences.flatMap((s) => s.tokens).filter((t) => t.isWord);
-    expect(words.filter((t) => t.isNew).length).toBeGreaterThan(words.length * 0.6); // nearly everything is glossed
-    expect(words.filter((t) => t.isNew).every((t) => !!t.gloss)).toBe(true);
+    const unknown = words.filter((t) => !t.known);
+    expect(unknown.length).toBeGreaterThan(words.length * 0.6); // nearly everything is glossed
+    expect(unknown.every((t) => !!t.gloss)).toBe(true);
+    expect(story.verification.extraGlossed.length).toBeGreaterThan(8);
     expect(story.coverage).toBeGreaterThanOrEqual(0.95); // …so the unglossed remainder is in band
+    // Glossed is not "new to learn": the plan allows three new words, and three are presented.
+    const flagged = new Set(words.filter((t) => t.isNew).map((t) => t.itemIds[0] ?? t.surface));
+    expect(flagged.size).toBe(3);
+    expect(story.newItems).toHaveLength(3);
   });
 
   it('propagates an abort instead of falling back', async () => {

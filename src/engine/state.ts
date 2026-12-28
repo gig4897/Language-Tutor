@@ -72,6 +72,8 @@ export interface RecentActivity {
   ms: number;
   completed: boolean;
   taskId?: string;
+  /** The variation of the task that was played (absent: the base scenario). */
+  variationId?: string;
   cultureId?: string;
 }
 

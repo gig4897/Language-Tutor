@@ -386,8 +386,17 @@ export const FLUENCY_MIN_KNOWN = 8;
  * words in most of the languages, and between 20 and 40 in Hindi and Arabic.
  */
 export const FLUENCY_MIN_SENTENCES = 8;
-/** [design] How far above the learner a task may be pitched. */
+/** [design] How far above the learner a task is ideally pitched. */
 export const TASK_STRETCH = 0.3;
+/**
+ * [brief] A task is never served more than about half a level above the learner. Measured from
+ * the learner's level to the task's difficulty (`cefrToB`: the midpoint of working towards its
+ * CEFR level). 0.6 rather than 0.5 so that someone starting from nothing can be given an A1 task.
+ */
+export const TASK_MAX_ABOVE = 0.6;
+/** [brief] 'personal' conversations get a regular share from A2 (level ≥ 1): [design] every n-th task. */
+export const PERSONAL_EVERY = 3;
+export const PERSONAL_MIN_LEVEL = 1;
 
 /** [brief] Rule 2: coverage bands. */
 export const COVERAGE_INPUT: [number, number] = [0.95, 0.98];
@@ -407,6 +416,36 @@ export const LENGTH_BY_LEVEL: Array<[level: number, tokens: number]> = [
 export const ZH_CHARS_PER_WORD = 1.5;
 /** [design] Micro-texts during the first ~10 hours. */
 export const BOOTSTRAP_MAX_LENGTH = 45;
+/**
+ * [brief] Below about A1 every real sentence is all-new to the learner, so a reading is a
+ * micro-text: at most two short sentences and at most five new words (rule 3). Longer readings
+ * are held until the learner knows enough for the coverage rule (rule 2) to mean something.
+ */
+export const MICRO_BELOW_LEVEL = 1;
+export const MICRO_MAX_SENTENCES = 2;
+export const MICRO_MAX_NEW = 5;
+/** [design] Words in a micro-text: two sentences of up to seven words. */
+export const MICRO_LENGTH = 14;
+/** [design] New words a micro-text is built around; the rest of the five is room for the words that carry them. */
+export const MICRO_NEW_PLANNED = 3;
+/** [design] Two short sentences and a question take about this long: more of them fit in a sitting. */
+export const MICRO_EST_MINUTES = 2;
+/** [design] Just above A1 readings grow from this length to the table's, over half a level. */
+export const AFTER_MICRO_LENGTH = 30;
+export const AFTER_MICRO_RAMP = 0.5;
+/** [design] Key terms a culture reading may present as new. */
+export const CULTURE_MAX_NEW = 8;
+/** [design] With no model: new words a glossed micro-reading from the packs introduces, and words it recycles. */
+export const PACK_READING_NEW = 3;
+export const PACK_READING_RECYCLE = 3;
+/** [design] … and its length from A1 up: three short sentences. Below A1 it is a micro-text. */
+export const PACK_READING_LENGTH = 24;
+/**
+ * [design] With no model, what is read comes from the packs (a few glossed example sentences, or
+ * a culture note read in English with its key terms): short, so the input strand's share of
+ * the three strands that can run is smaller than with a model.
+ */
+export const INPUT_TARGET_NO_MODEL = 0.2;
 /** [design] Tutor turn length in a task, and carrier-sentence length in reviews, as a share of text length. */
 export const TASK_TURN_LENGTH_SHARE = 0.25;
 export const REVIEW_SENTENCE_LENGTH_SHARE = 0.15;

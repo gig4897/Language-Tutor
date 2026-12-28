@@ -123,6 +123,7 @@ function done(
         activityId: plan.id,
         ...extra,
         taskId: extra.taskId ?? plan.seed.taskId,
+        variationId: plan.seed.variationId,
         cultureId: extra.cultureId ?? plan.seed.cultureId,
       }),
     ],
@@ -141,17 +142,13 @@ describe('the first activity', () => {
     expect(plan.needsModel).toBe(true);
     expect(plan.level).toBe(0);
     expect(plan.reviewItemIds).toEqual([]);
-    // Formulaic chunks first, then frequency order.
-    expect(plan.newItemIds).toEqual([
-      'chunk:es:c0',
-      'chunk:es:c1',
-      'lex:es:w1|noun',
-      'lex:es:w2|noun',
-    ]);
+    // Formulaic chunks first, then frequency order: three things to meet, in a micro-text of
+    // two short sentences with room for five new words in all (rule 3).
+    expect(plan.newItemIds).toEqual(['chunk:es:c0', 'chunk:es:c1', 'lex:es:w1|noun']);
     expect(plan.constraints).toEqual({
       coverage: [0.95, 0.98],
-      maxNewItems: 4,
-      lengthTokens: 30,
+      maxNewItems: 5,
+      lengthTokens: 14,
       romanization: 'off',
       metaLanguage: 'en',
     });
@@ -159,7 +156,8 @@ describe('the first activity', () => {
     expect(plan.skills).toEqual(['listening', 'reading']);
     expect(plan.reason.length).toBeGreaterThan(5);
     expect(plan.reason).not.toMatch(/!/);
-    expect(plan.estMinutes).toBeGreaterThanOrEqual(3);
+    expect(plan.reason).toBe('New words in a sentence or two');
+    expect(plan.estMinutes).toBe(2); // two short sentences are quick
   });
 
   it('Hindi beginner: native script from the very first activity (rule 10), romanisation shown', async () => {
@@ -214,8 +212,10 @@ describe('choosing new items', () => {
     sitting(s, ['perception', 'task', 'shadow']);
     const plan = await next(s);
     expect(plan.kind).toBe('story');
+    // A micro-text is built around three new things: two chunks and the next word on the list.
     const words = plan.newItemIds.filter((id) => id.startsWith('lex:'));
-    expect(words.slice(0, 2)).toEqual(['lex:es:w6|noun', 'lex:es:w7|noun']);
+    expect(plan.newItemIds).toEqual(['chunk:es:c2', 'chunk:es:c3', 'lex:es:w6|noun']);
+    expect(words).toEqual(['lex:es:w6|noun']);
     for (const id of plan.newItemIds) expect(stateOf(s).items.has(id)).toBe(false);
   });
 
@@ -277,7 +277,12 @@ describe('choosing new items', () => {
     expect(story.reason).toBe('A short text with words you collected');
 
     done(s, story);
-    const review = await next(s);
+    // The first review after it (another short reading may come in between).
+    let review = await next(s);
+    for (let i = 0; i < 3 && review.kind !== 'review'; i++) {
+      done(s, review);
+      review = await next(s);
+    }
     expect(review.kind).toBe('review');
     expect(review.reviewItemIds.slice(0, 2).sort()).toEqual(
       ['lex:es:semáforo|noun', 'lex:es:w300|noun'].sort(),
@@ -570,7 +575,7 @@ describe('output and feedback (rules 6, 7)', () => {
     expect((await next(s, { previous: feedback })).kind).not.toBe('feedback');
   });
 
-  it("picks an unseen task at the learner's level, prefers their interests, then stretches, then repeats", async () => {
+  it("picks a task never played at the learner's level, prefers their interests, then plays variations, then repeats", async () => {
     const s = setup('es');
     learnWords(s, 4, 0.01);
     s.profile.interests = ['football'];
@@ -581,36 +586,131 @@ describe('output and feedback (rules 6, 7)', () => {
           s.now - 10 * MINUTE_MS,
         );
     };
+    const another = async (plan: ActivityPlan): Promise<ActivityPlan> => {
+      done(s, plan);
+      s.now += 2 * HOUR_MS;
+      sitting();
+      const following = await next(s);
+      expect(following.kind).toBe('task');
+      return following;
+    };
     sitting();
     const first = await next(s);
     expect(first.kind).toBe('task');
     expect(first.seed.taskId).toBe('task:es:a1-3'); // "A1 task 3 about football"
+    expect(first.seed.variationId).toBeUndefined(); // as written the first time
     expect(first.seed.interests).toEqual(['football']);
 
     const seen = new Set<string>();
     let plan = first;
     for (let i = 0; i < 8; i++) {
+      expect(plan.seed.variationId).toBeUndefined();
+      expect(plan.reason).not.toMatch(/^(Another go|A new take)/);
       seen.add(plan.seed.taskId!);
-      done(s, plan);
-      s.now += 2 * HOUR_MS;
-      sitting();
-      plan = await next(s);
-      expect(plan.kind).toBe('task');
+      plan = await another(plan);
     }
     expect(seen.size).toBe(8);
     expect([...seen].every((id) => id.startsWith('task:es:a1-'))).toBe(true);
-    // All eight A1 tasks done: stretch to A2 rather than repeat.
-    expect(plan.seed.taskId).toMatch(/^task:es:a2-/);
-    for (let i = 0; i < 8; i++) {
-      done(s, plan);
-      s.now += 2 * HOUR_MS;
-      sitting();
-      plan = await next(s);
+
+    // All eight A1 tasks played as written. A beginner is not sent up to A2 (more than half a
+    // level above): the two tasks that have variations come round in a way not yet played.
+    const ways = new Set<string>();
+    for (let i = 0; i < 4; i++) {
+      expect(plan.seed.taskId).toMatch(/^task:es:a1-[16]$/);
+      expect(['busy', 'closing']).toContain(plan.seed.variationId);
+      expect(plan.reason).toMatch(/^A new take on: A1 task [16]$/);
+      ways.add(`${plan.seed.taskId}#${plan.seed.variationId}`);
+      plan = await another(plan);
     }
-    // Nothing unseen within reach: the task done longest ago comes round again.
-    expect(plan.kind).toBe('task');
+    expect(ways.size).toBe(4);
+    const state = stateOf(s);
+    expect(Object.keys(state.seenVariations ?? {})).toHaveLength(12);
+    expect(state.seenVariations?.['task:es:a1-3#']).toBeGreaterThan(0);
+    expect(state.seenVariations?.['task:es:a1-1#closing']).toBeGreaterThan(0);
+
+    // Every way of playing every A1 task has been used: the one played longest ago comes back.
     expect(plan.seed.taskId).toBe('task:es:a1-3');
-    expect(plan.reason).toMatch(/^Another go at/);
+    expect(plan.seed.variationId).toBeUndefined();
+    expect(plan.reason).toBe('Another go at: A1 task 3 about football');
+  });
+
+  it('never serves a task more than about half a level above the learner', async () => {
+    for (const [level, allowed] of [
+      [0.2, /^task:es:a1-/],
+      [1.3, /^task:es:a2-/],
+      [1.95, /^task:es:(a2|b1)-/],
+      [2.4, /^task:es:b1-/],
+    ] as const) {
+      const s = setup('es', 1200);
+      if (level > 0.5) atLevel(s, level);
+      for (let i = 0; i < 12; i++) {
+        for (const kind of ['story', 'review'] as const)
+          s.log.append(
+            [make.activity('es', kind, 4, { activityId: `x-${kind}-${s.log.events.length}` })],
+            s.now - 10 * MINUTE_MS,
+          );
+        const plan = await next(s);
+        if (plan.kind !== 'task') {
+          done(s, plan);
+          continue;
+        }
+        expect(plan.seed.taskId, `level ${level}`).toMatch(allowed);
+        done(s, plan);
+        s.now += 2 * HOUR_MS;
+      }
+    }
+  });
+
+  it('repeating a conversation for fluency keeps the variation that was just played', async () => {
+    const s = setup('es');
+    learnWords(s, 12, 3);
+    // A week with plenty of everything but fluency work, and the other fluency kinds done lately.
+    const week: Array<[ActivityKind, number]> = [
+      ['story', 40],
+      ['review', 40],
+      ['speedread', 4],
+      ['shadow', 4],
+    ];
+    week.forEach(([kind, minutes], i) =>
+      s.log.append(
+        [make.activity('es', kind, minutes, { activityId: `w-${kind}` })],
+        s.now - 2 * DAY_MS + i * HOUR_MS,
+      ),
+    );
+    const playedAt = s.now - 4 * HOUR_MS;
+    s.log.append(
+      [
+        make.activity('es', 'task', 40, {
+          activityId: 'the-task',
+          taskId: 'task:es:a1-1',
+          variationId: 'closing',
+        }),
+      ],
+      playedAt,
+    );
+    expect(stateOf(s).seenVariations).toEqual({ 'task:es:a1-1#closing': playedAt });
+    const retell: ActivityPlan | undefined = await next(s);
+    expect(retell.kind).toBe('retell');
+    expect(retell.reason).toBe('The same conversation again, a little faster');
+    expect(retell).toBeDefined();
+    expect(retell!.seed).toMatchObject({
+      previousActivityId: 'the-task',
+      taskId: 'task:es:a1-1',
+      variationId: 'closing',
+    });
+    // Recording it does not use up another variation.
+    s.log.append(
+      record.fluencyFinished({
+        plan: retell!,
+        state: stateOf(s),
+        sentences: [],
+        ms: 3 * MINUTE_MS,
+        completed: true,
+        now: s.now,
+      }),
+      s.now,
+    );
+    expect(Object.keys(stateOf(s).seenVariations ?? {})).toEqual(['task:es:a1-1#closing']);
   });
 
   it('grammar targets of the task are passed on', async () => {
@@ -637,7 +737,7 @@ describe('without a model', () => {
       const state = stateOf(s);
       const plan = await next(s, { ...offline, previous });
       expect(plan.needsModel).toBe(false);
-      expect(['story', 'culture', 'task', 'retell', 'feedback']).not.toContain(plan.kind);
+      expect(['task', 'retell', 'feedback']).not.toContain(plan.kind);
       kinds.add(plan.kind);
       // Do the reviews so that words become known and fluency work opens up.
       for (const id of [...plan.reviewItemIds, ...plan.newItemIds]) {
@@ -671,7 +771,16 @@ describe('without a model', () => {
       done(s, plan);
       previous = plan;
     }
-    expect([...kinds].sort()).toEqual(['perception', 'review', 'script', 'shadow', 'speedread']);
+    // Readings come from the packs too: a culture note as written, or a few example sentences.
+    expect([...kinds].sort()).toEqual([
+      'culture',
+      'perception',
+      'review',
+      'script',
+      'shadow',
+      'speedread',
+      'story',
+    ]);
   });
 
   it('new words are introduced inside reviews, since there are no texts to meet them in', async () => {
@@ -935,8 +1044,16 @@ describe('the language-focused cap (rule 1)', () => {
     );
     learnWords(s, 3, 6);
     weekOf(s, { story: 0, task: 0, review: 60, shadow: 0 });
+    // Too few known words for fluency work and no model, but a reading can be built from the
+    // packs: the cap holds.
     const plan = await next(s, { hasModel: false, canListen: false, canSpeak: false });
-    expect(plan.kind).toBe('review'); // too few known words for fluency work, no model: reviews are all there is
+    expect(plan.strand).toBe('input');
+    expect(plan.needsModel).toBe(false);
+    // With nothing to read either (no example sentences, no notes), reviews are all there is.
+    s.packs.lexicon = s.packs.lexicon.map((entry) => ({ ...entry, examples: undefined }));
+    s.packs.culture = [];
+    const bare = await next(s, { hasModel: false, canListen: false, canSpeak: false });
+    expect(bare.kind).toBe('review');
   });
 });
 
@@ -1128,8 +1245,19 @@ describe('constraints by level and language', () => {
     for (const level of [0, 1.3, 2.4, 3.5, 4.6])
       lengths.push((await storyAt('es', level, 12)).constraints.lengthTokens);
     for (let i = 1; i < lengths.length; i++) expect(lengths[i]!).toBeGreaterThan(lengths[i - 1]!);
-    expect(lengths[0]).toBe(30);
+    expect(lengths[0]).toBe(14); // below A1: a micro-text of two short sentences
     expect(lengths[4]).toBeGreaterThan(250);
+    // Just past A1 a reading is still short, and grows from there.
+    const justPast = await storyAt('es', 1.1, 12);
+    expect(justPast.level).toBeGreaterThanOrEqual(1);
+    expect(justPast.level).toBeLessThan(1.2);
+    expect(justPast.constraints.lengthTokens).toBeGreaterThanOrEqual(30);
+    expect(justPast.constraints.lengthTokens).toBeLessThan(45);
+    const below = await storyAt('es', 0.8, 12);
+    expect(below.level).toBeLessThan(1);
+    expect(below.constraints.lengthTokens).toBe(14);
+    expect(below.newItemIds.length).toBeLessThanOrEqual(3);
+    expect(below.constraints.maxNewItems).toBeLessThanOrEqual(5);
     expect((await storyAt('zh', 2.4, 12)).constraints.lengthTokens).toBe(
       Math.round(lengths[2]! * 1.5),
     );

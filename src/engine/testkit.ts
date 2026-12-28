@@ -195,6 +195,22 @@ export function makePacks(lang: LangCode, options: { words?: number } = {}): Fak
         usefulChunks: [],
         targetGrammar: i === 0 ? [`gram:${lang}:point-0`] : [],
         register: 'neutral',
+        // From A2 one conversation in eight is personal; from B1 one is a discussion.
+        ...(i === 6 && cefr !== 'A1' ? { kind: 'personal' as const } : {}),
+        ...(i === 7 && (cefr === 'B1' || cefr === 'B2') ? { kind: 'discussion' as const } : {}),
+        // Two of the eight can be played in other ways.
+        ...(i === 1 || i === 6
+          ? {
+              variations: [
+                { id: 'busy', twist: 'This time the café is full and there is a queue.' },
+                {
+                  id: 'closing',
+                  twist: 'This time the café is about to close.',
+                  goal: 'Get the thing before they close.',
+                },
+              ],
+            }
+          : {}),
       });
     }
   }
@@ -757,7 +773,13 @@ export const make = {
     lang: LangCode,
     kind: string,
     minutes: number,
-    extra: { taskId?: string; cultureId?: string; activityId?: string; completed?: boolean } = {},
+    extra: {
+      taskId?: string;
+      variationId?: string;
+      cultureId?: string;
+      activityId?: string;
+      completed?: boolean;
+    } = {},
   ): NewEvent => {
     const strand =
       (KIND_STRANDS as Record<string, 'input' | 'output' | 'language' | 'fluency' | null>)[kind] ??
@@ -772,6 +794,7 @@ export const make = {
       completed: extra.completed ?? true,
     };
     if (extra.taskId) (event as { taskId?: string }).taskId = extra.taskId;
+    if (extra.variationId) (event as { variationId?: string }).variationId = extra.variationId;
     if (extra.cultureId) (event as { cultureId?: string }).cultureId = extra.cultureId;
     return event;
   },

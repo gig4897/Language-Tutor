@@ -1,0 +1,343 @@
+/**
+ * Task variations and kinds (rule 6): the scenario the tutor returns is the one played this
+ * time, and the conversation is carried the way its kind needs. Scripted models; no network.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { TaskContent, TaskScenario } from '@/contracts';
+import { zTaskScenario } from '@/contracts';
+import { judgePrompt, kindRules } from '../prompts/task';
+import {
+  FakeModel,
+  fakeContent,
+  fakeEngine,
+  fakeTools,
+  makeContext,
+  makePlan,
+  makeState,
+} from '../testing/fakes';
+import { ES_LEXICON, ES_PACKS, ES_TASK } from '../testing/fixtures';
+import { createTutor } from '../tutor';
+import { goalSteps, playScenario } from './variation';
+
+const state = makeState('es');
+const context = makeContext('es', { level: 1.4, cefrLabel: 'A1' });
+
+const COFFEE: TaskScenario = {
+  ...ES_TASK,
+  variations: [
+    {
+      id: 'in-a-hurry',
+      twist: 'Your bus leaves in ten minutes. You need something quick, and the bill straight away',
+      tutorFacts: ['A coffee with milk costs 50 pesos before 9.', 'An espresso is ready in a minute.'],
+      goal: 'Order something that can be served at once, pay, and be gone within five minutes.',
+      usefulChunks: [{ text: 'Tengo prisa.', en: "I'm in a hurry." }],
+    },
+    {
+      id: 'no-change',
+      twist: 'You only have a 500-peso note.',
+      successCriteria: ['The learner asked whether they can pay with a large note'],
+    },
+    { id: 'quiet-morning', twist: 'The café is empty this morning and the barista is chatty.' },
+  ],
+};
+
+const PARTY: TaskScenario = {
+  ...ES_TASK,
+  id: 'task:es:party',
+  title: 'Make small talk at a party',
+  kind: 'personal',
+  learnerRole: 'a guest who knows only the host',
+  tutorRole: "Julián, 34, the host's cousin, easy-going and curious",
+  goal: 'Get to know another guest: find out three things about him and tell him about yourself.',
+  successCriteria: ['Introduces themselves', 'Asks at least three questions'],
+  tutorFacts: [
+    'Julián is a nurse at the hospital',
+    'He comes from Puebla and plays bass in a band',
+    'People say tú from the start at a party like this',
+  ],
+  variations: [
+    {
+      id: 'shy-guest',
+      twist: 'Tonight the guest next to you is Marta, who is shy and answers in three words.',
+      tutorFacts: [
+        'Marta, 29, is an architect from Mérida; she arrived two months ago',
+        'She opens up if she is asked about surfing',
+      ],
+      goal: 'Keep the conversation going: find out three things about Marta.',
+    },
+  ],
+};
+
+const DEBATE: TaskScenario = {
+  ...ES_TASK,
+  id: 'task:es:debate',
+  title: 'Disagree about a film',
+  kind: 'discussion',
+  tutorRole: 'Elena, a friend who loved the film',
+  goal: 'Say what you thought of the film, with reasons, and react to her view.',
+  successCriteria: ['Gives an opinion with a reason', 'Responds to an objection'],
+  tutorFacts: ['Elena loved the ending', 'She admits the middle drags'],
+};
+
+function setup(model: FakeModel | null, tasks: TaskScenario[] = [COFFEE, PARTY, DEBATE]) {
+  return createTutor(
+    {
+      model,
+      content: fakeContent({ ...ES_PACKS, tasks }),
+      tools: fakeTools(ES_LEXICON),
+      engine: fakeEngine({ knownB: 0.9 }),
+    },
+    { now: () => 0 },
+  );
+}
+
+const OPENING = { text: 'Hola, buenos días.', en: 'Hello, good morning.' };
+
+async function realise(taskId: string, variationId?: string) {
+  const model = new FakeModel().object('task_opening', OPENING);
+  const content = (await setup(model).realise(
+    makePlan('es', 'task', { seed: { taskId, variationId }, skills: ['speaking', 'listening'] }),
+    state,
+    context,
+  )) as TaskContent;
+  expect(content.kind).toBe('task');
+  return { content, model };
+}
+
+describe('a task played as written', () => {
+  it('is the pack scenario itself, with no variation and no twist', async () => {
+    const { content, model } = await realise(COFFEE.id);
+    expect(content.scenario).toEqual(COFFEE);
+    expect(content.variationId).toBeUndefined();
+    expect(content.twist).toBeUndefined();
+    expect('variationId' in content).toBe(false);
+    expect(content.systemPrompt).not.toContain('THIS TIME');
+    expect(model.last('task_opening')!.prompt).not.toContain('THIS TIME');
+  });
+
+  it('falls back to the task as written when the plan names a variation the pack does not have', async () => {
+    const { content } = await realise(COFFEE.id, 'gone-from-the-pack');
+    expect(content.scenario).toEqual(COFFEE);
+    expect(content.variationId).toBeUndefined();
+    expect(content.twist).toBeUndefined();
+  });
+});
+
+describe('a variation is merged into the scenario that is played', () => {
+  it('adds the twist to the scene, puts its facts first, and takes its goal and phrases', async () => {
+    const { content, model } = await realise(COFFEE.id, 'in-a-hurry');
+    expect(content.variationId).toBe('in-a-hurry');
+    expect(content.twist).toBe(
+      'Your bus leaves in ten minutes. You need something quick, and the bill straight away.',
+    );
+    const s = content.scenario;
+    expect(s.id).toBe(COFFEE.id);
+    expect(s.setting.scene).toBe(`${COFFEE.setting.scene} ${content.twist}`);
+    // Its facts add to the task's own, and come first: where two disagree the first is right.
+    expect(s.tutorFacts).toEqual([
+      'A coffee with milk costs 50 pesos before 9.',
+      'An espresso is ready in a minute.',
+      'A coffee with milk costs 45 pesos.',
+      'There is no oat milk today.',
+    ]);
+    expect(s.goal).toBe(
+      'Order something that can be served at once, pay, and be gone within five minutes.',
+    );
+    // A new goal without checks of its own is checked against itself, never the old steps.
+    expect(s.successCriteria).toEqual([
+      'Order something that can be served at once',
+      'Pay',
+      'Be gone within five minutes',
+    ]);
+    expect(s.usefulChunks).toEqual([{ text: 'Tengo prisa.', en: "I'm in a hurry." }]);
+    // The pack's own scenario is left as it was.
+    expect(COFFEE.setting.scene).toBe(ES_TASK.setting.scene);
+
+    // The character is told, in the opening and in the standing rules.
+    expect(model.last('task_opening')!.prompt).toContain('THIS TIME: Your bus leaves in ten minutes.');
+    expect(content.systemPrompt).toContain('THIS TIME: Your bus leaves in ten minutes.');
+    expect(content.systemPrompt).toContain('the one listed first is right');
+    expect(content.systemPrompt).toContain('50 pesos before 9');
+    expect(content.systemPrompt).toContain(`THE LEARNER'S GOAL (never mention it): ${s.goal}`);
+    expect(content.systemPrompt).toContain('1. Order something that can be served at once');
+    expect(content.systemPrompt).not.toContain('The learner ordered a coffee with milk');
+    // The turn budget follows the steps actually in play.
+    expect(content.maxTurns).toBeGreaterThanOrEqual(4);
+  });
+
+  it('keeps what the variation does not change', async () => {
+    const { content } = await realise(COFFEE.id, 'no-change');
+    const s = content.scenario;
+    expect(s.goal).toBe(COFFEE.goal);
+    expect(s.successCriteria).toEqual(['The learner asked whether they can pay with a large note']);
+    expect(s.tutorFacts).toEqual(COFFEE.tutorFacts);
+    expect(s.usefulChunks).toEqual(COFFEE.usefulChunks);
+    expect(s.setting.scene).toBe(`${COFFEE.setting.scene} You only have a 500-peso note.`);
+
+    const quiet = (await realise(COFFEE.id, 'quiet-morning')).content;
+    expect(quiet.scenario.successCriteria).toEqual(COFFEE.successCriteria);
+    expect(quiet.scenario.goal).toBe(COFFEE.goal);
+    expect(quiet.twist).toBe('The café is empty this morning and the barista is chatty.');
+  });
+
+  it('when the twist puts someone else in the character’s place, the first person’s facts go', async () => {
+    const { content } = await realise(PARTY.id, 'shy-guest');
+    const s = content.scenario;
+    expect(s.tutorRole).toBe('Marta');
+    expect(s.tutorFacts).toEqual([
+      'Marta, 29, is an architect from Mérida; she arrived two months ago',
+      'She opens up if she is asked about surfing',
+      'People say tú from the start at a party like this',
+    ]);
+    expect(content.systemPrompt).toContain('YOUR CHARACTER: Marta');
+    expect(content.systemPrompt).not.toContain('Julián');
+    expect(content.systemPrompt).not.toContain('nurse');
+    expect(s.successCriteria).toEqual([
+      'Keep the conversation going',
+      'Find out three things about Marta',
+    ]);
+  });
+
+  it('the debrief and the goal check judge the goal that was played', async () => {
+    const { content } = await realise(COFFEE.id, 'in-a-hurry');
+    const prompt = judgePrompt
+      .build(content.scenario, [{ who: 'learner', text: 'Un café, por favor. Tengo prisa.' }])
+      .map((m) => m.content)
+      .join('\n');
+    expect(prompt).toContain('be gone within five minutes');
+    expect(prompt).toContain('3. Be gone within five minutes');
+    expect(prompt).not.toContain('find out what it costs');
+  });
+
+  it('every authored variation merges into a scenario that is still valid', () => {
+    const root = resolve(__dirname, '../../..');
+    let checked = 0;
+    for (const lang of ['zh', 'hi', 'es', 'ar', 'fr', 'bn', 'pt']) {
+      const tasks = zTaskScenario
+        .array()
+        .parse(JSON.parse(readFileSync(resolve(root, `content/${lang}/tasks.json`), 'utf8')));
+      for (const task of tasks) {
+        for (const variation of task.variations ?? []) {
+          const played = playScenario(task, variation.id);
+          const where = `${task.id}#${variation.id}`;
+          expect(() => zTaskScenario.parse(played.scenario), where).not.toThrow();
+          expect(played.variationId, where).toBe(variation.id);
+          expect(played.scenario.setting.scene, where).toContain(played.twist!);
+          expect(played.scenario.successCriteria.length, where).toBeGreaterThanOrEqual(1);
+          expect(played.scenario.successCriteria.length, where).toBeLessThanOrEqual(4);
+          for (const step of played.scenario.successCriteria)
+            expect(step.trim().length, where).toBeGreaterThanOrEqual(2); // "Go", "Pay"
+          // Its own facts are all there, ahead of the task's.
+          expect(
+            played.scenario.tutorFacts.slice(0, variation.tutorFacts?.length ?? 0),
+            where,
+          ).toEqual((variation.tutorFacts ?? []).map((f) => f.trim()));
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(1500);
+  });
+});
+
+describe('steps from a goal that came without its own', () => {
+  it.each([
+    [
+      'Buy the right tickets for the four of you and find out the total.',
+      ['Buy the right tickets for the four of you', 'Find out the total'],
+    ],
+    [
+      'Compare the film with the book, say which you prefer and why, and persuade Élodie to read it — or not.',
+      [
+        'Compare the film with the book',
+        'Say which you prefer and why',
+        'Persuade Élodie to read it — or not',
+      ],
+    ],
+    [
+      'Explain the problem with your medicine and leave with a workable solution for tonight.',
+      ['Explain the problem with your medicine', 'Leave with a workable solution for tonight'],
+    ],
+    ['Order a coffee and a croissant.', ['Order a coffee and a croissant']],
+    ['Get a refund.', ['Get a refund']],
+    [
+      'Find out when it opens, what it costs, how to get there, whether to book, and where to eat.',
+      ['Find out when it opens, what it costs, how to get there, whether to book, and where to eat'],
+    ],
+    [
+      'Keep the conversation going: find out three things about Marta.',
+      ['Keep the conversation going', 'Find out three things about Marta'],
+    ],
+    [
+      'Say what you think schools should do, with reasons, and find a proposal that Théo could accept.',
+      [
+        'Say what you think schools should do, with reasons',
+        'Find a proposal that Théo could accept',
+      ],
+    ],
+  ])('%s', (goal, steps) => {
+    expect(goalSteps(goal)).toEqual(steps);
+  });
+});
+
+describe('the conversation is carried the way its kind needs', () => {
+  it('a situation gets no extra rules', async () => {
+    const { content } = await realise(COFFEE.id);
+    expect(kindRules(COFFEE)).toBeNull();
+    expect(content.systemPrompt).not.toContain('PERSONAL CONVERSATION');
+    expect(content.systemPrompt).not.toContain('THIS IS A DISCUSSION');
+  });
+
+  it('personal: the character asks follow-up questions, shares a little, and leaves the talking to the learner', async () => {
+    const { content } = await realise(PARTY.id);
+    const prompt = content.systemPrompt;
+    expect(prompt).toContain('THIS IS A PERSONAL CONVERSATION');
+    expect(prompt).toMatch(/ask ONE follow-up question/);
+    expect(prompt).toMatch(/share a little about yourself: one short sentence, taken from THINGS YOUR CHARACTER KNOWS/);
+    expect(prompt).toMatch(/Leave most of the talking to the learner/);
+    expect(prompt).not.toContain('THIS IS A DISCUSSION');
+    // The facts it may share from are there, and the standing rules still hold.
+    expect(prompt).toContain('Julián is a nurse at the hospital');
+    expect(prompt).toContain('Never correct, praise, explain or comment on their language');
+    expect(prompt.indexOf('THINGS YOUR CHARACTER KNOWS')).toBeLessThan(
+      prompt.indexOf('THIS IS A PERSONAL CONVERSATION'),
+    );
+  });
+
+  it('discussion: the character holds a view, concedes good points, and keeps turns short', async () => {
+    const { content } = await realise(DEBATE.id);
+    const prompt = content.systemPrompt;
+    expect(prompt).toContain('THIS IS A DISCUSSION');
+    expect(prompt).toMatch(/Give ONE reason at a time/);
+    expect(prompt).toMatch(/concede it plainly and briefly/);
+    expect(prompt).toMatch(/Do not give in at once/);
+    expect(prompt).toMatch(/one or two short sentences/);
+    expect(prompt).not.toContain('PERSONAL CONVERSATION');
+    expect(prompt).toContain('Elena loved the ending');
+  });
+
+  it('the kind rules reach the model on every turn of the conversation', async () => {
+    const model = new FakeModel().object('task_opening', OPENING);
+    const tutor = setup(model);
+    const task = (await tutor.realise(
+      makePlan('es', 'task', { seed: { taskId: PARTY.id, variationId: 'shy-guest' } }),
+      state,
+      context,
+    )) as TaskContent;
+    model.stream('Soy Marta.\n###\nen: I am Marta.\ndone: none\nunderstood: yes');
+    const turn = await tutor.taskTurn({
+      task,
+      history: [{ role: 'assistant', content: task.opening.text }],
+      learnerSaid: 'Hola, soy Ana. ¿Y tú?',
+      state,
+      context,
+    });
+    expect(turn.reply.text).toBe('Soy Marta.');
+    const sent = model.calls.find((c) => c.via === 'stream')!.prompt;
+    expect(sent).toContain('THIS IS A PERSONAL CONVERSATION');
+    expect(sent).toContain('THIS TIME: Tonight the guest next to you is Marta');
+    expect(sent).toContain('YOUR CHARACTER: Marta');
+  });
+});

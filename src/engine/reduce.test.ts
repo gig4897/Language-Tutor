@@ -120,3 +120,34 @@ describe('replay', () => {
     expect(serialise(first)).toBe(serialise(second));
   });
 });
+
+describe('tasks and their variations', () => {
+  it('a log from before variations existed counts each played task as played as written', () => {
+    const log = new Log();
+    log.append([make.activity('es', 'task', 5, { activityId: 'a', taskId: 'task:es:a1-0' })], T0);
+    log.append(
+      [
+        make.activity('es', 'task', 5, {
+          activityId: 'b',
+          taskId: 'task:es:a1-1',
+          variationId: 'busy',
+        }),
+      ],
+      T0 + HOUR_MS,
+    );
+    log.append(
+      [make.activity('es', 'task', 5, { activityId: 'c', taskId: 'task:es:a1-0' })],
+      T0 + 2 * HOUR_MS,
+    );
+    const state = engine.reduce('es', log.events, [], T0 + DAY_MS);
+    expect(state.seenVariations).toEqual({
+      'task:es:a1-0#': T0 + 2 * HOUR_MS,
+      'task:es:a1-1#busy': T0 + HOUR_MS,
+    });
+    expect(state.seenTasks).toEqual({
+      'task:es:a1-0': T0 + 2 * HOUR_MS,
+      'task:es:a1-1': T0 + HOUR_MS,
+    });
+    expect(state.engine.recent.map((a) => a.variationId)).toEqual([undefined, 'busy', undefined]);
+  });
+});

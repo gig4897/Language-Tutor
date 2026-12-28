@@ -52,8 +52,27 @@ tutor tokens` over the task (floor 4, cap 30); whole sentences are released only
   not understand. Post-task: ≤ 3 errors, each checked to be the learner's real words.
 - **Guardrails (rules 11, 14).** Grammar notes and clues are quoted from the grammar pack; a clue
   for self-repair is rejected if it contains the answer. A point is attached to an error only if
-  the error is grammatical and the point's cues cover a corrected word (`grammar.ts`). Culture texts are fact-checked for
-  numbers and proper names that are not in the note. Images must match the content's country.
+  the error is grammatical, the slip is one the point is about (one of its listed common errors,
+  literally or as the same change; or the wrong one of its own forms) AND its cues are where the
+  correction is (`grammar.ts`, `explainError`). A cue alone attaches nothing: no note beats a
+  wrong one. Culture texts are fact-checked for numbers and proper names that are not in the
+  note. Images must match the content's country.
+- **Beginners' readings and the cap on new words (rule 3).** `realise/micro.ts`. Below A1 a
+  story or culture text is at most two sentences carrying at most five never-met words; a model
+  text that cannot be cut down to that is dropped for the packs. At every level a text presents
+  at most `constraints.maxNewItems` words as new (what it was built around first); the rest keep
+  their gloss and lose the flag. With no model a `story` is one to three pack example sentences
+  around the plan's words, every unknown word glossed, with one meaning question.
+- **Task variations and kinds (rule 6).** `realise/variation.ts` merges `seed.variationId` into
+  the scenario that is returned (twist → scene and `TaskContent.twist`; its facts lead the
+  task's; goal, criteria and phrases override; a new goal without criteria is checked against
+  its own parts). `prompts/task.ts` adds rules for `personal` (follow-up questions, a little
+  about itself, the learner does the talking) and `discussion` (holds a view, concedes good
+  points, short turns).
+- **A turn's line is whole and readable.** `task-turn.ts`: a stream that breaks off mid-sentence
+  keeps its finished sentences or is asked for once more; a line most of whose words no pack
+  knows (leaked working notes) is asked for once more; one or two unknown words get a single
+  spelling repair, used only if nothing else changed. All bounded; none blocks the reply.
 
 ## Live task protocol
 

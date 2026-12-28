@@ -19,6 +19,7 @@ import type { OpeningOut, TaskBrief } from '../prompts/task';
 import { CHARACTER_NAMES } from '../strings';
 import { clamp, cleanLine } from '../util';
 import { verifyText } from '../verify';
+import { playScenario } from './variation';
 
 export async function realiseTask(
   ctx: Ctx,
@@ -27,8 +28,8 @@ export async function realiseTask(
   context: LearnerContext,
 ): Promise<TaskContent> {
   const lang = plan.lang;
-  const scenario = (await ctx.packs.tasks(lang)).find((t) => t.id === plan.seed.taskId);
-  if (!scenario)
+  const written = (await ctx.packs.tasks(lang)).find((t) => t.id === plan.seed.taskId);
+  if (!written)
     throw new TutorError(
       'missing-content',
       `No task scenario ${plan.seed.taskId ?? '(none given)'} in the ${lang} pack.`,
@@ -41,10 +42,14 @@ export async function realiseTask(
       NEEDS_MODEL_HINT,
     );
 
+  // The scenario as it is played this time: the variation the engine chose, merged in.
+  const { scenario, variationId, twist } = playScenario(written, plan.seed.variationId);
+
   const brief: TaskBrief = {
     lang,
     variety: varietyOf(lang, 'conversation', scenario.variety),
     scenario,
+    twist,
     pitch: await buildPitch(ctx, lang, state, context),
     vowelling: plan.constraints.vowelling,
     rom: wantsRom(lang, plan.constraints.romanization),
@@ -117,6 +122,10 @@ export async function realiseTask(
       14,
     ),
   };
+  if (variationId !== undefined) {
+    content.variationId = variationId;
+    content.twist = twist;
+  }
   const image = await ctx.packs.image(lang, scenario.imageId, scenario.setting.country);
   if (image) content.image = image;
   return content;

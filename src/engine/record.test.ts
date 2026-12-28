@@ -699,6 +699,89 @@ describe('record.taskFinished', () => {
     wentWell: 'You asked for the price clearly.',
   };
 
+  it('says which variation of the task was played, so that the next one is another', () => {
+    const outcome = {
+      state: empty(),
+      task,
+      skill: 'speaking' as const,
+      tutorTokens: 96,
+      learnerTokens: 52,
+      ms: 330_000,
+      completed: true,
+      now: T0,
+    };
+    const completed = (events: NewEvent[]) => events.find((e) => e.type === 'activity.completed')!;
+    // By default the variation the plan asked for.
+    const asked = plan('task', { seed: { taskId: task.id, variationId: 'rainy-day' } });
+    const first = record.taskFinished({ ...outcome, plan: asked });
+    expect(completed(first)).toMatchObject({ taskId: task.id, variationId: 'rainy-day' });
+    // The base scenario carries none …
+    const base = record.taskFinished({
+      ...outcome,
+      plan: plan('task', { seed: { taskId: task.id } }),
+      now: T0 + 1000,
+    });
+    expect('variationId' in completed(base)).toBe(false);
+    // … also when the tutor fell back to it although a variation was planned.
+    const fellBack = record.taskFinished({ ...outcome, plan: asked, variationId: null });
+    expect('variationId' in completed(fellBack)).toBe(false);
+
+    const log = new Log();
+    log.append(first, T0);
+    log.append(base, T0 + 1000);
+    const state = engine.reduce('es', log.events, [], T0 + 2000);
+    expect(state.seenVariations).toEqual({
+      [`${task.id}#rainy-day`]: T0,
+      [`${task.id}#`]: T0 + 1000,
+    });
+    expect(state.seenTasks).toEqual({ [task.id]: T0 + 1000 });
+    // One can-do for the task, however many ways it has been played.
+    const met = { goalMet: true, errors: [], level: 1, confidence: 0.5 };
+    log.append(record.taskFinished({ ...outcome, plan: asked, debrief: met, now: T0 + 3000 }), T0 + 3000);
+    log.append(
+      record.taskFinished({
+        ...outcome,
+        plan: plan('task', { seed: { taskId: task.id, variationId: 'late-evening' } }),
+        debrief: met,
+        now: T0 + 4000,
+      }),
+      T0 + 4000,
+    );
+    const later = engine.reduce('es', log.events, [], T0 + 5000);
+    expect(later.canDo ?? []).toHaveLength(1);
+    expect(later.canDo?.[0]).toMatchObject({ taskId: task.id });
+    expect(Object.keys(later.seenVariations ?? {})).toHaveLength(3);
+  });
+
+  it('a retold conversation is recorded as the same variation again', () => {
+    const retell = plan('retell', {
+      seed: { taskId: task.id, variationId: 'rainy-day', previousActivityId: 'earlier' },
+    });
+    const events = record.fluencyFinished({
+      plan: retell,
+      state: empty(),
+      sentences: [],
+      ms: 120_000,
+      completed: true,
+      now: T0,
+    });
+    expect(events.at(-1)).toMatchObject({
+      type: 'activity.completed',
+      taskId: task.id,
+      variationId: 'rainy-day',
+    });
+    // A retold text has neither.
+    const text = record.fluencyFinished({
+      plan: plan('retell', { seed: { previousActivityId: 'earlier' } }),
+      state: empty(),
+      sentences: [],
+      ms: 120_000,
+      completed: true,
+      now: T0,
+    });
+    expect('variationId' in text.at(-1)!).toBe(false);
+  });
+
   it('logs up to three errors as schedulable items, the rubric grade, goal evidence and the activity', () => {
     const p = plan('task', { seed: { taskId: task.id } });
     const events = record.taskFinished({

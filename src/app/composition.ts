@@ -13,8 +13,8 @@ import { createEngine } from '@/engine';
 import { createLanguageTools } from '@/lang';
 import { createModelHub } from '@/llm';
 import { createSpeechHub } from '@/speech';
-import { createTutor } from '@/tutor';
 import { migrateLegacyFitness } from './features/connect/fitness';
+import { createLazyTutor } from './lazy-tutor';
 import type { Services } from './services';
 
 function wantsSample(): boolean {
@@ -124,8 +124,11 @@ export async function createServices(): Promise<Services> {
   const speech = createSpeechHub({ modelHub: models });
 
   // The tutor reads `deps.model` lazily, so connecting or switching a model takes effect at once.
+  // Its code is loaded on demand (it is not needed to paint the first screen); the download
+  // starts here, alongside the session check and the model lookup, and nothing waits for it.
   const deps: TutorDeps = { model: null, content, tools, engine };
-  const tutor = createTutor(deps);
+  const tutor = createLazyTutor(deps);
+  void tutor.warm();
   const refreshModel = async () => {
     try {
       deps.model = await models.active();

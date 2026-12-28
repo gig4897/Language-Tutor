@@ -37,6 +37,7 @@ import { countTokens, normKey } from '../text';
 import { cleanLine, clamp, hash32, quantile, rng, round, shuffle, uniqBy } from '../util';
 import type { Line, Verification, Verified } from '../verify';
 import { verifyText } from '../verify';
+import { capNew, fitMicro, isMicro, packMeaningQuestion, packReading } from './micro';
 import { meaningQuestions, packSentences } from './pack-sentences';
 
 /** StoryContent plus how it was verified (extra field; see the tutor team's contract note). */
@@ -143,6 +144,7 @@ async function generate(
   const lang = plan.lang;
   const kind = plan.kind as TextKind;
   const random = rng(`${plan.id}:text`);
+  const micro = isMicro(plan) && !seeds.slang;
   const names = shuffle(CHARACTER_NAMES[lang], random).slice(0, 2);
   // Only stories introduce the plan's new words; culture texts introduce the note's key terms, fluency texts nothing.
   const newEntries =
@@ -171,8 +173,10 @@ async function generate(
     rom: wantsRom(lang, plan.constraints.romanization),
     dialogue,
     names,
+    micro,
+    // A culture text is built around the note's key terms: as many as the plan has room for.
     newWords: seeds.culture
-      ? seeds.culture.keyTerms.map((t) => ({ word: t.text, en: t.en }))
+      ? seeds.culture.keyTerms.slice(0, newCap(plan)).map((t) => ({ word: t.text, en: t.en }))
       : newEntries.map((e) => ({ word: e.lemma, en: glossOf(e) ?? '' })),
     reviewWords: reviewEntries.map((e) => e.lemma),
     topic: (plan.seed.interests ?? context.interests)[0],
@@ -244,6 +248,18 @@ async function generate(
   });
 
   if (!verified.ok) return null;
+  if (micro) {
+    // Rule 3 for beginners: two short sentences, five never-met words at most. A text that
+    // cannot be cut down to that is not shown; the packs take over.
+    const kept = fitMicro(lang, state, verified.sentences);
+    if (!kept) return null;
+    if (kept.length < verified.sentences.length) {
+      const keptTokens = new Set(kept.flatMap((s) => s.tokens));
+      verified.sentences = kept;
+      verified.glossed = verified.glossed.filter((token) => keptTokens.has(token));
+      verified.coverage = ctx.annotator.coverage(kept);
+    }
+  }
   // A fluency text that lost most of its lines is no longer a text; use the packs instead.
   if (
     kind === 'speedread' &&
@@ -255,12 +271,16 @@ async function generate(
   const title = await titleFor(ctx, plan, state, seeds, last as TextOut | null);
   const b = textDifficulty(lex, verified.sentences, plan.level);
   const count =
-    seeds.slang || kind === 'speedread' ? 1 : plan.constraints.lengthTokens > 60 ? 3 : 2;
+    seeds.slang || kind === 'speedread' || micro
+      ? 1
+      : plan.constraints.lengthTokens > 60
+        ? 3
+        : 2;
   const questions =
     (await modelQuestions(ctx, plan, state, verified.sentences, count, b, variety)) ??
     meaningQuestions(plan, verified.sentences, count, b);
 
-  return assemble(ctx, plan, lex, seeds, verified, title, questions);
+  return assemble(ctx, plan, state, lex, seeds, verified, title, questions);
 }
 
 /** Numbers and proper names in a culture text must come from the note — nothing invented. */
@@ -520,9 +540,22 @@ function cefrOf(level: number): string {
 
 /* ───────────────────────────── assembly ───────────────────────────── */
 
+/**
+ * How many words this text may present as new. A slang entry is always the one new thing; a
+ * plan from before culture texts carried their own room still gets a note's first few terms.
+ */
+function newCap(plan: ActivityPlan, seeds?: Seeds): number {
+  const cap = Math.max(0, plan.constraints.maxNewItems);
+  if (seeds?.slang) return Math.max(1, cap);
+  if (plan.kind === 'culture') return cap > 0 ? cap : CULTURE_TERMS_DEFAULT;
+  return cap;
+}
+const CULTURE_TERMS_DEFAULT = 5;
+
 async function assemble(
   ctx: Ctx,
   plan: ActivityPlan,
+  state: LearnerState,
   lex: LexIndex,
   seeds: Seeds,
   verified: Pick<Verified, 'sentences' | 'coverage' | 'glossed' | 'verification'>,
@@ -561,13 +594,21 @@ async function assemble(
   }
   for (const token of verified.glossed) await pushGlossed(lang, lex, token, push);
 
+  // The text presents at most `maxNewItems` words as new to learn: what it was built around
+  // first, then words that only had to be glossed. The rest keep their gloss and lose the flag.
+  const builtAround = [
+    ...(plan.kind === 'story' ? plan.newItemIds : []),
+    ...seeds.terms.map((term) => term.itemId),
+  ];
+  const shown = capNew(lang, state, verified.sentences, builtAround, newCap(plan, seeds));
+
   const content: VerifiedStoryContent = {
     kind: plan.kind as TextKind,
     title,
     sentences: verified.sentences,
     questions,
     coverage: round(verified.coverage, 4),
-    newItems: uniqBy(newItems, (n) => n.itemId),
+    newItems: uniqBy(newItems, (n) => n.itemId).filter((n) => shown.has(n.itemId)),
     verification: verified.verification,
   };
   if (seeds.culture) {
@@ -610,6 +651,8 @@ async function fromPacks(
   const lang = plan.lang;
   let sentences: Sentence[];
   let title: Text;
+  let glossed: TextToken[] = [];
+  let short = false;
 
   if (seeds.slang) {
     // The vetted example is the whole text: nothing is invented around it.
@@ -625,9 +668,10 @@ async function fromPacks(
     title = { text: seeds.slang.term, en: `“${seeds.slang.term}”` };
     if (seeds.slang.rom) title.rom = seeds.slang.rom;
   } else if (seeds.culture) {
-    // Without a model the note itself is read in English; its key terms are the target-language input.
+    // Without a model the note itself is read in English; its key terms are the target-language
+    // input — as many as the plan has room for (five below A1).
     sentences = [];
-    for (const term of seeds.culture.keyTerms)
+    for (const term of seeds.culture.keyTerms.slice(0, newCap(plan)))
       sentences.push(
         await ctx.annotator.sentence(lang, term.text, state, {
           en: term.en,
@@ -638,13 +682,27 @@ async function fromPacks(
       );
     title = { text: seeds.culture.title, en: seeds.culture.title };
   } else {
-    const maxTokens = Math.max(12, plan.constraints.lengthTokens);
-    sentences = await packSentences(ctx, plan, state, context, {
-      min: plan.constraints.coverage[0],
-      maxTokens,
-      maxSentences: clamp(Math.round(maxTokens / 6), 3, 14),
-    });
-    if (sentences.length < 2) return null;
+    // A reading planned for the packs (no model), and any beginner's reading: a few example
+    // sentences around the plan's words, every unknown word glossed.
+    const reading =
+      plan.kind === 'story' && (!plan.needsModel || isMicro(plan))
+        ? await packReading(ctx, plan, state, lex)
+        : null;
+    if (reading) {
+      sentences = reading.sentences;
+      glossed = reading.glossed;
+      short = true;
+    } else {
+      // Below A1 nothing longer is shown: a text the learner cannot read is not a fallback.
+      if (isMicro(plan)) return null;
+      const maxTokens = Math.max(12, plan.constraints.lengthTokens);
+      sentences = await packSentences(ctx, plan, state, context, {
+        min: plan.constraints.coverage[0],
+        maxTokens,
+        maxSentences: clamp(Math.round(maxTokens / 6), 3, 14),
+      });
+      if (sentences.length < 2) return null;
+    }
     const key = plan.kind === 'speedread' ? 'speedread' : 'reading';
     title = instruction(key, lang, await ctx.annotator.romanize(lang, instruction(key, lang).text));
   }
@@ -654,7 +712,9 @@ async function fromPacks(
   const questions =
     seeds.slang || seeds.culture
       ? []
-      : meaningQuestions(plan, sentences, plan.kind === 'speedread' ? 1 : 2, b);
+      : short
+        ? packMeaningQuestion(plan, lex, sentences, b)
+        : meaningQuestions(plan, sentences, plan.kind === 'speedread' ? 1 : 2, b);
   const verification: Verification = {
     source: 'pack',
     attempts: 0,
@@ -667,9 +727,10 @@ async function fromPacks(
   return assemble(
     ctx,
     plan,
+    state,
     lex,
     seeds,
-    { sentences, coverage, glossed: [], verification },
+    { sentences, coverage, glossed, verification },
     title,
     questions,
   );

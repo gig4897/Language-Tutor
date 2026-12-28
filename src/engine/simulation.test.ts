@@ -48,7 +48,13 @@ describe.each(RUNS)('30 days of $lang (seed $seed)', ({ lang, seed, skip, theta 
   });
 
   it('rule 1: language-focused work respects its cap (30 %; up to 40 % in the first ~10 hours)', () => {
+    let studied = 0;
     for (const { state, day } of sim.days) {
+      // Only days with study are checked. On a day off nothing is chosen, yet the shares still
+      // move: the trailing week loses its oldest day, and whatever was in it.
+      const before = studied;
+      studied = state.fluency.studyMs;
+      if (studied === before) continue;
       if (state.engine.windowMs < 60 * MINUTE_MS) continue;
       const cap = state.engine.languageCap;
       expect(cap).toBeGreaterThanOrEqual(0.3);
@@ -154,7 +160,7 @@ describe.each(RUNS)('30 days of $lang (seed $seed)', ({ lang, seed, skip, theta 
 });
 
 describe('degraded set-ups over two weeks', () => {
-  it('no model: only pack-driven kinds, balanced between language-focused and fluency work', async () => {
+  it('no model: only pack-driven kinds, balanced between reading, language-focused and fluency work', async () => {
     const sim = await simulate({
       lang: 'es',
       seed: 3,
@@ -165,10 +171,22 @@ describe('degraded set-ups over two weeks', () => {
     });
     const kinds = new Set(sim.plans.map((p) => p.kind));
     for (const kind of kinds)
-      expect(['review', 'perception', 'shadow', 'speedread', 'checkpoint']).toContain(kind);
+      expect([
+        'review',
+        'perception',
+        'shadow',
+        'speedread',
+        'checkpoint',
+        'story',
+        'culture',
+      ]).toContain(kind);
+    expect(kinds.has('story')).toBe(true);
+    expect(kinds.has('culture')).toBe(true);
     expect(sim.plans.every((p) => !p.needsModel)).toBe(true);
     for (const { state } of sim.days.slice(4)) {
-      expect(state.strands.share.input).toBe(0);
+      // Readings from the packs are short: a modest share, not a quarter of the time.
+      expect(state.strands.share.input).toBeGreaterThan(0.08);
+      expect(state.strands.share.input).toBeLessThan(0.32);
       expect(state.strands.share.output).toBe(0);
       expect(state.strands.share.language).toBeGreaterThan(0.35);
       expect(state.strands.share.language).toBeLessThanOrEqual(0.6);
@@ -190,7 +208,7 @@ describe('degraded set-ups over two weeks', () => {
     });
     const kinds = new Set(sim.plans.map((p) => p.kind));
     for (const kind of kinds)
-      expect(['script', 'review', 'speedread', 'checkpoint']).toContain(kind);
+      expect(['script', 'review', 'speedread', 'checkpoint', 'story', 'culture']).toContain(kind);
     expect(kinds.has('script')).toBe(true);
     for (const plan of sim.plans) {
       expect(plan.skills).not.toContain('listening');

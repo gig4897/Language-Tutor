@@ -130,6 +130,41 @@ describe('progress — a learner with history', () => {
     expect(within(skills).getAllByRole('listitem')).toHaveLength(4);
   });
 
+  it('counts what a task lets you do once, however many variations of it were played', async () => {
+    const sample = makeServices();
+    setup({
+      state: (base) => ({
+        ...base,
+        // The same task reached three times (as written and in two variations), and another once.
+        canDo: [
+          { taskId: 'task:fr:order-coffee', achievedAt: Date.UTC(2026, 10, 20) },
+          { taskId: 'task:fr:buy-ticket', achievedAt: Date.UTC(2026, 10, 10) },
+          { taskId: 'task:fr:order-coffee', achievedAt: Date.UTC(2026, 10, 3) },
+          { taskId: 'task:fr:order-coffee', achievedAt: Date.UTC(2026, 11, 2) },
+        ],
+        seenVariations: { 'task:fr:order-coffee#': 1, 'task:fr:order-coffee#in-a-hurry': 2, 'task:fr:order-coffee#no-croissants': 3, 'task:fr:buy-ticket#': 4 },
+      }),
+      services: {
+        content: {
+          ...sample.content,
+          tasks: async () =>
+            [
+              { id: 'task:fr:order-coffee', canDo: 'I can order a coffee and pay for it.' },
+              { id: 'task:fr:buy-ticket', canDo: 'I can buy a train ticket.' },
+            ] as never,
+        },
+      },
+    });
+    const canDo = await screen.findByRole('region', { name: 'What you can do' });
+    await within(canDo).findByText('I can buy a train ticket.');
+    const lines = within(canDo).getAllByRole('listitem').map((item) => item.textContent ?? '');
+    // Two things, newest first by when each was FIRST reached.
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('I can buy a train ticket.');
+    expect(lines[1]).toContain('I can order a coffee and pay for it.');
+    expect(within(canDo).getAllByText('I can order a coffee and pay for it.')).toHaveLength(1);
+  });
+
   it('lists can-do milestones from the tasks, the week against a forgiving goal, and the balance with its targets', async () => {
     const sample = makeServices();
     setup({

@@ -13,6 +13,24 @@ import { viaLine } from './reader';
 
 type Candidate = LensResult['candidates'][number];
 
+/**
+ * The word list's senses that say something the shown meaning does not: "stick, rod" next to
+ * "baguette (bread)", nothing next to "apple" when the list says "apple" too.
+ */
+export function otherSensesOf(shown: string | undefined, glosses: readonly string[] | undefined): string[] {
+  const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+  const said = words(shown ?? '');
+  const out: string[] = [];
+  for (const gloss of glosses ?? []) {
+    const own = [...words(gloss)];
+    // A sense is worth showing if it adds a word; one that only repeats the shown meaning is not.
+    if (own.length === 0 || own.every((word) => said.has(word))) continue;
+    out.push(gloss.trim());
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
 const FUNCTION_POS = new Set(['det', 'pron', 'prep', 'conj', 'part']);
 
 /** Below this the model is guessing, so the screen asks instead of asserting. */
@@ -149,6 +167,7 @@ export function LensResultSheet({ result, lang, shot, modelLabel, onClose, onRet
   const nothingFound = current?.mode === 'text' && lines.length === 0;
   const rejected = unsure && answer === 'no';
   const single = current?.mode === 'object' ? candidates[0] : undefined;
+  const otherSenses = useMemo(() => otherSensesOf(current?.object?.label.en, single?.entry?.glosses), [current, single]);
   const singleInWords = Boolean(single && words.isInWords(single.itemId));
 
   const footer = !current ? null : nothingFound || rejected ? (
@@ -242,6 +261,12 @@ export function LensResultSheet({ result, lang, shot, modelLabel, onClose, onRet
                     {object.label.en}
                     {unsure && answer !== 'yes' ? '?' : ''}
                   </p>
+                  {/* The meaning above is for the thing in the photo. What else the word can mean comes second. */}
+                  {otherSenses.length > 0 ? (
+                    <p className="mt-0.5 text-sm text-muted" data-testid="lens-other-senses">
+                      In the dictionary: {otherSenses.join('; ')}
+                    </p>
+                  ) : null}
                   {object.label.variety ? <VarietyTag className="mt-2" variety={object.label.variety} /> : null}
                 </div>
                 {canSpeak ? (

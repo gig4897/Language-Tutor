@@ -142,7 +142,7 @@ test('own server: account, sync between two devices, this server’s model, sign
 
     const seen = {};
     const order = [];
-    for (let i = 0; i < 8 && !(seen.story && seen.turn); i++) {
+    for (let i = 0; i < 12 && !(seen.story && seen.turn); i++) {
       const state = await waitForStream(laptop.page, 120_000);
       if (!state.kind && state.keepGoing) {
         await keepGoing(laptop.page);
@@ -151,8 +151,16 @@ test('own server: account, sync between two devices, this server’s model, sign
       order.push(state.kind);
       if (state.kind === 'Story' && !seen.story) {
         await laptop.page.locator(`${ROOT} [aria-label="The text"]`).waitFor();
-        seen.story = await laptop.page.locator(ROOT).innerText();
-        await shot(laptop.page, 'o-07-story-from-server-model');
+        const text = await laptop.page.locator(ROOT).innerText();
+        // A reading got ready before the model was connected is from the word list; the ones
+        // after it are written by the model.
+        if (/Written for you by/.test(text)) {
+          seen.story = text;
+          await shot(laptop.page, 'o-07-story-from-server-model');
+        } else {
+          assert.match(text, /Example sentences from the word list/);
+          seen.fromWordList = true;
+        }
       }
       if (state.kind === 'Conversation' && !seen.turn) {
         await talk.startConversation(laptop.page);

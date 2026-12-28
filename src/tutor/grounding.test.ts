@@ -13,6 +13,7 @@ import type {
   TaskContent,
   TutorModel,
 } from '@/contracts';
+import { explainError } from './grammar';
 import { createTutor, isFirstMeeting, isTutorError, RECALL_KINDS } from './index';
 import {
   FakeModel,
@@ -221,6 +222,86 @@ describe('grammar points on errors', () => {
     ).toBeUndefined();
     // Filed under the point earlier, but not about it.
     expect(await point({ ...polite, category: 'register', itemId: articles.id })).toBeUndefined();
+  });
+
+  describe('a cue is not enough: the slip has to be one the point is about', () => {
+    // As authored in content/fr/grammar.json.
+    const modals: GrammarPoint = {
+      id: 'gram:fr:vouloir-pouvoir-devoir',
+      title: 'Want, can, must: vouloir, pouvoir, devoir',
+      cefr: 'A1',
+      summary: 'These three irregular verbs are followed directly by an infinitive: vouloir (to want), pouvoir (can, be able to, be allowed to) and devoir (must, have to).',
+      explanation: '',
+      examples: [],
+      commonErrors: [
+        { wrong: 'Je veux un café. (to a waiter)', right: 'Je voudrais un café.', note: 'Je veux sounds like a demand; je voudrais is the polite form.' },
+        { wrong: 'Je dois à partir.', right: 'Je dois partir.', note: 'The infinitive follows directly, with no preposition.' },
+        { wrong: 'ils voulent', right: 'ils veulent', note: 'The stem changes in the ils form: veulent, peuvent, doivent.' },
+      ],
+      prerequisites: [],
+      cues: ['veux', 'veut', 'peux', 'peut', 'dois', 'doit', 'voudrais', 'pourriez'],
+      drills: [],
+    };
+    const explain = (said: string, corrected: string, category: 'grammar' | 'register' = 'grammar') =>
+      explainError('fr', [articles, modals], { said, corrected, category }, changedOf(said, corrected));
+    // The words of the corrected sentence that the learner did not say, as character ranges.
+    const changedOf = (said: string, corrected: string) => {
+      const before = new Set(said.toLowerCase().split(/\s+/));
+      const ranges: Array<{ start: number; end: number }> = [];
+      for (const match of corrected.matchAll(/\S+/g))
+        if (!before.has(match[0].toLowerCase())) ranges.push({ start: match.index, end: match.index + match[0].length });
+      return ranges;
+    };
+
+    it('"Je vouloir" is a conjugation slip: the note about infinitives is not attached', () => {
+      // "veux" is a cue of the point, and it is the corrected word. That used to be enough.
+      expect(explain('Je vouloir un café', 'Je veux un café')).toBeUndefined();
+      expect(explain('Tu pouvoir venir ?', 'Tu peux venir ?')).toBeUndefined();
+    });
+
+    it('the same change as a listed error is that error, whatever the other words are', () => {
+      // Listed: "Je dois à partir." → "Je dois partir." Here with another verb and another infinitive.
+      expect(explain('Je peux à venir demain', 'Je peux venir demain')).toEqual({
+        point: modals,
+        note: 'The infinitive follows directly, with no preposition.',
+      });
+      // … but only where the point's cues are: the same deleted word elsewhere is another matter.
+      expect(explain('Je vais à manger', 'Je vais manger')).toBeUndefined();
+    });
+
+    it('a listed error itself is recognised, bracketed remarks aside, with its own note', () => {
+      expect(explain('Je veux un café.', 'Je voudrais un café.')).toEqual({
+        point: modals,
+        note: 'Je veux sounds like a demand; je voudrais is the polite form.',
+      });
+      expect(explain('ils voulent partir', 'ils veulent partir')?.note).toBe('The stem changes in the ils form: veulent, peuvent, doivent.');
+      // The same sentences as a register error carry no grammar point at all.
+      expect(explain('Je veux un café.', 'Je voudrais un café.', 'register')).toBeUndefined();
+    });
+
+    it('the wrong one of the point’s own forms fits, with the point’s summary as the note', () => {
+      expect(explain('Il veux partir', 'Il veut partir')).toEqual({ point: modals });
+      expect(explain('Je veux un table', 'Je veux une table')).toEqual({ point: articles });
+    });
+
+    it('the debrief then gives a neutral note rather than a wrong one', async () => {
+      const task = { kind: 'task', scenario: ES_TASK, opening: { text: 'Bonjour.', en: '', tokens: [] }, systemPrompt: '', maxTurns: 4 } as TaskContent;
+      const model = new FakeModel().object('debrief_analysis', {
+        errors: [{ said: 'Je vouloir un café', corrected: 'Je veux un café', category: 'grammar', note: 'Vouloir is followed by an infinitive.' }],
+        went_well: '',
+        quote: '',
+      });
+      const d = await setup(model, { grammar: [articles, modals], lexicon }).debrief({
+        task,
+        history: [{ role: 'user', content: 'Je vouloir un café' }],
+        state: makeState('fr'),
+        context: makeContext('fr'),
+      });
+      expect(d.errors).toHaveLength(1);
+      expect(d.errors[0]!.itemId).toBeUndefined();
+      expect(d.errors[0]!.note).not.toMatch(/infinitive/i);
+      expect(d.errors[0]!.corrected).toBe('Je veux un café');
+    });
   });
 
   it('the debrief follows the same rule', async () => {

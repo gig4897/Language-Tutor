@@ -24,7 +24,7 @@ import type {
 import { ModelError } from '@/contracts';
 import { ask, within } from './ctx';
 import type { Ctx } from './ctx';
-import { changedRanges, GRAMMATICAL, pointForError } from './grammar';
+import { changedRanges, explainError, GRAMMATICAL } from './grammar';
 import { measureProduction } from './measure';
 import type { ProductionInput } from './measure';
 import {
@@ -383,15 +383,14 @@ async function buildError(
     skill: raw.spoken ? 'speaking' : 'writing',
   };
   if (GRAMMATICAL.has(raw.category)) {
-    // A point is attached only if it is about the words that changed (see pointForError).
+    // A point is attached only if this is a slip the point is about, where its cues are (see explainError).
     const ranges = await changedRanges(lang, ctx.tools, raw.said, raw.corrected);
-    const point = pointForError(lang, grammar, raw, ranges);
-    if (point) {
-      // Grammar notes are quoted from the vetted pack, not written by the model (rule 11).
-      const listed = point.commonErrors.find((e) =>
-        ctx.tools.normalize(lang, raw.said).includes(ctx.tools.normalize(lang, e.wrong)),
-      )?.note;
-      error.note = firstSentences(listed ?? point.summary, 2);
+    const explained = explainError(lang, grammar, raw, ranges);
+    if (explained) {
+      // Grammar notes are quoted from the vetted pack, not written by the model (rule 11):
+      // the note of the listed error this slip is, else the point's own summary.
+      const { point } = explained;
+      error.note = firstSentences(explained.note ?? point.summary, 2);
       error.itemId = point.id;
       return { error, point };
     }

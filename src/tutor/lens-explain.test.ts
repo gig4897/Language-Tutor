@@ -143,7 +143,10 @@ describe('lens', () => {
     });
     expect(result.mode).toBe('object');
     const object = result.object!;
-    expect(object.label).toEqual({ text: 'Mesa', en: 'table' }); // the lexicon's gloss wins over the model's
+    // The meaning shown is the one the model gave for the thing it saw; the word list's entry
+    // comes along with the candidate, as secondary.
+    expect(object.label).toEqual({ text: 'Mesa', en: 'desk' });
+    expect(result.candidates[0]!.entry?.glosses[0]).toBe('table');
     expect(object.withArticle).toBe('la mesa');
     expect(object.confidence).toBe(0.92);
     expect(object.example.text).toBe('La mesa es grande.');

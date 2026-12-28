@@ -332,6 +332,8 @@ export const zTaskScenario = z.object({
         twist: z.string().min(10),
         /** Facts for the tutor character that replace or add to the task's own. */
         tutorFacts: z.array(z.string()).optional(),
+        /** Who the tutor plays this time, when the twist changes the other person. */
+        tutorRole: z.string().optional(),
         /** The outcome to reach this time, when the twist changes it. */
         goal: z.string().optional(),
         successCriteria: z.array(z.string()).min(1).max(4).optional(),

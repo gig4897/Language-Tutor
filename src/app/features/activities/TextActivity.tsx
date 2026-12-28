@@ -16,6 +16,7 @@ import type { ComprehensionQuestion, LangCode, NewEvent, Sentence, StoryContent,
 import { LANGUAGES } from '@/contracts/languages';
 import { record } from '@/engine';
 import { AudioButton, Button, cn, ImageFigure, langAttrs, ProvenanceNote, RegisterTag, Tag, TargetText, VarietyTag } from '@/ui';
+import { oneSourcePerHost } from '../../sources';
 import { useLearner } from '../../state/learner';
 import { useAbilities } from '../stream/capabilities';
 import { useActivitySession } from '../stream/session';
@@ -68,6 +69,8 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
   // Without a model a culture note is read in English and only its key terms are in the target language.
   const termsOnly = Boolean(content.culture) && sentences.length > 0 && sentences.every((s) => content.culture?.keyTerms.some((term) => term.text === s.text));
   const fromModel = content.verification?.source === 'model';
+  // With no model a reading is a few of the word list's own example sentences: say so.
+  const fromWordList = content.verification?.source === 'pack' && content.kind === 'story';
   const hasAbout = Boolean(content.slang) || (Boolean(content.culture) && !termsOnly);
 
   const [phase, setPhase] = useState<Phase>(speed ? 'ready' : 'read');
@@ -91,6 +94,15 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
 
   /* ───────────── recording ───────────── */
 
+  // A planned word that the text does not contain was not met (rule 3: context first), so it is
+  // not recorded as introduced: a micro-text has room for only some of what was planned. Chunks
+  // and grammar are left to the engine, since they do not show up as single tokens.
+  const planAsRead = useMemo(() => {
+    const inText = new Set(sentences.flatMap((sentence) => sentence.tokens.flatMap((token) => token.itemIds)));
+    const kept = plan.newItemIds.filter((id) => !id.startsWith('lex:') || inText.has(id));
+    return kept.length === plan.newItemIds.length ? plan : { ...plan, newItemIds: kept };
+  }, [plan, sentences]);
+
   const build = useCallback(
     (completed: boolean): NewEvent[] => {
       const all = completed || phase === 'questions' || phase === 'about';
@@ -99,7 +111,7 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
         .map((answer, index) => ({ answer, question: questions[index] }))
         .filter((entry): entry is { answer: Answer; question: ComprehensionQuestion } => Boolean(entry.question) && entry.answer.clean);
       return record.storyFinished({
-        plan,
+        plan: planAsRead,
         state,
         sentences: met,
         lookedUp: [...lookedUp.current],
@@ -112,7 +124,7 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
         now: Date.now(),
       });
     },
-    [answers, audio, clock, content.coverage, lexicon, phase, plan, questions, sentences, state],
+    [answers, audio, clock, content.coverage, lexicon, phase, planAsRead, questions, sentences, state],
   );
 
   // After every step: what would be recorded if the learner left now.
@@ -300,12 +312,18 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
         </p>
       ) : null}
 
-      {content.provenance ? <ProvenanceNote className="mt-4" asOf={content.provenance.asOf} sources={content.provenance.sources} /> : null}
+      {content.provenance ? <ProvenanceNote className="mt-4" asOf={content.provenance.asOf} sources={oneSourcePerHost(content.provenance.sources)} /> : null}
 
       {fromModel && textVisible ? (
         <p className="mt-3 text-xs text-subtle">
           Written for you by {abilities.modelLabel ?? 'your model'} and checked word by word against what you know{content.culture || content.slang ? '; the facts come from the sourced note' : ''}. A
           model can still get things wrong.
+        </p>
+      ) : null}
+
+      {fromWordList && textVisible ? (
+        <p className="mt-3 text-xs text-subtle" data-testid="from-word-list">
+          Example sentences from the word list, chosen for the words you are learning.
         </p>
       ) : null}
 

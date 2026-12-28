@@ -61,7 +61,13 @@ export interface ActivityPlan {
   constraints: {
     /** Share of running tokens that must be known: [0.95, 0.98] for input, [0.99, 1] for fluency. */
     coverage: [number, number];
+    /**
+     * The most never-met words a text may PRESENT as new to learn (rule 3). Words beyond the cap
+     * that the text cannot avoid are glossed on tap but not presented or scheduled as new.
+     */
     maxNewItems: number;
+    /** Upper bound on sentences, for micro-texts (below A1: two). Absent = no bound beyond length. */
+    maxSentences?: number;
     /** Target length in tokens (words; characters for zh). */
     lengthTokens: number;
     /** Show romanisation by default (early beginners) or only on tap. */
@@ -314,6 +320,8 @@ export interface TaskDebrief {
   wentWell: string;
   /** Objective measures of the learner's side of the conversation, computed deterministically. */
   measures: ProductionMeasures;
+  /** The debrief's final judgement of each success criterion (it overrides the live tracker). */
+  criteriaMet?: boolean[];
 }
 
 /** Result of a camera capture. */

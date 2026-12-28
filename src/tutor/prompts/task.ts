@@ -64,7 +64,10 @@ export function openingSchema(rom: boolean): z.ZodType<OpeningOut> {
 export interface TaskBrief {
   lang: LangCode;
   variety?: string;
+  /** The scenario as it is played this time (a variation is already merged in). */
   scenario: TaskScenario;
+  /** What is different this time, when a variation is being played. */
+  twist?: string;
   pitch: Pitch;
   vowelling?: 'full' | 'partial' | 'none';
   rom: boolean;
@@ -72,7 +75,42 @@ export interface TaskBrief {
 
 function scene(brief: TaskBrief): string {
   const s = brief.scenario;
-  return `You are ${s.tutorRole}. The person you are talking to is ${s.learnerRole}.\nPlace: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}`;
+  return `You are ${s.tutorRole}. The person you are talking to is ${s.learnerRole}.\nPlace: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`;
+}
+
+/** A variation's twist, stated once more on its own: it outranks whatever it contradicts. */
+function thisTime(brief: TaskBrief): string {
+  return brief.twist
+    ? `\nTHIS TIME: ${brief.twist} (This is what is different today. Where it disagrees with anything else here, it is right.)`
+    : '';
+}
+
+/**
+ * How the conversation is carried, by kind. A situation needs nothing more: the character does
+ * their job. In a personal conversation the learner's own life is the content, so the character
+ * draws them out; in a discussion the character has a view and defends it without lecturing.
+ */
+export function kindRules(scenario: Pick<TaskScenario, 'kind'>): string | null {
+  switch (scenario.kind ?? 'situation') {
+    case 'personal':
+      return `THIS IS A PERSONAL CONVERSATION — two people getting to know each other, not a service\n${bullets([
+        'Be curious about the learner. After they tell you something, ask ONE follow-up question about it: who with, where, why, what it was like.',
+        'Now and then share a little about yourself: one short sentence, taken from THINGS YOUR CHARACTER KNOWS. Then hand the conversation back.',
+        'Leave most of the talking to the learner. Your turns are shorter than theirs: one short sentence, or a sentence and a question.',
+        'If they answer in one or two words, ask for more. Do not answer your own questions.',
+        'Do not interview them with a list of unrelated questions: follow what they say.',
+      ])}`;
+    case 'discussion':
+      return `THIS IS A DISCUSSION — you have a view of your own and you hold it\n${bullets([
+        'Your opinions are in THINGS YOUR CHARACTER KNOWS. Give ONE reason at a time.',
+        'When the learner makes a good point, concede it plainly and briefly. Then raise your next objection, or ask what they think about it.',
+        'Do not give in at once, and do not change your mind without a reason from them.',
+        'Keep every turn short: one or two short sentences. Never lecture, never list arguments.',
+        'Ask for their reasons ("why?") rather than supplying reasons for them.',
+      ])}`;
+    default:
+      return null;
+  }
 }
 
 export const openingPrompt = {
@@ -129,10 +167,11 @@ export const taskSystemPrompt = {
     const steps = s.successCriteria.map((c, i) => `${i + 1}. ${c}`).join('\n');
     return [
       `You are playing a character in a ${language} conversation with a language learner. Stay in character the whole time.`,
-      `YOUR CHARACTER: ${s.tutorRole}\nTHE LEARNER PLAYS: ${s.learnerRole}\nPLACE: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}`,
+      `YOUR CHARACTER: ${s.tutorRole}\nTHE LEARNER PLAYS: ${s.learnerRole}\nPLACE: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`,
       s.tutorFacts.length
-        ? `THINGS YOUR CHARACTER KNOWS (exact — say them only when they come up, and never change them):\n${bullets(s.tutorFacts)}`
+        ? `THINGS YOUR CHARACTER KNOWS (exact — say them only when they come up, and never change them${brief.twist ? '; where two of them disagree, the one listed first is right' : ''}):\n${bullets(s.tutorFacts)}`
         : null,
+      kindRules(s),
       s.cultureNote ? `HOW YOUR CHARACTER BEHAVES: ${s.cultureNote}` : null,
       `THE LEARNER is at CEFR ${brief.pitch.cefr}.\n${bullets(vocabularyRules(brief.pitch, { live: true, lang: brief.lang }))}${allowedBlock(brief.pitch)}`,
       `HOW YOU SPEAK\n${bullets([
@@ -189,6 +228,27 @@ export const turnPrompt = {
           `done: <which GOAL STEPS has the conversation above ALREADY completed? Only steps you can point to a line for. Their numbers, or the word none>\n` +
           `understood: <yes or no: could you tell what the learner meant in their last message?>\n` +
           `meant: <only if understood is no: your best guess at their last message, in correct ${name}>`,
+      ),
+    ];
+  },
+
+  /**
+   * When a word of the line is in no word list or dictionary: the same line with the spelling
+   * of those words put right, and nothing else touched.
+   */
+  fixSpelling(brief: TurnBrief, line: string, words: readonly string[]): ChatMessage[] {
+    const language = languageName(brief.lang, brief.variety);
+    return [
+      system(
+        `You proofread one line of ${language}. You correct spelling mistakes and change nothing else.`,
+      ),
+      user(
+        `LINE\n${line}\n\nThese words may be misspelled: ${words.join(', ')}\n` +
+          bullets([
+            'If one of them is misspelled, write it correctly. If it is a correct word or a name, leave it exactly as it is.',
+            'Do not change, add, remove or reorder any other word. Keep the punctuation.',
+            `Write only the line, in ${shortName(brief.lang)}. No notes.`,
+          ]),
       ),
     ];
   },

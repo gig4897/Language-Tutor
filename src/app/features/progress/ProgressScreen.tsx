@@ -416,11 +416,19 @@ function CanDo({ lang, state }: { lang: LangCode; state: LearnerState }) {
 
   const lines = useMemo(() => {
     const byId = new Map((tasks ?? []).map((task) => [task.id, task]));
-    return [...achieved]
+    // One line per task, dated from the first time its goal was met: a task replayed in another
+    // variation is the same thing the learner can do, not a second one.
+    const first = new Map<string, (typeof achieved)[number]>();
+    for (const entry of achieved) {
+      const known = first.get(entry.taskId);
+      if (!known || entry.achievedAt < known.achievedAt) first.set(entry.taskId, entry);
+    }
+    return [...first.values()]
       .sort((a, b) => b.achievedAt - a.achievedAt)
       .map((entry) => ({ ...entry, statement: byId.get(entry.taskId)?.canDo ?? null }))
       .filter((entry): entry is typeof entry & { statement: string } => entry.statement !== null);
   }, [achieved, tasks]);
+  const distinct = useMemo(() => new Set(achieved.map((entry) => entry.taskId)).size, [achieved]);
 
   return (
     <Panel id="cando-heading" title="What you can do" lead={`${LEVEL_NAME[state.fluency.cefr]} level. Each line is something you have actually managed in a conversation.`}>
@@ -452,7 +460,7 @@ function CanDo({ lang, state }: { lang: LangCode; state: LearnerState }) {
               </span>
             </li>
           ))}
-          {lines.length < achieved.length ? <li className="text-sm text-muted">And {achieved.length - lines.length} more from tasks that are no longer in the course.</li> : null}
+          {lines.length < distinct ? <li className="text-sm text-muted">And {distinct - lines.length} more from tasks that are no longer in the course.</li> : null}
         </ul>
       )}
     </Panel>

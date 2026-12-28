@@ -45,8 +45,13 @@ async function checkStory(page, name) {
   const root = page.locator(ROOT);
   const text = root.getByRole('list', { name: 'The text' });
   await text.waitFor();
-  const sentences = await text.locator('li').count();
-  assert.ok(sentences >= 2, 'the story has sentences');
+  const sentences = await text.locator(':scope > li').count();
+  // A brand-new learner gets a micro-text (rule 3): one or two short sentences, and at most
+  // five words presented as new — not eleven.
+  assert.ok(sentences >= 1 && sentences <= 2, `a beginner's text is one or two sentences (${sentences})`);
+  const fresh = root.getByRole('region', { name: 'New in this text' });
+  const newWords = (await fresh.count()) > 0 ? await fresh.locator('li').count() : 0;
+  assert.ok(newWords <= 5, `at most five new words in a beginner's reading (${newWords})`);
 
   // Audio: the whole text, and each sentence.
   await root.getByRole('button', { name: /Listen/ }).first().waitFor();
@@ -60,7 +65,7 @@ async function checkStory(page, name) {
 
   // Words are tappable and carry a gloss; the sentence's English stays hidden until asked for (rule 11).
   assert.ok((await root.getByRole('button', { name: /Show meaning/ }).count()) >= 1, 'translations are behind "Show meaning"');
-  const word = text.locator('button').filter({ hasText: /\p{L}/u }).filter({ hasNotText: /Show meaning/ }).nth(1);
+  const word = text.locator('button').filter({ hasText: /\p{L}/u }).filter({ hasNotText: /Show meaning/ }).first();
   const surface = (await word.innerText()).split('\n')[0].trim();
   await word.click();
   const gloss = page.getByRole('dialog', { name: /^Meaning of / });
@@ -81,7 +86,7 @@ async function checkStory(page, name) {
   await questions.waitFor();
   assert.ok((await questions.locator('button[aria-pressed]').count()) >= 2, 'a comprehension question with options');
   await shot(page, `c-${name}-questions`, { fullPage: false });
-  return { sentences, glossOf: surface, gloss: glossText.replace(/\s+/g, ' ').slice(0, 80) };
+  return { sentences, newWords, glossOf: surface, gloss: glossText.replace(/\s+/g, ' ').slice(0, 80) };
 }
 
 async function checkCulture(page) {
@@ -91,6 +96,13 @@ async function checkCulture(page) {
   const figure = root.locator('figure').first();
   const hasImage = (await figure.count()) > 0;
   const found = { image: hasImage, provenance: /As of\s+\w+/.test(text) };
+  // A beginner's culture reading presents five words as new at most, and names each source site once.
+  const fresh = root.getByRole('region', { name: 'New in this text' });
+  found.newWords = (await fresh.count()) > 0 ? await fresh.locator('li').count() : 0;
+  assert.ok(found.newWords <= 5, `at most five new words in a beginner's culture reading (${found.newWords})`);
+  const hosts = (await root.locator('p:has(time) a').allInnerTexts()).map((host) => host.replace(/\s*\(source.*$/s, '').trim());
+  assert.equal(new Set(hosts).size, hosts.length, `each source site is named once (${hosts.join(', ')})`);
+  found.sources = hosts;
   if (hasImage) {
     const img = figure.locator('img').first();
     found.alt = await img.getAttribute('alt');
@@ -210,7 +222,7 @@ test(`C · a sitting with a real model (${LANGUAGE_NAME[LANG]}, ${MODEL})`, asyn
 
     /* ── the story ── */
     assert.ok(found.story, 'a generated story came up');
-    console.log(`  story: ${found.story.sentences} sentences; “${found.story.glossOf}” → ${found.story.gloss}`);
+    console.log(`  story: ${found.story.sentences} sentence(s), ${found.story.newWords} new word(s); “${found.story.glossOf}” → ${found.story.gloss}`);
 
     /* ── the conversation and its rules ── */
     assert.ok(found.task, 'a task conversation came up');

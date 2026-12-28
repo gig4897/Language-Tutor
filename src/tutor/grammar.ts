@@ -123,15 +123,122 @@ export async function changedRanges(
     }));
 }
 
+/** What a correction took out and put in, as bags of normalised words (characters for Chinese). */
+interface WordChange {
+  removed: string[];
+  added: string[];
+}
+
+function wordsOf(lang: LangCode, text: string): string[] {
+  // Authors annotate listed errors in brackets ("Je veux un café. (to a waiter)"): not part of the sentence.
+  const plain = text.replace(/\([^)]*\)/g, ' ');
+  const raw =
+    lang === 'zh'
+      ? (plain.match(/\p{Script=Han}|[\p{L}\p{N}]+/gu) ?? [])
+      : (plain.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*['’]?/gu) ?? []);
+  return raw.map((word) => normKey(lang, word)).filter(Boolean);
+}
+
+function wordChange(lang: LangCode, wrong: string, right: string): WordChange {
+  const count = (list: string[]) => {
+    const bag = new Map<string, number>();
+    for (const word of list) bag.set(word, (bag.get(word) ?? 0) + 1);
+    return bag;
+  };
+  const before = count(wordsOf(lang, wrong));
+  const after = count(wordsOf(lang, right));
+  const minus = (a: Map<string, number>, b: Map<string, number>) => {
+    const out: string[] = [];
+    for (const [word, n] of a) for (let i = b.get(word) ?? 0; i < n; i++) out.push(word);
+    return out.sort();
+  };
+  return { removed: minus(before, after), added: minus(after, before) };
+}
+
+function sameChange(a: WordChange, b: WordChange): boolean {
+  if (a.removed.length + a.added.length === 0) return false; // word order only: nothing to compare
+  return a.removed.join('\u0001') === b.removed.join('\u0001') && a.added.join('\u0001') === b.added.join('\u0001');
+}
+
+export interface ErrorExplanation {
+  point: GrammarPoint;
+  /** The note of the listed common error that this slip is, when there is one. */
+  note?: string;
+}
+
 /**
  * The vetted grammar point that explains a learner's error — or none.
  *
- * A point is attached only when the error is grammatical AND the point is about the words that
- * actually changed: one of its cues covers a corrected word, or one of its listed common
- * errors is exactly this slip. A cue that merely occurs elsewhere in the sentence is not
- * evidence ("Je veux un café" → "Je voudrais un café" is not about the article "un").
+ * A point is attached only when BOTH hold:
+ *  - the error is the kind of slip the point is about: it is grammatical, and either it is one
+ *    of the point's listed common errors — literally, or the same change (the same words taken
+ *    out and put in: "Je peux à venir" → "Je peux venir" is "Je dois à partir" → "Je dois
+ *    partir") — or the learner picked the wrong one of the point's own forms ("un table" →
+ *    "une table": both are its cues);
+ *  - the point's cues are where the correction is: a cue covers a corrected word (or, when the
+ *    correction only removed or moved words, a cue is in the corrected sentence).
+ *
+ * A cue on its own is not enough. "Je vouloir un café" → "Je veux un café" touches a cue of
+ * "vouloir, pouvoir, devoir + infinitive", but the slip is a conjugation, and that point's
+ * note about infinitives would be beside it. Then there is no note rather than a wrong one.
  * `only` restricts the search to one point (the item the error was already filed under).
  */
+export function explainError(
+  lang: LangCode,
+  points: readonly GrammarPoint[],
+  error: Pick<LearnerError, 'said' | 'corrected' | 'category'>,
+  changed: readonly ChangedRange[],
+  only?: string,
+): ErrorExplanation | undefined {
+  if (!GRAMMATICAL.has(error.category)) return undefined;
+  const inSpan = (needle: string) =>
+    findSpans(lang, error.corrected, [needle]).some((s) =>
+      changed.some((c) => s.start < c.end && s.end > c.start),
+    );
+  const slip = wordChange(lang, error.said, error.corrected);
+  let best: (ErrorExplanation & { score: number }) | undefined;
+  for (const point of points) {
+    if (only && point.id !== only) continue;
+    let fit = 0;
+    let note: string | undefined;
+    for (const listed of point.commonErrors) {
+      const literal =
+        has(lang, error.said, plainOf(listed.wrong)) &&
+        has(lang, error.corrected, plainOf(listed.right)) &&
+        (!changed.length || inSpan(plainOf(listed.right)));
+      const strength = literal
+        ? 3
+        : sameChange(wordChange(lang, listed.wrong, listed.right), slip)
+          ? 2
+          : 0;
+      if (strength > fit) {
+        fit = strength;
+        note = listed.note;
+      }
+    }
+    // The wrong member of the point's own set of forms: one cue said where another was needed.
+    if (fit === 0) {
+      const forms = new Set(point.cues.map((cue) => normKey(lang, cue)).filter(Boolean));
+      if (slip.removed.some((w) => forms.has(w)) && slip.added.some((w) => forms.has(w))) fit = 1;
+    }
+    if (fit === 0) continue; // not a slip this point is about
+    let cues = 0;
+    for (const cue of point.cues) {
+      if (changed.length ? inSpan(cue) : has(lang, error.corrected, cue))
+        cues += 1 + 0.5 * (cue.trim().split(/\s+/).length - 1);
+    }
+    // The listed slip itself, word for word, needs no cue to vouch for it.
+    if (cues === 0 && fit < 3) continue;
+    const score = fit + cues;
+    if (!best || score > best.score) best = { point, note, score };
+  }
+  return best ? { point: best.point, ...(best.note ? { note: best.note } : {}) } : undefined;
+}
+
+function plainOf(text: string): string {
+  return text.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export function pointForError(
   lang: LangCode,
   points: readonly GrammarPoint[],
@@ -139,26 +246,5 @@ export function pointForError(
   changed: readonly ChangedRange[],
   only?: string,
 ): GrammarPoint | undefined {
-  if (!GRAMMATICAL.has(error.category)) return undefined;
-  const inSpan = (needle: string) =>
-    findSpans(lang, error.corrected, [needle]).some((s) =>
-      changed.some((c) => s.start < c.end && s.end > c.start),
-    );
-  let best: GrammarMatch | undefined;
-  for (const point of points) {
-    if (only && point.id !== only) continue;
-    let score = 0;
-    for (const listed of point.commonErrors) {
-      if (
-        has(lang, error.said, listed.wrong) &&
-        has(lang, error.corrected, listed.right) &&
-        (!changed.length || inSpan(listed.right))
-      )
-        score += 3;
-    }
-    for (const cue of point.cues)
-      if (inSpan(cue)) score += 1 + 0.5 * (cue.trim().split(/\s+/).length - 1);
-    if (score > 0 && (!best || score > best.score)) best = { point, score };
-  }
-  return best?.point;
+  return explainError(lang, points, error, changed, only)?.point;
 }

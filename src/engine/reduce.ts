@@ -32,7 +32,7 @@ import {
   type Abilities,
 } from './ability';
 import { FluencyTracker, summarise, type CheckpointRecord } from './fluency';
-import { itemKindOf } from './ids';
+import { itemKindOf, variationKey } from './ids';
 import { MemoryPool, dueAfterReview, intervalDays, reviewMemory } from './memory';
 import {
   DAY_MS,
@@ -232,6 +232,8 @@ export function reduceEvents(
   const errors: EngineError[] = [];
   const errorsByItem = new Map<string, EngineError[]>();
   const seenTasks: Record<string, number> = {};
+  /** Each way a task has been played: `<taskId>#<variationId>`, `<taskId>#` for the base scenario. */
+  const seenVariations: Record<string, number> = {};
   const seenCulture: Record<string, number> = {};
   const achieved = new Map<string, number>();
   const activities: ActivityRecord[] = [];
@@ -520,6 +522,12 @@ export function reduceEvents(
         if (event.taskId) {
           record.taskId = event.taskId;
           seenTasks[event.taskId] = Math.max(seenTasks[event.taskId] ?? 0, ts);
+          // Logs from before variations existed carry no variation: that was the base scenario.
+          const variationId =
+            typeof event.variationId === 'string' && event.variationId ? event.variationId : '';
+          if (variationId) record.variationId = variationId;
+          const key = variationKey(event.taskId, variationId);
+          seenVariations[key] = Math.max(seenVariations[key] ?? 0, ts);
         }
         if (event.cultureId) {
           record.cultureId = event.cultureId;
@@ -650,6 +658,7 @@ export function reduceEvents(
       completed: a.completed,
     };
     if (a.taskId) out.taskId = a.taskId;
+    if (a.variationId) out.variationId = a.variationId;
     if (a.cultureId) out.cultureId = a.cultureId;
     return out;
   });
@@ -663,6 +672,7 @@ export function reduceEvents(
     week,
     errors,
     seenTasks,
+    seenVariations,
     seenCulture,
     canDo: [...achieved].map(([taskId, achievedAt]) => ({ taskId, achievedAt })),
     lastCheckpointAtStudyMs,

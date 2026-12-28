@@ -40,6 +40,14 @@ export function isErrorItemId(itemId: string): boolean {
   return /^chunk:[a-z]{2}:err-[a-z0-9]+$/.test(itemId);
 }
 
+/**
+ * The key of one way of playing a task in `LearnerState.seenVariations`: `<taskId>#<variationId>`,
+ * and `<taskId>#` for the base scenario.
+ */
+export function variationKey(taskId: string, variationId?: string | null): string {
+  return `${taskId}#${variationId ?? ''}`;
+}
+
 /** Small deterministic hash → [0, 1). Used for stable, learner-independent tie-breaking. */
 export function hash01(text: string): number {
   return fnv1a32(text) / 0x1_0000_0000;

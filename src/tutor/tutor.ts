@@ -83,6 +83,7 @@ export function createTutor(deps: TutorDeps, options: TutorOptions = {}): TutorB
     limits: { ...DEFAULT_LIMITS, ...options.limits },
     realised: new Map(),
     taskProgress: new Map(),
+    habits: { sealed: 0, spelledAsMeant: new Set(), unreadable: 0 },
   };
 
   const remember = (plan: ActivityPlan, content: ActivityContent) => {

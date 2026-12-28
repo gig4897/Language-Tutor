@@ -74,6 +74,7 @@ function completedEvent(
     learnerTokens?: number;
     coverage?: number;
     taskId?: string;
+    variationId?: string;
     cultureId?: string;
     goalMet?: boolean;
   } = {},
@@ -490,6 +491,8 @@ export function fluencyFinished(
       input,
       clean({
         taskId: plan.seed.taskId,
+        // A retold conversation is the same variation again, on purpose (rule 8).
+        variationId: plan.seed.taskId ? plan.seed.variationId : undefined,
         coverage: Number.isFinite(input.coverage) ? clamp01(input.coverage!) : undefined,
       }),
     ),
@@ -504,6 +507,11 @@ export interface TaskOutcome {
   state: LearnerState;
   /** The scenario that was played (its CEFR tag sets the difficulty of the goal). */
   task: { id: string; cefr: string };
+  /**
+   * The variation that was played. Defaults to the one the plan asked for
+   * (`plan.seed.variationId`); pass `null` when the base scenario was played instead.
+   */
+  variationId?: string | null;
   /** Result of Tutor.debrief(); omit if the learner left before there was anything to analyse. */
   debrief?: {
     goalMet: boolean;
@@ -637,6 +645,9 @@ export function taskFinished(input: TaskOutcome): NewEvent[] {
           ? Math.max(0, Math.round(input.learnerTokens))
           : undefined,
         taskId: task.id,
+        variationId:
+          (input.variationId === undefined ? plan.seed.variationId : input.variationId) ||
+          undefined,
         goalMet: debrief ? debrief.goalMet : undefined,
       }),
     ),

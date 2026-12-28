@@ -9,6 +9,7 @@ import { annotateWith, bare, createTestServices, fakeModel, FR_LEXICON, renderAt
 import type { TestServices } from '../words/testkit';
 import { resetLookupMemory } from '../words/useWords';
 import { frameToJpeg } from './capture';
+import { otherSensesOf } from './LensResultSheet';
 import { LensScreen } from './LensScreen';
 
 const SHOT = 'data:image/jpeg;base64,SHOT';
@@ -321,6 +322,44 @@ describe('lens — Name it', () => {
       { type: 'item.introduced', lang: 'fr', itemId: 'lex:fr:pomme|noun', source: 'lens-object', snapshot: { text: 'pomme', en: 'apple', pos: 'noun', rank: 1703 } },
       { type: 'lens.captured', lang: 'fr', mode: 'object', itemIds: ['lex:fr:pomme|noun'] },
     ]);
+  });
+
+  it('shows what the thing in the photo is, with the word list’s other senses second', async () => {
+    const services = await show();
+    // The word list's first sense of "baguette" is "stick, rod"; the model saw a loaf of bread.
+    const baguette = { ...entry('pomme'), id: 'lex:fr:baguette|noun', lemma: 'baguette', glosses: ['stick, rod', 'baguette (bread)', 'wand'] };
+    services.lens.mockResolvedValue({
+      mode: 'object',
+      object: { label: { text: 'baguette', en: 'baguette (bread)' }, withArticle: 'la baguette', example: line('Une baguette, s’il vous plaît', 'A baguette, please'), confidence: 0.95, alternatives: [] },
+      candidates: [{ itemId: baguette.id, text: { text: 'baguette', en: 'baguette (bread)' }, entry: baguette, alreadyKnown: false }],
+      via: 'vision-model',
+    });
+    await nameIt(services);
+    const sheet = await screen.findByRole('dialog', { name: 'What it is called' });
+    expect(within(sheet).getByText('baguette (bread)')).toBeInTheDocument();
+    const second = within(sheet).getByTestId('lens-other-senses');
+    expect(second).toHaveTextContent('In the dictionary: stick, rod; wand');
+    // The meaning for the thing comes first on the page.
+    expect(within(sheet).getByText('baguette (bread)').compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // What is kept is the meaning that was shown.
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Add to my words' }));
+    await waitFor(async () => expect(await services.log()).toHaveLength(2));
+    expect(bare(await services.log())[0]).toMatchObject({ itemId: baguette.id, snapshot: { text: 'baguette', en: 'baguette (bread)' } });
+  });
+
+  it('says nothing second when the word list says the same thing', async () => {
+    const services = await show();
+    const same = objectResult(0.92);
+    same.candidates[0]!.entry = { ...entry('pomme'), glosses: ['apple'] };
+    services.lens.mockResolvedValue(same);
+    await nameIt(services);
+    const sheet = await screen.findByRole('dialog', { name: 'What it is called' });
+    expect(within(sheet).getByText('apple')).toBeInTheDocument();
+    expect(within(sheet).queryByTestId('lens-other-senses')).not.toBeInTheDocument();
+    expect(otherSensesOf('baguette (bread)', ['stick, rod', 'baguette (bread)', 'wand', 'chopstick'])).toEqual(['stick, rod', 'wand']);
+    expect(otherSensesOf('table', ['table'])).toEqual([]);
+    expect(otherSensesOf('desk', ['table'])).toEqual(['table']);
+    expect(otherSensesOf('mug', undefined)).toEqual([]);
   });
 
   it('asks instead of asserting when the model is unsure, and adds nothing until the learner agrees', async () => {

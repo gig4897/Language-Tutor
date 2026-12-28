@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModelError } from '@/contracts/model';
 import { SpeechError } from '@/contracts/speech';
-import type { NewEvent, TaskDebrief, TaskTurnResult, Tutor } from '@/contracts';
+import type { ActivityPlan, NewEvent, TaskContent, TaskDebrief, TaskTurnResult, Tutor } from '@/contracts';
 import type { ActivityOutcome } from '../stream/types';
+import { judgedSteps } from './conversation';
 import TaskActivity from './task';
 import { CAFE, deferred, fakeSpeech, learnerOf, makePlan, makeServices, renderActivity, resetA11y, sentenceOf, sessionSpy, setA11y, taskContent } from './testing';
 import type { FakeSpeech, SessionSpy } from './testing';
@@ -43,7 +44,7 @@ interface Mounted {
   user: ReturnType<typeof userEvent.setup>;
 }
 
-function mount(turns: Turn[], options: { debrief?: TaskDebrief | Error; speech?: FakeSpeech; maxTurns?: number } = {}): Mounted {
+function mount(turns: Turn[], options: { debrief?: TaskDebrief | Error; speech?: FakeSpeech; maxTurns?: number; content?: Partial<TaskContent>; plan?: Partial<ActivityPlan> } = {}): Mounted {
   const speech = options.speech ?? fakeSpeech({ canListen: false });
   const queue = [...turns];
   const taskTurn = vi.fn<Tutor['taskTurn']>(async (input) => {
@@ -64,7 +65,11 @@ function mount(turns: Turn[], options: { debrief?: TaskDebrief | Error; speech?:
   const { state, context } = learnerOf(services);
   const onDone = vi.fn<(outcome: ActivityOutcome) => void>();
   const session = sessionSpy();
-  renderActivity(<TaskActivity plan={makePlan('task')} content={taskContent(options.maxTurns ? { maxTurns: options.maxTurns } : {})} state={state} context={context} onDone={onDone} />, services, session);
+  renderActivity(
+    <TaskActivity plan={makePlan('task', 'fr', options.plan)} content={taskContent({ ...(options.maxTurns ? { maxTurns: options.maxTurns } : {}), ...options.content })} state={state} context={context} onDone={onDone} />,
+    services,
+    session,
+  );
   return { onDone, session, speech, taskTurn, debrief, user: userEvent.setup() };
 }
 
@@ -101,6 +106,121 @@ describe('briefing', () => {
     await user.click(screen.getByRole('button', { name: 'Not now' }));
     expect(session.setAsides).toBe(1);
     expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
+describe('a task that comes round again', () => {
+  const TWIST = 'Your train leaves in fifteen minutes. You need something quick, and the bill straight away.';
+  const HURRY: Partial<TaskContent> = {
+    // As the tutor returns it: the variation merged into the scenario, the twist closing the scene.
+    scenario: {
+      ...CAFE,
+      setting: { ...CAFE.setting, scene: `${CAFE.setting.scene} ${TWIST}` },
+      goal: 'Order something that can be served at once and pay.',
+      successCriteria: ['Orders something quick', 'Pays'],
+    },
+    variationId: 'in-a-hurry',
+    twist: TWIST,
+  };
+
+  it('says plainly what is different this time, once, in the briefing and during the conversation', async () => {
+    const { user } = mount([reply('Tout de suite.', 1)], { content: HURRY, plan: { seed: { taskId: CAFE.id, variationId: 'in-a-hurry' } } });
+    const twist = screen.getByTestId('task-twist');
+    expect(twist).toHaveTextContent(`This time: ${TWIST}`);
+    // The scene is shown without it: nothing is said twice.
+    expect(screen.getByText('It is nine in the morning. The waiter comes over.')).toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp('Your train leaves in fifteen minutes'))).toHaveLength(1);
+    // The goal and steps are the ones played this time.
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(within(goal).getByText('Order something that can be served at once and pay.')).toBeInTheDocument();
+    expect(within(goal).getAllByRole('listitem')).toHaveLength(2);
+
+    await start(user);
+    expect(screen.getByTestId('task-twist')).toHaveTextContent(`This time: ${TWIST}`);
+  });
+
+  it('a task played as written shows no twist', () => {
+    mount([]);
+    expect(screen.queryByTestId('task-twist')).not.toBeInTheDocument();
+    expect(screen.queryByText(/This time/)).not.toBeInTheDocument();
+  });
+
+  it('records which variation was played, so that the next time is another', async () => {
+    const { user, onDone } = mount([reply('Merci !', 2)], { content: HURRY, plan: { seed: { taskId: CAFE.id, variationId: 'in-a-hurry' } } });
+    await start(user);
+    await say(user, "Un café et l'addition, s'il vous plaît");
+    await screen.findByTestId('went-well');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    const outcome = onDone.mock.calls[0]?.[0] as ActivityOutcome;
+    expect(outcome.events.at(-1)).toMatchObject({ type: 'activity.completed', taskId: CAFE.id, variationId: 'in-a-hurry', goalMet: true });
+  });
+
+  it('records the task as written when that is what was played, whatever the plan asked for', async () => {
+    // The pack no longer has the planned variation: the tutor returned the task as written.
+    const { user, onDone } = mount([reply('Merci !', 3)], { plan: { seed: { taskId: CAFE.id, variationId: 'gone-from-the-pack' } } });
+    await start(user);
+    await say(user, "Bonjour, un café et l'addition");
+    await screen.findByTestId('went-well');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    const completed = (onDone.mock.calls[0]?.[0] as ActivityOutcome).events.at(-1)!;
+    expect(completed).toMatchObject({ type: 'activity.completed', taskId: CAFE.id });
+    expect('variationId' in completed).toBe(false);
+  });
+});
+
+describe('where the goal stands is decided in one place', () => {
+  const steps = CAFE.successCriteria;
+
+  it('judgedSteps: live ticks during the conversation, the look back once it is in', () => {
+    expect(judgedSteps(steps, [true, false], undefined)).toEqual({ met: [true, false, false], revised: 'none' });
+    expect(judgedSteps(steps, [true, true, true], { goalMet: true })).toEqual({ met: [true, true, true], revised: 'none' });
+    expect(judgedSteps(steps, [true, true, false], { goalMet: true })).toEqual({ met: [true, true, true], revised: 'completed' });
+    expect(judgedSteps(steps, [true, false, false], { goalMet: false })).toEqual({ met: [true, false, false], revised: 'none' });
+    expect(judgedSteps(steps, [true, true, true], { goalMet: false })).toEqual({ met: [], revised: 'withdrawn' });
+    expect(judgedSteps([], [], { goalMet: true })).toEqual({ met: [], revised: 'none' });
+  });
+
+  it('when the look back finds the goal done, the tracker and the debrief both say so, and the difference is explained once', async () => {
+    // Two of three steps were ticked along the way; the review of the whole conversation finds all done.
+    const { user, session } = mount([reply('Très bien.', 2), reply('Voilà.', 2)], { maxTurns: 2 });
+    await start(user);
+    await say(user, 'Bonjour, je veux un café');
+    await waitFor(() => expect(rows('tutor')).toHaveLength(2));
+    await say(user, "L'addition");
+    expect(await screen.findByRole('heading', { name: 'You got it done' })).toBeInTheDocument();
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(within(goal).getByText('3 of 3')).toBeInTheDocument();
+    expect(within(goal).queryByText('2 of 3')).not.toBeInTheDocument();
+    expect(goal.querySelectorAll('[data-met="true"]')).toHaveLength(3);
+    expect(screen.getAllByTestId('judgement-note')).toHaveLength(1);
+    expect(screen.getByTestId('judgement-note')).toHaveTextContent('Looking back over the whole conversation, every step was done. That look back is the one that counts.');
+    expect(session.summaries.at(-1)).toBe('Order at a café — goal reached');
+  });
+
+  it('when the look back finds the goal not reached, nothing on screen claims it was', async () => {
+    const { user, session, onDone } = mount([reply('Merci !', 3)], { debrief: { ...DEBRIEF, goalMet: false } });
+    await start(user);
+    await say(user, "Bonjour, un café et l'addition");
+    expect(await screen.findByRole('heading', { name: 'Not all the way there this time' })).toBeInTheDocument();
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(within(goal).queryByText('3 of 3')).not.toBeInTheDocument();
+    expect(goal.querySelectorAll('[data-met="true"]')).toHaveLength(0);
+    expect(screen.queryByRole('heading', { name: 'You got it done' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('judgement-note')).toHaveTextContent('Looking back over the whole conversation, the goal was not fully reached.');
+    expect(session.summaries.at(-1)).not.toMatch(/goal reached/);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect((onDone.mock.calls[0]?.[0] as ActivityOutcome).events.at(-1)).toMatchObject({ type: 'activity.completed', goalMet: false });
+  });
+
+  it('when both agree there is nothing to explain', async () => {
+    const { user } = mount([reply('Merci !', 3)]);
+    await start(user);
+    await say(user, "Bonjour, un café et l'addition");
+    expect(await screen.findByRole('heading', { name: 'You got it done' })).toBeInTheDocument();
+    expect(screen.queryByTestId('judgement-note')).not.toBeInTheDocument();
   });
 });
 

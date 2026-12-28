@@ -62,8 +62,27 @@ function assertBuildable(
   const named = [...plan.reviewItemIds, ...plan.newItemIds, ...(plan.seed.scriptIds ?? [])];
   if (plan.seed.soundId) named.push(plan.seed.soundId);
   for (const id of named) expect(ids.has(id), `${step}: ${id}`).toBe(true);
-  if (plan.kind !== 'checkpoint')
+  if (plan.kind === 'culture') {
+    // A culture reading is the vetted note as written (or one slang entry and its example).
+    const note = packs.culture.find((entry) => entry.id === plan.seed.cultureId);
+    const slang = packs.slang.find((entry) => entry.id === plan.seed.slangId);
+    expect(!!note || !!slang, `${step}: names a note`).toBe(true);
+    if (note) expect(note.keyTerms.length, step).toBeGreaterThan(0);
+    if (note) expect(note.id in state.seenCulture, `${step}: not read before`).toBe(false);
+    expect(plan.constraints.maxNewItems, step).toBeLessThanOrEqual(8);
+  } else if (plan.kind !== 'checkpoint')
     expect(named.length, `${step}: names material`).toBeGreaterThan(0);
+  if (plan.kind === 'story') {
+    // A reading from the packs: every word it is built around has an example sentence to read,
+    // and it stays a micro-text (rule 3).
+    const examples = new Map(packs.lexicon.map((entry) => [entry.id, entry.examples?.length ?? 0]));
+    for (const id of named) expect(examples.get(id), `${step}: ${id} has a sentence`).toBeGreaterThan(0);
+    expect(plan.newItemIds.length, step).toBeLessThanOrEqual(3);
+    expect(plan.constraints.maxNewItems, step).toBeLessThanOrEqual(5);
+    expect(plan.constraints.lengthTokens, step).toBeLessThanOrEqual(24);
+    if (plan.level < 1) expect(plan.constraints.lengthTokens, step).toBe(14);
+    for (const id of plan.newItemIds) expect(state.items.has(id), `${step}: ${id} is new`).toBe(false);
+  }
   if (plan.strand === 'fluency') {
     expect(readableSentences(packs, state, now, plan.reviewItemIds), step).toBeGreaterThanOrEqual(
       FLUENCY_MIN_SENTENCES,
@@ -136,6 +155,19 @@ describe.each<LangCode>(['es', 'hi'])('200 plans in a row with no model (%s)', (
     const firstFluency = plans.findIndex((plan) => plan.strand === 'fluency');
     expect(firstFluency).toBeGreaterThan(1); // not before there is something to read …
     expect(plans.filter((plan) => plan.strand === 'fluency').length).toBeGreaterThan(20); // … then often
+    // There is something to read from the start: glossed sentences and culture notes from the
+    // packs, at a modest share, and never a conversation.
+    const kinds = plans.map((plan) => plan.kind);
+    expect(kinds.filter((kind) => kind === 'story').length).toBeGreaterThan(10);
+    expect(kinds.filter((kind) => kind === 'culture').length).toBeGreaterThan(3);
+    expect(plans.slice(0, 12).some((plan) => plan.strand === 'input')).toBe(true);
+    const input = plans.filter((plan) => plan.strand === 'input').length / plans.length;
+    expect(input).toBeGreaterThan(0.1);
+    expect(input).toBeLessThan(0.4);
+    for (const kind of ['task', 'retell', 'feedback']) expect(kinds).not.toContain(kind);
+    // No culture note is read twice.
+    const notes = plans.flatMap((plan) => plan.seed.cultureId ?? []);
+    expect(new Set(notes).size).toBe(notes.length);
   });
 
   it.each([1, 2])(
@@ -148,7 +180,10 @@ describe.each<LangCode>(['es', 'hi'])('200 plans in a row with no model (%s)', (
 });
 
 describe('fluency work without a model needs sentences, not just words', () => {
-  const ask = async (packs: FakePacks) => {
+  /** Everything else that can run from the packs. */
+  const NOT_FLUENCY: ActivityKind[] = [...LAST_RESORT, 'story', 'culture'];
+
+  const ask = async (packs: FakePacks, avoid: ActivityKind[] = NOT_FLUENCY) => {
     const log = new Log();
     log.append(engine.placementEvents({ lang: 'es', selfReport: 'A2' }), T0 - HOUR_MS);
     const state = engine.reduce('es', log.events, packs.lexicon, T0);
@@ -160,7 +195,7 @@ describe('fluency work without a model needs sentences, not just words', () => {
       hasModel: false,
       canListen: true,
       canSpeak: true,
-      avoid: LAST_RESORT, // ignored if there is nothing else, so what is left is fluency work or not
+      avoid, // ignored if there is nothing else, so what is left is fluency work or not
     });
   };
 
@@ -177,7 +212,15 @@ describe('fluency work without a model needs sentences, not just words', () => {
       })),
     });
     expect((await ask(only(FLUENCY_MIN_SENTENCES))).strand).toBe('fluency');
-    expect((await ask(only(FLUENCY_MIN_SENTENCES - 1))).strand).toBe('language');
+    // One short: no fluency work, whatever else is being avoided.
+    expect((await ask(only(FLUENCY_MIN_SENTENCES - 1))).strand).not.toBe('fluency');
+    // There is still something to read from the packs …
+    const short = await ask(only(FLUENCY_MIN_SENTENCES - 1), LAST_RESORT);
+    expect(short.strand).toBe('input');
+    expect(short.needsModel).toBe(false);
+    // … and with nothing to read at all, it is language-focused work.
+    const bare = { ...only(0), culture: [], slang: [] };
+    expect((await ask(bare, [])).strand).toBe('language');
   });
 
   it('matches inflected forms, punctuation, elision and unspaced Mandarin; unknown words disqualify', () => {

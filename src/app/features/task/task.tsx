@@ -18,7 +18,7 @@ import { useServices } from '../../services';
 import { useActivitySession } from '../stream/session';
 import type { ActivityProps } from '../stream/types';
 import { Briefing } from './Briefing';
-import { availableHints, learnerLines, measureTalk, speechFor, taskEvents, toHistory } from './conversation';
+import { availableHints, judgedSteps, learnerLines, measureTalk, speechFor, taskEvents, toHistory } from './conversation';
 import type { Assistance, ConversationState, LookedUp } from './conversation';
 import { Debrief } from './Debrief';
 import { GoalTracker } from './GoalTracker';
@@ -117,7 +117,8 @@ export default function TaskActivity({ plan, content, state: learner, context, o
     if (finished.current || turnCount === 0) return;
     const now = latest.current;
     const steps = now.content.scenario.successCriteria.length;
-    const reached = debrief?.goalMet === true || talk.ended === 'goal';
+    // Once the conversation has been looked back over, that judgement is the one that stands.
+    const reached = debrief ? debrief.goalMet : talk.ended === 'goal';
     now.session.describe(`${now.content.scenario.title} — ${reached ? 'goal reached' : steps > 0 ? `${stepsDone} of ${steps} steps` : `${turnCount} ${turnCount === 1 ? 'turn' : 'turns'}`}`);
     now.session.checkpoint(outcome().events);
   }, [turnCount, talk.lines.length, talk.ended, stepsDone, debrief, outcome]);
@@ -125,6 +126,8 @@ export default function TaskActivity({ plan, content, state: learner, context, o
   /* ───────────── debrief ───────────── */
 
   const ended = talk.ended;
+  // The tracker above and the debrief below read the goal from the same place.
+  const steps = useMemo(() => judgedSteps(scenario.successCriteria, talk.criteriaMet, debrief), [scenario.successCriteria, talk.criteriaMet, debrief]);
   const reviewing = useRef(0);
   const runDebrief = useCallback(() => {
     const { talk: end } = snapshot.current;
@@ -226,6 +229,12 @@ export default function TaskActivity({ plan, content, state: learner, context, o
             <span>You are talking to {lowerFirst(scenario.tutorRole).replace(/\.$/, '')}.</span>
             {scenario.variety ? <VarietyTag variety={scenario.variety} /> : null}
           </p>
+          {content.twist ? (
+            <p data-testid="task-twist" className="mt-1 text-sm text-ink">
+              <span className="font-medium">This time: </span>
+              {content.twist}
+            </p>
+          ) : null}
         </div>
         {canSpeak ? (
           <IconButton
@@ -241,7 +250,7 @@ export default function TaskActivity({ plan, content, state: learner, context, o
         ) : null}
       </div>
 
-      <GoalTracker goal={scenario.goal} criteria={scenario.successCriteria} met={talk.criteriaMet} live />
+      <GoalTracker goal={scenario.goal} criteria={steps.revised === 'withdrawn' ? [] : scenario.successCriteria} met={steps.met} live />
 
       <Transcript
         lang={lang}
@@ -355,7 +364,8 @@ export default function TaskActivity({ plan, content, state: learner, context, o
             {END_NOTE[ended] ? <p className="text-sm text-muted">{END_NOTE[ended]}</p> : null}
             <Debrief
               scenario={scenario}
-              criteriaMet={talk.criteriaMet}
+              criteriaMet={steps.met}
+              revised={steps.revised}
               debrief={debrief}
               failure={debriefFailure}
               modelLabel={modelLabel}

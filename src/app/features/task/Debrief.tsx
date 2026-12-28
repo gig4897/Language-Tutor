@@ -6,6 +6,7 @@ import { ArrowRight, CircleCheck, CircleDashed, PencilLine, RefreshCw, Sparkle }
 import { useEffect, useRef } from 'react';
 import type { TaskDebrief, TaskScenario } from '@/contracts';
 import { Button, Spinner } from '@/ui';
+import type { JudgedSteps } from './conversation';
 import { StepMark } from './GoalTracker';
 import { ActionRow } from './shared/ActionRow';
 import { useSlow } from './shared/useSlow';
@@ -16,8 +17,10 @@ export const SLOW_DEBRIEF_MS = 15_000;
 
 export interface DebriefProps {
   scenario: TaskScenario;
-  /** What the conversation itself established, used until the debrief has its own verdict. */
+  /** Where each step stands, with the look back taken into account (`judgedSteps`). */
   criteriaMet: readonly boolean[];
+  /** Whether the look back changed what was ticked along the way: said once, here. */
+  revised?: JudgedSteps['revised'];
   /** undefined while the conversation is being looked over. */
   debrief: TaskDebrief | undefined;
   failure: Failure | null;
@@ -29,7 +32,12 @@ export interface DebriefProps {
   onContinue: () => void;
 }
 
-export function Debrief({ scenario, criteriaMet, debrief, failure, modelLabel, empty, onRetry, onContinue }: DebriefProps) {
+const REVISED_NOTE: Record<Exclude<JudgedSteps['revised'], 'none'>, string> = {
+  completed: 'Looking back over the whole conversation, every step was done. That look back is the one that counts.',
+  withdrawn: 'Looking back over the whole conversation, the goal was not fully reached. That look back is the one that counts.',
+};
+
+export function Debrief({ scenario, criteriaMet, revised = 'none', debrief, failure, modelLabel, empty, onRetry, onContinue }: DebriefProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const ready = debrief !== undefined || failure !== null || empty;
   const slow = useSlow(!ready, SLOW_DEBRIEF_MS);
@@ -79,7 +87,7 @@ export function Debrief({ scenario, criteriaMet, debrief, failure, modelLabel, e
   // over (it was unreachable, or returned nothing usable): do not say that it did.
   const reviewed = debrief.confidence > 0 || count > 0;
   const steps = scenario.successCriteria;
-  const met = debrief.goalMet ? steps.map(() => true) : criteriaMet;
+  const met = criteriaMet;
   return (
     <section className="flex flex-col gap-5 border-t border-line pt-5" aria-label="How it went">
       <div className="flex items-start gap-3">
@@ -89,10 +97,15 @@ export function Debrief({ scenario, criteriaMet, debrief, failure, modelLabel, e
             {debrief.goalMet ? 'You got it done' : 'Not all the way there this time'}
           </h3>
           <p className="mt-1 text-base text-muted">{debrief.goalMet ? scenario.canDo : 'The steps you did still count.'}</p>
+          {revised !== 'none' ? (
+            <p className="mt-1 text-sm text-muted" data-testid="judgement-note">
+              {REVISED_NOTE[revised]}
+            </p>
+          ) : null}
         </div>
       </div>
 
-      {!debrief.goalMet && steps.length > 0 ? (
+      {!debrief.goalMet && steps.length > 0 && revised !== 'withdrawn' ? (
         <ul className="flex flex-col gap-1.5 ps-9">
           {steps.map((step, i) => (
             <li key={step} className="flex items-start gap-2.5 text-sm">

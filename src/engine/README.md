@@ -278,15 +278,39 @@ In order:
 Variety: never the same kind three times running. If nothing else can run, constraints are
 relaxed in this order: time fit, the language cap, practice ahead of schedule (below), variety.
 
-**No model.** Only `review`, `script`, `perception`, `shadow`, `speedread` and `checkpoint` are
-served, and language-focused and fluency work are balanced against each other (language ≤ 60 %).
+**Which task** (`task-choice.ts`, pure). Only tasks at the learner's level: the CEFR band they
+are working towards, plus the next once it is within `TASK_MAX_ABOVE` (0.6: about half a level).
+Each task can be played as written and in its authored variations, and every such way is
+remembered (`seenVariations`: `<taskId>#<variationId>`, `<taskId>#` as written). Something not
+yet played always comes first: a task never played (as written), then a variation not yet played
+of the task left alone longest; once everything has been played, the one played longest ago.
+Kinds are mixed: never two discussions running (a variation of something else comes in between),
+and from A2 every third conversation is a personal one. `seed.variationId` names the variation.
+A `retell` of a conversation (rule 8) carries the task AND the variation that was just played:
+fluency comes from repeating the same thing, and that path never goes through the chooser.
+
+**Readings for beginners (rule 3).** Below A1 (`MICRO_BELOW_LEVEL`) a story or culture plan is a
+micro-text: `lengthTokens` 14 (two short sentences), at most three planned new items, and
+`maxNewItems` 5 — room for the words that carry them. From A1 the length grows from 30 tokens to
+the table's over half a level. `maxNewItems` is the most words a text may PRESENT as new (the
+plan's own, a note's key terms, words that had to be glossed); it is the plan's own count unless
+the plan says more. Culture plans carry no words from the frequency list: their new language is
+the note's key terms (five below A1, else eight).
+
+**No model.** `review`, `script`, `perception`, `shadow`, `speedread`, `checkpoint` — and
+readings from the packs: a `culture` note read as written with its key terms (every third
+reading, while unread notes at the level last), and otherwise a `story` built from example
+sentences (`needsModel: false`, up to three new words that HAVE an example, plus words being
+learned; `lengthTokens` 14 below A1, else 24). Reading gets a fifth of the time
+(`INPUT_TARGET_NO_MODEL`); language-focused and fluency work share the rest (language ≤ 60 %).
+Conversations, retells and feedback are never planned without a model.
 
 - **Fluency work needs sentences.** `speedread` and `shadow` are planned only when the lexicon
   holds at least `FLUENCY_MIN_SENTENCES` (8) different example sentences in which every word is
   known (`material.ts`). `reviewItemIds` then names the words whose examples those are.
   `retell` always needs a model.
-- **A `review` plan may carry `newItemIds`.** There are no texts to meet new words in, so reviews
-  introduce them ("4 new words to start on"), sometimes with no `reviewItemIds` at all. They are
+- **A `review` plan may carry `newItemIds`.** Readings from the packs carry only a few new
+  words, so reviews introduce them too ("4 new words to start on"), sometimes with no `reviewItemIds` at all. They are
   not to be tested cold: the tutor builds a first-meeting prompt for each, then a recall.
 - **There is always something to do.** When nothing is due and no new words may be added, the
   plan is practice ahead of schedule: tracked words, then script, then a sound contrast. Only

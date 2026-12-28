@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ItemState, LearnerState, StoryContent } from '@/contracts';
 import { SAMPLE_CULTURE, SAMPLE_SENTENCES, SAMPLE_SLANG } from '@/ui/sample/data';
 import { makePlan, makeSentence, makeState } from '../stream/testing';
+import { oneSourcePerHost } from '../../sources';
 import TextActivity, { countWords } from './TextActivity';
 import { eventsOf, mount } from './testing';
 
@@ -127,6 +128,18 @@ describe('story', () => {
     // A tapped word is never credited this way: it is reported as a lookup instead.
   });
 
+  it('a planned word the text does not contain is not recorded as met (a micro-text holds only some of what was planned)', () => {
+    // Two words planned; the reading that could be built carries only the first.
+    const two = makePlan('story', { newItemIds: [CAFE, 'lex:fr:thé|noun', 'chunk:fr:s-il-vous-plait'] });
+    const h = mount(TextActivity, { plan: two, content: story({ questions: [] }) });
+    press('Continue');
+    const introduced = eventsOf(h.outcome(), 'item.introduced').map((event) => (event as { itemId: string }).itemId);
+    expect(introduced).toContain(CAFE);
+    expect(introduced).not.toContain('lex:fr:thé|noun');
+    // Chunks do not show as single tokens: those stay with the engine's own rule.
+    expect(introduced).toContain('chunk:fr:s-il-vous-plait');
+  });
+
   it('reports every tapped word as a lookup, new ones included', () => {
     const h = mount(TextActivity, { plan, content: story({ questions: [] }) });
     fireEvent.click(screen.getByRole('button', { name: /café/ }));
@@ -215,6 +228,17 @@ describe('culture and slang', () => {
     expect(screen.getByText(SAMPLE_CULTURE.en)).toBeInTheDocument();
     press('Continue');
     expect(eventsOf(h.outcome(), 'activity.completed')[0]).toMatchObject({ kind: 'culture', cultureId: SAMPLE_CULTURE.id });
+  });
+
+  it('names each source site once, however many of its pages are cited', () => {
+    const plan = makePlan('culture', { seed: { cultureId: SAMPLE_CULTURE.id } });
+    const sources = ['https://en.wikipedia.org/wiki/Sobremesa', 'https://en.wikipedia.org/wiki/Spanish_cuisine', 'https://www.rae.es/sobremesa'];
+    mount(TextActivity, { plan, content: story({ kind: 'culture', culture: SAMPLE_CULTURE, provenance: { asOf: '2026-11-01', sources }, questions: [], newItems: [] }) });
+    const line = screen.getByText(/As of/);
+    expect(within(line).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['https://en.wikipedia.org/wiki/Sobremesa', 'https://www.rae.es/sobremesa']);
+    expect(line.textContent?.match(/en\.wikipedia\.org/g)).toHaveLength(1);
+    expect(oneSourcePerHost(['https://a.org/1', 'https://www.a.org/2', 'not a url', 'not a url', 'https://b.org'])).toEqual(['https://a.org/1', 'not a url', 'https://b.org']);
+    expect(oneSourcePerHost(undefined)).toEqual([]);
   });
 
   it('labels slang with its register and explains it, with its date and sources', () => {

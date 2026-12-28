@@ -1,5 +1,6 @@
 import type { SlangEntry } from '@/contracts';
 import { ProvenanceNote, Tag } from '@/ui';
+import { oneSourcePerHost } from '../../sources';
 import { OFFENSIVENESS_LABEL, regionLabel } from '../words/model';
 
 /**
@@ -31,7 +32,7 @@ export function SlangNote({ entry }: { entry: SlangEntry }) {
           </div>
         ))}
       </dl>
-      <ProvenanceNote className="mt-4" asOf={entry.asOf} sources={entry.sources} />
+      <ProvenanceNote className="mt-4" asOf={entry.asOf} sources={oneSourcePerHost(entry.sources)} />
     </section>
   );
 }

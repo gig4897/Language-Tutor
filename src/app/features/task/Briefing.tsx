@@ -22,12 +22,24 @@ export interface BriefingProps {
   onSkip: () => void;
 }
 
+/**
+ * A task that comes round again is played with a twist. The scenario's scene already ends with
+ * it (that is what the tutor character is told), so it is taken off here and said once, plainly.
+ */
+export function sceneAndTwist(content: Pick<TaskContent, 'scenario' | 'twist'>): { scene: string; twist: string | null } {
+  const scene = content.scenario.setting.scene.trim();
+  const twist = content.twist?.trim() || null;
+  if (!twist) return { scene, twist: null };
+  return { scene: scene.endsWith(twist) ? scene.slice(0, -twist.length).trim() : scene, twist };
+}
+
 export function Briefing({ lang, content, speak, canSpeak, canListen, onOpenPhrases, onStart, onSkip }: BriefingProps) {
   const { scenario, image } = content;
   const phrasesId = useId();
   const headingId = useId();
   const [open, setOpen] = useState(false);
   const attrs = langAttrs(lang);
+  const { scene, twist } = sceneAndTwist(content);
 
   return (
     <div aria-labelledby={headingId} role="group" className="flex flex-col gap-5">
@@ -44,7 +56,13 @@ export function Briefing({ lang, content, speak, canSpeak, canListen, onOpenPhra
         <h3 id={headingId} className="display text-2xl text-ink">
           {scenario.title}
         </h3>
-        <p className="mt-2 text-base text-ink">{scenario.setting.scene}</p>
+        <p className="mt-2 text-base text-ink">{scene}</p>
+        {twist ? (
+          <p data-testid="task-twist" className="mt-3 rounded-lg bg-saffron-soft p-3 text-base text-ink">
+            <span className="font-medium">This time: </span>
+            {twist}
+          </p>
+        ) : null}
       </div>
 
       <dl className="grid gap-x-6 gap-y-3 desk:grid-cols-2">

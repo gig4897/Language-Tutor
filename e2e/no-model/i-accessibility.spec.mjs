@@ -45,7 +45,18 @@ async function tabTo(page, pattern, { max = 120 } = {}) {
   return null;
 }
 
-const FORWARD = /^(Next|Try them|Continue|Show how it is read|Hear it and compare|Compare it myself|Matched|Matches|I had it|Start listening|Check)$/;
+const FORWARD = /^(Next|Try them|Continue|On to the questions|Show how it is read|Hear it and compare|Compare it myself|Matched|Matches|I had it|Start listening|Check)$/;
+
+/** Tab to "Keep going" and press it. */
+async function keepGoingByKeyboard(page) {
+  for (let i = 0; i < 60; i++) {
+    const now = await focused(page);
+    if (now && /^Keep going/.test(now.name)) break;
+    await page.keyboard.press('Tab');
+  }
+  assert.match((await focused(page))?.name ?? '', /^Keep going/, '"Keep going" can be reached with Tab');
+  await page.keyboard.press('Enter');
+}
 
 test('I · one whole activity with the keyboard alone', async () => {
   const { page, problems, context } = await openApp({ viewport: PHONE });
@@ -55,9 +66,18 @@ test('I · one whole activity with the keyboard alone', async () => {
     await page.locator(`${ROOT} button`).first().waitFor();
     const steps = [];
     const rings = [];
-    for (let i = 0; i < 160; i++) {
+    const kinds = [first.kind];
+    // The first activity may be a two-sentence reading, which is over in three presses: carry
+    // on, still by keyboard alone, until there have been enough controls to judge by.
+    for (let i = 0; i < 260; i++) {
       const state = await streamState(page);
-      if (!state.kind && state.keepGoing) break;
+      if (!state.kind && state.keepGoing) {
+        if (steps.length >= 10) break;
+        await keepGoingByKeyboard(page);
+        kinds.push((await waitForStream(page)).kind);
+        await page.locator(`${ROOT} button`).first().waitFor();
+        continue;
+      }
       // An unanswered question: Tab to an option. Otherwise: Tab to the way forward.
       const open = await page.evaluate((rootSelector) => {
         const options = Array.from(document.querySelectorAll(`${rootSelector} [role="group"] button[aria-pressed]`)).filter((node) => node.offsetParent !== null);
@@ -71,21 +91,15 @@ test('I · one whole activity with the keyboard alone', async () => {
       steps.push(target.name.slice(0, 24));
       await sleep(150);
     }
-    console.log(`  ${first.kind} done in ${steps.length} keyboard steps: ${steps.slice(0, 12).join(' → ')} …`);
+    console.log(`  ${kinds.join(' + ')} done in ${steps.length} keyboard steps: ${steps.slice(0, 14).join(' → ')} …`);
     const after = await streamState(page);
-    assert.ok(after.keepGoing, 'the activity was finished without a pointer');
+    assert.ok(after.keepGoing, 'the activities were finished without a pointer');
     assert.ok(steps.length >= 10);
     assert.ok(rings.every(Boolean), `focus was visible on every control (${rings.filter(Boolean).length}/${rings.length})`);
-    assert.equal(countBy(await readEvents(page))['activity.completed'], 1);
+    assert.equal(countBy(await readEvents(page))['activity.completed'], kinds.length, 'one completion for each activity done');
 
     // "Keep going" is reachable the same way.
-    for (let i = 0; i < 60; i++) {
-      const now = await focused(page);
-      if (now && /^Keep going/.test(now.name)) break;
-      await page.keyboard.press('Tab');
-    }
-    assert.match((await focused(page))?.name ?? '', /^Keep going/);
-    await page.keyboard.press('Enter');
+    await keepGoingByKeyboard(page);
     assert.ok((await waitForStream(page)).kind, 'and opens the next activity');
     expectClean(problems);
   } finally {

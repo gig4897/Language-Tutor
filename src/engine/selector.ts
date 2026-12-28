@@ -29,10 +29,13 @@ import type { LearnerState, Profile, Skill, Strand } from '@/contracts/learner';
 import { overallLevel } from './ability';
 import { byRank } from './context';
 import { hash01, isReviewKind } from './ids';
+import { chooseTask, interestScore, type TaskChoice } from './task-choice';
 import { isKnown } from './known';
 import { knownMaterial, type KnownMaterial } from './material';
 import { retrievability } from './memory';
 import {
+  AFTER_MICRO_LENGTH,
+  AFTER_MICRO_RAMP,
   BACKLOG_LIMIT,
   BOOTSTRAP_MAX_LENGTH,
   CAP_PROJECTION_MIN_MS,
@@ -43,6 +46,7 @@ import {
   COVERAGE_INPUT,
   COVERAGE_OTHER,
   CULTURE_EVERY,
+  CULTURE_MAX_NEW,
   DAY_MS,
   DEFAULT_B,
   DESIRED_RETENTION,
@@ -55,16 +59,25 @@ import {
   FLUENCY_MIN_KNOWN,
   FLUENCY_MIN_SENTENCES,
   GRAMMAR_IN_FLIGHT,
+  INPUT_TARGET_NO_MODEL,
   KNOWN_MIN_CREDITS,
   LANGUAGE_CAP_MARGIN,
   LANGUAGE_CAP_NO_MODEL,
   LENGTH_BY_LEVEL,
   META_TARGET_FROM_LEVEL,
+  MICRO_BELOW_LEVEL,
+  MICRO_EST_MINUTES,
+  MICRO_LENGTH,
+  MICRO_MAX_NEW,
+  MICRO_NEW_PLANNED,
   MINUTE_MS,
   NEARLY_DUE_MS,
   NEW_ITEMS_BASE,
   NEW_ITEMS_PER_TOKEN,
   NEW_PER_REVIEW,
+  PACK_READING_LENGTH,
+  PACK_READING_NEW,
+  PACK_READING_RECYCLE,
   PERCEPTION_FORCE_AFTER_ACTIVITIES,
   RECYCLE_MAX,
   REPEAT_KIND_PENALTY,
@@ -87,7 +100,6 @@ import {
   STRAND_ORDER,
   TASK_FORCE_AFTER_ACTIVITIES,
   TASK_FORCE_MINUTES_LEFT,
-  TASK_STRETCH,
   TASK_TURN_LENGTH_SHARE,
   VOWELLING_FULL_BELOW,
   VOWELLING_PARTIAL_BELOW,
@@ -178,14 +190,6 @@ function interpolate(table: Array<[number, number]>, x: number): number {
     if (x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
   }
   return last[1];
-}
-
-function interestScore(text: string, interests: string[]): number {
-  if (interests.length === 0) return 0;
-  const haystack = text.toLowerCase();
-  let score = 0;
-  for (const tag of interests) if (tag && haystack.includes(tag.toLowerCase())) score++;
-  return score;
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -444,6 +448,18 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     if (beginner) tokens = Math.min(tokens, BOOTSTRAP_MAX_LENGTH);
     return tokens;
   };
+  /**
+   * Rule 3 for beginners: below about A1 nearly every word of a real text would be new, so a
+   * reading is a micro-text. Longer readings are held until coverage (rule 2) means something,
+   * and then grow gradually rather than in one step.
+   */
+  const micro = level < MICRO_BELOW_LEVEL;
+  const readingLength = (): number => {
+    if (micro) return MICRO_LENGTH;
+    const full = textLength();
+    const t = (level - MICRO_BELOW_LEVEL) / AFTER_MICRO_RAMP;
+    return t >= 1 ? full : Math.min(full, AFTER_MICRO_LENGTH + t * (full - AFTER_MICRO_LENGTH));
+  };
   const inUnits = (tokens: number): number =>
     Math.max(4, Math.round(tokens * (lang === 'zh' ? ZH_CHARS_PER_WORD : 1)));
 
@@ -479,6 +495,11 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     parts: {
       reviewItemIds?: string[];
       newItemIds?: string[];
+      /**
+       * Room for words presented as new, when it is more than the plan's own new items: the
+       * key terms of a culture note, or the unknown words a micro-text has to gloss.
+       */
+      maxNew?: number;
       seed?: ActivityPlan['seed'];
       lengthTokens: number;
       needsModel: boolean;
@@ -495,7 +516,8 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
           : strand === 'fluency'
             ? COVERAGE_FLUENCY
             : COVERAGE_OTHER,
-      maxNewItems: strand === 'fluency' ? 0 : newItemIds.length, // rule 8: no new language in fluency work
+      // Rule 8: no new language in fluency work.
+      maxNewItems: strand === 'fluency' ? 0 : Math.max(newItemIds.length, parts.maxNew ?? 0),
       lengthTokens: inUnits(parts.lengthTokens),
       romanization: romanization(),
       metaLanguage: level < META_TARGET_FROM_LEVEL ? 'en' : 'target',
@@ -781,8 +803,8 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   };
 
   /** New items for a text: the learner's own first (rule 13), then chunks, then frequency-first words. */
-  const newForText = (length: number, chunkLimit: number): string[] => {
-    const room = Math.max(4, Math.ceil(length * NEW_ITEMS_PER_TOKEN));
+  const newForText = (length: number, chunkLimit: number, cap = Infinity): string[] => {
+    const room = Math.min(cap, Math.max(4, Math.ceil(length * NEW_ITEMS_PER_TOKEN)));
     const ids = ownUnpractised.slice(0, room).map((item) => item.itemId);
     let allowance = Math.min(newAllowance(), room - ids.length);
     if (allowance > 0) {
@@ -794,12 +816,24 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     return ids;
   };
 
+  /** Words with an example sentence in the packs: what a reading can be built from with no model. */
+  const hasExample = new Set<string>();
+  for (const entry of packs.lexicon) if ((entry.examples?.length ?? 0) > 0) hasExample.add(entry.id);
+
   const buildInput = (relax: Relax): ActivityPlan | null => {
-    if (!hasModel) return null; // texts are generated; nothing in the packs stands in for them
     const inputCount = (x.kindCount['story'] ?? 0) + (x.kindCount['culture'] ?? 0);
     const cultureTurn = inputCount % CULTURE_EVERY === CULTURE_EVERY - 1;
-    const length = textLength();
+    const length = readingLength();
     const skills = receptiveSkills();
+
+    // A culture text presents the note's key terms (or the slang) as its new language, never
+    // words from the frequency list: those are met in stories, where they are sure to appear.
+    // Without a model the note is read as written, with its key terms: nothing is generated.
+    /** A micro-text is quicker than the kind's usual estimate, and more of them fit in a sitting. */
+    const microMinutes = (): number =>
+      minutesLeft === undefined
+        ? MICRO_EST_MINUTES
+        : Math.max(1, Math.min(MICRO_EST_MINUTES, Math.floor(minutesLeft)));
 
     const buildCulture = (): ActivityPlan | null => {
       if (!allowed('culture', relax)) return null;
@@ -807,32 +841,35 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
       const slang = slangTurn ? pickSlang() : null;
       const note = slang ? null : pickCulture();
       if (!slang && !note) return null;
-      const news = newForText(length, 0).slice(0, 4);
       if (slang) {
         // Mild slang may be learned for use; rude slang is shown for understanding only.
-        if (slang.offensiveness <= SLANG_PRODUCTIVE_MAX_OFFENSIVENESS) news.unshift(slang.id);
         return plan('culture', `How people really say it: ${slang.term}`, {
           reviewItemIds: recycle(RECYCLE_MAX, false),
-          newItemIds: news,
+          newItemIds: slang.offensiveness <= SLANG_PRODUCTIVE_MAX_OFFENSIVENESS ? [slang.id] : [],
+          maxNew: 1,
           seed: { slangId: slang.id, interests },
           lengthTokens: length * 0.8,
-          needsModel: true,
+          needsModel: hasModel,
           skills,
         });
       }
       return plan('culture', `Culture note: ${note!.title}`, {
         reviewItemIds: recycle(RECYCLE_MAX, false),
-        newItemIds: news,
+        maxNew: micro ? MICRO_MAX_NEW : CULTURE_MAX_NEW,
         seed: { cultureId: note!.id, interests },
         lengthTokens: length * 0.8,
-        needsModel: true,
+        needsModel: hasModel,
         skills,
       });
     };
 
     const buildStory = (): ActivityPlan | null => {
       if (!allowed('story', relax)) return null;
-      const news = newForText(length, beginner ? CHUNKS_PER_TEXT_BOOTSTRAP : CHUNKS_PER_TEXT);
+      const news = newForText(
+        length,
+        beginner ? CHUNKS_PER_TEXT_BOOTSTRAP : CHUNKS_PER_TEXT,
+        micro ? MICRO_NEW_PLANNED : Infinity,
+      );
       const own = news.filter((id) => ownUnpractised.some((item) => item.itemId === id)).length;
       const reason =
         own > 0
@@ -840,22 +877,73 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
           : !quiet && state.strands.mostNeeded === 'input'
             ? "You've practised a lot this week — time to read and listen"
             : news.length > 0
-              ? 'New words in a short text'
+              ? micro
+                ? 'New words in a sentence or two'
+                : 'New words in a short text'
               : 'A short text with words you are learning';
       return plan('story', reason, {
         reviewItemIds: recycle(RECYCLE_MAX, false),
         newItemIds: news,
+        // A micro-text has room for the few words that carry its new ones, unless the review
+        // load says to take on nothing new at all (rule 5).
+        maxNew: micro && newAllowance() > 0 ? MICRO_MAX_NEW : undefined,
         seed: { grammarIds: grammarSeeds(), interests },
         lengthTokens: length,
         needsModel: true,
         skills,
+        estMinutes: micro ? microMinutes() : undefined,
       });
     };
 
+    /**
+     * With no model: two or three example sentences from the packs, each introducing or
+     * recycling a word the learner is working on, every other unknown word glossed (rule 3).
+     * Only words that have an example are planned, so the plan can always be built.
+     */
+    const buildPackReading = (): ActivityPlan | null => {
+      if (!allowed('story', relax)) return null;
+      const recycled = recycle(Infinity, false)
+        .filter((id) => hasExample.has(id))
+        .slice(0, PACK_READING_RECYCLE);
+      const room = Math.min(PACK_READING_NEW, newAllowance());
+      const fresh: string[] = [];
+      // The learner's own words first (rule 13), then frequency-first.
+      for (const item of ownUnpractised) {
+        if (fresh.length >= room) break;
+        if (item.kind === 'lex' && hasExample.has(item.itemId)) fresh.push(item.itemId);
+      }
+      for (const entry of sorted) {
+        if (fresh.length >= room) break;
+        if (!hasExample.has(entry.id) || state.items.has(entry.id)) continue;
+        if (isKnown(state, entry.id, entry.b, now)) continue;
+        fresh.push(entry.id);
+      }
+      if (fresh.length + recycled.length === 0) return null;
+      return plan(
+        'story',
+        // How many sentences, and how many of the planned words fit in them, is the tutor's to
+        // settle against what this learner knows: the reason promises neither.
+        fresh.length > 0
+          ? `New words in ${micro ? 'a sentence or two' : 'a few short sentences'}`
+          : 'A few sentences with words you are learning',
+        {
+          reviewItemIds: recycled,
+          newItemIds: fresh,
+          maxNew: newAllowance() > 0 ? MICRO_MAX_NEW : undefined,
+          seed: { interests },
+          lengthTokens: micro ? MICRO_LENGTH : PACK_READING_LENGTH,
+          needsModel: false,
+          skills,
+          estMinutes: microMinutes(),
+        },
+      );
+    };
+
+    const story = hasModel ? buildStory : buildPackReading;
     const order =
       (cultureTurn && !justDone('culture')) || justDone('story')
-        ? [buildCulture, buildStory]
-        : [buildStory, buildCulture];
+        ? [buildCulture, story]
+        : [story, buildCulture];
     for (const build of order) {
       const built = build();
       if (built) return built;
@@ -863,37 +951,14 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     return null;
   };
 
-  const pickTask = (): { task: TaskScenario; repeat: boolean } | null => {
-    if (packs.tasks.length === 0) return null;
-    const rank = (task: TaskScenario): number => {
-      // Closest to just above the learner's level; never more than one level above.
-      const gap = Math.abs(cefrToB(task.cefr) - (level + TASK_STRETCH));
-      return (
-        gap -
-        0.05 *
-          interestScore(
-            `${task.title} ${task.goal} ${task.setting.place} ${task.setting.scene}`,
-            interests,
-          ) +
-        0.01 * hash01(task.id)
-      );
-    };
-    const unseen = (maxLevel: number): TaskScenario[] =>
-      packs.tasks.filter(
-        (task) => cefrIndex(task.cefr) <= maxLevel && !(task.id in state.seenTasks),
-      );
-    // An unseen task at the learner's level; failing that, one a level up; failing that, a repeat.
-    for (const pool of [unseen(working), unseen(working + 1)]) {
-      if (pool.length > 0)
-        return { task: [...pool].sort((a, b) => rank(a) - rank(b))[0]!, repeat: false };
-    }
-    const done = packs.tasks.filter((task) => cefrIndex(task.cefr) <= working + 1);
-    if (done.length === 0) return null;
-    const oldest = [...done].sort(
-      (a, b) => (state.seenTasks[a.id] ?? 0) - (state.seenTasks[b.id] ?? 0) || rank(a) - rank(b),
-    )[0]!;
-    return { task: oldest, repeat: true };
-  };
+  const pickTask = (): TaskChoice | null =>
+    chooseTask({
+      tasks: packs.tasks,
+      level,
+      seenTasks: state.seenTasks,
+      seenVariations: state.seenVariations,
+      interests,
+    });
 
   const taskForced = (): boolean =>
     // Rule 6: every sitting has a task with a real-world goal.
@@ -916,15 +981,18 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     if (!hasModel || !allowed('task', relax)) return null; // a task is a live conversation
     const picked = pickTask();
     if (!picked) return null;
-    const { task, repeat } = picked;
+    const { task, how } = picked;
     const speaking = canSpeak;
-    const reason = repeat
-      ? `Another go at: ${task.title}`
-      : taskForced()
-        ? 'Every session includes a real conversation'
-        : !quiet && share('input') > share('output') + 0.05
-          ? `You've read a lot this week — time to ${speaking ? 'speak' : 'write'}`
-          : `Time to use what you know: ${task.title}`;
+    const reason =
+      how === 'again'
+        ? `Another go at: ${task.title}`
+        : how === 'variation'
+          ? `A new take on: ${task.title}`
+          : taskForced()
+            ? 'Every session includes a real conversation'
+            : !quiet && share('input') > share('output') + 0.05
+              ? `You've read a lot this week — time to ${speaking ? 'speak' : 'write'}`
+              : `Time to use what you know: ${task.title}`;
     const chunks = beginner ? newChunks(Math.min(CHUNKS_PER_TEXT_BOOTSTRAP, newAllowance())) : [];
     const skills: Skill[] = speaking
       ? ['speaking', canListen ? 'listening' : 'reading']
@@ -934,6 +1002,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
       newItemIds: chunks,
       seed: {
         taskId: task.id,
+        variationId: picked.variationId,
         grammarIds: task.targetGrammar.length > 0 ? task.targetGrammar : undefined,
         interests,
       },
@@ -1026,9 +1095,12 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
               : `${canSpeak ? 'Tell' : 'Write'} it back in your own words, against the clock`,
             {
               reviewItemIds: recycle(RECYCLE_MAX, true),
+              // Fluency comes from repeating the SAME conversation (rule 8): the task and the
+              // variation that were just played, not the next unplayed one.
               seed: {
                 previousActivityId: material.activityId,
                 taskId: material.kind === 'task' ? material.taskId : undefined,
+                variationId: material.kind === 'task' ? material.variationId : undefined,
               },
               lengthTokens: length * 0.6,
               needsModel: true,
@@ -1130,17 +1202,26 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
 
   /* ── 4. choose the strand (rule 1), then the kind ── */
 
-  // With no model only language-focused and fluency work can run: balance those two against each other.
-  const runnable: Strand[] = hasModel ? STRAND_ORDER : ['language', 'fluency'];
+  // With no model there are no conversations, and what is read comes from the packs: a culture
+  // note as written, or a few glossed example sentences. Those are short, so input gets a
+  // smaller share, and language-focused and fluency work divide the rest as they would anyway.
+  const runnable: Strand[] = hasModel ? STRAND_ORDER : ['input', 'language', 'fluency'];
+  const rest = x.targets.language + x.targets.fluency;
+  const targetOf = (strand: Strand): number =>
+    hasModel
+      ? x.targets[strand]
+      : strand === 'input'
+        ? INPUT_TARGET_NO_MODEL
+        : ((1 - INPUT_TARGET_NO_MODEL) * x.targets[strand]) / rest;
   let targetSum = 0;
   let runnableMs = 0;
   for (const strand of runnable) {
-    targetSum += x.targets[strand];
+    targetSum += targetOf(strand);
     runnableMs += state.strands.ms[strand] ?? 0;
   }
   const strandScore = (strand: Strand): number => {
     if (!runnable.includes(strand)) return -Infinity;
-    const target = x.targets[strand] / targetSum;
+    const target = targetOf(strand) / targetSum;
     // Observed share, pulled towards the target while there is little data.
     const smoothed =
       ((state.strands.ms[strand] ?? 0) + SHARE_PRIOR_MS * target) / (runnableMs + SHARE_PRIOR_MS);

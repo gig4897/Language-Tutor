@@ -329,6 +329,31 @@ export interface TaskOutcomeInput {
   now?: number;
 }
 
+export interface JudgedSteps {
+  /** One entry per step; empty when the steps can no longer be told apart (see 'withdrawn'). */
+  met: boolean[];
+  /**
+   * How the look back changed what was ticked along the way:
+   *  - 'completed': it found the whole goal done although a step had not been ticked;
+   *  - 'withdrawn': every step was ticked, yet it found the goal not reached. Which step fell
+   *    short is not known, so none is shown as done or not done.
+   */
+  revised: 'none' | 'completed' | 'withdrawn';
+}
+
+/**
+ * Where the goal stands. During the conversation that is what the tutor confirmed turn by turn.
+ * Once the conversation has been looked back over, that judgement is final: the tracker, the
+ * debrief and the record all say the same thing, and this is the one place it is decided.
+ */
+export function judgedSteps(criteria: readonly string[], live: readonly boolean[], debrief: Pick<TaskDebrief, 'goalMet'> | undefined): JudgedSteps {
+  const met = criteria.map((_, i) => live[i] === true);
+  if (!debrief) return { met, revised: 'none' };
+  const all = met.length > 0 && met.every(Boolean);
+  if (debrief.goalMet) return { met: criteria.map(() => true), revised: all || met.length === 0 ? 'none' : 'completed' };
+  return all ? { met: [], revised: 'withdrawn' } : { met, revised: 'none' };
+}
+
 /**
  * The events a task leaves behind — all from the engine's `record` helpers.
  *
@@ -344,6 +369,9 @@ export function taskEvents(input: TaskOutcomeInput): NewEvent[] {
     plan,
     state,
     task: { id: content.scenario.id, cefr: content.scenario.cefr },
+    // The variation that was actually played: the tutor falls back to the task as written when
+    // the planned one is not in the pack, and that is then what is recorded.
+    variationId: content.variationId ?? null,
     // The tutor fills in the measures (speaking rate and pauses included, from `speechFor`): they go in as they are.
     ...(debrief ? { debrief: { goalMet: debrief.goalMet, errors: debrief.errors, level: debrief.level, confidence: debrief.confidence }, measures: debrief.measures } : {}),
     skill: talk.skill,

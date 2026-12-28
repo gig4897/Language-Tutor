@@ -52,6 +52,11 @@ export interface TextBrief {
   variety?: string;
   pitch: Pitch;
   lengthTokens: number;
+  /**
+   * A beginner's micro-text (rule 3): two short sentences, and hardly a word beyond the new
+   * ones. Checked afterwards; a text that carries more than five never-met words is not used.
+   */
+  micro?: boolean;
   vowelling?: 'full' | 'partial' | 'none';
   rom: boolean;
   dialogue: boolean;
@@ -120,9 +125,19 @@ function rules(brief: TextBrief): string {
   const strict = brief.kind === 'speedread';
   const language = languageName(brief.lang, brief.variety);
   const maxWords = maxSentenceWords(brief.pitch.level);
+  const micro = !!brief.micro && brief.kind !== 'slang';
   return bullets([
-    brief.kind === 'slang' ? null : `About ${brief.lengthTokens} ${unit(brief.lang)} in total.`,
-    brief.lang === 'zh' ? 'Short sentences.' : `Short sentences, at most ${maxWords} words each.`,
+    brief.kind === 'slang' || micro
+      ? null
+      : `About ${brief.lengthTokens} ${unit(brief.lang)} in total.`,
+    micro
+      ? `EXACTLY two sentences, each ${brief.lang === 'zh' ? 'of at most 8 characters' : 'of at most 6 words'}. This is for someone in their very first lessons.`
+      : brief.lang === 'zh'
+        ? 'Short sentences.'
+        : `Short sentences, at most ${maxWords} words each.`,
+    micro
+      ? `Besides the ${brief.kind === 'culture' ? 'key terms' : 'NEW WORDS'}, use as few other words as you can: at most two words the learner may not know yet, and only the very commonest ones.`
+      : null,
     brief.kind === 'culture'
       ? 'Say only what the FACTS say. Do not add any name, date, number, place or claim that is not there. You may leave facts out to keep it simple.'
       : null,

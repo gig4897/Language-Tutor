@@ -144,8 +144,10 @@ describe('retelling', () => {
   it('shows what the recogniser heard, ungraded, when retold aloud', async () => {
     const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [20] }, state: state(), speech: { canListen: true, sttProvider: 'test' } });
     h.speech.transcript = 'le chat dort je suis là';
-    fireEvent.click(await screen.findByRole('button', { name: 'Start — 20 seconds' }));
-    expect(await screen.findByText('What the recogniser heard')).toBeInTheDocument();
+    // Generous waits: this path chains several async steps and was seen to time out once at the
+    // default one second when the whole suite ran under load.
+    fireEvent.click(await screen.findByRole('button', { name: 'Start — 20 seconds' }, { timeout: 5000 }));
+    expect(await screen.findByText('What the recogniser heard', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText('le chat dort je suis là')).toBeInTheDocument();
     expect(h.speech.listens).toBe(1);
   });
