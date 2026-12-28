@@ -193,3 +193,184 @@ of `final-i-retroflex` [ɻ̩] and `final-i-dental` [ɹ̩] (these are the symbols
   scenario data). Yu Garden’s 40 / 20 yuan and 16:30 closing match what I know but may change.
 - The pseudowords were screened against the 52,000-entry dictionary pack and Wiktionary, not
   against the full CC-CEDICT file again.
+
+# Conversational-track expansion — cross-check (2026-12-28)
+
+Reviewer: a second, independent AI reviewer (not the team that wrote the expansion, and not a
+human native speaker). Scope: only what the expansion added (`git diff fbb2572 -- content/zh/`):
+15 grammar points, 60 phrases, 36 tasks, and the 242 variations on all 76 tasks. Older material was
+not re-reviewed. `images.json` and every `imageId` were left untouched.
+`pnpm validate:content zh` → 0 errors, 0 warnings.
+
+## What was checked
+
+| File | Read line by line | Changed |
+| --- | --- | --- |
+| `grammar.json` | 15 points: 90 examples, 47 common errors, 67 drills, every explanation | 4 explanations, 3 common-error notes, 1 common-error pair, 5 drills |
+| `chunks.json` | 60 phrases | 2 |
+| `tasks.json` | 36 new tasks (282 phrases, all facts, criteria and culture notes) | 9 tasks |
+| `tasks.json` | 242 variations (341 phrases, all facts, goals and criteria) | 11 variations on the 40 older tasks, besides those inside the 9 new tasks |
+
+Method, beyond reading:
+
+- **Pinyin.** All 840 new `text` / `rom` pairs were aligned again, character to syllable, by my own
+  script (2 expected exceptions: `AA` and 喂 `wéi`). Every reading that differs from pinyin-pro’s
+  was listed and read: all are the pack’s conventions (citation tones for 一 / 不, neutral tones)
+  or pinyin-pro mistakes. Every occurrence of 得, 地, 了, 行, 长, 还, 都, 觉, 乐, 为, 着, 便, 重, 数, 好,
+  and of 要, 空, 应, 只, 卡, 假, 差, 倒, 待, 量, 调, 教, 划, 干, 血, 晕, 转, 兴, 舍, was read in context
+  (for example 他还是个孩子嘛 `hái shì`, not `háishi`; 只得了五十九分 `dé`; 就得少点 `děi`;
+  要求 `yāoqiú`; 差价 `chājià`; 划痕 `huáhén`; 着想 `zhuóxiǎng`). No wrong reading was found.
+- **Pinyin conventions.** The spacing of every new word was compared by script with the 2,064
+  pairs of the existing pack. Every difference is a real difference of meaning (只有 `zhǐyǒu`
+  “only if” / `zhǐ yǒu` “only have”; 再说 `zàishuō` “besides” / `zài shuō` “say again”;
+  最好 `zuìhǎo` “had better” / `zuì hǎo` “the best”; 过去 `guòqù` / `guòqu`). No word is spelt two ways.
+- **Drills.** Each of the 67 was attacked for a second answer (synonym, variant, another particle).
+- **Tasks.** Each variation was read against its base task for playability; where a variation
+  gives no criteria of its own, the inherited ones were checked against the twist.
+- **Facts.** Web sources were opened for the rules that tasks depend on (list below).
+
+## Changes
+
+### grammar.json
+
+- `gram:zh:budebu-zhihao`, drill 1 — `我不____不走路回家` (得) also takes 能 (不能不 is a real double
+  negative) → `昨天火车晚点，我不____不在车站等了三个小时。`: with a completed action only 不得不 fits.
+- `gram:zh:budebu-zhihao`, drill 3 (on the first team’s list) — `我们不得____付现金` (不) also admits
+  已 (不得已), and 不得不 was a poor fit for the sentence, where 只能 is what people say →
+  `这家店不能刷卡，我也没办____，只好去取现金。` (法), which drills the 没办法 that the point teaches.
+- `gram:zh:haoburongyi-chadianr`, drill 4 — `我差点儿____了今天是你的生日！` (忘) also took 忘记 →
+  `我差点儿____记今天是你的生日了！` (忘).
+- `gram:zh:haoburongyi-chadianr`, common error 2 — the “right” form dropped the 了 of the “wrong”
+  one, so the pair differed in two things → `我差点儿迟到了。`
+- `gram:zh:zuihao-haishi-advice`, drill 4 — `你应____多休息` (该) also takes 当 (应当) →
+  `外面下雨了，要不____我们叫外卖吧。` (然), which also drills the 要不然 named in the explanation.
+- `gram:zh:yaoshi-jiu-hao-le`, drill 5 — `要____当时听了你的话就好了` (是) could be read with 我 in
+  the gap (要 alone as “if”) → the subject is now given: `我要____当时听了…`.
+- `gram:zh:yiwei-renwei` — the explanation said flatly that 以为 is not used for a held opinion. It
+  now says “in conversation”, and adds that in formal writing and speeches 我以为 can still mean
+  “in my view”. The first common-error note says the same instead of implying that the sentence
+  is impossible.
+- `gram:zh:particles-a-ma-ne` — common error `你是学生嘛？`: as a statement 你是学生嘛 is good Chinese
+  with another meaning, so the note now gives the intended meaning and says what the 嘛 version
+  means. Explanation: 啊 is “often” (not “usually”) written 呀 / 哇 / 哪; the point’s own first
+  example is 好啊.
+- `gram:zh:jinguan-haishi` — common error `尽管明天下雨，我也要去。`: kept, since the stated intended
+  meaning is “even if”, but the note now says why (尽管 would treat tomorrow’s rain as settled)
+  rather than suggesting that 尽管 can never refer to the future.
+- `gram:zh:zaishuo-lingwai` — “all three open their clause, before the subject” was too strong
+  for 另外, which is also an adverb after the subject (我另外买了一个) → said so.
+- `gram:zh:nandao-bushi-ma` — “难道 … takes 吗” → “normally ends in 吗” (in speech it is often dropped).
+
+### chunks.json
+
+- `chunk:zh:wo-de-yisi-bu-shi-zhege` — `我的意思不是这个。` is grammatical but is not the set phrase;
+  what people say is `我不是这个意思。` Text and pinyin changed; the id is unchanged.
+- `chunk:zh:gen-xiangfan` — kept, with a note showing how it is used for a missing word
+  (跟“便宜”相反的那个词).
+- `chunk:zh:ke-bu-shi-ma`, `chunk:zh:jiao-shenme-laizhe` — read and left as they are.
+
+### tasks.json — new tasks
+
+- `task:zh:missed-connection` — **the rule the task turned on was wrong.** The clerk was to say
+  that “a fee applies” to a passenger who had missed a train, and to waive it for a railway delay.
+  Under the rules in force since 15 January 2024 a ticket for a train that has left can be changed
+  once, without any fee, to another train on the same day; it cannot be refunded, and a change to
+  a later day costs 40%. The facts, the goal (“without paying extra”) and the culture note now
+  follow those rules: what the passenger gains by explaining the delay is the waived first-class
+  difference (and, in `last-train-gone`, the waived 40%). “Gate B12 on the upper level” → the
+  level is gone (not checked for Zhengzhou East). `last-train-gone` claimed that the waiting hall
+  stays open all night (not verified) → replaced by a second, cheaper place to sleep.
+- `task:zh:open-bank-account` — the list of documents was stated as what banks require; it is now
+  what “this branch asks for”, and the culture note says that requirements differ from bank to
+  bank. `names-do-not-match`: 工作证 (a staff badge) → 工作许可证 (the work permit of the base task).
+  `card-swallowed`: “the account number stays the same, so the employer need not be told” is
+  misleading in China, where salary is paid to the card number and a card issued on the spot
+  has a new one → the facts, goal and criteria now turn on exactly that choice.
+- `task:zh:turning-points-guesthouse` — “he surfs before breakfast”, beside Qixingtan, where the
+  county has banned water activities since 2017 (the ban is contested) and the sea is counted
+  among Taiwan’s most dangerous → he cycles along the coast (two facts).
+- `task:zh:washing-machine-repair-call`, `who-pays` — 跟房东报销 is mainland office usage (in Taiwan
+  报销 chiefly means “written off”) → `我先付，再跟房东算，可以吗？`
+- `task:zh:colleague-misunderstanding` — the phrase credited her with 那个方案, but what was presented
+  without her name is the timetable → 那个时间表.
+- `task:zh:children-screen-time` — scene: 我是不是太放松了？ (“am I too relaxed?”) → 我是不是管得太松了？
+- `task:zh:tourism-in-the-old-town`, `switch-sides` — 就再也开不回来了 is not idiomatic → 就再也回不来了.
+- `task:zh:room-rental-interview` — culture note: “commonly requires two months’ rent” → “a landlord
+  often asks for”.
+- `task:zh:new-year-home-or-away`, `no-train-tickets` — “returned tickets appear mostly late at
+  night” (unverifiable) → they turn up from time to time, and there is a waiting list (候补).
+
+### tasks.json — variations on the older tasks
+
+- `metro-to-the-bund/wrong-platform` — “go up the stairs and across to the opposite platform”
+  describes side platforms; Line 2 at People’s Square is listed with an island platform. The fact
+  no longer depends on the layout. The phrase 我是不是坐反了？ (said on a train) → 我是不是走错站台了？
+- `order-beef-noodles/no-extra-beef`, `bargain-teapot/pot-and-cups`, `get-sim-card/two-weeks-only`,
+  `kopitiam-order/stall-closed`, `chat-with-driver/three-days-of-rain`,
+  `see-a-doctor/fever-and-cough` — each inherited base criteria that its twist makes impossible or
+  irrelevant (“ordered with extra beef” when the beef is sold out; “bought at 80 yuan or less”
+  for a 150-yuan set) → each now has its own `successCriteria`.
+- `buy-train-ticket/change-to-an-earlier-train` — “changing a ticket is free” → “changing to
+  another train on the same day is free”, which is the rule.
+- `chat-with-driver/no-seafood` — “peanut soup is safe” was the pack’s assertion about an allergy →
+  it is now what the driver says.
+- `see-a-doctor/no-passport` — what the clerk requires is now “at this hospital”.
+- `ask-way-to-mrt/pouring-rain` — the covered route is now what the stallholder says.
+
+## The first team’s “least sure” list
+
+- `particles-a-ma-ne`: 你是学生嘛？ — wrong only as a question; note rewritten (above). The 呢 drill
+  (我还以为你回国了____！) is kept: 还以为…呢 is the fixed pattern, and 吧 / 嘛 are impossible there.
+- `jinguan-haishi`, `yiwei-renwei`, `budebu-zhihao` drill 3: changed (above).
+- `zuihao-haishi-advice`, the 要不 drill (`____不我们换一家吧`): only 要 fits; kept.
+- `haoburongyi-chadianr` pinyin: `hǎo bù róngyì` is kept. It is used the same way in all five
+  places (three examples, two drills), it follows the pack’s practice of spacing fixed phrases by word (不见不散 `bù jiàn bù sàn`,
+  好久不见 `hǎojiǔ bù jiàn`, 一路平安 `yīlù píng'ān`), and it shows the transparent reading 好 + 不容易.
+  Wiktionary writes `hǎobùróngyì`, and 《现代汉语词典》, which lists 好不 as a word, would give
+  `hǎobù róngyì`; if a maintainer prefers either, all five places and the README line change together.
+- Phrases `ke-bu-shi-ma`, `jiao-shenme-laizhe`: correct; `gen-xiangfan`: note added.
+- `clinic-sprained-ankle`, `scooter-or-bus`: read against what I know of Taiwan (health-insurance
+  card and self-pay, clinic first, 机车 / 公车, the seven-second straight line, a retest after seven
+  days); nothing changed. The fees are scenario data.
+- `room-rental-interview`, `open-bank-account`, `missed-connection`,
+  `washing-machine-repair-call`, `turning-points-guesthouse`: changed (above).
+- `buy-garden-tickets/three-tickets`: already worded “in this scenario”; kept.
+- `metro-to-the-bund/walk-instead`: east along the Nanjing Road pedestrian street to the Bund,
+  about 25 minutes, is right; kept. (`wrong-platform` in the same task was not; above.)
+- `ask-way-to-mrt/to-the-temple`: the Buddha Tooth Relic Temple is beside the food centre; kept.
+- `chat-with-driver/no-seafood`, `see-a-doctor/no-passport`: softened (above).
+
+## Sources opened on 2026-12-28
+
+- 12306 ticket-change rules of 15 January 2024, as reported by 澎湃新闻
+  (https://m.thepaper.cn/newsDetail_forward_27412167): no fee for a change to another train on
+  the same day, before or after departure; 5% / 15% / 40% for later dates; no refund after departure.
+- People’s Square station, English Wikipedia
+  (https://en.wikipedia.org/wiki/People%27s_Square_station_(Shanghai_Metro)): three island
+  platforms and one side platform; East Nanjing Road is the next stop towards Pudong Airport.
+- Search results only (pages not opened): Qixingtan water-activity ban (公视, 自由时报); Shanghai and
+  Beijing government guides to opening a bank account as a foreigner (a real-name mainland phone
+  number; “in certain banks” proof of work and address); bank practice on replacing a card
+  (whether the number is kept depends on the bank).
+
+## What remains uncertain
+
+- **No human native speaker has read this material.** Both passes were done by AI.
+- `task:zh:missed-connection` — the general rules are verified, but I found no official text on
+  separately bought tickets when the *first* train is late. That the clerk accepts the delay as
+  the railway’s and waives the fare difference follows the old conditions of carriage and common
+  practice; it is written as what this clerk does, not as a rule.
+- Drills where a near-synonym is still conceivable and the English, or the point being taught,
+  selects the answer: `yiwei-renwei` 我觉____ (得; northern 觉着), `kending-keneng-yexu`
+  他们____该已经睡了 (应; 也该), `haoburongyi-chadianr` 好不容易____考上大学 (才; a redundant 终于),
+  `jinguan-haishi` 最后还____找到了 (是; 还真), `particles-a-ma-ne` the 呢 drill (a stray 啊).
+- `chunk:zh:jiao-shenme-laizhe`, `chunk:zh:ke-bu-shi-ma` — both are colloquial and northern in
+  flavour; the note on the second says so. I could not find a source that fixes how far 来着 is
+  used outside the mainland, so no regional label was added.
+- `task:zh:washing-machine-repair-call` — 拧 is understood in Taiwan but 转 is more usual there;
+  kept, because 转 would raise a zhuǎn / zhuàn question in the pinyin. 卡 “stuck” is `qiǎ` by the
+  pack’s convention; in Taiwan it is said kǎ.
+- `ask-way-to-mrt/pouring-rain` — I did not verify a covered route from Chinatown Complex to the
+  MRT; it is now the stallholder’s claim.
+- Prices, fares, fees and opening hours in the new tasks and variations are scenario data and
+  were not checked against official sources.

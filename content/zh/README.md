@@ -73,7 +73,8 @@ Hanyu Pinyin with tone marks, on every target-language string.
 
 Added to take a learner from A2 to a conversational B1–B2. Everything was appended; no existing
 entry, id or text was changed, and the only edit to the 40 original tasks is the new `variations`
-field. AI-drafted and self-reviewed, not yet seen by a second reviewer or a human native speaker.
+field. AI-drafted, then cross-checked on 2026-12-28 by a second, independent AI reviewer (see
+`REVIEW.md`, last section); not yet seen by a human native speaker.
 The table above gives the counts before this expansion.
 
 | File | Added | Now |
@@ -125,4 +126,6 @@ as fact, and believed true: black-headed gulls winter at Green Lake in Kunming; 
 Suzhou dialect to pipa and sanxian; Malacca and George Town were inscribed by UNESCO in 2008 and
 Singapore’s hawker culture in 2020; the Hualien earthquake of April 2024; 12315 is the consumer
 hotline; a standing ticket costs the same as second class; Taiwan’s riding test has a
-seven-second straight-line section. None of these was re-opened on the web in this pass.
+seven-second straight-line section. None of these was re-opened on the web by the first team; the
+cross-check opened sources for the railway’s ticket-change rules and a few other local facts and
+corrected or softened the tasks that depended on them (`REVIEW.md`).
