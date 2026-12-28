@@ -18,7 +18,7 @@ describe('the services seam', () => {
   it('provides every contract interface through the context', () => {
     const services = createSampleServices();
     const { result } = renderHook(() => useServices(), { wrapper: wrap(services) });
-    expect(Object.keys(result.current).sort()).toEqual(['auth', 'content', 'engine', 'events', 'models', 'speech', 'sync', 'tools', 'tutor']);
+    expect(Object.keys(result.current).sort()).toEqual(['auth', 'content', 'engine', 'events', 'models', 'portability', 'server', 'speech', 'sync', 'tools', 'tutor']);
     expect(renderHook(() => useEngine(), { wrapper: wrap(services) }).result.current).toBe(services.engine);
     expect(renderHook(() => useSpeech(), { wrapper: wrap(services) }).result.current).toBe(services.speech);
   });
@@ -31,7 +31,7 @@ describe('the services seam', () => {
 
   it('the composition root yields a complete set of services', async () => {
     const services = await createServices();
-    for (const key of ['engine', 'tutor', 'content', 'tools', 'events', 'sync', 'auth', 'models', 'speech'] as const) {
+    for (const key of ['engine', 'tutor', 'content', 'tools', 'events', 'sync', 'auth', 'models', 'speech', 'server', 'portability'] as const) {
       expect(services[key]).toBeTruthy();
     }
   });
