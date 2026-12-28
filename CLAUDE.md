@@ -57,3 +57,10 @@ pnpm typecheck
 pnpm build
 pnpm validate:content    # check content/<lang>/*.json against the schemas
 ```
+
+## Testing with the owner
+
+The owner tests by hand on their own self-hosted server and phone, and reports back; Claude
+guides and fixes. The stages are in `docs/TEST-PLAN.md`. When the owner sends a stage report,
+read that stage, reproduce what can be reproduced, fix, and record the outcome and what changed
+in `docs/TEST-LOG.md` before naming the next stage.
