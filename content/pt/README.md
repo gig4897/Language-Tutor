@@ -60,3 +60,75 @@ review (2026-12-27), with every change and what remains uncertain, is recorded i
 - Grammar descriptions follow standard reference works for learners: M. A. Perini, *Modern
   Portuguese: A Reference Grammar*; J. Whitlam, *Modern Brazilian Portuguese Grammar*; C. Cunha
   and L. Cintra, *Nova Gramática do Português Contemporâneo* (consulted from memory, not re-opened).
+
+## Conversational-track expansion (2026-12-28)
+
+Added to give the B1–B2 stretch enough material for several hundred conversations. AI-drafted and
+self-reviewed in a second pass; not yet checked by the independent reviewer or a human teacher.
+Nothing that existed before was changed, except that every earlier task gained a `variations` list.
+New entries are at the end of each file. `pnpm validate:content pt`: 0 errors, 0 warnings.
+
+| File | Added | New total |
+| --- | --- | --- |
+| `tasks.json` | 36 tasks, and 295 variations (154 on the 40 earlier tasks, 141 on the new ones) | 76 tasks: A1 12, A2 16, B1 28, B2 20 |
+| `grammar.json` | 14 points (9 at B1, 5 at B2), 84 drills | 75 points: A1 20, A2 22, B1 24, B2 9 |
+| `chunks.json` | 60 set phrases (46 at B1, 14 at B2) | 160 phrases: A1 46, A2 38, B1 61, B2 15 |
+
+### Tasks
+
+- **12 `personal`** (A2 × 4, B1 × 5, B2 × 3): daily routine (Fortaleza), food you cook and miss
+  (Belém), the weekend (Porto), where you live and grew up (Maputo), a trip (Lisbon–Porto train),
+  your job (Recife), a childhood memory (Luanda), a problem and how it was solved (Belo Horizonte),
+  sport and free time (Curitiba), plans and hopes (Santo Antão), music, films and series (Porto
+  Alegre), life at home and abroad (Braga).
+- **14 `situation`** (B1 × 8, B2 × 6): a double booking (Pipa), a wrong delivery (Manaus), a noisy
+  neighbour (Goiânia), a missed connection (Porto-Campanhã), a refund refused (Luanda), opening a
+  bank account (Faro), a flat-share interview (Florianópolis), organising a farewell (Vitória), a
+  call on a bad line (Fogo), a deposit dispute with a landlord (São Paulo), a misunderstanding
+  with a colleague (Luanda), giving and following instructions (João Pessoa), a police report
+  (Rio de Janeiro), a tailor’s mistake (Maputo).
+- **10 `discussion`** (B1 × 5, B2 × 5): city or countryside (Tiradentes), cooking or eating out
+  (Lisbon), children’s screen time (Maputo), car or public transport (Brasília), how to learn a
+  language (Praia), tourism (Funchal), a festival that is changing (Campina Grande), a car-free
+  avenue (São Paulo), studying abroad (Matola), cash or Pix (Aracaju).
+- New tasks by country: Brazil 19, Portugal 7, Mozambique 4, Angola 3, Cape Verde 3.
+- **Variations**: 3 or 4 per task. Each has a permanent `id` unique within its task. `tutorFacts`
+  in a variation add to the task’s own facts, or replace the ones they contradict. In every
+  discussion task one variation is `switch-sides`. A few variations reverse the roles (the tutor
+  character becomes the candidate, the complainant or the person giving instructions); the twist
+  says so.
+- The 40 earlier tasks have no `kind` (absent means `situation`). Seven of them are in fact
+  personal or discussion tasks (`meet-traveller-at-hostel`, `meet-host-family`,
+  `chat-with-driver`, `talk-about-work-at-meetup`, `office-return-debate`,
+  `discuss-film-ainda-estou-aqui`, `housing-debate-lisbon`); they were left untagged because only
+  `variations` may be added to existing tasks.
+- Prices, times, timetables, shop and bank policies and the characters’ biographies are scenario
+  values, as before. Places are real. A `cultureNote` was written only where the fact is certain
+  (7 of the 36 new tasks); the others have none.
+
+### Grammar points
+
+B1: `story-connectors`, `narrating-ia-and-tinha`, `softening-requests`, `giving-advice`,
+`how-long-faz-ha-desde`, `ficar-acabar-gerund`, `tao-tanto-que`, `cada-vez-mais-quanto-mais`,
+`preferring`. B2: `e-que-and-clefts`, `degrees-of-certainty`, `subjunctive-in-relative-clauses`,
+`describing-change`, `conceding-a-point`.
+
+Not added, because the pack already had them: reported speech, the forms of the pluperfect, *se* +
+imperfect subjunctive, regrets (*se eu tivesse…*), the future subjunctive, *embora / mesmo que /
+apesar de*, *acabar de* and *costumar*. The new points build on those and name them as
+prerequisites.
+
+Drill conventions are unchanged. Where a second form would also be correct, the drill carries a
+hint in brackets: the tense (`poder: imperfect`), the pieces to contract (`a + o`), or the two
+candidates (`tão / tanto`). Drills that depend on the variety say `(Brazil)` or `Portugal:`.
+Forms that Brazilians really use were not listed as errors: *prefiro X do que Y* is described in
+its explanation as everyday speech, and the plural *fazem dois anos* was kept out of the error
+list (the explanation only says that careful usage keeps *faz* singular).
+
+### Set phrases
+
+Taking and holding the floor (6), buying time (3), checking that you understood or were
+understood (4), asking someone to rephrase (4), getting round a missing word (7), giving and
+softening opinions (5), agreeing and disagreeing politely (6), reacting (8), telling a story (5),
+changing topic (3), ending a conversation (5), repairing a mistake (4). Brazilian forms carry
+`variety: "br"` with the European equivalent in the note; *Se calhar* is labelled `pt`.
