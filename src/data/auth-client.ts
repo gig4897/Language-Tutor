@@ -36,7 +36,9 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   wrong_password: "That password isn't right.",
   reauth_required: 'Enter your password to confirm.',
   rate_limited: 'Too many attempts. Wait a moment and try again.',
-  signup_closed: "This server isn't taking new accounts. Ask whoever runs it to add you.",
+  // The same words the server uses (server/app.ts), so the app says exactly what to do.
+  signup_closed:
+    'This server is not taking new accounts. Whoever runs it can set ALLOW_SIGNUP=true, create the accounts, then set it back to false.',
   origin_not_allowed:
     "This server isn't set up for this address yet. Whoever runs it needs to add it to APP_ORIGIN.",
   no_server:
@@ -107,6 +109,7 @@ const SERVER_CODES: Record<string, AuthErrorCode> = {
   session_expired: 'reauth_required',
   session_not_fresh: 'reauth_required',
   rate_limited: 'rate_limited',
+  signup_closed: 'signup_closed',
   email_password_sign_up_disabled: 'signup_closed',
   bad_origin: 'origin_not_allowed',
 };

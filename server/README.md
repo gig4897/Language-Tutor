@@ -12,24 +12,49 @@ rows and never interpreted: learner state is derived on the device.
 
 ## Routes
 
-| Route                                                                            | What                                                                                                                                                            |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`                                                                | `{ ok, sync, model, speech, signup, version }` — what this server offers. The app asks at start-up; a static host answers 404 and the app runs device-only      |
-| `POST /api/auth/sign-up/email`, `sign-in/email`, `sign-out`, `GET …/get-session` | Email + password, cookie session                                                                                                                                |
-| `POST /api/auth/change-password`                                                 | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                        |
-| `POST /api/sync`                                                                 | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else |
-| `DELETE /api/account`                                                            | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is required once the sign-in is more than a day old                             |
-| `GET\|POST /api/model/v1/*`                                                      | Pass-through to `MODEL_UPSTREAM` (`/api/model/v1/chat/completions` → `<upstream>/v1/chat/completions`), streamed. Signed-in only                                |
-| `GET\|POST /api/speech/v1/*`                                                     | The same for `SPEECH_UPSTREAM`                                                                                                                                  |
+| Route                                                                            | What                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                                                                | `{ ok, sync, model, speech, signup, version }` — what this server offers; `signup` is whether an account could be created right now. The app asks at start-up; a static host answers 404 and the app runs device-only |
+| `POST /api/auth/sign-up/email`, `sign-in/email`, `sign-out`, `GET …/get-session` | Email + password, cookie session                                                                                                                                                                                      |
+| `POST /api/auth/change-password`                                                 | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                                                                              |
+| `POST /api/sync`                                                                 | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else                                                       |
+| `DELETE /api/account`                                                            | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is always required (403 `reauth_required` without it); 5 wrong passwords lock it for 15 minutes                                       |
+| `GET\|POST /api/model/v1/*`                                                      | Pass-through to `MODEL_UPSTREAM` (`/api/model/v1/chat/completions` → `<upstream>/v1/chat/completions`), streamed. Signed-in only                                                                                      |
+| `GET\|POST /api/speech/v1/*`                                                     | The same for `SPEECH_UPSTREAM`                                                                                                                                                                                        |
 
 Nothing else under `/api/auth` is reachable. Errors are always
 `{ "error": { "code", "message" } }`. Every request that changes something must carry an
-`Origin` header listed in `APP_ORIGIN`.
+`Origin` header listed in `APP_ORIGIN`. Routes that carry a password accept JSON only.
+
+## Who gets in, and how guessing is stopped
+
+- **Sign-up is closed by default** (`signup.ts`). Unset `ALLOW_SIGNUP` allows exactly one
+  account while the `user` table is empty; `true` opens it; `false` closes it even for the
+  first; any other value stops the server at start. `/api/health` reports whether an account
+  could be created right now.
+- **Wrong passwords are counted per account** in `auth_attempts` (`lockout.ts`), not per
+  address: 8 for sign-in, 5 for the password checks on `DELETE /api/account` and
+  `change-password`, then a 15-minute lock during which even the right password is refused.
+  The attempt is recorded before the password is checked, so a parallel burst gets no extra
+  tries. Better Auth's per-address limiter stays as a flood guard only (30 sign-ins a minute):
+  behind Tailscale Serve or Docker's NAT the whole household shares one address.
+- **`DELETE /api/account` always needs the password**, whatever the age of the sign-in.
+- **A session is bound to the scheme it was created on.** With both https and http addresses in
+  `APP_ORIGIN`, each scheme's cookies are signed with their own key, so a cookie that crossed a
+  network in the clear is not accepted on the https address (nor the reverse on any request
+  that carries an `Origin`). A bare GET behind a proxy cannot be told apart by transport; there
+  the cookie's name decides.
+- **`CLIENT_IP_HEADER` is believed only from a loopback or private peer** (`node.ts`).
+- **Sign-up still says when an email is taken (422)** while sign-up is open. Hiding it would
+  need email confirmation: without it, signing in right after reveals the same thing. With
+  sign-up closed — the default — every attempt gets the same `signup_closed` answer.
 
 The pass-through (`proxy.ts`) cannot be pointed anywhere by a request: the upstream host is fixed
 at start-up, redirects are not followed, only `/v1/…` paths of plain characters are forwarded,
 request headers come from a short allowlist (no cookie, no client `Authorization`, no client
 address), `MODEL_UPSTREAM_KEY` is added server-side, and upstream response headers are filtered.
+Each account may run a few requests at once (`UPSTREAM_MAX_CONCURRENT`), and a streamed answer
+that goes quiet for `UPSTREAM_IDLE_SECONDS` is cut off.
 
 ## Files
 
@@ -42,6 +67,8 @@ address), `MODEL_UPSTREAM_KEY` is added server-side, and upstream response heade
 | `proxy.ts`                        | Model / speech pass-through                                                           |
 | `migrator.ts`, `migrations/*.sql` | Schema; `migrate.ts` is the `pnpm db:migrate` command                                 |
 | `selfhost.ts`, `site.ts`          | The self-hosted server: app + API on one port, migrations on start, graceful shutdown |
+| `signup.ts`, `lockout.ts`         | Who may create an account; per-account lockout after wrong passwords                  |
+| `startup.ts`, `node.ts`           | Where to listen (127.0.0.1 by default), start-up warnings; trustworthy client address |
 | `secret.ts`                       | Generates and keeps the cookie-signing secret when none is configured                 |
 | `static-headers.ts`               | Applies `public/_headers` (CSP, caching) to the self-hosted app                       |
 | `build.config.ts`                 | Bundles `selfhost.ts` into one file for the container image                           |

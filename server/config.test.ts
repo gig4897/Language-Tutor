@@ -5,7 +5,9 @@ import { isExposedAuthRoute } from './auth';
 import { poolConfigFromUrl } from './db';
 import { ConfigError, SOCKET_IP_HEADER, readConfig } from './env';
 import type { AppEnv } from './env';
-import { nodeFetch } from './node';
+import { readFileSync } from 'node:fs';
+import { isLocalPeer, nodeFetch } from './node';
+import { listenAddress, startupNotes } from './startup';
 
 const base: AppEnv = {
   DATABASE_URL: 'postgres://u:p@localhost/db',
@@ -52,13 +54,51 @@ describe('readConfig', () => {
     ).toHaveLength(1);
   });
 
-  it('leaves sign-up open unless it is switched off', () => {
-    expect(readConfig(base).allowSignup).toBe(true);
-    expect(readConfig({ ...base, ALLOW_SIGNUP: 'true' }).allowSignup).toBe(true);
-    expect(readConfig({ ...base, ALLOW_SIGNUP: '' }).allowSignup).toBe(true);
-    for (const off of ['false', '0', 'no', 'off', ' FALSE ']) {
-      expect(readConfig({ ...base, ALLOW_SIGNUP: off }).allowSignup, off).toBe(false);
+  it('allows only the first account unless sign-up is switched on or off explicitly', () => {
+    expect(readConfig(base).signup).toBe('first');
+    expect(readConfig({ ...base, ALLOW_SIGNUP: '' }).signup).toBe('first');
+    expect(readConfig({ ...base, ALLOW_SIGNUP: '  ' }).signup).toBe('first');
+    for (const on of ['true', '1', 'yes', 'on', ' TRUE ']) {
+      expect(readConfig({ ...base, ALLOW_SIGNUP: on }).signup, on).toBe('open');
     }
+    for (const off of ['false', '0', 'no', 'off', ' FALSE ']) {
+      expect(readConfig({ ...base, ALLOW_SIGNUP: off }).signup, off).toBe('closed');
+    }
+  });
+
+  it('refuses to start on a sign-up setting it does not recognise, rather than guess', () => {
+    for (const typo of ['disabled', 'closed', 'none', 'flase', 'ture', 'enable']) {
+      expect(() => readConfig({ ...base, ALLOW_SIGNUP: typo }), typo).toThrow(ConfigError);
+      expect(() => readConfig({ ...base, ALLOW_SIGNUP: typo }), typo).toThrow(
+        /ALLOW_SIGNUP must be "true" or "false".*not "/,
+      );
+    }
+  });
+
+  it('reads the pass-through limits, which can only be tightened', () => {
+    const defaults = readConfig(base);
+    expect(defaults.upstreamMaxConcurrent).toBe(4);
+    expect(defaults.upstreamIdleMs).toBe(120_000);
+    expect(defaults.upstreamMaxBodyBytes).toBe(32 * 1024 * 1024);
+
+    const tight = readConfig({
+      ...base,
+      UPSTREAM_MAX_CONCURRENT: '1',
+      UPSTREAM_IDLE_SECONDS: '20',
+      UPSTREAM_MAX_BODY_MB: '4',
+    });
+    expect(tight.upstreamMaxConcurrent).toBe(1);
+    expect(tight.upstreamIdleMs).toBe(20_000);
+    expect(tight.upstreamMaxBodyBytes).toBe(4 * 1024 * 1024);
+
+    const loose = readConfig({
+      ...base,
+      UPSTREAM_IDLE_SECONDS: '9999',
+      UPSTREAM_MAX_BODY_MB: '500',
+    });
+    expect(loose.upstreamIdleMs).toBe(300_000);
+    expect(loose.upstreamMaxBodyBytes).toBe(32 * 1024 * 1024);
+    expect(() => readConfig({ ...base, UPSTREAM_MAX_CONCURRENT: '0' })).toThrow(ConfigError);
   });
 
   it('keeps HSTS off unless asked for', () => {
@@ -268,23 +308,93 @@ describe('adaptAuthResponse', () => {
 describe('nodeFetch', () => {
   const socket = (remoteAddress: string | undefined) =>
     ({ incoming: { socket: { remoteAddress } } }) as never;
+  const seenBy = async (
+    clientIpHeader: string | undefined,
+    peer: string | undefined,
+    headers: Record<string, string>,
+  ) => {
+    let seen: Headers | undefined;
+    await nodeFetch((req) => {
+      seen = req.headers;
+      return new Response('ok');
+    }, clientIpHeader)(new Request('http://x/api/health', { headers }), socket(peer));
+    return seen!;
+  };
 
   it('stamps the socket address, replacing a forged header', async () => {
-    let seen: string | null = 'unset';
-    const fetch = nodeFetch((req) => {
-      seen = req.headers.get(SOCKET_IP_HEADER);
-      return new Response('ok');
-    }, false);
-    await fetch(
-      new Request('http://x/api/health', { headers: { [SOCKET_IP_HEADER]: '1.2.3.4' } }),
-      socket('203.0.113.9'),
-    );
-    expect(seen).toBe('203.0.113.9');
-    await fetch(
-      new Request('http://x/api/health', { headers: { [SOCKET_IP_HEADER]: '1.2.3.4' } }),
-      socket(undefined),
-    );
-    expect(seen).toBeNull();
+    expect(
+      (await seenBy(undefined, '203.0.113.9', { [SOCKET_IP_HEADER]: '1.2.3.4' })).get(
+        SOCKET_IP_HEADER,
+      ),
+    ).toBe('203.0.113.9');
+    expect(
+      (await seenBy(undefined, undefined, { [SOCKET_IP_HEADER]: '1.2.3.4' })).get(SOCKET_IP_HEADER),
+    ).toBeNull();
+  });
+
+  it('believes the proxy header only from a proxy on this machine or a private network', async () => {
+    for (const proxy of [
+      '127.0.0.1',
+      '::1',
+      '::ffff:127.0.0.1',
+      '10.0.0.5',
+      '172.18.0.1',
+      '192.168.1.1',
+      'fd12:3456::1',
+    ]) {
+      expect(
+        (await seenBy('X-Real-IP', proxy, { 'x-real-ip': '198.51.100.7' })).get('x-real-ip'),
+        proxy,
+      ).toBe('198.51.100.7');
+    }
+    // Anyone else connecting directly cannot pick their own address: theirs is the connection's.
+    for (const direct of [
+      '203.0.113.9',
+      '100.101.102.103',
+      '172.32.0.1',
+      '2001:db8::1',
+      '::ffff:8.8.8.8',
+    ]) {
+      expect(
+        (await seenBy('X-Real-IP', direct, { 'x-real-ip': '198.51.100.7' })).get('x-real-ip'),
+        direct,
+      ).toBe(direct);
+    }
+    // A local proxy that did not set the header: fall back to the connection as well.
+    expect((await seenBy('x-real-ip', '127.0.0.1', {})).get('x-real-ip')).toBe('127.0.0.1');
+  });
+
+  it('classifies peers', () => {
+    for (const local of [
+      '127.0.0.1',
+      '127.8.9.1',
+      '::1',
+      '10.1.2.3',
+      '172.16.0.1',
+      '172.31.255.255',
+      '192.168.0.9',
+      '::ffff:10.0.0.1',
+      'fc00::1',
+      'FD00::1',
+    ]) {
+      expect(isLocalPeer(local), local).toBe(true);
+    }
+    for (const remote of [
+      undefined,
+      '',
+      '8.8.8.8',
+      '100.64.0.1',
+      '172.15.0.1',
+      '172.32.0.1',
+      '192.169.0.1',
+      '169.254.1.1',
+      '2001:db8::1',
+      'fe80::1',
+      'not-an-ip',
+      '1270.0.0.1',
+    ]) {
+      expect(isLocalPeer(remote), String(remote)).toBe(false);
+    }
   });
 
   it('keeps the request body intact', async () => {
@@ -292,21 +402,53 @@ describe('nodeFetch', () => {
     const fetch = nodeFetch(async (req) => {
       body = await req.text();
       return new Response('ok');
-    }, false);
+    });
     await fetch(
       new Request('http://x/api/sync', { method: 'POST', body: '{"push":[]}' }),
       socket('203.0.113.9'),
     );
     expect(body).toBe('{"push":[]}');
   });
+});
 
-  it('leaves requests alone when a proxy header is configured', async () => {
-    const request = new Request('http://x/api/health');
-    let same = false;
-    await nodeFetch((req) => {
-      same = req === request;
-      return new Response('ok');
-    }, true)(request, socket('203.0.113.9'));
-    expect(same).toBe(true);
+describe('start-up', () => {
+  it('listens on this computer only unless told otherwise', () => {
+    expect(listenAddress({})).toEqual({ port: 8080, hostname: '127.0.0.1' });
+    expect(listenAddress({ PORT: '', HOST: ' ' })).toEqual({ port: 8080, hostname: '127.0.0.1' });
+    expect(listenAddress({ PORT: '9000', HOST: '0.0.0.0' })).toEqual({
+      port: 9000,
+      hostname: '0.0.0.0',
+    });
+    expect(() => listenAddress({ PORT: 'http' })).toThrow(ConfigError);
+    expect(() => listenAddress({ PORT: '70000' })).toThrow(ConfigError);
+  });
+
+  it('the container image and compose file say explicitly what they need', () => {
+    const dockerfile = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+    const compose = readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8');
+    expect(dockerfile).toMatch(/HOST=0\.0\.0\.0/);
+    expect(compose).toMatch(/HOST: 0\.0\.0\.0/);
+    // Published to this computer only, and sign-up not opened by default.
+    expect(compose).toContain('${BIND:-127.0.0.1}');
+    expect(compose).toContain('ALLOW_SIGNUP: ${ALLOW_SIGNUP:-}');
+    expect(compose).not.toMatch(/ALLOW_SIGNUP:-true/);
+  });
+
+  it('says at start who can sign up, and warns about plain http and wide listening', () => {
+    const notes = (env: Partial<AppEnv>, host = '127.0.0.1') =>
+      startupNotes(readConfig({ ...base, ...env }), host).join('\n');
+
+    expect(notes({})).toMatch(/sign-up: the first account only.*ALLOW_SIGNUP=true/);
+    expect(notes({ ALLOW_SIGNUP: 'true' })).toMatch(/sign-up: OPEN to anyone/);
+    expect(notes({ ALLOW_SIGNUP: 'false' })).toMatch(/sign-up: closed/);
+
+    expect(notes({})).not.toMatch(/warning|reachable from other machines/);
+    expect(notes({ APP_ORIGIN: 'https://box.ts.net,http://localhost:8080' })).not.toMatch(
+      /warning/,
+    );
+    const lan = notes({ APP_ORIGIN: 'https://box.ts.net,http://192.168.1.20:8080' });
+    expect(lan).toMatch(/warning: http:\/\/192\.168\.1\.20:8080 is plain http/);
+    expect(lan).toMatch(/sign-in sessions cross that network unencrypted/);
+    expect(notes({}, '0.0.0.0')).toMatch(/listening on 0\.0\.0\.0: reachable from other machines/);
   });
 });

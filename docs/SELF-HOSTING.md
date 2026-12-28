@@ -44,6 +44,10 @@ The first start takes a few minutes: it builds the app. When it finishes, open
 **<http://localhost:8080>** on the same computer. You should see the app. Create your account
 there: open Settings and choose **Sign in or create an account**.
 
+**The first account is the only one that can be created this way.** As soon as it exists the
+server stops taking new accounts, so a stranger who finds your address cannot make one. Adding
+the rest of your household is step 6.
+
 Check that everything is healthy at any time with:
 
 ```sh
@@ -68,8 +72,8 @@ APP_ORIGIN=https://homebox.tail1234.ts.net,http://localhost:8080
 # Your own model server (step 5).
 MODEL_UPSTREAM=http://host.docker.internal:11434
 
-# After everyone in your household has an account, stop strangers creating one.
-ALLOW_SIGNUP=false
+# Leave this out. Set it to true only while adding someone to your household (step 6).
+# ALLOW_SIGNUP=true
 
 # The port on this computer (default 8080).
 PORT=8080
@@ -112,7 +116,8 @@ is not in `APP_ORIGIN` exactly as shown (check `https` vs `http`, and no trailin
 > **Why not just use the computer's network address** (like `http://192.168.1.20:8080`)? You can —
 > set `BIND=0.0.0.0` in `.env` and add that address to `APP_ORIGIN` — and reading and reviewing
 > will work on your home Wi-Fi. But without `https` the phone will not install the app, the
-> camera and microphone stay off, and passwords cross your network unencrypted. Tailscale costs
+> camera and microphone stay off, and passwords and sign-in sessions cross your network
+> unencrypted, where anyone on it can read them and act as you. Tailscale costs
 > nothing and avoids all three.
 
 ## 4. Install the app on a phone or tablet
@@ -194,21 +199,59 @@ the server and is never shown to the app. A self-hosted OpenAI-compatible **spee
 A slow computer can take a while to answer. The server waits up to five minutes for a model to
 start replying.
 
-## 6. Close the door
+## 6. Add the rest of your household
 
-By default anyone who can open your address can create an account. Once the people in your
-household have theirs, add this to `.env` and run `docker compose up -d`:
+Your server takes one account by itself: the first. After that it is closed, so that nobody who
+merely reaches the address can create an account and use your model and your disk.
 
-```sh
-ALLOW_SIGNUP=false
-```
+To add another person:
 
-To let someone new in later, set it back to `true` for a moment.
+1. Put `ALLOW_SIGNUP=true` in `.env` and run `docker compose up -d`.
+2. Have them open the app and create their account (Settings → **Sign in or create an
+   account**). Add everyone you want now.
+3. Take the line out of `.env` again (or set `ALLOW_SIGNUP=false`) and run
+   `docker compose up -d`.
 
-Do not publish the server to the open internet (for example with Tailscale Funnel or by
-forwarding a port on your router). It is built for a household: accounts are not confirmed by
-email and there is no password reset by mail. With Tailscale Serve only your own devices can
-reach it.
+While the door is open, anyone who can reach the address can walk in, so keep that window short.
+`docker compose logs app` says at each start whether sign-up is open. `ALLOW_SIGNUP=false`
+closes it even for the first account. A value the server does not recognise (a typo such as
+`ture`) stops it at start with a message, rather than leaving the door in a state you did not
+intend.
+
+Signing in is protected against guessing: after 8 wrong passwords for one account, that account
+cannot sign in for 15 minutes, whichever device or address the tries come from. Devices that are
+already signed in keep working. There is no password reset by email yet, so keep passwords
+somewhere safe.
+
+## Before you open it beyond your own devices
+
+With Tailscale Serve only devices signed in to your Tailscale account can reach the server.
+That is what it is built for. If you want other people or other networks to reach it, first:
+
+- **Keep sign-up closed.** Leave `ALLOW_SIGNUP` unset. Accounts are not confirmed by email, so
+  an open door is open to anyone who can load the page.
+- **HTTPS only.** Do not list a plain `http://` address in `APP_ORIGIN` other than `localhost`.
+  Over plain http, passwords and sign-in sessions can be read by anyone on that network, who can
+  then act as that person. The server warns about this at start.
+- **Decide who can connect.** Use Tailscale's access controls (or share the machine with
+  specific people) rather than Tailscale Funnel or a forwarded router port, and keep a firewall
+  in front of the computer. Outside Docker the server listens only on the computer itself
+  (`127.0.0.1`) unless you set `HOST`; in Docker it is published only to the computer itself
+  unless you set `BIND`.
+- **Know what an account can do.** Everyone signed in can send requests to your model server
+  through `/api/model/v1/…` — that is your GPU's time, or your money if `MODEL_UPSTREAM` points
+  at a paid service — and can store up to the sync quota. Each account is limited to a few
+  model requests at once (`UPSTREAM_MAX_CONCURRENT`), but not in how many it makes over time.
+  Only give accounts to people you would lend the computer to.
+- **Back up** before you change anything (step 7).
+
+**What the server stores, and who can read it.** Each person's learning record is synced to the
+server so their devices agree: what they studied and when, their answers, and the mistakes the
+tutor logged (in their own words). It is stored in the database as it is, not encrypted.
+Whoever administers the server — anyone with access to the computer, the database or a backup
+file — can read all of it, for every account. Passwords are different: only a salted hash is
+stored. Model keys typed into the app never leave the device. If someone should not be able to
+read your learning record, do not use their server; the app works without one.
 
 ## 7. Back up and restore
 
@@ -269,8 +312,10 @@ export MODEL_UPSTREAM=http://localhost:11434      # optional
 pnpm exec tsx server/selfhost.ts
 ```
 
-It prints `listening on http://0.0.0.0:8080` and the addresses it accepts sign-ins from. The
-database is created and updated on start. A sign-in secret is generated on first start and kept
+It prints `listening on http://127.0.0.1:8080` and the addresses it accepts sign-ins from. It
+listens only on the computer itself; Tailscale Serve (step 3) or a reverse proxy on the same
+machine publishes it. (Set `HOST=0.0.0.0` only if other machines must reach the port directly,
+and put a firewall in front.) The database is created and updated on start. A sign-in secret is generated on first start and kept
 in `~/.continuo/`; set `BETTER_AUTH_SECRET` yourself if you prefer. Then continue from step 3
 (`tailscale serve --bg 8080`).
 
@@ -298,36 +343,41 @@ root: `sudo chmod 600 /etc/continuo.env`. Back up with `pg_dump` as in step 7, w
 
 ## 10. When something is wrong
 
-| What you see                                                                          | What to do                                                                                                                                        |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The app opens but says it has no server                                               | You opened the public site or a copy without a server. Open your own address.                                                                     |
-| "This server isn't set up for this address yet"                                       | Add the exact address from the browser's address bar to `APP_ORIGIN`, then `docker compose up -d`.                                                |
-| "This server isn't taking new accounts"                                               | `ALLOW_SIGNUP=false` is set. Set it to `true`, create the account, set it back.                                                                   |
-| "Too many attempts"                                                                   | Sign-in is limited to a few tries every ten seconds. Wait a moment.                                                                               |
-| The phone will not offer to install the app, or the camera and microphone do not work | You are on an `http://` address. Use the `https://…ts.net` address (step 3).                                                                      |
-| The tutor says it cannot reach the model                                              | `docker compose logs app`. Check `MODEL_UPSTREAM`, that the model server is running, and on Linux that Ollama listens on all interfaces (step 5). |
-| The address does not open on the phone                                                | Is Tailscale connected on the phone and on the server? Does `tailscale serve status` show the address?                                            |
-| `docker compose ps` shows the app restarting                                          | `docker compose logs app` says why in its last lines (most often a typo in `.env`).                                                               |
+| What you see                                                                          | What to do                                                                                                                                                  |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app opens but says it has no server                                               | You opened the public site or a copy without a server. Open your own address.                                                                               |
+| "This server isn't set up for this address yet"                                       | Add the exact address from the browser's address bar to `APP_ORIGIN`, then `docker compose up -d`.                                                          |
+| "This server is not taking new accounts"                                              | Expected once the first account exists. To add someone: set `ALLOW_SIGNUP=true`, create the account, set it back (step 6).                                  |
+| "Too many wrong passwords"                                                            | That account is locked for 15 minutes after 8 wrong passwords in a row (5 when deleting an account or changing the password). Wait, then use the right one. |
+| The server stops at start with `ALLOW_SIGNUP must be "true" or "false"`               | A typo in `.env`. Use `true`, `false`, or remove the line.                                                                                                  |
+| The phone will not offer to install the app, or the camera and microphone do not work | You are on an `http://` address. Use the `https://…ts.net` address (step 3).                                                                                |
+| The tutor says it cannot reach the model                                              | `docker compose logs app`. Check `MODEL_UPSTREAM`, that the model server is running, and on Linux that Ollama listens on all interfaces (step 5).           |
+| The address does not open on the phone                                                | Is Tailscale connected on the phone and on the server? Does `tailscale serve status` show the address?                                                      |
+| `docker compose ps` shows the app restarting                                          | `docker compose logs app` says why in its last lines (most often a typo in `.env`).                                                                         |
 
 ## Reference: every setting
 
-| Setting                                  | Default                                    | Meaning                                                                                                                                                                                        |
-| ---------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ORIGIN`                             | `http://localhost:8080`                    | Every address the app is opened at, comma-separated. Requests that change anything are only accepted from these.                                                                               |
-| `ALLOW_SIGNUP`                           | `true`                                     | `false` stops new accounts being created.                                                                                                                                                      |
-| `MODEL_UPSTREAM`                         | —                                          | Your OpenAI-compatible model server. Signed-in people reach it at `/api/model/v1/…`.                                                                                                           |
-| `MODEL_UPSTREAM_KEY`                     | —                                          | Sent to the model server as a bearer token. Never leaves the server.                                                                                                                           |
-| `SPEECH_UPSTREAM`, `SPEECH_UPSTREAM_KEY` | —                                          | The same for a self-hosted speech server, at `/api/speech/v1/…`.                                                                                                                               |
-| `UPSTREAM_TIMEOUT_SECONDS`               | `300`                                      | How long to wait for a model to start answering (300 is the most).                                                                                                                             |
-| `PORT`                                   | `8080`                                     | The port on your computer.                                                                                                                                                                     |
-| `BIND`                                   | `127.0.0.1`                                | Docker only. `0.0.0.0` opens the port to your local network (plain http).                                                                                                                      |
-| `POSTGRES_PASSWORD`                      | `continuo`                                 | Docker only. The database is not reachable from outside its container either way.                                                                                                              |
-| `BETTER_AUTH_SECRET`                     | generated                                  | Signs the sign-in cookies. Generated on first start and kept in the `appdata` volume (or `~/.continuo/`); set it only if you want to manage it yourself. Changing it signs everyone out.       |
-| `DATA_DIR`                               | `/data` in Docker, `~/.continuo` otherwise | Where the generated secret is kept.                                                                                                                                                            |
-| `DATABASE_URL`                           | set by Docker Compose                      | Without Docker: `postgres://user:password@host:5432/database`. Add `?sslmode=require` for a database on another machine.                                                                       |
-| `SYNC_QUOTA_EVENTS`, `SYNC_QUOTA_BYTES`  | `1000000`, `268435456`                     | Per-account limits on synced data.                                                                                                                                                             |
-| `CLIENT_IP_HEADER`                       | —                                          | Only behind your own reverse proxy (nginx, Caddy): the header it sets to the visitor's address, e.g. `x-real-ip`. Used to limit sign-in attempts per visitor. Not needed with Tailscale Serve. |
-| `HSTS`                                   | off                                        | `1` adds `Strict-Transport-Security`. Only if nothing else on this hostname is served over plain http.                                                                                         |
+| Setting                                  | Default                                       | Meaning                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ORIGIN`                             | `http://localhost:8080`                       | Every address the app is opened at, comma-separated. Requests that change anything are only accepted from these.                                                                                                                                                                                                                                          |
+| `ALLOW_SIGNUP`                           | unset                                         | Unset: only the first account can be created. `true`: anyone who can reach the server can create one, until you set it back. `false`: nobody, not even the first. Anything else stops the server at start.                                                                                                                                                |
+| `MODEL_UPSTREAM`                         | —                                             | Your OpenAI-compatible model server. Signed-in people reach it at `/api/model/v1/…`.                                                                                                                                                                                                                                                                      |
+| `MODEL_UPSTREAM_KEY`                     | —                                             | Sent to the model server as a bearer token. Never leaves the server.                                                                                                                                                                                                                                                                                      |
+| `SPEECH_UPSTREAM`, `SPEECH_UPSTREAM_KEY` | —                                             | The same for a self-hosted speech server, at `/api/speech/v1/…`.                                                                                                                                                                                                                                                                                          |
+| `UPSTREAM_TIMEOUT_SECONDS`               | `300`                                         | How long to wait for a model to start answering (300 is the most).                                                                                                                                                                                                                                                                                        |
+| `UPSTREAM_IDLE_SECONDS`                  | `120`                                         | How long an answer that is being streamed may go quiet before it is cut off (at most 300).                                                                                                                                                                                                                                                                |
+| `UPSTREAM_MAX_CONCURRENT`                | `4`                                           | Requests one account may have running on the model (or speech) server at once.                                                                                                                                                                                                                                                                            |
+| `UPSTREAM_MAX_BODY_MB`                   | `32`                                          | Largest request passed through to the model or speech server, in MiB (at most 32).                                                                                                                                                                                                                                                                        |
+| `PORT`                                   | `8080`                                        | The port on your computer.                                                                                                                                                                                                                                                                                                                                |
+| `HOST`                                   | `127.0.0.1` (the Docker image sets `0.0.0.0`) | Without Docker: the address the server listens on. The default is the computer itself only.                                                                                                                                                                                                                                                               |
+| `BIND`                                   | `127.0.0.1`                                   | Docker only. `0.0.0.0` opens the port to your local network (plain http).                                                                                                                                                                                                                                                                                 |
+| `POSTGRES_PASSWORD`                      | `continuo`                                    | Docker only. The database is not reachable from outside its container either way.                                                                                                                                                                                                                                                                         |
+| `BETTER_AUTH_SECRET`                     | generated                                     | Signs the sign-in cookies. Generated on first start and kept in the `appdata` volume (or `~/.continuo/`); set it only if you want to manage it yourself. Changing it signs everyone out.                                                                                                                                                                  |
+| `DATA_DIR`                               | `/data` in Docker, `~/.continuo` otherwise    | Where the generated secret is kept.                                                                                                                                                                                                                                                                                                                       |
+| `DATABASE_URL`                           | set by Docker Compose                         | Without Docker: `postgres://user:password@host:5432/database`. Add `?sslmode=require` for a database on another machine.                                                                                                                                                                                                                                  |
+| `SYNC_QUOTA_EVENTS`, `SYNC_QUOTA_BYTES`  | `1000000`, `268435456`                        | Per-account limits on synced data.                                                                                                                                                                                                                                                                                                                        |
+| `CLIENT_IP_HEADER`                       | —                                             | Only behind your own reverse proxy (nginx, Caddy) on the same machine or a private network: the header it sets to the visitor's address, e.g. `x-real-ip`. Believed only when the connection comes from a loopback or private address. Used for the per-address flood limit; guessing is stopped per account regardless. Not needed with Tailscale Serve. |
+| `HSTS`                                   | off                                           | `1` adds `Strict-Transport-Security`. Only if nothing else on this hostname is served over plain http.                                                                                                                                                                                                                                                    |
 
 For developers: the server's routes and internals are described in
 [`server/README.md`](../server/README.md).

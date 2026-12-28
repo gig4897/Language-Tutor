@@ -180,11 +180,16 @@ describe('auth client', () => {
     expect(api.calls.at(-1)).toBe('DELETE /api/account');
   });
 
-  it('asks for a fresh sign-in when the server wants one before deleting', async () => {
-    const { api, auth } = setup();
-    await auth.signUp('ada@example.test', PASSWORD);
-    api.session = null;
+  it('asks for the password when the server wants it before deleting', async () => {
+    const { api, auth, changes } = setup();
+    const account = await auth.signUp('ada@example.test', PASSWORD);
+    // The server always requires the password; without one nothing is deleted.
     expect((await failure(auth.deleteAccount())).code).toBe('reauth_required');
+    expect(api.users.size).toBe(1);
+    expect(changes).toEqual([account]);
+
+    api.session = null;
+    expect((await failure(auth.deleteAccount(PASSWORD))).code).toBe('reauth_required');
   });
 
   it('explains a closed server and an address the server does not know', async () => {
@@ -198,11 +203,17 @@ describe('auth client', () => {
           }),
       });
 
-    const closed = await failure(
-      answering(400, 'email_password_sign_up_disabled').signUp('new@example.test', PASSWORD),
-    );
-    expect(closed.code).toBe('signup_closed');
-    expect(closed.message).toMatch(/new accounts/);
+    for (const [status, code] of [
+      [403, 'signup_closed'],
+      [400, 'email_password_sign_up_disabled'],
+    ] as const) {
+      const closed = await failure(answering(status, code).signUp('new@example.test', PASSWORD));
+      expect(closed.code).toBe('signup_closed');
+      // Says who can fix it and exactly how.
+      expect(closed.message).toMatch(
+        /set ALLOW_SIGNUP=true, create the accounts, then set it back to false/,
+      );
+    }
 
     const elsewhere = await failure(
       answering(403, 'bad_origin').signIn('ada@example.test', PASSWORD),

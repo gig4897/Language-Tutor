@@ -15,6 +15,8 @@ export type ErrorCode =
   | 'rate_limited'
   | 'not_found'
   | 'not_configured'
+  | 'signup_closed'
+  | 'too_many_requests'
   | 'upstream_unreachable'
   | 'upstream_timeout'
   | 'upstream_redirect'

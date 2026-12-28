@@ -28,6 +28,8 @@ export function testEnv(overrides: Partial<AppEnv> = {}): AppEnv {
     APP_ORIGIN: ORIGIN,
     NODE_ENV: 'test',
     CLIENT_IP_HEADER: IP_HEADER,
+    // Most tests need many accounts. The default (first account only) has its own tests.
+    ALLOW_SIGNUP: 'true',
     ...overrides,
   };
 }
@@ -66,6 +68,54 @@ async function sweep(): Promise<void> {
   } finally {
     await pool.end();
   }
+}
+
+export interface ScratchDatabase {
+  url: string;
+  drop(): Promise<void>;
+}
+
+/**
+ * A fresh, migrated, empty database next to the test one, for tests that need a server with no
+ * accounts yet. Dropped by the test that made it.
+ */
+export async function createScratchDatabase(): Promise<ScratchDatabase> {
+  const name = `tutor_scratch_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+  const admin = new pg.Pool(poolConfigFromUrl(TEST_DATABASE_URL, 1));
+  try {
+    await admin.query(`CREATE DATABASE ${name}`); // the name is generated here, never input
+  } finally {
+    await admin.end();
+  }
+  const target = new URL(TEST_DATABASE_URL);
+  target.pathname = `/${name}`;
+  const url = target.toString();
+  await migrate(url);
+  return {
+    url,
+    async drop() {
+      const pool = new pg.Pool(poolConfigFromUrl(TEST_DATABASE_URL, 1));
+      try {
+        await pool.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      } finally {
+        await pool.end();
+      }
+    },
+  };
+}
+
+/** An app on its own pool against any database (see createScratchDatabase). */
+export function createHarnessOn(
+  databaseUrl: string,
+  overrides: Partial<AppEnv> = {},
+  deps: AppDeps = {},
+): Harness {
+  const pool = new pg.Pool(poolConfigFromUrl(databaseUrl, 4));
+  const app = createApp(
+    { ...testEnv(overrides), DATABASE_URL: databaseUrl },
+    { pool, quiet: true, ...deps },
+  );
+  return { app, pool, close: () => pool.end() };
 }
 
 export function randomIp(): string {

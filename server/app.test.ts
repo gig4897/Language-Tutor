@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SYNC_MAX_EVENT_BYTES, SYNC_MAX_PUSH, zSyncResponse } from '../src/contracts/sync-protocol';
 import { ACCOUNT_HEADER, SYNC_MAX_BODY_BYTES } from '../src/data/wire';
+import { SIGNUP_CLOSED } from './app';
+import { passwordKey, signInKey } from './lockout';
 import { migrate } from './migrator';
 import {
   Client,
@@ -218,6 +220,35 @@ describe.skipIf(!HAS_DB)('API', () => {
         await syncOk(await phone.sync([pushed]));
         expect((await syncOk(await laptop.sync([]))).pull.map((e) => e.id)).toEqual([pushed.id]);
 
+        // A session is bound to the scheme it was created on. The laptop's cookie crossed the
+        // LAN in the clear; replayed against the https address it is worth nothing — under its
+        // own name or dressed up as the secure one, on a write or on a plain read.
+        const sniffed = laptop.cookies.get('lt.session_token')!;
+        for (const name of ['lt.session_token', '__Secure-lt.session_token']) {
+          const thief = new Client(home.app, tailnet);
+          thief.cookies.set(name, sniffed);
+          expect((await thief.sync([])).status, name).toBe(401);
+          expect(await (await thief.get('/api/auth/get-session')).json(), name).toBeNull();
+          const viaProxy = await thief.request('GET', '/api/auth/get-session', undefined, {
+            host: 'localhost:8080',
+            'x-forwarded-proto': 'https',
+          });
+          expect(await viaProxy.json(), name).toBeNull();
+        }
+        // …and the other way round: the https cookie does not work as an http one.
+        const downgraded = new Client(home.app, lan);
+        downgraded.cookies.set('lt.session_token', phone.cookies.get('__Secure-lt.session_token')!);
+        expect((await downgraded.sync([])).status).toBe(401);
+        const renamed = new Client(home.app, lan);
+        renamed.cookies.set(
+          '__Secure-lt.session_token',
+          phone.cookies.get('__Secure-lt.session_token')!,
+        );
+        expect((await renamed.sync([])).status).toBe(401);
+        // Both real devices are still signed in.
+        expect((await phone.sync([])).status).toBe(200);
+        expect((await laptop.sync([])).status).toBe(200);
+
         // An address that is not listed is refused, whatever its scheme.
         const stranger = new Client(home.app, 'https://box.tail9999.ts.net');
         expect(
@@ -233,7 +264,7 @@ describe.skipIf(!HAS_DB)('API', () => {
       }
     });
 
-    it('can be closed to new accounts once a household has its own', async () => {
+    it('can be closed to new accounts, and says how to let someone in', async () => {
       const email = randomEmail();
       await client().signUp(email);
       const closed = await createHarness({ ALLOW_SIGNUP: 'false' });
@@ -243,8 +274,16 @@ describe.skipIf(!HAS_DB)('API', () => {
           email: randomEmail(),
           password: PASSWORD,
         });
-        expect(res.status).toBe(400);
-        expect((await errorOf(res)).code).toBe('email_password_sign_up_disabled');
+        expect(res.status).toBe(403);
+        const error = await errorOf(res);
+        expect(error.code).toBe('signup_closed');
+        expect(error.message).toBe(SIGNUP_CLOSED);
+        expect(error.message).toMatch(
+          /set ALLOW_SIGNUP=true, create the accounts, then set it back/,
+        );
+        expect(await (await new Client(closed.app).get('/api/health')).json()).toMatchObject({
+          signup: false,
+        });
         // Existing accounts carry on as before.
         expect(
           (
@@ -256,6 +295,27 @@ describe.skipIf(!HAS_DB)('API', () => {
         ).toBe(200);
       } finally {
         await closed.close();
+      }
+    });
+
+    it('takes passwords as JSON only, so there is one door to guard', async () => {
+      const email = randomEmail();
+      await client().signUp(email);
+      const form = await client().request(
+        'POST',
+        '/api/auth/sign-in/email',
+        `email=${encodeURIComponent(email)}&password=${encodeURIComponent(PASSWORD)}`,
+        {
+          'content-type': 'application/x-www-form-urlencoded',
+        },
+      );
+      expect(form.status).toBe(415);
+      for (const body of ['[]', '"x"', '{"password":"only"}', '{"email":"","password":"x"}', '{']) {
+        const res = await client().request('POST', '/api/auth/sign-in/email', body, {
+          'content-type': 'application/json',
+        });
+        expect(res.status, body).toBe(400);
+        expect((await errorOf(res)).code).toBe('invalid_request');
       }
     });
 
@@ -315,37 +375,145 @@ describe.skipIf(!HAS_DB)('API', () => {
       expect((await errorOf(res)).code).toBe('user_already_exists_use_another_email');
     });
 
-    it('rate limits repeated sign-in attempts per client IP, using the database', async () => {
+    it('locks an account after repeated wrong passwords, whatever address they come from', async () => {
       const email = randomEmail();
       await client().signUp(email);
+      const bystanderEmail = randomEmail();
+      await client().signUp(bystanderEmail);
 
-      const attacker = client();
+      // Every guess from a new address (and one with different capitals): rotating does not help.
       const statuses: number[] = [];
-      for (let i = 0; i < 5; i++) {
-        const res = await attacker.post('/api/auth/sign-in/email', {
-          email,
+      for (let i = 0; i < 10; i++) {
+        const res = await client().post('/api/auth/sign-in/email', {
+          email: i === 3 ? email.toUpperCase() : email,
           password: `wrong-password-${i}`,
         });
         statuses.push(res.status);
-        if (res.status === 429) {
-          expect((await errorOf(res)).code).toBe('rate_limited');
-          expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0);
-        }
       }
-      expect(statuses.slice(0, 3)).toEqual([401, 401, 401]);
-      expect(statuses.slice(3)).toEqual([429, 429]);
+      expect(statuses).toEqual([401, 401, 401, 401, 401, 401, 401, 401, 429, 429]);
 
-      // Even the right password is refused while the limit holds…
+      // Locked means locked: the right password, from yet another address, waits too.
+      const right = await client().post('/api/auth/sign-in/email', { email, password: PASSWORD });
+      expect(right.status).toBe(429);
+      expect((await errorOf(right)).code).toBe('rate_limited');
+      expect(Number(right.headers.get('retry-after'))).toBeGreaterThan(60);
+      expect(right.headers.getSetCookie()).toEqual([]);
+
+      // Only that account. The rest of the household signs in as usual.
       expect(
-        (await attacker.post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
-      ).toBe(429);
-      // …but a learner on another address is not affected.
+        (
+          await client().post('/api/auth/sign-in/email', {
+            email: bystanderEmail,
+            password: PASSWORD,
+          })
+        ).status,
+      ).toBe(200);
+
+      // The state is in the database (it survives a restart), under a hash, not the email.
+      const rows = await h.pool.query<{ key: string }>(
+        'SELECT key FROM auth_attempts WHERE locked_until > now() AND key = $1',
+        [signInKey(email)],
+      );
+      expect(rows.rows).toHaveLength(1);
+      expect(rows.rows[0]!.key).not.toContain(email);
+      expect(rows.rows[0]!.key).toMatch(/^signin:[0-9a-f]{64}$/);
+
+      // When the lock runs out, the right password works and the count starts afresh.
+      await h.pool.query(
+        `UPDATE auth_attempts SET locked_until = now() - interval '1 second' WHERE key = $1`,
+        [signInKey(email)],
+      );
       expect(
         (await client().post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
       ).toBe(200);
+      expect(
+        (await h.pool.query('SELECT 1 FROM auth_attempts WHERE key = $1', [signInKey(email)])).rows,
+      ).toHaveLength(0);
+    });
 
+    it('answers the same way for an email nobody has registered', async () => {
+      const email = randomEmail();
+      const statuses: number[] = [];
+      for (let i = 0; i < 10; i++) {
+        statuses.push(
+          (
+            await client().post('/api/auth/sign-in/email', {
+              email,
+              password: `wrong-password-${i}`,
+            })
+          ).status,
+        );
+      }
+      expect(statuses).toEqual([401, 401, 401, 401, 401, 401, 401, 401, 429, 429]);
+    });
+
+    it('forgets earlier misses after a successful sign-in', async () => {
+      const email = randomEmail();
+      await client().signUp(email);
+      for (let round = 0; round < 3; round++) {
+        for (let i = 0; i < 6; i++) {
+          expect(
+            (
+              await client().post('/api/auth/sign-in/email', {
+                email,
+                password: 'a wrong password',
+              })
+            ).status,
+          ).toBe(401);
+        }
+        expect(
+          (await client().post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
+        ).toBe(200);
+      }
+    });
+
+    it('cannot be raced: a burst of parallel guesses gets no more tries than a slow one', async () => {
+      const email = randomEmail();
+      await client().signUp(email);
+      const burst = await Promise.all(
+        Array.from({ length: 20 }, (_, i) =>
+          client().post('/api/auth/sign-in/email', { email, password: `guess-number-${i}` }),
+        ),
+      );
+      const statuses = burst.map((res) => res.status);
+      expect(statuses.filter((status) => status === 401)).toHaveLength(8);
+      expect(statuses.filter((status) => status === 429)).toHaveLength(12);
+    });
+
+    it('still limits floods per address, loosely enough that one device cannot lock a household out', async () => {
+      const device = client();
+      // A forgetful evening on one device: a dozen sign-in attempts across several accounts.
+      for (let i = 0; i < 12; i++) {
+        expect(
+          (
+            await device.post('/api/auth/sign-in/email', {
+              email: randomEmail(),
+              password: 'whatever it was',
+            })
+          ).status,
+        ).toBe(401);
+      }
+      // Someone else behind the same address (Tailscale Serve, Docker NAT) still gets in.
+      const email = randomEmail();
+      await client().signUp(email);
+      const housemate = client();
+      housemate.ip = device.ip;
+      expect(
+        (await housemate.post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
+      ).toBe(200);
+
+      // A real flood from one address is still cut off.
+      const flood = await Promise.all(
+        Array.from({ length: 30 }, () =>
+          device.post('/api/auth/sign-in/email', {
+            email: randomEmail(),
+            password: 'whatever it was',
+          }),
+        ),
+      );
+      expect(flood.some((res) => res.status === 429)).toBe(true);
       const rows = await h.pool.query('SELECT count FROM "rateLimit" WHERE key = $1', [
-        `${attacker.ip}|/sign-in/email`,
+        `${device.ip}|/sign-in/email`,
       ]);
       expect(rows.rows).toHaveLength(1);
     });
@@ -881,7 +1049,7 @@ describe.skipIf(!HAS_DB)('API', () => {
         usage: 1,
       });
 
-      const res = await phone.request('DELETE', '/api/account');
+      const res = await phone.request('DELETE', '/api/account', { password: PASSWORD });
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ ok: true });
       expect(phone.cookies.has('lt.session_token')).toBe(false);
@@ -908,23 +1076,26 @@ describe.skipIf(!HAS_DB)('API', () => {
       ).toBe(401);
     });
 
-    it('asks for the password again once the sign-in is more than a day old', async () => {
+    it('always asks for the password, even seconds after signing in', async () => {
       const c = client();
       const user = await c.signUp();
       await syncOk(await c.sync([wireEvent()]));
-      await h.pool.query(
-        `UPDATE "session" SET "createdAt" = now() - interval '2 days' WHERE "userId" = $1`,
-        [user.id],
-      );
 
-      const stale = await c.request('DELETE', '/api/account');
-      expect(stale.status).toBe(403);
-      expect((await errorOf(stale)).code).toBe('reauth_required');
-
+      for (const body of [undefined, {}, { password: '' }, { password: 123 }]) {
+        const res = await c.request('DELETE', '/api/account', body);
+        expect(res.status).toBe(403);
+        expect((await errorOf(res)).code).toBe('reauth_required');
+      }
       const wrong = await c.request('DELETE', '/api/account', { password: 'not the password' });
       expect(wrong.status).toBe(400);
       expect((await errorOf(wrong)).code).toBe('invalid_password');
-      expect((await counts(user.id)).events).toBe(1);
+      expect(await counts(user.id)).toEqual({
+        user: 1,
+        session: 1,
+        account: 1,
+        events: 1,
+        usage: 1,
+      });
 
       const right = await c.request('DELETE', '/api/account', { password: PASSWORD });
       expect(right.status).toBe(200);
@@ -935,6 +1106,87 @@ describe.skipIf(!HAS_DB)('API', () => {
         events: 0,
         usage: 0,
       });
+    });
+
+    it('is not a way to guess the password: a few misses lock it, for that account only', async () => {
+      const c = client();
+      const user = await c.signUp();
+      const other = client();
+      const otherUser = await other.signUp();
+
+      const statuses: number[] = [];
+      for (let i = 0; i < 12; i++) {
+        const res = await c.request('DELETE', '/api/account', { password: `wrong-guess-${i}` });
+        statuses.push(res.status);
+      }
+      expect(statuses).toEqual([400, 400, 400, 400, 400, 429, 429, 429, 429, 429, 429, 429]);
+
+      // While locked, even the right password is refused — and nothing was deleted.
+      const right = await c.request('DELETE', '/api/account', { password: PASSWORD });
+      expect(right.status).toBe(429);
+      expect((await errorOf(right)).code).toBe('rate_limited');
+      expect(Number(right.headers.get('retry-after'))).toBeGreaterThan(60);
+      expect((await counts(user.id)).user).toBe(1);
+
+      // The lock lives in the database, and covers the other password check too.
+      const row = await h.pool.query(
+        'SELECT 1 FROM auth_attempts WHERE key = $1 AND locked_until > now()',
+        [passwordKey(user.id)],
+      );
+      expect(row.rows).toHaveLength(1);
+      const change = await c.post('/api/auth/change-password', {
+        currentPassword: PASSWORD,
+        newPassword: 'a brand new password',
+      });
+      expect(change.status).toBe(429);
+
+      // Another account is untouched, and signing in is not blocked by this lock.
+      expect((await other.request('DELETE', '/api/account', { password: PASSWORD })).status).toBe(
+        200,
+      );
+      expect((await counts(otherUser.id)).user).toBe(0);
+      expect(
+        (await client().post('/api/auth/sign-in/email', { email: user.email, password: PASSWORD }))
+          .status,
+      ).toBe(200);
+
+      // Once the lock has run out the right password deletes the account.
+      await h.pool.query(
+        `UPDATE auth_attempts SET locked_until = now() - interval '1 second' WHERE key = $1`,
+        [passwordKey(user.id)],
+      );
+      expect((await c.request('DELETE', '/api/account', { password: PASSWORD })).status).toBe(200);
+      expect((await counts(user.id)).user).toBe(0);
+    });
+
+    it('cannot be raced either', async () => {
+      const c = client();
+      await c.signUp();
+      const burst = await Promise.all(
+        Array.from({ length: 12 }, (_, i) =>
+          c.request('DELETE', '/api/account', { password: `parallel-guess-${i}` }),
+        ),
+      );
+      const statuses = burst.map((res) => res.status);
+      expect(statuses.filter((status) => status === 400)).toHaveLength(5);
+      expect(statuses.filter((status) => status === 429)).toHaveLength(7);
+    });
+
+    it('locks the change-password check the same way', async () => {
+      const c = client();
+      await c.signUp();
+      const statuses: number[] = [];
+      for (let i = 0; i < 7; i++) {
+        statuses.push(
+          (
+            await c.post('/api/auth/change-password', {
+              currentPassword: `wrong-guess-${i}`,
+              newPassword: 'a brand new password',
+            })
+          ).status,
+        );
+      }
+      expect(statuses).toEqual([400, 400, 400, 400, 400, 429, 429]);
     });
   });
 
@@ -955,6 +1207,7 @@ describe.skipIf(!HAS_DB)('API', () => {
           'rateLimit',
           'events',
           'sync_usage',
+          'auth_attempts',
           'schema_migrations',
         ]),
       );

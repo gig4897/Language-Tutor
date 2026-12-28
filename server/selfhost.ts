@@ -17,6 +17,7 @@ import { migrate } from './migrator';
 import { loadLocalEnv, nodeFetch } from './node';
 import { loadOrCreateSecret } from './secret';
 import { createSite } from './site';
+import { listenAddress, startupNotes } from './startup';
 
 const log = (line: string) => console.log(`[selfhost] ${line}`);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -51,8 +52,7 @@ async function main(): Promise<void> {
   if (!existsSync(`${dist}/index.html`))
     throw new ConfigError('dist/index.html not found. Run `pnpm build` first.');
 
-  const port = Number(process.env.PORT ?? 8080);
-  const hostname = process.env.HOST ?? '0.0.0.0';
+  const { port, hostname } = listenAddress(process.env);
   const env = envFromProcess(process.env);
   env.NODE_ENV ??= 'production';
   if (!env.APP_ORIGIN) {
@@ -79,24 +79,10 @@ async function main(): Promise<void> {
   const api = createApp(env, { pool });
   const site = createSite({ api, dist });
   const server = serve(
-    { fetch: nodeFetch(site.fetch, Boolean(env.CLIENT_IP_HEADER)), port, hostname },
+    { fetch: nodeFetch(site.fetch, env.CLIENT_IP_HEADER), port, hostname },
     (info) => {
       log(`listening on http://${hostname}:${info.port}`);
-      log(`accepting sign-ins from: ${config.origins.join(', ')}`);
-      log(
-        `sign-up: ${config.allowSignup ? 'open (set ALLOW_SIGNUP=false once your accounts exist)' : 'closed'}`,
-      );
-      log(
-        `model server: ${config.model ? 'connected' : 'none (set MODEL_UPSTREAM)'}${config.speech ? ' · speech server: connected' : ''}`,
-      );
-      for (const origin of config.origins) {
-        const host = new URL(origin).hostname;
-        if (origin.startsWith('http://') && host !== 'localhost' && host !== '127.0.0.1') {
-          log(
-            `note: ${origin} is plain http — passwords cross your network unencrypted, and phones will not install the app or allow the camera and microphone there. Prefer an https address (Tailscale Serve).`,
-          );
-        }
-      }
+      for (const note of startupNotes(config, hostname)) log(note);
     },
   );
 

@@ -163,8 +163,9 @@ export class FakeApi {
   private deleteAccount(body: { password?: string } | undefined): Response {
     if (!this.session) return error(401, 'unauthorized');
     const user = this.users.get(this.session)!;
-    if (body?.password !== undefined && body.password !== user.password)
-      return error(400, 'invalid_password');
+    // Like the real server: the password is always required.
+    if (!body?.password) return error(403, 'reauth_required');
+    if (body.password !== user.password) return error(400, 'invalid_password');
     this.users.delete(user.id);
     this.logs.delete(user.id);
     this.session = null;

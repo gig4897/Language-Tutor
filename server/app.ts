@@ -24,7 +24,15 @@ import type { Mailer } from './email';
 import { readConfig } from './env';
 import type { AppEnv, Config } from './env';
 import { ApiError, errorResponse, originGuard, readJson, securityHeaders } from './http';
-import { UPSTREAM_MAX_BODY_BYTES, createPassThrough } from './proxy';
+import {
+  PASSWORD_CHECK_RULE,
+  SIGN_IN_RULE,
+  createLockouts,
+  passwordKey,
+  signInKey,
+} from './lockout';
+import { createPassThrough } from './proxy';
+import { createSignupGate } from './signup';
 import { sync } from './sync';
 
 export interface AppDeps {
@@ -53,24 +61,16 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
   const hasMailer = Boolean(deps.mailer);
   const log = deps.quiet ? () => {} : (line: string) => console.warn(`[api] ${line}`);
 
+  const lockouts = createLockouts(pool, config.rateLimit);
+  const signup = createSignupGate(pool, config.signup);
+
   const app = new Hono();
   const wakePool = createIdleGuard();
 
   app.use('/api/*', securityHeaders(config));
   app.use('/api/*', originGuard(config, log));
 
-  app.get('/api/health', (c) =>
-    c.json({
-      ok: true,
-      sync: true,
-      model: Boolean(config.model),
-      speech: Boolean(config.speech),
-      signup: config.allowSignup,
-      version: config.version,
-    }),
-  );
-
-  // Everything below talks to Postgres.
+  // Everything below may talk to Postgres.
   app.use('/api/*', async (_c, next) => {
     await wakePool();
     try {
@@ -80,6 +80,18 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
     }
   });
 
+  app.get('/api/health', async (c) =>
+    c.json({
+      ok: true,
+      sync: true,
+      model: Boolean(config.model),
+      speech: Boolean(config.speech),
+      // Whether an account could be created right now, not merely what the setting says.
+      signup: await signup.isOpen(),
+      version: config.version,
+    }),
+  );
+
   app.on(
     ['GET', 'POST'],
     `${AUTH_BASE}/*`,
@@ -88,7 +100,46 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
       const path = new URL(c.req.url).pathname.slice(AUTH_BASE.length);
       if (!isExposedAuthRoute(c.req.method, path, hasMailer))
         throw new ApiError(404, 'not_found', 'Not found.');
-      return adaptAuthResponse(await auth.pick(c.req.raw).handler(c.req.raw), config);
+      const instance = auth.pick(c.req.raw);
+      const route = `${c.req.method} ${path}`;
+
+      if (route === 'POST /sign-up/email') {
+        const { request } = await jsonRequest(c);
+        const res = await signup.run(() => instance.handler(request));
+        if (res === null) throw new ApiError(403, 'signup_closed', SIGNUP_CLOSED);
+        if (res.ok) signup.changed();
+        return adaptAuthResponse(res, config);
+      }
+
+      if (route === 'POST /sign-in/email') {
+        // Wrong passwords are counted per account, whatever address they come from.
+        const { request, body } = await jsonRequest(c);
+        if (typeof body.email !== 'string' || !body.email.trim())
+          throw new ApiError(400, 'invalid_request', 'An email address is required.');
+        const key = signInKey(body.email);
+        const attempt = await lockouts.attempt(key, SIGN_IN_RULE);
+        if (!attempt.allowed) return locked(attempt.retryAfter);
+        const res = await instance.handler(request);
+        if (res.ok) await lockouts.clear(key);
+        else if (res.status !== 401) await lockouts.refund(key);
+        return adaptAuthResponse(res, config);
+      }
+
+      if (route === 'POST /change-password') {
+        const { request } = await jsonRequest(c);
+        const session = await instance.api.getSession({ headers: c.req.raw.headers });
+        // Not signed in: Better Auth says so itself.
+        if (!session?.user?.id) return adaptAuthResponse(await instance.handler(request), config);
+        const key = passwordKey(session.user.id);
+        const attempt = await lockouts.attempt(key, PASSWORD_CHECK_RULE);
+        if (!attempt.allowed) return locked(attempt.retryAfter);
+        const res = await adaptAuthResponse(await instance.handler(request), config);
+        if (res.ok) await lockouts.clear(key);
+        else if ((await errorCode(res)) !== 'invalid_password') await lockouts.refund(key);
+        return res;
+      }
+
+      return adaptAuthResponse(await instance.handler(c.req.raw), config);
     },
   );
 
@@ -117,14 +168,22 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
     bodyLimit({ maxSize: SMALL_BODY_BYTES, onError: tooLarge }),
     async (c) => {
       const instance = auth.pick(c.req.raw);
-      await requireUser(instance, c);
+      const user = await requireUser(instance, c);
       const body = await readJson(c);
       const password =
         isRecord(body) && typeof body.password === 'string' && body.password
           ? body.password
           : undefined;
-      // Better Auth checks the password (or that the sign-in is recent), deletes the user in one
-      // transaction and expires the cookies. Foreign keys cascade to sessions, events and usage.
+      // Always: a signed-in device left unlocked must not be enough to destroy the account.
+      if (!password)
+        throw new ApiError(403, 'reauth_required', 'Enter your password to delete your account.');
+      // …and the password check cannot be used to guess the password: a few misses lock it.
+      const key = passwordKey(user.id);
+      const attempt = await lockouts.attempt(key, PASSWORD_CHECK_RULE);
+      if (!attempt.allowed) return locked(attempt.retryAfter);
+
+      // Better Auth checks the password, deletes the user in one transaction and expires the
+      // cookies. Foreign keys cascade to sessions, events and usage.
       let res: Response;
       try {
         res = await instance.api.deleteUser({
@@ -136,10 +195,12 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
         res = responseFromAuthError(err);
       }
       const adapted = await adaptAuthResponse(res, config);
-      if (adapted.status === 400 && (await errorCode(adapted)) === 'session_expired') {
-        throw new ApiError(403, 'reauth_required', 'Enter your password to delete your account.');
+      if (!adapted.ok) {
+        if ((await errorCode(adapted)) !== 'invalid_password') await lockouts.refund(key);
+        return adapted;
       }
-      if (!adapted.ok) return adapted;
+      await lockouts.clear(key);
+      signup.changed();
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
         headers: jsonHeaders(adapted.headers),
@@ -156,13 +217,15 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
           upstream,
           label,
           timeoutMs: config.upstreamTimeoutMs,
+          idleMs: config.upstreamIdleMs,
+          maxConcurrent: config.upstreamMaxConcurrent,
           fetch: deps.fetch,
         })
       : null;
     app.on(
       ['GET', 'POST'],
       `${mount}/*`,
-      bodyLimit({ maxSize: UPSTREAM_MAX_BODY_BYTES, onError: tooLarge }),
+      bodyLimit({ maxSize: config.upstreamMaxBodyBytes, onError: tooLarge }),
       async (c) => {
         if (!forward)
           throw new ApiError(
@@ -170,8 +233,8 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
             'not_configured',
             `This server has no ${label} server connected.`,
           );
-        await requireUser(auth.pick(c.req.raw), c);
-        return forward(c.req.raw, new URL(c.req.url).pathname.slice(mount.length));
+        const user = await requireUser(auth.pick(c.req.raw), c);
+        return forward(c.req.raw, new URL(c.req.url).pathname.slice(mount.length), user.id);
       },
     );
   }
@@ -195,6 +258,49 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
 }
 
 export type App = ReturnType<typeof createApp>;
+
+/** Shown by the app as it is, so it says what to do and who can do it. */
+export const SIGNUP_CLOSED =
+  'This server is not taking new accounts. Whoever runs it can set ALLOW_SIGNUP=true, create the accounts, then set it back to false.';
+
+/** Too many wrong passwords for one account. The same answer whether or not the account exists. */
+function locked(retryAfter: number): Response {
+  const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+  const headers = new Headers({ 'retry-after': String(retryAfter) });
+  return errorResponse(
+    429,
+    'rate_limited',
+    `Too many wrong passwords. Try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+    headers,
+  );
+}
+
+/**
+ * Read a JSON object body and rebuild the request around it for Better Auth. JSON only: the
+ * routes that carry a password are inspected here, and a second encoding would be a second way
+ * past that inspection.
+ */
+async function jsonRequest(
+  c: Context,
+): Promise<{ request: Request; body: Record<string, unknown> }> {
+  if (!(c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json'))
+    throw new ApiError(415, 'invalid_request', 'Send this request as JSON.');
+  const text = await c.req.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new ApiError(400, 'invalid_request', 'The request body is not valid JSON.');
+  }
+  if (!isRecord(body))
+    throw new ApiError(400, 'invalid_request', 'The request body must be a JSON object.');
+  const request = new Request(c.req.raw.url, {
+    method: c.req.method,
+    headers: c.req.raw.headers,
+    body: text,
+  });
+  return { request, body };
+}
 
 async function requireUser(auth: Auth, c: Context): Promise<{ id: string }> {
   const { headers, response: session } = await auth.api.getSession({

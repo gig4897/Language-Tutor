@@ -3,7 +3,8 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { UPSTREAM_MAX_BODY_BYTES, upstreamUrl } from './proxy';
+import { MAX_UPSTREAM_BODY_MB } from './env';
+import { upstreamUrl } from './proxy';
 import { Client, HAS_DB, IP_HEADER, createHarness } from './test/helpers';
 import type { Harness } from './test/helpers';
 
@@ -343,14 +344,103 @@ describe.skipIf(!HAS_DB)('model and speech pass-through', () => {
     expect(model.seen).toEqual([]);
   });
 
-  it('refuses an oversized request', async () => {
-    const res = await learner.request(
-      'POST',
-      '/api/model/v1/chat/completions',
-      'x'.repeat(UPSTREAM_MAX_BODY_BYTES + 1),
-    );
+  it('refuses an oversized request, and the cap can be lowered', async () => {
+    const tooBig = 'x'.repeat(MAX_UPSTREAM_BODY_MB * 1024 * 1024 + 1);
+    const res = await learner.request('POST', '/api/model/v1/chat/completions', tooBig);
     expect(res.status).toBe(413);
     expect(model.seen).toEqual([]);
+
+    const small = await createHarness({ MODEL_UPSTREAM: model.origin, UPSTREAM_MAX_BODY_MB: '1' });
+    try {
+      const c = new Client(small.app);
+      await c.signUp();
+      const fits = await c.request(
+        'POST',
+        '/api/model/v1/chat/completions',
+        JSON.stringify(chat({ pad: 'x'.repeat(900_000) })),
+      );
+      expect(fits.status).toBe(200);
+      const over = await c.request(
+        'POST',
+        '/api/model/v1/chat/completions',
+        'x'.repeat(1024 * 1024 + 1),
+      );
+      expect(over.status).toBe(413);
+    } finally {
+      await small.close();
+    }
+  });
+
+  it('lets one account run only a few requests at once, and frees the slot when one ends', async () => {
+    const capped = await createHarness({
+      MODEL_UPSTREAM: model.origin,
+      UPSTREAM_MAX_CONCURRENT: '2',
+    });
+    try {
+      const greedy = new Client(capped.app);
+      await greedy.signUp();
+      const other = new Client(capped.app);
+      await other.signUp();
+
+      // Two answers still streaming…
+      const first = await greedy.post('/api/model/v1/chat/completions', chat({ stream: true }));
+      const second = await greedy.post('/api/model/v1/chat/completions', chat({ stream: true }));
+      expect([first.status, second.status]).toEqual([200, 200]);
+
+      // …so a third from the same account is refused, without reaching the model.
+      const seenBefore = model.seen.length;
+      const third = await greedy.post('/api/model/v1/chat/completions', chat());
+      expect(third.status).toBe(429);
+      expect(((await third.json()) as { error: { code: string } }).error.code).toBe(
+        'too_many_requests',
+      );
+      expect(model.seen.length).toBe(seenBefore);
+      // Another member of the household is not affected.
+      expect((await other.post('/api/model/v1/chat/completions', chat())).status).toBe(200);
+
+      // When the answers finish, the account can ask again.
+      model.release();
+      await Promise.all([first.text(), second.text()]);
+      expect((await greedy.post('/api/model/v1/chat/completions', chat())).status).toBe(200);
+
+      // Errors give the slot back too.
+      for (let i = 0; i < 4; i++)
+        expect((await greedy.get('/api/model/v1/denied')).status).toBe(502);
+      for (let i = 0; i < 4; i++)
+        expect((await greedy.get('/api/model/v1/redirect')).status).toBe(502);
+      expect((await greedy.get('/api/model/v1/models')).status).toBe(200);
+    } finally {
+      model.release();
+      await capped.close();
+    }
+  });
+
+  it('cuts off an answer that goes quiet, stops the model and frees the slot', async () => {
+    const strict = await createHarness({
+      MODEL_UPSTREAM: model.origin,
+      UPSTREAM_IDLE_SECONDS: '1',
+      UPSTREAM_MAX_CONCURRENT: '1',
+    });
+    try {
+      const c = new Client(strict.app);
+      await c.signUp();
+      const res = await c.post('/api/model/v1/chat/completions', chat({ stream: true }));
+      const reader = res.body!.getReader();
+      expect(new TextDecoder().decode((await reader.read()).value)).toContain('"content":"Ho"');
+
+      // The model now says nothing more. The stream must not hang for ever.
+      const started = Date.now();
+      await expect(reader.read()).rejects.toThrow(/quiet/);
+      expect(Date.now() - started).toBeGreaterThan(700);
+      expect(Date.now() - started).toBeLessThan(4_000);
+      await expect.poll(() => model.aborted, { timeout: 3_000 }).toBeGreaterThanOrEqual(1);
+
+      // The single slot is free again.
+      expect((await c.get('/api/model/v1/models')).status).toBe(200);
+    } finally {
+      model.release();
+      await strict.close();
+    }
   });
 
   it('reaches the speech server separately and hands binary audio back untouched', async () => {

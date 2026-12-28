@@ -17,16 +17,22 @@ services:
       db:
         condition: service_healthy
     environment:
+      # Inside the container, listen on all of *its* interfaces; `ports` below decides who
+      # outside can reach it (this computer only, by default).
+      HOST: 0.0.0.0
       DATABASE_URL: postgres://continuo:${POSTGRES_PASSWORD:-continuo}@db:5432/continuo
       # Every address people open the app at, comma-separated. Sign-in only works from these.
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-8080}}
-      # Set to false once your household's accounts exist.
-      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      # Who may create an account. Empty: only the first account, while the server has none.
+      # To add someone later, set it to true, create the account, and set it back.
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-}
       # Your model server (Ollama, LM Studio, …). Empty = people connect a model in the app instead.
       MODEL_UPSTREAM: ${MODEL_UPSTREAM:-}
       MODEL_UPSTREAM_KEY: ${MODEL_UPSTREAM_KEY:-}
       SPEECH_UPSTREAM: ${SPEECH_UPSTREAM:-}
       SPEECH_UPSTREAM_KEY: ${SPEECH_UPSTREAM_KEY:-}
+      # Requests one account may have running on the model at once.
+      UPSTREAM_MAX_CONCURRENT: ${UPSTREAM_MAX_CONCURRENT:-4}
       # Leave empty: a secret is generated on first start and kept in the `appdata` volume.
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
     ports:

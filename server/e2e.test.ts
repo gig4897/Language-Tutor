@@ -161,7 +161,7 @@ describe.skipIf(!HAS_DB)('two devices, one account', () => {
     expect(await serverRows(account.id)).toHaveLength(everything.length);
 
     // Deleting the account from the phone removes it everywhere.
-    await phone.auth.deleteAccount();
+    await phone.auth.deleteAccount(PASSWORD);
     expect(await serverRows(account.id)).toEqual([]);
     expect(await phone.auth.current()).toBeNull();
     expect((await tablet.sync.syncNow()).state).toBe('signed-out');
