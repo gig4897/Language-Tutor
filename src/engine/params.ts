@@ -375,8 +375,17 @@ export const SLANG_MAX_OFFENSIVENESS = 2;
 export const SLANG_PRODUCTIVE_MAX_OFFENSIVENESS = 1;
 /** [design] A task may be repeated (fluency strand) once it is at least this old … and material older than this is not reused. */
 export const FLUENCY_MATERIAL_MAX_AGE_MS = 14 * DAY_MS;
-/** [design] Fluency work needs this many items the learner knows (or recent material to reuse). */
+/** [design] With a model, fluency work needs this many items the learner knows (or recent material to reuse). */
 export const FLUENCY_MIN_KNOWN = 8;
+/**
+ * [design] With no model, fluency work is built from the packs' example sentences, so it needs
+ * this many different ones in which EVERY word is known. The tutor cannot build a speed read
+ * from fewer than 2, nor ask a question about one with fewer than 3; 8 leaves a margin and
+ * fills a beginner's 30-word text. Counting known words instead does not work: measured on the
+ * real packs, the 8 commonest words give 0 to 5 such sentences. Eight take the 20 commonest
+ * words in most of the languages, and between 20 and 40 in Hindi and Arabic.
+ */
+export const FLUENCY_MIN_SENTENCES = 8;
 /** [design] How far above the learner a task may be pitched. */
 export const TASK_STRETCH = 0.3;
 

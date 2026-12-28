@@ -30,6 +30,7 @@ import { overallLevel } from './ability';
 import { byRank } from './context';
 import { hash01, isReviewKind } from './ids';
 import { isKnown } from './known';
+import { knownMaterial, type KnownMaterial } from './material';
 import { retrievability } from './memory';
 import {
   BACKLOG_LIMIT,
@@ -52,6 +53,7 @@ import {
   FIRST_CHECKPOINT_PLACED_MS,
   FLUENCY_MATERIAL_MAX_AGE_MS,
   FLUENCY_MIN_KNOWN,
+  FLUENCY_MIN_SENTENCES,
   GRAMMAR_IN_FLIGHT,
   KNOWN_MIN_CREDITS,
   LANGUAGE_CAP_MARGIN,
@@ -112,6 +114,8 @@ export interface NextActivityInput {
   canSpeak: boolean;
   minutesLeft?: number;
   previous?: ActivityPlan;
+  /** Kinds not to plan right now, e.g. one that has just failed to build. */
+  avoid?: ActivityKind[];
 }
 
 export interface Packs {
@@ -208,6 +212,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
       ? Math.max(0, input.minutesLeft)
       : undefined;
   const interests = profile.interests ?? [];
+  const avoided = new Set<ActivityKind>(input.avoid ?? []);
 
   /* ── recent history and the current sitting ── */
 
@@ -251,6 +256,12 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     return !!entry && entry.offensiveness > SLANG_PRODUCTIVE_MAX_OFFENSIVENESS;
   };
 
+  const packIds = new Set<string>();
+  for (const list of [packs.lexicon, packs.chunks, packs.grammar, packs.slang, packs.script])
+    for (const entry of list) packIds.add(entry.id);
+  /** Is there anything to show for this item: a pack entry, or the learner's own snapshot of it? */
+  const resolvable = (item: EngineItem): boolean => packIds.has(item.itemId) || !!item.snapshot;
+
   const dueReview: EngineItem[] = [];
   const dueScript: EngineItem[] = [];
   const dueSound: EngineItem[] = [];
@@ -262,7 +273,8 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   for (const raw of state.items.values()) {
     const item = engineItem(raw);
     tracked.push(item);
-    const due = item.dueAt <= now;
+    // With no model an item must exist in the packs (or as a snapshot) to be practised at all.
+    const due = item.dueAt <= now && (hasModel || item.kind === 'sound' || resolvable(item));
     if (item.kind === 'script') {
       if (item.recalls === 0) scriptBacklog++;
       if (due) dueScript.push(item);
@@ -452,7 +464,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     !relax.variety && lastKinds[0] === kind && lastKinds[1] === kind;
   const justDone = (kind: ActivityKind): boolean => lastKinds[0] === kind;
   const allowed = (kind: ActivityKind, relax: Relax): boolean =>
-    fits(kind, relax) && !tripled(kind, relax);
+    !avoided.has(kind) && fits(kind, relax) && !tripled(kind, relax);
 
   const estimate = (kind: ActivityKind, wanted: number = EST_MINUTES[kind].est): number => {
     let minutes = Math.max(EST_MINUTES[kind].min, Math.round(wanted));
@@ -538,6 +550,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   // Offered once per sitting: a learner who leaves it is not asked again until they come back.
   if (
     checkpointDue &&
+    !avoided.has('checkpoint') &&
     packs.lexicon.length > 0 &&
     !sessionHas('checkpoint') &&
     (minutesLeft === undefined || minutesLeft >= EST_MINUTES.checkpoint.min)
@@ -557,6 +570,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
 
   if (
     lastKinds[0] === 'task' &&
+    !avoided.has('feedback') &&
     (minutesLeft === undefined || minutesLeft >= EST_MINUTES.feedback.min)
   ) {
     const taskActivityId = previousUnrecorded ? previous!.id : lastRecorded?.activityId;
@@ -664,14 +678,14 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     );
   };
 
-  const buildPerception = (relax: Relax): ActivityPlan | null => {
+  const buildPerception = (relax: Relax, ahead = !hasModel): ActivityPlan | null => {
     if (!allowed('perception', relax) || !canListen || sounds.length === 0) return null;
     // Next contrast not yet met; else the one most overdue; else the one practised longest ago.
     const fresh = sounds.find((s) => !state.items.has(s.id));
     let sound: SoundContrast | undefined;
-    if (bootstrap || !hasModel) sound = fresh;
+    if (bootstrap || ahead) sound = fresh;
     if (!sound && dueSound.length > 0) sound = sounds.find((s) => s.id === dueSound[0]!.itemId);
-    if (!sound && (bootstrap || !hasModel)) {
+    if (!sound && (bootstrap || ahead)) {
       sound = [...sounds].sort(
         (a, b) =>
           (state.items.get(a.id)?.lastSeenAt ?? 0) - (state.items.get(b.id)?.lastSeenAt ?? 0) ||
@@ -929,6 +943,24 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     });
   };
 
+  /** Known words whose example sentences are fully known: the learner's own words first, then a varying pick. */
+  const readableNow = (): KnownMaterial => {
+    const byId = new Map(packs.lexicon.map((entry) => [entry.id, entry]));
+    const own = recycle(Infinity, true).flatMap((id) => byId.get(id) ?? []);
+    const assumed = packs.lexicon
+      .filter((entry) => !state.items.has(entry.id) && isKnown(state, entry.id, entry.b, now))
+      .map((entry) => ({ entry, order: hash01(`${entry.id}|${state.eventCount}`) }))
+      .sort((a, b) => a.order - b.order || a.entry.rank - b.entry.rank)
+      .map(({ entry }) => entry);
+    return knownMaterial(
+      lang,
+      packs.lexicon,
+      [...own, ...assumed],
+      (entry) => isKnown(state, entry.id, entry.b, now),
+      FLUENCY_MIN_SENTENCES,
+    );
+  };
+
   const buildFluency = (relax: Relax): ActivityPlan | null => {
     // Rule 8: fully known material, mild time pressure, no new language.
     const material = [...recent]
@@ -939,7 +971,13 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
           a.completed &&
           now - a.ts <= FLUENCY_MATERIAL_MAX_AGE_MS,
       );
-    const enoughKnown = knownCount >= FLUENCY_MIN_KNOWN;
+    // With no model the text must already exist: example sentences made only of known words.
+    const inPacks = hasModel ? null : readableNow();
+    const enoughKnown = inPacks
+      ? inPacks.sentences >= FLUENCY_MIN_SENTENCES
+      : knownCount >= FLUENCY_MIN_KNOWN;
+    /** What to practise. From the packs: the words whose sentences qualified, so the plan names its material. */
+    const known = (): string[] => inPacks?.itemIds ?? recycle(RECYCLE_MAX, true);
     const length = textLength();
     const options: Array<{ kind: ActivityKind; build: () => ActivityPlan }> = [];
 
@@ -948,7 +986,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
         kind: 'speedread',
         build: () =>
           plan('speedread', 'Reading at speed with words you know', {
-            reviewItemIds: recycle(RECYCLE_MAX, true),
+            reviewItemIds: known(),
             seed: { previousActivityId: enoughKnown ? undefined : material?.activityId, interests },
             lengthTokens: length,
             needsModel: false,
@@ -966,7 +1004,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
         kind: 'shadow',
         build: () =>
           plan('shadow', 'Say it along with the speaker', {
-            reviewItemIds: recycle(RECYCLE_MAX, true),
+            reviewItemIds: known(),
             seed: {
               previousActivityId:
                 material && material.kind !== 'task' ? material.activityId : undefined,
@@ -1007,6 +1045,80 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
         lastOfKind(a.kind) - lastOfKind(b.kind),
     );
     return options[0]!.build();
+  };
+
+  /**
+   * When no strand has anything to offer: practise ahead of schedule. Review, script and
+   * perception can always run from the packs, whatever is due and however full the backlog is.
+   */
+  const buildAhead = (relax: Relax): ActivityPlan | null => {
+    const reviewAhead = (): ActivityPlan | null => {
+      if (!allowed('review', relax)) return null;
+      const items = tracked
+        .filter(
+          (item) =>
+            item.kind !== 'script' &&
+            item.kind !== 'sound' &&
+            isReviewKind(item.kind) &&
+            !receptiveOnly(item.itemId) &&
+            resolvable(item),
+        )
+        .sort(byUrgency)
+        .slice(0, REVIEW_BATCH)
+        .map((item) => item.itemId);
+      // Nothing met yet: start on new words. Everything known already: the rarest ones.
+      let fresh: string[] = [];
+      if (items.length === 0) {
+        fresh = freshWords(NEW_PER_REVIEW);
+        if (fresh.length === 0) fresh = sorted.slice(-NEW_PER_REVIEW).map((entry) => entry.id);
+      }
+      const count = items.length + fresh.length;
+      if (count === 0) return null;
+      const skills: Skill[] = ['reading', 'writing'];
+      if (canListen) skills.push('listening');
+      if (canSpeak) skills.push('speaking');
+      return plan(
+        'review',
+        items.length > 0
+          ? 'A little practice ahead of time'
+          : `${plural(count, 'word', 'words')} to start on`,
+        {
+          reviewItemIds: items,
+          newItemIds: fresh,
+          lengthTokens: textLength() * REVIEW_SENTENCE_LENGTH_SHARE,
+          needsModel: false,
+          skills,
+          estMinutes: estimate('review', Math.ceil((count * REVIEW_SECONDS_PER_ITEM) / 60)),
+        },
+      );
+    };
+    const scriptAhead = (): ActivityPlan | null => {
+      if (!allowed('script', relax) || scriptUnits.length === 0) return null;
+      const met = tracked
+        .filter((item) => item.kind === 'script' && resolvable(item))
+        .sort(byUrgency)
+        .slice(0, SCRIPT_REVIEW_MAX)
+        .map((item) => item.itemId);
+      const fresh =
+        met.length > 0 ? [] : scriptUnits.slice(0, SCRIPT_NEW_PER_ACTIVITY).map((unit) => unit.id);
+      const skills: Skill[] = ['reading'];
+      if (canListen) skills.push('listening');
+      skills.push('writing');
+      return plan('script', 'Going over the writing again', {
+        reviewItemIds: met,
+        newItemIds: fresh,
+        seed: { scriptIds: fresh },
+        lengthTokens: 6,
+        needsModel: false,
+        skills,
+      });
+    };
+    const perceptionAhead = (): ActivityPlan | null => buildPerception(relax, true);
+    for (const build of [reviewAhead, scriptAhead, perceptionAhead]) {
+      const built = build();
+      if (built) return built;
+    }
+    return null;
   };
 
   const builders: Record<Strand, (relax: Relax) => ActivityPlan | null> = {
@@ -1075,12 +1187,22 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     { time: true, cap: true, variety: true },
   ];
   for (const relax of relaxations) {
+    // Rather than one kind three times running, practise something else ahead of schedule.
+    if (relax.variety) {
+      const ahead = buildAhead({ ...relax, variety: false });
+      if (ahead) return ahead;
+    }
     for (const strand of ranked) {
       if (strand === 'language' && languageCapped(relax)) continue;
       const built = builders[strand](relax);
       if (built) return built;
     }
   }
+  const ahead = buildAhead({ time: true, cap: true, variety: true });
+  if (ahead) return ahead;
+
+  // Every kind that could run is being avoided: a repeat of a failure beats no activity at all.
+  if (avoided.size > 0) return selectActivity({ ...input, avoid: [] }, packs);
 
   /* ── 5. nothing can run (no packs, no model): say so with an empty review ── */
 

@@ -73,6 +73,20 @@ export const T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
 
 /* ─────────────────────────────────── content ───────────────────────────────── */
 
+/**
+ * Example sentences as uneven as the real packs': one with a commoner word, one with a rarer
+ * word (so knowing the headword is not enough to read it), and every seventh word has none.
+ */
+function examplesFor(rank: number): Pick<LexEntry, 'examples'> {
+  if (rank % 7 === 0) return {};
+  const example = (other: number) => ({
+    text: `w${rank} w${other}.`,
+    en: `Sentence with ${rank} and ${other}.`,
+    source: 'authored' as const,
+  });
+  return { examples: [example(Math.ceil(rank / 2)), example(rank + 40)] };
+}
+
 export function makeLexicon(lang: LangCode, size = 800): LexEntry[] {
   const entries: LexEntry[] = [];
   for (let rank = 1; rank <= size; rank++) {
@@ -85,6 +99,7 @@ export function makeLexicon(lang: LangCode, size = 800): LexEntry[] {
       rank: spread,
       b: rankToB(spread),
       glosses: [`word ${rank}`],
+      ...examplesFor(rank),
     });
   }
   return entries;

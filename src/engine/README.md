@@ -17,6 +17,7 @@ const plan = await engine.nextActivity({
   hasModel,
   canListen,
   canSpeak,
+  avoid, // optional: kinds that have just failed to build
 });
 // … the tutor realises the plan, the learner does it …
 await store.append(
@@ -77,6 +78,7 @@ All of it is plain data. Every function also accepts a bare `LearnerState` and f
 | `vocabulary.ts`                                                                                | Vocabulary ↔ level, word knowledge against frequency rank, the away loss.      |
 | `ability.ts`                                                                                   | The Elo/IRT ability model, production grades, headline, cross-skill reporting. |
 | `fluency.ts`                                                                                   | Daily history, smoothing, band, peak, vocabulary estimate, hours-to-next.      |
+| `material.ts`                                                                                  | Fully known example sentences in the lexicon: is there anything to read?       |
 | `known.ts`                                                                                     | `pKnown`, `isKnown`, `coverage`.                                               |
 | `selector.ts`                                                                                  | `nextActivity`.                                                                |
 | `record.ts`                                                                                    | The `record` helpers.                                                          |
@@ -211,7 +213,7 @@ stamped `now, now+1, …` so they replay in the order listed.
 | `perceptionFinished({ plan, state, trials, ms, completed, now? })`                                                            | `item.introduced` if new, ONE `item.review` for the whole block (≥ 85 % good, ≥ 70 % hard, else again), `activity.completed`                                                                                                                                                                                                                                                                                                      |
 | `storyFinished({ plan, state, sentences, lookedUp?, answers?, mode, ms, completed, coverage?, lexicon?, now? })`              | `item.introduced` for the plan's new items, grammar and slang; `item.encounter` per tracked item (once per text, with `lookedUp`); `item.introduced` source `lookup` for tapped untracked words; `ability.evidence` per answer; with `lexicon`, an `item.encounter` for the hardest five untracked words read without a lookup in a text that was understood; `activity.completed`. Use it for `story`, `culture` and `speedread` |
 | `fluencyFinished({ plan, state, sentences, lookedUp?, mode?, ms, completed, coverage?, now? })`                               | encounters, `activity.completed` (for `retell` and `shadow`)                                                                                                                                                                                                                                                                                                                                                                      |
-| `taskFinished({ plan, state, task, debrief?, skill, measures?, tutorTokens, learnerTokens, ms, completed, now? })`            | per error (≤ 3): `item.introduced` source `error` if new, `error.logged`; `production.scored`; two `ability.evidence` origin `task` if completed; `activity.completed`                                                                                                                                                                                                                                                            |
+| `taskFinished({ plan, state, task, debrief?, skill, measures?, tutorTokens, learnerTokens, ms, completed, assisted?, now? })` | per error (≤ 3): `item.introduced` source `error` if new, `error.logged`; `production.scored`; two `ability.evidence` origin `task` if completed; `activity.completed`                                                                                                                                                                                                                                                            |
 | `feedbackRetry({ state, error, move, correct, close?, ms, assisted?, skill?, activityId?, now? })`                            | `item.review` on the error's item; `move: 'model'` is assisted                                                                                                                                                                                                                                                                                                                                                                    |
 | `activityFinished({ plan, ms, completed, now? })`                                                                             | `activity.completed` — closes `review`, `script`, `feedback`                                                                                                                                                                                                                                                                                                                                                                      |
 | `checkpointFinished({ plan, state, vocab, imitation?, production?, ms, completed, now? })`                                    | `ability.evidence` origin `checkpoint` per real word and per imitation sentence (listening + speaking), `production.scored`, `activity.completed`, `checkpoint.completed` (needs ≥ 12 answers)                                                                                                                                                                                                                                    |
@@ -233,9 +235,18 @@ Things to know when calling them:
   evidence: the material is known by design.
 - Checkpoints have no strand. The contract requires one on `activity.completed`, so `'language'`
   is written and the reducer leaves checkpoints out of the strand balance.
-- Pass `lexicon` to `storyFinished`, and `itemId` with each real word to `checkpointFinished`
-  (a placeholder id naming the rank is written if it is missing): both feed the estimate of the
-  vocabulary the learner has outside our records.
+- **Always pass `lexicon` to `storyFinished`.** Without it a text that was read without lookups
+  and understood says nothing about the words we had only assumed the learner knew.
+- **Always pass `itemId` with each real word in `checkpointFinished`'s `vocab`.** Without it a
+  placeholder id naming the rank is written, and the answer cannot be told apart from one about
+  a word studied here. Both this and `lexicon` feed the estimate of the vocabulary the learner
+  has outside our records.
+- **Pass `assisted: true` to `taskFinished`** when the learner used a hint, the phrase list or a
+  translation. Everything is recorded as usual, but reaching the goal is then not evidence of
+  ability. It defaults to `false`, so leaving it out overstates a helped learner.
+- **Pass `mode: 'spoken' | 'typed'` with each `imitation` result in `checkpointFinished`.** Spoken
+  is evidence of listening and speaking, typed of listening and writing. It defaults to
+  `'spoken'`, so leaving it out credits speaking to a learner without a microphone.
 - Looking a word up never costs score. It marks that word unknown, queues it for practice and,
   if we had assumed it known, lowers what we assume about its neighbours.
 
@@ -265,9 +276,29 @@ In order:
 | 14 Slang                                                          | from A2, every third culture slot, never offensiveness 3, ≥ 2 never in `newItemIds` or reviews |
 
 Variety: never the same kind three times running. If nothing else can run, constraints are
-relaxed in this order: time fit, the language cap, variety. With no model only `review`,
-`script`, `perception`, `shadow`, `speedread` and `checkpoint` are served, and language-focused
-and fluency work are balanced against each other (language ≤ 60 %).
+relaxed in this order: time fit, the language cap, practice ahead of schedule (below), variety.
+
+**No model.** Only `review`, `script`, `perception`, `shadow`, `speedread` and `checkpoint` are
+served, and language-focused and fluency work are balanced against each other (language ≤ 60 %).
+
+- **Fluency work needs sentences.** `speedread` and `shadow` are planned only when the lexicon
+  holds at least `FLUENCY_MIN_SENTENCES` (8) different example sentences in which every word is
+  known (`material.ts`). `reviewItemIds` then names the words whose examples those are.
+  `retell` always needs a model.
+- **A `review` plan may carry `newItemIds`.** There are no texts to meet new words in, so reviews
+  introduce them ("4 new words to start on"), sometimes with no `reviewItemIds` at all. They are
+  not to be tested cold: the tutor builds a first-meeting prompt for each, then a recall.
+- **There is always something to do.** When nothing is due and no new words may be added, the
+  plan is practice ahead of schedule: tracked words, then script, then a sound contrast. Only
+  empty packs give an empty review.
+
+**`avoid`** lists kinds that must not be planned now; pass a kind that has just failed to build
+and ask again. The best remaining kind is served, down to `review`, `script` and `perception`
+ahead of schedule (whatever each needs: a lexicon or tracked items, a script pack, audio). It
+covers checkpoints and feedback too. If it rules out everything that could run, it is ignored
+and the plan is the one you would have had without it, so keep your own count of retries: a
+returned kind that is in your `avoid` list means there was nothing else. The engine does not
+remember the list between calls.
 
 ## Tests
 
@@ -277,7 +308,8 @@ pnpm exec tsc --noEmit -p tsconfig.json 2>&1 | grep src/engine
 ```
 
 `simulation.test.ts` runs seeded 30-day learners in five languages and checks the product rules
-as outcomes. `testkit.ts` has the fake content and the simulated learner.
+as outcomes. `no-model.test.ts` checks 200 plans in a row without a model, and `avoid`.
+`testkit.ts` has the fake content and the simulated learner.
 
 ## Known gaps
 
