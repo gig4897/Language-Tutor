@@ -69,3 +69,85 @@ line by line against a printed grammar. Reviewers may want to compare it with *L
 
 Slang carries `asOf: 2026-12-27`. Fast-moving youth and internet terms are due for review on
 2027-06-27, stable colloquialisms on 2027-12-27.
+
+## Conversational-track expansion (2026-12-28)
+
+Added to give the B1–B2 range enough material for several hundred conversations. Nothing that
+existed was changed, reordered or removed: new entries are appended at the end of each file, and
+the 40 earlier tasks gained only a `variations` field. `images.json` and `imageId` were not touched,
+and the new tasks carry no `imageId`. AI-drafted and self-checked; **not yet cross-checked by the
+independent reviewer** (the review in `REVIEW.md` predates this section).
+
+| File | Added | New total |
+| --- | --- | --- |
+| `tasks.json` | 36 tasks; 303 variations (159 on the 40 earlier tasks, 144 on the new ones) | 76 tasks: A1 ×12, A2 ×16, B1 ×28, B2 ×20 |
+| `grammar.json` | 20 points (B1 ×14, B2 ×6), 120 drills | 80 points: A1 ×22, A2 ×19, B1 ×28, B2 ×11 |
+| `chunks.json` | 65 set phrases (B1 ×48, B2 ×17) | 165: A1 ×59, A2 ×30, B1 ×59, B2 ×17 |
+
+### Tasks
+
+- **12 `kind: "personal"`** (A2 ×4, B1 ×5, B2 ×3): daily routine, family, weekend plans, a dish from
+  home, your job, a trip, a problem and how it was solved, a childhood memory, films and series,
+  plans for the future, your home town, a hobby.
+- **14 `kind: "situation"`** (B1 ×8, B2 ×6), all about something going wrong or having to be
+  negotiated: a double booking, a wrong delivery, a noisy neighbour, a missed connection, a refund
+  refused, the deposit on moving out, opening a bank account, a flat-share interview, a
+  misunderstanding with a colleague, the emergency department, organising a leaving party, following
+  instructions by phone, a bad phone line, a water leak.
+- **10 `kind: "discussion"`** (B1 ×5, B2 ×5): city or countryside, cooking or eating out, car or
+  train, how to learn a language, screen time for children, tourism, traditions worth keeping, a
+  pedestrian street, local shops or online, translation apps and language learning.
+- New settings: FR (Lille, La Rochelle, Saint-Malo, Bordeaux, Aix-en-Provence, Nantes, Annecy,
+  Clermont-Ferrand, Rennes, Toulouse, Angers, Nancy, the A75), CA (Montréal, Tadoussac, the
+  Montréal–Québec coach), BE (Namur, Liège, Brussels), CH (Geneva, Lausanne, Grimentz), SN (Dakar, the
+  Saloum delta), CI (Abidjan), MA (Casablanca, Essaouira), LU (Luxembourg City), TN (Sidi Bou Saïd).
+- **Variations** (3–4 per task, on every task): each has a permanent `id`, a `twist`, and — where the
+  twist changes them — its own `tutorFacts`, `goal` and `usefulChunks`. The usual moves are a missing
+  item, a budget, a hurry, a misunderstanding, an order to change, a different angle on a personal
+  topic, and `switch-sides` on the discussions. Prices in variations are consistent with the base
+  task's `tutorFacts`.
+- The 40 earlier tasks have no `kind` (the schema reads that as `situation`), although a few are
+  really personal or discussion tasks (`housewarming-bordeaux`, `weekend-chat-liege`,
+  `debate-remote-work-paris`, `film-discussion-lyon`, `anglicisms-debate-quebec`). They were left
+  as they are because existing fields may not be edited.
+
+### Grammar
+
+B1: `verbs-a-de-infinitive`, `celui-celle-ceux`, `mise-en-relief`, `cause-connectors`,
+`consequence-connectors`, `concession-meme-si-pourtant`, `advice-and-softening`,
+`certainty-and-doubt`, `allais-venais-de-en-train-de`, `past-infinitive`, `ca-fait-que`,
+`de-plus-en-plus`, `preferring-plutot-que`, `spoken-french-reductions`.
+B2: `regrets-and-wishes`, `devoir-supposition`, `dislocation`, `faire-causative`,
+`relative-preposition-lequel`, `subjunctive-past`.
+
+Reported speech, the plus-que-parfait, si clauses, the past conditional, the gérondif, pronoun
+order and the subjunctive after conjunctions were already in the pack and were not repeated.
+
+- Drill hints give the choice of forms or the tense wherever a second answer would otherwise fit
+  (`(à cause de / grâce à)`, `(valoir, conditionnel)`, `(avoir, présent)`).
+- A few `commonErrors` are wrong only in the stated sense or setting; they carry a note in brackets,
+  as elsewhere in the pack: `(= I'm certain he's right)`, `(in a formal email)`.
+- Forms that many native speakers say but that the norm rejects were kept out of `commonErrors`
+  (*c'est moi qui a*, *elle s'est faite couper les cheveux*, *je préfère le thé que le café*,
+  *peut-être il viendra*, *après manger*).
+- **New label:** the examples of `spoken-french-reductions`, and two of `dislocation`, carry
+  `variety: "Informal spoken French"`. They are correct but informal (*Je sais pas. T'as fini ?*), and
+  the label keeps them out of the model exam's "leave a correct sentence alone" pool, where a model
+  could fairly restore the full form.
+
+### Set phrases
+
+Taking and holding the floor, buying time, checking and rephrasing, getting round a missing word
+(*C'est un truc pour …, Ça sert à …, C'est le contraire de …, Ça se dit, … ?*), giving and softening
+opinions, agreeing and disagreeing, reacting, telling a story, changing topic, ending a
+conversation, repairing a mistake, and two phone phrases. Two are labelled `Québec French`
+(*C'est correct. Fait que …*). *Genre* and *Fait que* are `colloquial` and meant for recognition.
+
+### Checked on the web on 2026-12-28
+
+The Wazemmes market days in Lille; the Namur–Dinant train time; the playground of the parc des
+Bastions; pirogues to Mar Lodj leaving from Ndangane; the TER journey time between Dakar and
+Diamniadio; the summer closure of avenue du Mont-Royal to cars (2026 edition confirmed); the five
+working days for declaring water damage to an insurer in France; *essencerie* as a Senegalese word
+for a petrol station; *c'est plate* in Québec. Other place names are well-known ones given from
+general knowledge; prices, times and people are invented, as in the rest of the pack.
