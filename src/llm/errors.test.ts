@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ModelError } from '@/contracts/model';
+import type { ModelErrorCode } from '@/contracts/model';
 import {
   HINTS,
   NETWORK_HINTS,
+  ensureHint,
   httpError,
   networkError,
   parseErrorBody,
@@ -283,6 +285,158 @@ describe('httpError', () => {
     });
     expect(streamError('rate_limit_error', 'Too many requests').code).toBe('quota');
     expect(streamError('authentication_error', 'invalid x-api-key').code).toBe('auth');
+  });
+});
+
+describe('every error carries a learner-ready hint', () => {
+  it('raw provider text never arrives without one', () => {
+    const samples: [number, string][] = [
+      [500, 'boom'],
+      [500, ''],
+      [418, 'I am a teapot'],
+      [400, '{"unexpected":"shape"}'],
+      [422, '<html>Unprocessable</html>'],
+      [502, 'Bad Gateway'],
+      [403, ''],
+      [409, '{"error":"conflict"}'],
+    ];
+    for (const [status, text] of samples) {
+      const err = httpError(status, text);
+      expect(err.hint, `HTTP ${status} ${text}`).toBeTruthy();
+      expect(err.hint).not.toContain('HTTP');
+      expect(err.message).toContain(`HTTP ${status}`); // the technical detail stays in the message
+    }
+  });
+
+  it('adds the standard hint to a ModelError built without one', () => {
+    const bare = new ModelError('unavailable', 'HTTP 500: boom');
+    const fixed = toModelError(bare);
+    expect(fixed).toMatchObject({
+      code: 'unavailable',
+      message: 'HTTP 500: boom',
+      hint: HINTS.unavailable,
+    });
+    expect(ensureHint(bare).hint).toBe(HINTS.unavailable);
+    const already = new ModelError('quota', 'x', 'Wait a moment.');
+    expect(ensureHint(already)).toBe(already);
+    expect(networkError(new ModelError('network', 'raw')).hint).toBe(HINTS.network);
+  });
+
+  it('has a hint for every code in the contract', () => {
+    const codes: ModelErrorCode[] = [
+      'auth',
+      'quota',
+      'network',
+      'permission',
+      'model-not-found',
+      'context-length',
+      'bad-output',
+      'unsupported',
+      'refused',
+      'unavailable',
+      'aborted',
+      'unknown',
+    ];
+    for (const code of codes) expect(HINTS[code]).toBeTruthy();
+    expect(Object.keys(HINTS).sort()).toEqual([...codes].sort());
+  });
+
+  it('no ModelError is constructed in this module without a hint argument', () => {
+    const sources = import.meta.glob('./*.ts', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    const offenders: string[] = [];
+    for (const [file, source] of Object.entries(sources)) {
+      if (file.endsWith('.test.ts')) continue;
+      let from = 0;
+      for (;;) {
+        const at = source.indexOf('new ModelError(', from);
+        if (at === -1) break;
+        // count top-level arguments up to the matching bracket
+        let depth = 0;
+        let args = 1;
+        let quote = '';
+        let i = at + 'new ModelError'.length;
+        for (; i < source.length; i++) {
+          const ch = source[i]!;
+          if (quote) {
+            if (ch === '\\') i++;
+            else if (ch === quote) quote = '';
+            continue;
+          }
+          if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+          else if (ch === '(' || ch === '[' || ch === '{') depth++;
+          else if (ch === ')' || ch === ']' || ch === '}') {
+            depth--;
+            if (depth === 0) break;
+          } else if (ch === ',' && depth === 1) {
+            // a trailing comma before the closing bracket is not an argument
+            if (!/^\s*\)/.test(source.slice(i + 1))) args++;
+          }
+        }
+        if (args < 3)
+          offenders.push(
+            `${file}: ${source
+              .slice(at, i + 1)
+              .replace(/\s+/g, ' ')
+              .slice(0, 90)}`,
+          );
+        from = i;
+      }
+    }
+    expect(offenders).toEqual([]);
+    expect(Object.keys(sources).length).toBeGreaterThan(10);
+  });
+});
+
+describe('errors from the household’s own server (same-origin model pass-through)', () => {
+  const own = (status: number, code: string, message: string) => body({ error: { code, message } });
+
+  it('maps its error codes to what the learner can do', () => {
+    expect(
+      httpError(502, own(502, 'upstream_unreachable', 'This server could not reach the model.')),
+    ).toMatchObject({
+      code: 'unavailable',
+      hint: NETWORK_HINTS.serverModelDown,
+    });
+    expect(
+      httpError(504, own(504, 'upstream_timeout', 'The model took too long to answer.')),
+    ).toMatchObject({
+      code: 'network',
+      hint: NETWORK_HINTS.timeout,
+    });
+    expect(
+      httpError(502, own(502, 'upstream_rejected', "The model refused this server's credentials.")),
+    ).toMatchObject({
+      code: 'unavailable',
+      hint: NETWORK_HINTS.serverModelSettings,
+    });
+    expect(
+      httpError(404, own(404, 'not_configured', 'This server has no model server connected.')),
+    ).toMatchObject({
+      code: 'unavailable',
+      hint: NETWORK_HINTS.serverNoModel,
+    });
+  });
+
+  it('a 401 from the same origin means "sign in", not "check your key"', () => {
+    const signedOut = httpError(401, own(401, 'unauthorized', 'Sign in to continue.'), {
+      sameOrigin: true,
+    });
+    expect(signedOut).toMatchObject({ code: 'auth', hint: NETWORK_HINTS.signIn });
+    expect(httpError(401, own(401, 'unauthorized', 'x')).hint).toBe(HINTS.auth); // any other host: the key
+  });
+
+  it('a network failure on the same origin is about reaching this server', () => {
+    const err = networkError(new TypeError('Failed to fetch'), {
+      sameOrigin: true,
+      reach: 'loopback',
+      selfHosted: true,
+      url: 'http://localhost:8080/api/model/v1',
+    });
+    expect(err).toMatchObject({ code: 'network', hint: NETWORK_HINTS.thisServer });
   });
 });
 

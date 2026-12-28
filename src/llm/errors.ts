@@ -23,6 +23,11 @@ export interface ErrorContext {
   url?: string;
   /** Protocol of the page making the request ('https:' in production). */
   pageProtocol?: string;
+  /**
+   * The endpoint is on the app's own origin: the household's server passing requests on to its
+   * model (/api/model/v1). No key, no CORS and no browser permission are involved there.
+   */
+  sameOrigin?: boolean;
 }
 
 export const HINTS: Record<ModelErrorCode, string> = {
@@ -67,7 +72,27 @@ export const NETWORK_HINTS = {
     'The server did not recognise that model or address — check the model name, and that the address ends with /v1.',
   keyMissing: 'This connection needs its key again — open the connection and paste the key.',
   empty: 'The model returned nothing — try again, or switch to a different model.',
+  thisServer: 'Could not reach this server — check your connection to it, then try again.',
+  signIn: 'Sign in to this server, then try again.',
+  serverNoModel:
+    'This server has no model set up — whoever runs it needs to connect one in its settings, or you can connect a model of your own here.',
+  serverModelDown:
+    'This server could not reach its model — check that the model server is running, then try again.',
+  serverModelSettings:
+    'The model refused this server’s own settings — whoever runs the server needs to check its model address and key.',
 } as const;
+
+/**
+ * Error codes of the app's own server when it passes a request on to its model (server/proxy.ts).
+ * Its messages are written for learners; these add what to do next.
+ */
+const OWN_SERVER: Record<string, { code: ModelErrorCode; hint: string }> = {
+  not_configured: { code: 'unavailable', hint: NETWORK_HINTS.serverNoModel },
+  upstream_unreachable: { code: 'unavailable', hint: NETWORK_HINTS.serverModelDown },
+  upstream_timeout: { code: 'network', hint: NETWORK_HINTS.timeout },
+  upstream_rejected: { code: 'unavailable', hint: NETWORK_HINTS.serverModelSettings },
+  upstream_redirect: { code: 'unavailable', hint: NETWORK_HINTS.serverModelSettings },
+};
 
 export interface ParsedErrorBody {
   message: string;
@@ -154,6 +179,21 @@ export function httpError(status: number, bodyText: string, ctx: ErrorContext = 
   const said = parsed.message ? `: ${parsed.message}` : '';
   const make = (code: ModelErrorCode, message: string, hint: string = HINTS[code]) =>
     new ModelError(code, message, hint, status);
+
+  const own = parsed.code ? OWN_SERVER[parsed.code] : undefined;
+  if (own)
+    return make(
+      own.code,
+      `${parsed.message || 'This server could not use its model'} (HTTP ${status})`,
+      own.hint,
+    );
+  if (ctx.sameOrigin && status === 401) {
+    return make(
+      'auth',
+      'This server only passes requests on for people who are signed in (HTTP 401).',
+      NETWORK_HINTS.signIn,
+    );
+  }
 
   // Auth first. Messages about keys can echo part of the key, so the provider text is not passed on.
   if (status === 401 || RE.auth.test(probe)) {
@@ -266,7 +306,7 @@ export function networkError(
   signal?: AbortSignal | null,
   facts: NetworkFailureFacts = {},
 ): ModelError {
-  if (err instanceof ModelError) return err;
+  if (err instanceof ModelError) return ensureHint(err);
   if (isTimeout(err) || isTimeout(signal?.reason)) {
     return new ModelError('network', 'The request timed out.', NETWORK_HINTS.timeout);
   }
@@ -275,6 +315,9 @@ export function networkError(
   if (facts.offline)
     return new ModelError('network', 'The device is offline.', NETWORK_HINTS.offline);
 
+  if (ctx.sameOrigin) {
+    return new ModelError('network', 'Could not reach this server.', NETWORK_HINTS.thisServer);
+  }
   const local = ctx.reach === 'loopback' || ctx.reach === 'private';
   if (local && facts.permission === 'denied') {
     return new ModelError(
@@ -309,13 +352,24 @@ export function networkError(
   return new ModelError('network', 'Could not reach the model provider.', HINTS.network);
 }
 
-/** Anything → ModelError, without losing one that already is. */
+/**
+ * Every ModelError that leaves this module carries a learner-ready hint. One that arrives without
+ * (built elsewhere, or by older code) has the standard hint for its code filled in. It stays the
+ * same object, so identity checks and the original stack still hold.
+ */
+export function ensureHint(err: ModelError): ModelError {
+  if (err.hint) return err;
+  (err as { hint?: string }).hint = HINTS[err.code] ?? HINTS.unknown;
+  return err;
+}
+
+/** Anything → ModelError (always with a hint), without losing one that already is. */
 export function toModelError(
   err: unknown,
   ctx: ErrorContext = {},
   signal?: AbortSignal | null,
 ): ModelError {
-  if (err instanceof ModelError) return err;
+  if (err instanceof ModelError) return ensureHint(err);
   if (isAbort(err, signal))
     return new ModelError('aborted', 'The request was cancelled.', HINTS.aborted);
   if (err instanceof TypeError) return networkError(err, ctx, signal);

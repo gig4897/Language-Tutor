@@ -48,7 +48,7 @@ import { sendWithRetry } from './retry';
 import type { RetryOptions } from './retry';
 import { readSse } from './sse';
 import { appendUserText, hasImages, parseDataUrl, partsOf } from './text';
-import { UNPROBED, resolveSecret } from './types';
+import { UNPROBED, mayHave, resolveSecret } from './types';
 import type { AdapterConfig, ProbeableModel, Quirks, SecretSource } from './types';
 
 export const ANTHROPIC_FALLBACK_BETA = 'server-side-fallback-2026-07-01';
@@ -138,6 +138,8 @@ export class AnthropicModel implements ProbeableModel {
   private readonly retry?: RetryOptions;
   private readonly refusalFallback: boolean;
   private q: Quirks;
+  /** One per model, so what the ladder learns carries over between calls. */
+  private readonly ladderHost: LadderHost;
 
   constructor(config: AdapterConfig) {
     const c = config.connection;
@@ -150,14 +152,21 @@ export class AnthropicModel implements ProbeableModel {
     this.baseUrl = c.baseUrl;
     const reach = c.reach ?? classifyReach(c.baseUrl);
     this.endpoint = { preset: c.preset, reach, selfHosted: config.selfHosted };
-    this.ctx = { preset: c.preset, reach, selfHosted: config.selfHosted, url: c.baseUrl };
     this.transport =
       config.transport ?? createTransport({ fetch: config.fetch, origin: config.origin });
+    this.ctx = {
+      preset: c.preset,
+      reach,
+      selfHosted: config.selfHosted,
+      url: c.baseUrl,
+      sameOrigin: this.transport.isSameOrigin?.(c.baseUrl) ?? false,
+    };
     // Held as a closure, so the key is never an enumerable property of the model object.
     const secret = config.secret;
     this.secret = typeof secret === 'function' ? secret : () => secret;
     this.onQuirks = config.onQuirks;
     this.q = { ...config.quirks };
+    this.ladderHost = this.createLadderHost();
   }
 
   quirks(): Quirks {
@@ -237,7 +246,7 @@ export class AnthropicModel implements ProbeableModel {
 
   generateObject<T>(options: GenerateObjectOptions<T>): Promise<T> {
     this.guard(options);
-    return runLadder(this.ladderHost(), options);
+    return runLadder(this.ladderHost, options);
   }
 
   async tryMode<T>(mode: ObjectMode, options: GenerateObjectOptions<T>): Promise<T> {
@@ -276,13 +285,15 @@ export class AnthropicModel implements ProbeableModel {
 
   /* ───────────── internals ───────────── */
 
-  private ladderHost(): LadderHost {
+  private createLadderHost(): LadderHost {
     return {
       looseSchema: false,
+      start: () => this.q.objectStart,
+      setStart: (mode) => this.learn({ objectStart: mode }),
+      schemaMisses: 0,
       modes: () => {
-        const known = this.capabilities.probedAt > 0;
         const modes: ObjectMode[] = [];
-        if ((!known || this.capabilities.jsonSchema) && !this.q.noJsonSchema) modes.push('schema');
+        if (mayHave(this.capabilities, 'jsonSchema') && !this.q.noJsonSchema) modes.push('schema');
         modes.push('prompt');
         return modes;
       },
@@ -306,11 +317,7 @@ export class AnthropicModel implements ProbeableModel {
 
   private guard(options: GenerateOptions): void {
     throwIfAborted(options.signal);
-    if (
-      hasImages(options.messages) &&
-      this.capabilities.probedAt > 0 &&
-      !this.capabilities.vision
-    ) {
+    if (hasImages(options.messages) && !mayHave(this.capabilities, 'vision')) {
       throw new ModelError('unsupported', 'This model does not accept images.', HINTS.unsupported);
     }
   }

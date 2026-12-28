@@ -23,8 +23,8 @@ import {
   openRouterAuthUrl,
 } from './pkce';
 import { findPreset, presetsFor, suggestLabel } from './presets';
-import { listModels, probeConnection } from './probe';
-import type { ProbeResult } from './probe';
+import { confirmedFrom, listModels, probeConnection } from './probe';
+import type { ConfirmedCapabilities, ProbeResult, ProbeStep, ProbeTimeouts } from './probe';
 import { classifyReach, createTransport, joinUrl, normalizeBaseUrl } from './reach';
 import type { Transport } from './reach';
 import type { RetryOptions } from './retry';
@@ -47,8 +47,11 @@ export interface ModelHubOptions {
   appName?: string;
   transport?: Transport;
   now?: () => number;
-  /** Per-request time limit while testing a connection. */
-  probeTimeoutMs?: number;
+  /**
+   * Per-request time limits while testing a connection. By default they scale with where the
+   * model lives: short for a cloud provider, long for a model on the learner's own machine.
+   */
+  probeTimeoutMs?: number | Partial<ProbeTimeouts>;
   /** Automatic retry of rate limits and provider hiccups (default: two more attempts). */
   retry?: RetryOptions;
   /**
@@ -64,12 +67,32 @@ export type ConnectionTestDraft = Omit<
   'id' | 'createdAt' | 'hasKey' | 'capabilities'
 >;
 
-/** @deprecated The contract's ModelHub now declares `update` and `probe`; use that. */
-export type LlmHub = ModelHub;
+/** Optional extras for a connection test. */
+export interface ProbeRunOptions {
+  /** Called as each phase of the test starts, so the screen can say what it is waiting for. */
+  onProgress?: (step: ProbeStep) => void;
+  /** Cancels the test; it then resolves with an `aborted` error. */
+  signal?: AbortSignal;
+}
+
+/**
+ * The contract's ModelHub, with the optional third argument on `test` and second on `probe`
+ * (progress and cancel) until the contract declares them.
+ */
+export interface LlmHub extends ModelHub {
+  test(
+    draft: ConnectionTestDraft,
+    secret?: string,
+    options?: ProbeRunOptions,
+  ): Promise<ConnectionTest>;
+  probe(id: string, options?: ProbeRunOptions): Promise<ConnectionTest>;
+}
 
 interface StoredConnection {
   connection: ModelConnection;
   quirks?: Quirks;
+  /** The last definite answer per ability, so an unanswered re-test does not erase what is known. */
+  confirmed?: ConfirmedCapabilities;
 }
 
 interface PendingOAuth {
@@ -91,7 +114,7 @@ function randomId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function createModelHub(options: ModelHubOptions = {}): ModelHub {
+export function createModelHub(options: ModelHubOptions = {}): LlmHub {
   const now = options.now ?? (() => Date.now());
   const storage = options.storage ?? openLlmStorage(options.dbName ?? DEFAULT_DB_NAME);
   const vault: KeyVault = createKeyVault(storage);
@@ -137,7 +160,37 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
 
   function speechOf(preset: ProviderPreset | null): ModelConnection['speech'] {
     if (!preset?.speech) return undefined;
-    return { tts: !!preset.speech.ttsModel, stt: !!preset.speech.sttModel };
+    const { ttsModel, ttsVoices, sttModel } = preset.speech;
+    const speech: NonNullable<ModelConnection['speech']> = { tts: !!ttsModel, stt: !!sttModel };
+    if (ttsModel) speech.ttsModel = ttsModel;
+    if (ttsVoices) speech.ttsVoices = [...ttsVoices];
+    if (sttModel) speech.sttModel = sttModel;
+    return speech;
+  }
+
+  /** Drop languages whose result was set to undefined (how a caller removes one). */
+  function tidyFitness(fitness: ModelConnection['fitness']): ModelConnection['fitness'] {
+    if (!fitness) return undefined;
+    const kept = Object.fromEntries(Object.entries(fitness).filter(([, value]) => value));
+    return Object.keys(kept).length > 0 ? kept : undefined;
+  }
+
+  /** What earlier tests of this exact model established, saved or from this session. */
+  async function previousFor(
+    protocol: string,
+    baseUrl: string,
+    model: string,
+  ): Promise<ConfirmedCapabilities> {
+    const remembered = probed.get(probeKey(protocol, baseUrl, model));
+    if (remembered?.confirmed) return remembered.confirmed;
+    const all = await storage.all<StoredConnection>('connections');
+    const match = all.find(
+      (s) =>
+        s.connection.protocol === protocol &&
+        s.connection.baseUrl === baseUrl &&
+        s.connection.model === model,
+    );
+    return match ? (match.confirmed ?? confirmedFrom(match.connection.capabilities)) : {};
   }
 
   async function record(id: string): Promise<StoredConnection | undefined> {
@@ -149,9 +202,12 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
     return id ? record(id) : undefined;
   }
 
-  async function rememberQuirks(id: string, quirks: Quirks): Promise<void> {
+  async function rememberQuirks(learnedOn: ModelConnection, quirks: Quirks): Promise<void> {
+    const { id, baseUrl, model } = learnedOn;
     const current = await record(id);
-    if (current) await storage.set('connections', id, { ...current, quirks });
+    // A late lesson about the model this connection used before must not stick to the new one.
+    if (current?.connection.baseUrl === baseUrl && current.connection.model === model)
+      await storage.set('connections', id, { ...current, quirks });
   }
 
   function resolveDraft(draft: Partial<ConnectionDraft> & { preset: string }) {
@@ -193,10 +249,26 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
         remembered?.capabilities ??
         (sameTarget ? existing?.connection.capabilities : undefined),
       createdAt: existing?.connection.createdAt ?? now(),
-      speech: draft.speech ?? speechOf(preset),
+      speech:
+        draft.speech ?? (sameTarget ? existing?.connection.speech : undefined) ?? speechOf(preset),
     };
+    // The per-language model check describes one model at one address: it is kept when that
+    // same target is saved again, and dropped when either changes.
+    const fitness = tidyFitness(
+      draft.fitness ?? (sameTarget ? existing?.connection.fitness : undefined),
+    );
+    if (fitness) connection.fitness = fitness;
     const quirks = remembered?.quirks ?? (sameTarget ? existing?.quirks : undefined);
-    await storage.set('connections', id, { connection, quirks } satisfies StoredConnection);
+    const confirmed =
+      remembered?.confirmed ??
+      (sameTarget
+        ? (existing?.confirmed ?? confirmedFrom(existing?.connection.capabilities))
+        : undefined);
+    await storage.set('connections', id, {
+      connection,
+      quirks,
+      confirmed,
+    } satisfies StoredConnection);
     if (!(await storage.get<string>('meta', ACTIVE))) await storage.set('meta', ACTIVE, id);
     notify();
     return connection;
@@ -205,7 +277,9 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
   async function runProbe(
     draft: Partial<ConnectionDraft> & { preset: string },
     secret: string | undefined,
+    run: ProbeRunOptions = {},
     quirks?: Quirks,
+    previous?: ConfirmedCapabilities,
   ): Promise<ProbeResult> {
     const { preset, baseUrl, protocol, model } = resolveDraft(draft);
     if (!baseUrl) {
@@ -241,6 +315,7 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
           secret,
           transport,
           endpoint: { preset: draft.preset, reach, selfHosted },
+          signal: run.signal,
         });
         return {
           ok: false,
@@ -252,7 +327,7 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
           },
         };
       } catch (raw) {
-        const err = toModelError(raw);
+        const err = toModelError(raw, {}, run.signal);
         return { ok: false, error: { code: err.code, message: err.message, hint: err.hint } };
       }
     }
@@ -273,6 +348,9 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
       quirks,
       retry: options.retry,
       timeoutMs: options.probeTimeoutMs,
+      previous: previous ?? (await previousFor(protocol, baseUrl, model)),
+      onProgress: run.onProgress,
+      signal: run.signal,
       now,
     });
     if (result.ok) probed.set(probeKey(protocol, baseUrl, model), result);
@@ -280,8 +358,9 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
   }
 
   function publicResult(result: ProbeResult): ConnectionTest {
-    const { quirks: _quirks, ...test } = result;
+    const { quirks: _quirks, confirmed: _confirmed, ...test } = result;
     void _quirks;
+    void _confirmed;
     return test;
   }
 
@@ -300,14 +379,14 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
       retry: options.retry,
       refusalFallback: options.anthropicRefusalFallback,
       onQuirks: (quirks) => {
-        void rememberQuirks(connection.id, quirks).catch(() => undefined);
+        void rememberQuirks(connection, quirks).catch(() => undefined);
       },
     });
     models.set(connection.id, { stamp, model });
     return model;
   }
 
-  const hub: ModelHub = {
+  const hub: LlmHub = {
     presets() {
       return presetsFor(origin);
     },
@@ -322,8 +401,8 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
       return stored ? modelFor(stored) : null;
     },
 
-    async test(draft: ConnectionTestDraft, secret?: string) {
-      return publicResult(await runProbe(draft, secret));
+    async test(draft: ConnectionTestDraft, secret?: string, run?: ProbeRunOptions) {
+      return publicResult(await runProbe(draft, secret, run));
     },
 
     async save(draft: ConnectionDraft, secret?: string) {
@@ -356,10 +435,16 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
         target.baseUrl === existing.connection.baseUrl &&
         target.model === existing.connection.model;
       if (patch.capabilities === undefined && unchanged) next.capabilities = capabilities;
+      // Model-check results are patched per language (a check of one language must not erase
+      // another's); they describe the old model, so they go when the model or address changes.
+      next.fitness = unchanged
+        ? { ...existing.connection.fitness, ...patch.fitness }
+        : patch.fitness;
+      if (!unchanged && patch.speech === undefined) next.speech = undefined;
       return write(id, next, secret, existing);
     },
 
-    async probe(id) {
+    async probe(id, run?: ProbeRunOptions) {
       const existing = await record(id);
       if (!existing) {
         return {
@@ -382,13 +467,21 @@ export function createModelHub(options: ModelHubOptions = {}): ModelHub {
           },
         };
       }
-      const result = await runProbe(existing.connection, secret, existing.quirks);
+      const result = await runProbe(
+        existing.connection,
+        secret,
+        run,
+        existing.quirks,
+        existing.confirmed ?? confirmedFrom(existing.connection.capabilities),
+      );
+      // A test that failed outright (server unreachable, cancelled) changes nothing that is saved.
       if (result.ok && result.capabilities) {
         const fresh = await record(id);
         if (fresh) {
           await storage.set('connections', id, {
             connection: { ...fresh.connection, capabilities: result.capabilities },
             quirks: { ...fresh.quirks, ...result.quirks },
+            confirmed: result.confirmed,
           } satisfies StoredConnection);
           notify();
         }

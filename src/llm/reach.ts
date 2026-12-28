@@ -131,6 +131,11 @@ export interface TransportEndpoint {
 export interface Transport {
   /** Perform the request. Resolves with the Response whatever its status; rejects with ModelError. */
   send(url: string, init: RequestInit, endpoint: TransportEndpoint): Promise<Response>;
+  /**
+   * True when the URL is on the app's own origin — the household server's pass-through to its
+   * model. Such requests need no address-space declaration, key, CORS or browser permission.
+   */
+  isSameOrigin?(url: string): boolean;
 }
 
 export interface TransportOptions {
@@ -167,6 +172,16 @@ export function createTransport(options: TransportOptions = {}): Transport {
   const isOffline =
     options.isOffline ?? (() => typeof navigator !== 'undefined' && navigator.onLine === false);
   const pageProtocol = pageProtocolOf(options.origin);
+  const pageOrigin =
+    options.origin ?? (typeof location !== 'undefined' ? location.origin : undefined);
+  const isSameOrigin = (url: string): boolean => {
+    if (!pageOrigin || pageOrigin === 'null') return false;
+    try {
+      return new URL(url).origin === new URL(pageOrigin).origin;
+    } catch {
+      return false;
+    }
+  };
   /** Origins where declaring the address space made the request fail and leaving it out worked. */
   const withoutSpace = new Set<string>();
   let accepted: boolean | undefined;
@@ -183,15 +198,17 @@ export function createTransport(options: TransportOptions = {}): Transport {
       selfHosted: endpoint.selfHosted,
       url,
       pageProtocol,
+      sameOrigin: isSameOrigin(url),
     };
     const facts: NetworkFailureFacts = { offline: isOffline() };
-    if (endpoint.reach !== 'public' && !signal?.aborted) {
+    if (endpoint.reach !== 'public' && !ctx.sameOrigin && !signal?.aborted) {
       facts.permission = await queryPermission(endpoint.reach).catch(() => undefined);
     }
     return networkError(err, ctx, signal, facts);
   }
 
   return {
+    isSameOrigin,
     async send(url, init, endpoint) {
       const signal = init.signal ?? undefined;
       let origin = url;
@@ -200,7 +217,8 @@ export function createTransport(options: TransportOptions = {}): Transport {
       } catch {
         /* keep the raw string as the cache key */
       }
-      const space = addressSpaceFor(url, endpoint.reach);
+      // The app's own server is never "another address space", whatever its address looks like.
+      const space = isSameOrigin(url) ? undefined : addressSpaceFor(url, endpoint.reach);
       try {
         if (space && !withoutSpace.has(origin)) {
           accepted ??= accepts();

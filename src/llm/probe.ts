@@ -11,18 +11,19 @@ import { ModelError } from '@/contracts/model';
 import type {
   ChatMessage,
   ConnectionTest,
+  EndpointReach,
   ModelCapabilities,
   ModelProtocol,
 } from '@/contracts/model';
 import { createTutorModel } from './adapter';
 import { authHeaders } from './auth';
-import { NETWORK_HINTS, httpError, toModelError } from './errors';
+import { HINTS, NETWORK_HINTS, httpError, toModelError } from './errors';
 import { twoColorPngDataUrl } from './png';
 import type { Rgb } from './png';
 import { classifyReach, joinUrl } from './reach';
 import type { Transport, TransportEndpoint } from './reach';
 import type { RetryOptions } from './retry';
-import type { AdapterConnection, ProbeableModel, Quirks } from './types';
+import type { AdapterConnection, CapabilityKey, ProbeableModel, Quirks } from './types';
 
 export interface ListedModel {
   id: string;
@@ -57,6 +58,7 @@ async function getJson(access: EndpointAccess, path: string): Promise<unknown> {
       reach: access.endpoint.reach,
       selfHosted: access.endpoint.selfHosted,
       url,
+      sameOrigin: access.transport.isSameOrigin?.(url) ?? false,
     });
   }
   return response.json();
@@ -172,6 +174,51 @@ export async function probeVision(
   return at !== -1 && text.indexOf(right, at + left.length) !== -1;
 }
 
+/** What the learner is waiting for while a connection is tested. */
+export type ProbeStep =
+  | 'models' // asking the endpoint which models it serves
+  | 'reply' // waiting for a first short reply (a self-hosted model may be loading)
+  | 'json' // checking structured (JSON) output
+  | 'vision'; // checking whether the model can read a picture
+
+export interface ProbeTimeouts {
+  /** Listing the endpoint's models. */
+  list: number;
+  /** The first short reply; includes the time a self-hosted model takes to load. */
+  reply: number;
+  /** Each ability check. */
+  ability: number;
+}
+
+/**
+ * Per-request time limits. A cloud provider that has not answered a tiny request in 45 s is not
+ * going to; a model on someone's own machine may need minutes to load and to answer on a busy CPU.
+ */
+export function probeTimeouts(
+  reach: EndpointReach,
+  selfHosted: boolean | undefined,
+): ProbeTimeouts {
+  return selfHosted || reach !== 'public'
+    ? { list: 20_000, reply: 300_000, ability: 240_000 }
+    : { list: 15_000, reply: 45_000, ability: 45_000 };
+}
+
+/** Longest rate-limit wait inside a test; must fit within the time limits above. */
+const PROBE_MAX_WAIT_MS = 20_000;
+
+/** The last definite answer for each ability (true or false); absent = never answered. */
+export type ConfirmedCapabilities = Partial<Record<CapabilityKey | 'streaming', boolean>>;
+
+/** What earlier probes established, for a connection whose record predates `confirmed`. */
+export function confirmedFrom(capabilities: ModelCapabilities | undefined): ConfirmedCapabilities {
+  if (!capabilities || !(capabilities.probedAt > 0)) return {};
+  const confirmed: ConfirmedCapabilities = { streaming: capabilities.streaming };
+  for (const key of CAPABILITY_KEYS) {
+    if (!capabilities.uncertain?.includes(key)) confirmed[key] = capabilities[key];
+  }
+  return confirmed;
+}
+
 export interface ProbeOptions {
   connection: AdapterConnection;
   secret?: string;
@@ -182,17 +229,24 @@ export interface ProbeOptions {
   quirks?: Quirks;
   retry?: RetryOptions;
   signal?: AbortSignal;
-  /** Per-request time limit (default 120 s — a local model may need to load first). */
-  timeoutMs?: number;
+  /** Override the reach-scaled limits: one number for every request, or per phase. */
+  timeoutMs?: number | Partial<ProbeTimeouts>;
+  /** Definite answers from earlier probes of this same model; kept when a check goes unanswered. */
+  previous?: ConfirmedCapabilities;
+  /** Called as each phase starts. */
+  onProgress?: (step: ProbeStep) => void;
   now?: () => number;
   random?: () => number;
-  sleep?: (ms: number) => Promise<void>;
 }
 
 export interface ProbeResult extends ConnectionTest {
   /** Request-shape facts learned while probing, to be saved with the connection. */
   quirks?: Quirks;
+  /** Definite answers so far (this probe's and earlier ones'), to be saved with the connection. */
+  confirmed?: ConfirmedCapabilities;
 }
+
+const CAPABILITY_KEYS = ['jsonSchema', 'jsonMode', 'vision'] as const;
 
 function timeLimit(
   outer: AbortSignal | undefined,
@@ -218,6 +272,7 @@ function timeLimit(
   };
 }
 
+/** The endpoint cannot be used at all: no point asking it anything else. */
 function isFatal(err: ModelError): boolean {
   return [
     'auth',
@@ -231,8 +286,28 @@ function isFatal(err: ModelError): boolean {
   ].includes(err.code);
 }
 
+/** The server went away or stopped answering: further questions would only make the learner wait. */
+function serverGone(err: ModelError): boolean {
+  return ['network', 'unavailable', 'permission', 'auth', 'model-not-found'].includes(err.code);
+}
+
+/**
+ * Did the endpoint actually answer "no"? Only then may an ability be recorded as absent. A
+ * rejected request shape, a refusal to take an image, or a reply that fails the check all count.
+ * A dropped connection, a timeout, an overloaded server or a rate limit do not: nobody answered.
+ */
+function showsAbsence(err: ModelError): boolean {
+  if (err.code === 'unsupported' || err.code === 'bad-output') return true;
+  const status = err.status ?? 0;
+  return err.code === 'unknown' && [400, 415, 422, 501].includes(status);
+}
+
 function failure(err: ModelError, models?: string[]): ProbeResult {
-  return { ok: false, models, error: { code: err.code, message: err.message, hint: err.hint } };
+  return {
+    ok: false,
+    models,
+    error: { code: err.code, message: err.message, hint: err.hint ?? HINTS[err.code] },
+  };
 }
 
 function orderModels(
@@ -246,22 +321,41 @@ function orderModels(
   return [...first, ...rest];
 }
 
+type Outcome = { known: true; value: boolean } | { known: false; error?: ModelError };
+
 export async function probeConnection(options: ProbeOptions): Promise<ProbeResult> {
   const now = options.now ?? (() => Date.now());
   const random = options.random ?? Math.random;
-  const sleep =
-    options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-  const timeoutMs = options.timeoutMs ?? 120_000;
   const { connection } = options;
   const reach = connection.reach ?? classifyReach(connection.baseUrl);
+  const scaled = probeTimeouts(reach, options.selfHosted);
+  const limits: ProbeTimeouts =
+    typeof options.timeoutMs === 'number'
+      ? { list: options.timeoutMs, reply: options.timeoutMs, ability: options.timeoutMs }
+      : { ...scaled, ...options.timeoutMs };
+  const previous = options.previous ?? {};
+  let lastStep: ProbeStep | undefined;
+  const progress = (step: ProbeStep) => {
+    if (step === lastStep) return;
+    lastStep = step;
+    try {
+      options.onProgress?.(step);
+    } catch {
+      /* a listener must not break the probe */
+    }
+  };
   const endpoint: TransportEndpoint = {
     preset: connection.preset,
     reach,
     selfHosted: options.selfHosted,
   };
 
-  const limited = async <T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> => {
-    const limit = timeLimit(options.signal, timeoutMs);
+  const limited = async <T>(
+    ms: number,
+    run: (signal: AbortSignal) => Promise<T>,
+    outer: AbortSignal | undefined = options.signal,
+  ): Promise<T> => {
+    const limit = timeLimit(outer, ms);
     try {
       return await run(limit.signal);
     } finally {
@@ -283,25 +377,31 @@ export async function probeConnection(options: ProbeOptions): Promise<ProbeResul
     transport: options.transport,
     selfHosted: options.selfHosted,
     quirks: options.quirks,
-    retry: options.retry,
+    // Someone is watching this run: do not sit out a long rate limit inside it.
+    retry: { maxWaitMs: PROBE_MAX_WAIT_MS, ...options.retry },
   });
 
-  // 1. Which models does the endpoint serve? Free, and a bad key usually shows up here.
+  // 1. Which models does the endpoint serve? Free, and an unreachable server or a bad key shows
+  //    up here before anything slow is tried.
+  progress('models');
   let listed: ListedModel[] | undefined;
   try {
-    listed = await limited((signal) => listModels(access(signal)));
+    listed = await limited(limits.list, (signal) => listModels(access(signal)));
   } catch (raw) {
     const err = toModelError(raw, {}, options.signal);
-    if (err.code === 'auth' || err.code === 'aborted' || err.code === 'permission')
+    if (['auth', 'aborted', 'permission', 'network', 'unavailable'].includes(err.code)) {
       return failure(err);
+    }
+    // Anything else (no /models route, a server that lists nothing): carry on without a list.
   }
   const models = orderModels(listed, options.suggested);
 
   // 2. One tiny completion: proves the key, the model name and the route, and times a round trip.
-  let streaming = true;
+  progress('reply');
+  let streaming: Outcome = { known: true, value: true };
   let started = now();
   try {
-    await limited(async (signal) => {
+    await limited(limits.reply, async (signal) => {
       let text = '';
       for await (const piece of model.streamText({ messages: TEXT_PROMPT, maxTokens: 64, signal }))
         text += piece;
@@ -311,10 +411,10 @@ export async function probeConnection(options: ProbeOptions): Promise<ProbeResul
   } catch (raw) {
     const err = toModelError(raw, {}, options.signal);
     if (isFatal(err)) return failure(err, models);
-    streaming = false;
+    streaming = showsAbsence(err) ? { known: true, value: false } : { known: false, error: err };
     started = now();
     try {
-      const text = await limited((signal) =>
+      const text = await limited(limits.reply, (signal) =>
         model.generateText({ messages: TEXT_PROMPT, maxTokens: 64, signal }),
       );
       if (!text.trim())
@@ -328,71 +428,115 @@ export async function probeConnection(options: ProbeOptions): Promise<ProbeResul
   }
   const latencyMs = Math.max(0, Math.round(now() - started));
 
-  // 3. Abilities.
+  // 3. Abilities. Each is recorded as absent only if the model answered and the answer shows it.
   let info: AnthropicModelInfo = {};
   if (connection.protocol === 'anthropic') {
-    info = await limited((signal) => anthropicModelInfo(access(signal), connection.model)).catch(
-      () => ({}),
-    );
+    info = await limited(limits.list, (signal) =>
+      anthropicModelInfo(access(signal), connection.model),
+    ).catch(() => ({}));
   }
-  type Check = () => Promise<boolean>;
-  const checks: Record<'jsonSchema' | 'jsonMode' | 'vision', Check | boolean> = {
-    jsonSchema:
-      info.jsonSchema ??
-      (() =>
-        limited((signal) =>
-          model.tryMode('schema', {
+  type Check = (signal: AbortSignal | undefined) => Promise<boolean>;
+  const objectCheck =
+    (mode: 'schema' | 'json'): Check =>
+    (outer) =>
+      limited(
+        limits.ability,
+        (signal) =>
+          model.tryMode(mode, {
             messages: OBJECT_PROMPT,
             schema: ProbeSchema,
             schemaName: 'probe',
             maxTokens: 256,
             signal,
           }),
-        ).then(() => true)),
-    jsonMode:
-      connection.protocol === 'anthropic'
-        ? false
-        : () =>
-            limited((signal) =>
-              model.tryMode('json', {
-                messages: OBJECT_PROMPT,
-                schema: ProbeSchema,
-                schemaName: 'probe',
-                maxTokens: 256,
-                signal,
-              }),
-            ).then(() => true),
-    vision: info.vision ?? (() => limited((signal) => probeVision(model, random, signal))),
+        outer,
+      ).then(() => true);
+  const checks: Record<CapabilityKey, Check | boolean> = {
+    jsonSchema: info.jsonSchema ?? objectCheck('schema'),
+    jsonMode: connection.protocol === 'anthropic' ? false : objectCheck('json'),
+    vision:
+      info.vision ??
+      ((outer) => limited(limits.ability, (signal) => probeVision(model, random, signal), outer)),
   };
 
-  const run = async (check: Check | boolean): Promise<{ value: boolean; error?: ModelError }> => {
-    if (typeof check === 'boolean') return { value: check };
+  const ask = async (check: Check | boolean, signal: AbortSignal | undefined): Promise<Outcome> => {
+    if (typeof check === 'boolean') return { known: true, value: check };
     try {
-      return { value: await check() };
+      return { known: true, value: await check(signal) };
     } catch (raw) {
-      return { value: false, error: toModelError(raw, {}, options.signal) };
+      const err = toModelError(raw, {}, signal);
+      return showsAbsence(err) ? { known: true, value: false } : { known: false, error: err };
     }
   };
-  const keys = ['jsonSchema', 'jsonMode', 'vision'] as const;
-  const results = await Promise.all(keys.map((key) => run(checks[key])));
-  for (let i = 0; i < keys.length; i++) {
-    const result = results[i];
-    if (result?.error?.code === 'aborted') return failure(result.error, models);
-    // Probes run side by side; a rate limit says nothing about the ability, so ask again, one at a time.
-    if (result?.error?.code === 'quota') {
-      await sleep(1500);
-      results[i] = await run(checks[keys[i] as (typeof keys)[number]]);
+
+  const outcomes = {} as Record<CapabilityKey, Outcome>;
+  const stepOf = (key: CapabilityKey): ProbeStep => (key === 'vision' ? 'vision' : 'json');
+  const local = !!options.selfHosted || reach !== 'public';
+  if (local) {
+    // One question at a time: a single machine answers them in turn anyway, so each gets its
+    // full time limit, and the first sign that the server is gone ends the wait.
+    let gone: ModelError | undefined;
+    for (const key of CAPABILITY_KEYS) {
+      if (gone) {
+        outcomes[key] = { known: false, error: gone };
+        continue;
+      }
+      if (typeof checks[key] !== 'boolean') progress(stepOf(key));
+      const outcome = await ask(checks[key], options.signal);
+      outcomes[key] = outcome;
+      if (options.signal?.aborted) break;
+      if (!outcome.known && outcome.error && serverGone(outcome.error)) gone = outcome.error;
     }
+  } else {
+    // A cloud provider answers side by side. If one check shows the provider is gone, the
+    // others are cancelled rather than waited for.
+    const phase = new AbortController();
+    const onOuter = () => phase.abort(options.signal?.reason);
+    if (options.signal?.aborted) onOuter();
+    else options.signal?.addEventListener('abort', onOuter, { once: true });
+    const running = CAPABILITY_KEYS.map(async (key) => {
+      const outcome = await ask(checks[key], phase.signal);
+      if (!outcome.known && outcome.error && serverGone(outcome.error)) phase.abort();
+      outcomes[key] = outcome;
+    });
+    const pending = (key: CapabilityKey) => typeof checks[key] !== 'boolean';
+    if (pending('jsonSchema') || pending('jsonMode')) progress('json');
+    else if (pending('vision')) progress('vision');
+    let visionDone = false;
+    void running[2]?.then(() => (visionDone = true));
+    void Promise.all([running[0], running[1]]).then(() => {
+      if (!visionDone && pending('vision') && (pending('jsonSchema') || pending('jsonMode'))) {
+        progress('vision');
+      }
+    });
+    await Promise.all(running);
+    options.signal?.removeEventListener('abort', onOuter);
+  }
+  if (options.signal?.aborted) {
+    return failure(new ModelError('aborted', 'The request was cancelled.', HINTS.aborted), models);
   }
 
+  // Unanswered checks keep what an earlier probe established, and are listed as uncertain so the
+  // app never tells the learner "this model cannot…" on the strength of a dropped connection.
+  const confirmed: ConfirmedCapabilities = { ...previous };
+  const uncertain: CapabilityKey[] = [];
+  const settle = (key: CapabilityKey | 'streaming', outcome: Outcome | undefined): boolean => {
+    if (outcome?.known) {
+      confirmed[key] = outcome.value;
+      return outcome.value;
+    }
+    if (key !== 'streaming') uncertain.push(key);
+    return previous[key] ?? false;
+  };
   const capabilities: ModelCapabilities = {
-    jsonSchema: results[0]?.value ?? false,
-    jsonMode: results[1]?.value ?? false,
-    vision: results[2]?.value ?? false,
-    streaming,
+    jsonSchema: settle('jsonSchema', outcomes.jsonSchema),
+    jsonMode: settle('jsonMode', outcomes.jsonMode),
+    vision: settle('vision', outcomes.vision),
+    streaming: settle('streaming', streaming),
     contextTokens:
       info.contextTokens ?? listed?.find((m) => m.id === connection.model)?.contextTokens,
     probedAt: now(),
   };
-  return { ok: true, capabilities, models, latencyMs, quirks: model.quirks() };
+  if (uncertain.length > 0) capabilities.uncertain = uncertain;
+  return { ok: true, capabilities, models, latencyMs, quirks: model.quirks(), confirmed };
 }

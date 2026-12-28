@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import type { ModelCapabilities } from '@/contracts/model';
+import type { ModelCapabilities, ModelFitness } from '@/contracts/model';
 import { createModelHub } from './hub';
 import type { ModelHubOptions } from './hub';
 import { createIndexedDbStorage, createMemoryStorage } from './storage';
@@ -124,6 +124,23 @@ describe('model hub: presets', () => {
         .find((p) => p.id === 'lmstudio')!
         .setup!.join('\n'),
     ).toContain('lms server start --cors');
+  });
+
+  it('words the steps the way the app does, and says who they are for', () => {
+    const { hub } = makeHub();
+    for (const preset of hub.presets().filter((p) => p.selfHosted)) {
+      const steps = preset.setup!;
+      const text = steps.join('\n');
+      expect(text).not.toMatch(/press Connect/i);
+      expect(text).toContain('“Test the connection”'); // the button's real label
+      // A learner on their own server needs none of this: say so before anything else.
+      expect(steps[0]).toContain('“This server’s model”');
+      expect(steps[0]).toMatch(/your own server/);
+      expect(steps[0]).toMatch(/no key/);
+    }
+    const everything = JSON.stringify(hub.presets());
+    expect(everything).not.toMatch(/mistral-5-nano \(any chat model/);
+    expect(everything).not.toMatch(/our servers?|our service|we store|sign up with us/i); // no central service
   });
 
   it('hands out copies, so a caller cannot change the presets', () => {
@@ -360,6 +377,296 @@ describe('model hub: test and probe', () => {
       jsonSchema: true,
       streaming: true,
     });
+  });
+});
+
+describe('model hub: the per-language model check (fitness)', () => {
+  const es: ModelFitness = {
+    verdict: 'good',
+    score: 0.91,
+    sections: { grammar: 0.9, vocabulary: 0.92 },
+    notes: [],
+    examVersion: '2026-12-27.1',
+    checkedAt: 100,
+  };
+  const bn: ModelFitness = {
+    ...es,
+    verdict: 'poor',
+    score: 0.64,
+    notes: ['Often mixes scripts'],
+    checkedAt: 200,
+  };
+
+  it('persists fitness given at save time, across a reload', async () => {
+    const dbName = freshDb();
+    const { hub } = makeHub(undefined, { dbName });
+    const saved = await hub.save({ ...ollamaDraft, fitness: { es } });
+    expect(saved.fitness).toEqual({ es });
+    const reloaded = createModelHub({
+      fetch: fakeFetch(() => openAiReply('x')).fetch,
+      dbName,
+      origin: 'https://app.example.com',
+    });
+    expect((await reloaded.list())[0]!.fitness).toEqual({ es });
+  });
+
+  it('update adds one language without erasing another, and keeps both through unrelated edits', async () => {
+    const { hub } = makeHub();
+    const saved = await hub.save(ollamaDraft);
+    expect(saved.fitness).toBeUndefined();
+    expect((await hub.update(saved.id, { fitness: { es } })).fitness).toEqual({ es });
+    expect((await hub.update(saved.id, { fitness: { bn } })).fitness).toEqual({ es, bn });
+    expect((await hub.update(saved.id, { label: 'Renamed' })).fitness).toEqual({ es, bn });
+    expect((await hub.update(saved.id, { capabilities: CAPS })).fitness).toEqual({ es, bn });
+    expect((await hub.list())[0]!.fitness).toEqual({ es, bn });
+    // setting a language to undefined removes just that one
+    expect((await hub.update(saved.id, { fitness: { bn: undefined } })).fitness).toEqual({ es });
+  });
+
+  it('keeps fitness when the same model is saved again without one', async () => {
+    const { hub } = makeHub();
+    const saved = await hub.save({ ...ollamaDraft, fitness: { es } });
+    const again = await hub.save({ ...ollamaDraft, id: saved.id } as typeof ollamaDraft);
+    expect(again.id).toBe(saved.id);
+    expect(again.fitness).toEqual({ es });
+  });
+
+  it('clears fitness when the model or the address changes', async () => {
+    const { hub } = makeHub();
+    const saved = await hub.save({ ...ollamaDraft, fitness: { es, bn } });
+    expect((await hub.update(saved.id, { model: 'gemma3:12b' })).fitness).toBeUndefined();
+    await hub.update(saved.id, { fitness: { es } });
+    expect(
+      (await hub.update(saved.id, { baseUrl: 'https://my-mac.tail1234.ts.net/v1' })).fitness,
+    ).toBeUndefined();
+    // …unless the caller supplies the new model's result in the same change
+    const swapped = await hub.update(saved.id, { model: 'gemma4:e4b', fitness: { es } });
+    expect(swapped.fitness).toEqual({ es });
+  });
+
+  it('a capability re-test leaves fitness alone', async () => {
+    const { hub } = makeHub(capable);
+    const saved = await hub.save({ ...ollamaDraft, fitness: { es } });
+    expect((await hub.probe(saved.id)).ok).toBe(true);
+    expect((await hub.list())[0]!.fitness).toEqual({ es });
+  });
+});
+
+describe('model hub: a test that did not get an answer', () => {
+  /** Works, except that picture requests fail the way a dropped server does. */
+  const dropsOnPictures =
+    (state: { down: boolean }): FakeHandler =>
+    (request, index) => {
+      if (state.down && Array.isArray(request.body?.messages?.at(-1)?.content))
+        throw new TypeError('Failed to fetch');
+      return seeing(request, index);
+    };
+  /** Like `capable`, but it can also read the probe picture (answers are checked by the probe tests). */
+  const seeing: FakeHandler = (request, index) => {
+    const content = request.body?.messages?.at(-1)?.content;
+    if (request.method === 'POST' && Array.isArray(content)) return openAiReply('unreadable');
+    return capable(request, index);
+  };
+
+  it('first test: vision is saved as uncertain, not as "cannot see pictures"', async () => {
+    const { hub } = makeHub(dropsOnPictures({ down: true }));
+    const test = await hub.test(ollamaDraft);
+    expect(test.ok).toBe(true);
+    expect(test.capabilities).toMatchObject({
+      jsonSchema: true,
+      vision: false,
+      uncertain: ['vision'],
+    });
+    const saved = await hub.save(ollamaDraft);
+    expect(saved.capabilities!.uncertain).toEqual(['vision']);
+    // The model is still allowed to try a picture: nothing says it cannot.
+    const model = (await hub.active())!;
+    await expect(
+      model.generateText({
+        messages: [
+          { role: 'user', content: [{ type: 'image', dataUrl: 'data:image/png;base64,AAAA' }] },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'network' }); // attempted, not refused up front as "unsupported"
+  });
+
+  it('re-test: keeps the earlier answer, says the check went unanswered, then clears it when answered', async () => {
+    const state = { down: false };
+    const { hub } = makeHub((request, index) => {
+      const content = request.body?.messages?.at(-1)?.content;
+      if (request.method === 'POST' && Array.isArray(content)) {
+        if (state.down) throw new TypeError('Failed to fetch');
+        return openAiError(400, 'This model does not support image input'); // a real "no"
+      }
+      return capable(request, index);
+    });
+    const saved = await hub.save(ollamaDraft);
+    const first = await hub.probe(saved.id);
+    expect(first.capabilities).toMatchObject({ vision: false, jsonSchema: true });
+    expect(first.capabilities!.uncertain).toBeUndefined(); // the model answered: absent for real
+
+    state.down = true;
+    const second = await hub.probe(saved.id);
+    expect(second.ok).toBe(true);
+    expect(second.capabilities!.uncertain).toEqual(['vision']); // the UI can offer "test again"
+    expect(second.capabilities!.vision).toBe(false); // …and the earlier, real answer is kept
+    expect((await hub.list())[0]!.capabilities!.uncertain).toEqual(['vision']);
+
+    state.down = false;
+    const third = await hub.probe(saved.id);
+    expect(third.capabilities!.uncertain).toBeUndefined();
+    expect((await hub.list())[0]!.capabilities!.uncertain).toBeUndefined();
+  });
+
+  it('re-test: a known "yes" survives a dropped check, for connections saved before this was tracked', async () => {
+    const { hub } = makeHub((request, index) => {
+      if (request.body?.response_format?.type === 'json_schema')
+        return openAiError(503, 'server busy');
+      return capable(request, index);
+    });
+    // saved by an earlier version: capabilities only, no record of what was confirmed
+    const saved = await hub.save({
+      ...ollamaDraft,
+      capabilities: { ...CAPS, jsonSchema: true, vision: true },
+    });
+    const test = await hub.probe(saved.id);
+    expect(test.ok).toBe(true);
+    expect(test.capabilities!.jsonSchema).toBe(true);
+    expect(test.capabilities!.uncertain).toContain('jsonSchema');
+  });
+
+  it('a test that fails outright changes nothing that is saved', async () => {
+    const state = { down: false };
+    const { hub } = makeHub((request, index) => {
+      if (state.down) throw new TypeError('Failed to fetch');
+      return capable(request, index);
+    });
+    const saved = await hub.save(ollamaDraft);
+    await hub.probe(saved.id);
+    const before = (await hub.list())[0]!.capabilities;
+    state.down = true;
+    const failed = await hub.probe(saved.id);
+    expect(failed).toMatchObject({ ok: false, error: { code: 'network' } });
+    expect(failed.error!.hint).toBeTruthy();
+    expect((await hub.list())[0]!.capabilities).toEqual(before);
+  });
+
+  it('reports progress and can be cancelled, for a draft and for a saved connection', async () => {
+    const { hub } = makeHub(capable);
+    const draftSteps: string[] = [];
+    await hub.test(ollamaDraft, undefined, { onProgress: (step) => draftSteps.push(step) });
+    expect(draftSteps).toEqual(['models', 'reply', 'json', 'vision']);
+    const saved = await hub.save(ollamaDraft);
+    const savedSteps: string[] = [];
+    await hub.probe(saved.id, { onProgress: (step) => savedSteps.push(step) });
+    expect(savedSteps).toEqual(['models', 'reply', 'json', 'vision']);
+
+    const controller = new AbortController();
+    controller.abort();
+    expect(await hub.probe(saved.id, { signal: controller.signal })).toMatchObject({
+      ok: false,
+      error: { code: 'aborted' },
+    });
+    expect(await hub.test(ollamaDraft, undefined, { signal: controller.signal })).toMatchObject({
+      ok: false,
+      error: { code: 'aborted' },
+    });
+  });
+});
+
+describe('model hub: what a connection learned', () => {
+  const Word = z.object({ word: z.string().min(1) });
+  const ask = async (hub: ReturnType<typeof makeHub>['hub']) =>
+    (await hub.active())!.generateObject({
+      messages: [{ role: 'user', content: 'x' }],
+      schema: Word,
+      schemaName: 'Word',
+    });
+
+  it('remembers the structured-output rung across a reload, and forgets it with the model', async () => {
+    const dbName = freshDb();
+    const handler: FakeHandler = (r) =>
+      openAiReply(r.body?.response_format?.type === 'json_schema' ? 'Sure!' : '{"word":"hola"}');
+    const first = makeHub(handler, { dbName });
+    const saved = await first.hub.save(ollamaDraft);
+    await ask(first.hub);
+    expect(first.calls).toHaveLength(3);
+    await new Promise((resolve) => setTimeout(resolve, 20)); // the write is not awaited by the call
+
+    const second = makeHub(handler, { dbName });
+    await ask(second.hub);
+    expect(second.calls.map((c) => c.body.response_format.type)).toEqual(['json_object']);
+
+    await second.hub.update(saved.id, { model: 'gemma3:12b' });
+    await ask(second.hub);
+    expect(second.calls[1]!.body.response_format.type).toBe('json_schema');
+  });
+
+  it('the Ollama steps say how to enlarge the context, which the API cannot do', () => {
+    const steps = makeHub()
+      .hub.presets()
+      .find((p) => p.id === 'ollama')!
+      .setup!.join('\n');
+    expect(steps).toContain('OLLAMA_CONTEXT_LENGTH');
+  });
+});
+
+describe('model hub: this server’s model (same origin)', () => {
+  const serverDraft = {
+    preset: 'custom',
+    protocol: 'openai-compatible' as const,
+    baseUrl: 'https://app.example.com/api/model/v1',
+    model: 'gemma3:12b',
+    label: 'gemma3:12b on this server',
+    reach: 'public' as const,
+  };
+  const serverError = (status: number, code: string, message: string) =>
+    jsonResponse({ error: { code, message } }, status);
+
+  it('asks the learner to sign in when the server says they are not', async () => {
+    const { hub } = makeHub(() => serverError(401, 'unauthorized', 'Sign in to continue.'));
+    const test = await hub.test(serverDraft);
+    expect(test).toMatchObject({ ok: false, error: { code: 'auth' } });
+    expect(test.error!.hint).toBe('Sign in to this server, then try again.');
+    expect(test.error!.hint).not.toMatch(/key/);
+  });
+
+  it('explains a model server the household server cannot reach, without talk of keys or origins', async () => {
+    const { hub } = makeHub(() =>
+      serverError(502, 'upstream_unreachable', 'This server could not reach the model.'),
+    );
+    const test = await hub.test(serverDraft);
+    expect(test).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(test.error!.hint).toMatch(/model server is running/);
+    expect(test.error!.hint).not.toMatch(/allowed origins|key/);
+  });
+
+  it('explains a server with no model set up', async () => {
+    const { hub } = makeHub(() =>
+      serverError(404, 'not_configured', 'This server has no model server connected.'),
+    );
+    const test = await hub.test(serverDraft);
+    expect(test).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(test.error!.hint).toMatch(/no model set up/);
+  });
+
+  it('a network failure is about reaching this server, not about CORS or permissions', async () => {
+    const { hub } = makeHub(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    const test = await hub.test(serverDraft);
+    expect(test).toMatchObject({ ok: false, error: { code: 'network' } });
+    expect(test.error!.hint).toBe(
+      'Could not reach this server — check your connection to it, then try again.',
+    );
+  });
+
+  it('works end to end with no key', async () => {
+    const { hub, calls } = makeHub(capable);
+    expect((await hub.test(serverDraft)).ok).toBe(true);
+    const saved = await hub.save(serverDraft);
+    expect(saved).toMatchObject({ hasKey: false, baseUrl: 'https://app.example.com/api/model/v1' });
+    expect(calls.every((c) => c.headers.authorization === undefined)).toBe(true);
   });
 });
 

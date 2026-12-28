@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createOpenAICompatibleModel } from './openai';
 import { createTransport } from './reach';
-import { abortableSleep, sendWithRetry } from './retry';
+import { abortableSleep, askedWaitMs, sendWithRetry } from './retry';
 import { fakeFetch, jsonResponse, openAiError, openAiReply } from './test-helpers';
 import type { FakeHandler } from './test-helpers';
 
@@ -40,6 +40,99 @@ describe('sendWithRetry', () => {
     );
     await result;
     expect(waits).toEqual([2000]);
+  });
+
+  it('waits as long as a rate limit asks, wherever the provider says it', async () => {
+    const soon = Date.now() + 30_000;
+    const cases: [Response, number, number][] = [
+      [new Response('{}', { status: 429, headers: { 'retry-after': '45' } }), 45_000, 45_000],
+      [
+        new Response('{}', {
+          status: 429,
+          headers: { 'retry-after': new Date(soon).toUTCString() },
+        }),
+        25_000,
+        30_000,
+      ],
+      [
+        openAiError(429, 'Rate limit reached on TPM: Limit 8000. Please try again in 7.66s.'),
+        7660,
+        7660,
+      ],
+      [
+        // Google words a per-minute limit like an exhausted plan, but says when to come back
+        openAiError(
+          429,
+          'You exceeded your current quota, please check your plan and billing details.',
+          {
+            details: [{ retryDelay: '34s' }],
+          },
+        ),
+        34_000,
+        34_000,
+      ],
+      [
+        openAiError(429, 'Rate limit exceeded: limit_rpm', {
+          metadata: { headers: { 'X-RateLimit-Reset': String(soon) } },
+        }),
+        25_000,
+        30_000,
+      ],
+    ];
+    for (const [first, least, most] of cases) {
+      const { result, waits } = run((_r, i) => (i === 0 ? first : openAiReply('ok')));
+      expect((await result).response.ok).toBe(true);
+      expect(waits).toHaveLength(1);
+      expect(waits[0]).toBeGreaterThanOrEqual(least);
+      expect(waits[0]).toBeLessThanOrEqual(most);
+    }
+  });
+
+  it('sits out a per-minute limit that gives no time, but not a daily one', async () => {
+    const minute = run(() => openAiError(429, 'Limit of 20 requests per minute reached'));
+    expect((await minute.result).response.status).toBe(429);
+    expect(minute.waits).toEqual([20_000, 40_000]);
+    const day = run(() => openAiError(429, 'Rate limit exceeded: free-models-per-day'));
+    await day.result;
+    expect(day.waits).toEqual([]);
+  });
+
+  it('caps each wait and the total', async () => {
+    const long = (seconds: string) => () =>
+      new Response('{}', { status: 429, headers: { 'retry-after': seconds } });
+    const tooLong = run(long('66'));
+    await tooLong.result;
+    expect(tooLong.waits).toEqual([]);
+    const twice = run(long('60'));
+    await twice.result;
+    expect(twice.waits).toEqual([60_000]);
+    const down = run(() => new Response('{}', { status: 503, headers: { 'retry-after': '30' } }));
+    await down.result;
+    expect(down.waits).toEqual([]); // an outage is reported sooner than a rate limit
+  });
+
+  it('reads spelled-out durations and ignores text without one', () => {
+    const asked = (body: string) => askedWaitMs(new Headers(), body, 0);
+    expect(asked('Please try again in 1m2.5s.')).toBe(62_500);
+    expect(asked('try again in 250ms')).toBe(250);
+    expect(asked('Retry after 20 seconds')).toBe(20_000);
+    expect(asked('Wait 1 minute')).toBe(60_000);
+    expect(asked('{"retry_after": 12}')).toBe(12_000);
+    expect(asked('Rate limit reached, try again later')).toBeUndefined();
+    expect(asked('try again in 5 more ways')).toBeUndefined();
+  });
+
+  it('reports the rate limit, not a timeout, when time runs out during the wait', async () => {
+    const controller = new AbortController();
+    const fake = fakeFetch(() => openAiError(429, 'Slow down, try again in 30s'));
+    const sending = sendWithRetry(
+      createTransport({ fetch: fake.fetch }),
+      'https://api.example.com/v1/chat/completions',
+      { method: 'POST', body: '{}', signal: controller.signal },
+      { reach: 'public' },
+    );
+    setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), 10);
+    expect((await sending).response.status).toBe(429);
   });
 
   it('gives up after the allowed attempts and returns the last error with its body', async () => {

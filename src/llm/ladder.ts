@@ -26,8 +26,14 @@ export interface RungResult {
 }
 
 export interface LadderHost {
-  /** Rungs to try, in order. Always ends with 'prompt'. */
+  /** Rungs this endpoint may be asked for, best first. Always ends with 'prompt'. */
   modes(): ObjectMode[];
+  /** The rung that worked last time a higher one failed, if any. */
+  start(): ObjectMode | undefined;
+  /** Start here from now on. */
+  setStart(mode: ObjectMode): void;
+  /** Calls in a row whose first 'schema' reply was invalid. Kept by the host between calls. */
+  schemaMisses: number;
   /** Whether 'schema' may be sent best-effort when the schema is outside the strict subset. */
   looseSchema: boolean;
   callMode(
@@ -38,6 +44,20 @@ export interface LadderHost {
   ): Promise<RungResult>;
   /** The endpoint rejected this rung's request shape; skip it from now on. */
   markUnsupported(mode: ObjectMode): void;
+}
+
+/**
+ * After this many calls in a row whose first schema-mode reply needed a repair, the schema is
+ * evidently not being enforced: start at the next rung, which spells the schema out.
+ */
+const MAX_SCHEMA_MISSES = 2;
+
+/** Begin at the remembered rung; the ones above it become the last resort instead of the first. */
+function orderedModes(host: LadderHost): ObjectMode[] {
+  const modes = host.modes();
+  const start = host.start();
+  const at = start ? modes.indexOf(start) : -1;
+  return at > 0 ? [...modes.slice(at), ...modes.slice(0, at)] : modes;
 }
 
 /** A 4xx that means "this endpoint does not take that request shape", not "you may not ask". */
@@ -74,13 +94,16 @@ export async function runLadder<T>(
   void _repairs;
   let problems: string[] = ['The model did not reply.'];
 
-  for (const mode of host.modes()) {
+  const modes = orderedModes(host);
+  let failedRung = false;
+  for (const mode of modes) {
     if (mode === 'schema' && !wire.strictOk && !host.looseSchema) continue;
     let messages =
       mode === 'schema'
         ? base.messages
         : appendUserText(base.messages, schemaInstructions(wire.full, schemaName));
     let maxTokens = base.maxTokens;
+    let missedByLength = false;
 
     for (let attempt = 0; attempt <= repairs; attempt++) {
       throwIfAborted(base.signal);
@@ -101,7 +124,19 @@ export async function runLadder<T>(
         break;
       }
       const validation = validateJsonText(result.text, schema);
-      if (validation.ok) return validation.value;
+      if (validation.ok) {
+        if (failedRung) host.setStart(mode);
+        if (mode === 'schema') {
+          host.schemaMisses = attempt === 0 || missedByLength ? 0 : host.schemaMisses + 1;
+          const next = modes[modes.indexOf(mode) + 1];
+          if (host.schemaMisses >= MAX_SCHEMA_MISSES && next) {
+            host.schemaMisses = 0;
+            host.setStart(next);
+          }
+        }
+        return validation.value;
+      }
+      if (result.truncated) missedByLength = true;
       problems = result.truncated
         ? ['The reply was cut off before the JSON was complete.']
         : validation.problems;
@@ -109,6 +144,7 @@ export async function runLadder<T>(
       messages = withRepair(messages, result.text, problems, result.truncated);
       if (result.truncated && maxTokens) maxTokens *= 2;
     }
+    failedRung = true;
   }
 
   throw new ModelError(

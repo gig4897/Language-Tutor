@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { ModelError } from '@/contracts/model';
 import type { ModelCapabilities } from '@/contracts/model';
+import { createTutorModel } from './adapter';
 import { createOpenAICompatibleModel } from './openai';
 import {
   TINY_PNG,
@@ -294,7 +295,7 @@ describe('OpenAI-compatible adapter: learning the request shape', () => {
     expect(calls[2]!.body).not.toHaveProperty('reasoning_effort');
   });
 
-  it('does not send reasoning effort with structured generation', async () => {
+  it('asks for low reasoning effort on structured calls too', async () => {
     const { model, calls } = setup(() => openAiReply(VALID), {
       quirks: { reasoningEffort: 'low' },
     });
@@ -303,7 +304,79 @@ describe('OpenAI-compatible adapter: learning the request shape', () => {
       schema: Greeting,
       schemaName: 'Greeting',
     });
-    expect(calls[0]!.body).not.toHaveProperty('reasoning_effort');
+    expect(calls[0]!.body.reasoning_effort).toBe('low');
+  });
+
+  it('drops a refused reasoning effort without giving up the JSON schema', async () => {
+    for (const message of [
+      '"gemma3:4b" does not support thinking', // Ollama
+      'reasoning_effort must be one of: high',
+      'Provider returned error', // OpenRouter, which does not say what was wrong
+      'Request contains an invalid argument.', // Gemini
+    ]) {
+      const { model, calls, learned } = setup(
+        (r) => ('reasoning_effort' in r.body ? openAiError(400, message) : openAiReply(VALID)),
+        { quirks: { reasoningEffort: 'low' } },
+      );
+      const ask = () =>
+        model.generateObject({ messages: user('x'), schema: Greeting, schemaName: 'Greeting' });
+      await ask();
+      expect(calls).toHaveLength(2);
+      expect(calls[1]!.body.response_format.type).toBe('json_schema');
+      expect(learned.at(-1)).toEqual({ reasoningEffort: null });
+      await ask();
+      expect(calls).toHaveLength(3);
+    }
+  });
+
+  it('keeps the reasoning effort when an unexplained rejection was about something else', async () => {
+    const { model, calls, learned } = setup(() => openAiError(400, 'Provider returned error'), {
+      quirks: { reasoningEffort: 'low' },
+    });
+    await expect(model.generateText({ messages: user('x') })).rejects.toMatchObject({
+      code: 'unknown',
+    });
+    expect(calls).toHaveLength(2);
+    expect(learned).toEqual([]);
+  });
+
+  it('asks a model that thought its whole budget away to think less', async () => {
+    for (const [selfHosted, effort] of [
+      [true, 'none'],
+      [false, 'low'],
+    ] as const) {
+      const { model, calls } = setup(
+        (r) => ('reasoning_effort' in r.body ? openAiReply(VALID) : openAiReply('', 'length')),
+        { selfHosted },
+      );
+      await model.generateObject({
+        messages: user('x'),
+        schema: Greeting,
+        schemaName: 'Greeting',
+        maxTokens: 100,
+      });
+      expect(calls).toHaveLength(2);
+      expect(calls[1]!.body.reasoning_effort).toBe(effort);
+    }
+  });
+
+  it('switches thinking off for the Ollama preset, on chat and structured calls', async () => {
+    const fake = fakeFetch(() => openAiReply(VALID));
+    const model = createTutorModel({
+      connection: {
+        id: 'c',
+        preset: 'ollama',
+        protocol: 'openai-compatible',
+        baseUrl: 'http://localhost:11434/v1',
+        model: 'gemma4:e4b',
+        label: 'x',
+      },
+      fetch: fake.fetch,
+      selfHosted: true,
+    });
+    await model.generateText({ messages: user('x') });
+    await model.generateObject({ messages: user('x'), schema: Greeting, schemaName: 'Greeting' });
+    expect(fake.calls.map((c) => c.body.reasoning_effort)).toEqual(['none', 'none']);
   });
 
   it('retries once with more room when hidden reasoning used up the whole budget, then keeps headroom', async () => {
@@ -494,6 +567,54 @@ describe('OpenAI-compatible adapter: generateObject ladder', () => {
     expect(calls).toHaveLength(3);
     expect(calls[2]!.body).not.toHaveProperty('response_format');
     expect(calls[2]!.body.messages[0].content).toContain('<json_schema>');
+  });
+
+  const askGreeting = (model: ReturnType<typeof setup>['model']) =>
+    model.generateObject({ messages: user('x'), schema: Greeting, schemaName: 'Greeting' });
+  const rungs = (calls: { body: any }[]) =>
+    // eslint-disable-line @typescript-eslint/no-explicit-any
+    calls.map((c) => c.body.response_format?.type ?? 'none');
+
+  it('starts at the rung that worked once a higher one has failed, also after a reload', async () => {
+    const ignoresSchema: FakeHandler = (r) =>
+      openAiReply(r.body.response_format?.type === 'json_schema' ? 'Sure!' : VALID);
+    const { model, calls, learned } = setup(ignoresSchema);
+    await askGreeting(model);
+    await askGreeting(model);
+    expect(rungs(calls)).toEqual(['json_schema', 'json_schema', 'json_object', 'json_object']);
+    expect(learned.at(-1)).toEqual({ objectStart: 'json' });
+    const later = setup(ignoresSchema, { quirks: learned.at(-1) });
+    await askGreeting(later.model);
+    expect(rungs(later.calls)).toEqual(['json_object']);
+  });
+
+  it('goes back up the ladder when the remembered rung stops working', async () => {
+    const { model, calls, learned } = setup(
+      (r) => openAiReply(r.body.response_format?.type === 'json_schema' ? VALID : 'Sure!'),
+      { quirks: { objectStart: 'prompt' } },
+    );
+    await askGreeting(model);
+    expect(rungs(calls)).toEqual(['none', 'none', 'json_schema']);
+    expect(learned.at(-1)).toEqual({ objectStart: 'schema' });
+  });
+
+  it('moves on from schema mode when every call needs a repair, but not after a single one', async () => {
+    const wrongFirst: FakeHandler = (r) =>
+      openAiReply(
+        r.body.response_format?.type === 'json_schema' && r.body.messages.length === 1
+          ? '{"greeting":"Hola"}'
+          : VALID,
+      );
+    const { model, calls } = setup(wrongFirst);
+    await askGreeting(model);
+    await askGreeting(model);
+    await askGreeting(model);
+    expect(rungs(calls)).toEqual([...Array(4).fill('json_schema'), 'json_object']);
+
+    const once = setup((_r, i) => openAiReply(i === 0 ? '{}' : VALID));
+    await askGreeting(once.model);
+    await askGreeting(once.model);
+    expect(once.learned).toEqual([]);
   });
 
   it('walks every rung with one repair each and then fails with bad-output', async () => {

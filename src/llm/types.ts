@@ -21,7 +21,7 @@ export interface Quirks {
   tokenParam?: 'max_tokens' | 'max_completion_tokens';
   /** The endpoint rejects a temperature other than its default. */
   noTemperature?: boolean;
-  /** Reasoning effort to ask for on conversational turns; null once the endpoint has rejected it. */
+  /** Reasoning effort to ask for on every call; null once the endpoint has rejected it. */
   reasoningEffort?: string | null;
   /** The model spends output tokens on hidden reasoning, so token caps need headroom. */
   headroom?: boolean;
@@ -29,6 +29,8 @@ export interface Quirks {
   noJsonSchema?: boolean;
   /** `response_format: json_object` was rejected. */
   noJsonMode?: boolean;
+  /** Structured output starts at this rung: the ones above it failed where this one worked. */
+  objectStart?: ObjectMode;
   /** Anthropic: the optional request extras (effort, fallbacks, caching) were rejected together. */
   plain?: boolean;
 }
@@ -77,6 +79,19 @@ export interface ProbeableModel extends TutorModel {
   tryMode<T>(mode: ObjectMode, options: GenerateObjectOptions<T>): Promise<T>;
   /** Request-shape facts learned so far. */
   quirks(): Quirks;
+}
+
+export type CapabilityKey = 'jsonSchema' | 'jsonMode' | 'vision';
+
+/**
+ * Whether a request that needs this capability should be attempted. False only when a probe got
+ * an answer showing the capability is absent — not when the connection was never probed, and not
+ * when the probe's question went unanswered (`uncertain`).
+ */
+export function mayHave(capabilities: ModelCapabilities, key: CapabilityKey): boolean {
+  return (
+    capabilities.probedAt === 0 || capabilities[key] || !!capabilities.uncertain?.includes(key)
+  );
 }
 
 /** Capabilities reported before a connection has been probed: probedAt 0 means "not known yet". */

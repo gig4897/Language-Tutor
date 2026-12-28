@@ -7,7 +7,7 @@
  * of guessing from the model name:
  *   • `max_tokens` vs `max_completion_tokens` (current OpenAI models accept only the latter);
  *   • whether a non-default `temperature` is allowed;
- *   • whether `reasoning_effort` is understood;
+ *   • whether `reasoning_effort` is understood (sent on chat and structured calls alike);
  *   • whether hidden reasoning eats the output budget (an empty reply cut off at the limit is
  *     retried once with more room, and headroom is added from then on).
  */
@@ -38,16 +38,20 @@ import { sendWithRetry } from './retry';
 import type { RetryOptions } from './retry';
 import { readSse } from './sse';
 import { ThinkFilter, appendUserText, hasImages, partsOf, stripThink } from './text';
-import { UNPROBED, resolveSecret } from './types';
+import { UNPROBED, mayHave, resolveSecret } from './types';
 import type { AdapterConfig, ProbeableModel, Quirks, SecretSource } from './types';
 
 /** Extra output tokens allowed when a model is known to spend some on hidden reasoning. */
 export const REASONING_HEADROOM = 4096;
 
-type Purpose = 'chat' | 'object';
+/** Rejections that name no parameter (OpenRouter's wrapper, Gemini's generic 400, an empty body). */
+const OPAQUE_REJECTION =
+  /^(provider returned error|bad request|invalid (request|argument)|request contains an invalid argument)?\.?$/i;
+
+/** Ollama says "does not support thinking" when it refuses a reasoning effort. */
+const EFFORT_NAMED = /reasoning|thinking|\bthink\b/;
 
 interface CallExtras {
-  purpose: Purpose;
   responseFormat?: Record<string, unknown>;
 }
 
@@ -108,6 +112,8 @@ export class OpenAICompatibleModel implements ProbeableModel {
   private readonly onQuirks?: (quirks: Quirks) => void;
   private readonly retry?: RetryOptions;
   private q: Quirks;
+  /** One per model, so what the ladder learns carries over between calls. */
+  private readonly ladderHost: LadderHost;
 
   constructor(config: AdapterConfig) {
     const c = config.connection;
@@ -119,15 +125,22 @@ export class OpenAICompatibleModel implements ProbeableModel {
     this.baseUrl = c.baseUrl;
     const reach = c.reach ?? classifyReach(c.baseUrl);
     this.endpoint = { preset: c.preset, reach, selfHosted: config.selfHosted };
-    this.ctx = { preset: c.preset, reach, selfHosted: config.selfHosted, url: c.baseUrl };
     this.transport =
       config.transport ?? createTransport({ fetch: config.fetch, origin: config.origin });
+    this.ctx = {
+      preset: c.preset,
+      reach,
+      selfHosted: config.selfHosted,
+      url: c.baseUrl,
+      sameOrigin: this.transport.isSameOrigin?.(c.baseUrl) ?? false,
+    };
     // Held as a closure, so the key is never an enumerable property of the model object.
     const secret = config.secret;
     this.secret = typeof secret === 'function' ? secret : () => secret;
     this.expectsSecret = !!config.expectsSecret;
     this.onQuirks = config.onQuirks;
     this.q = { ...config.quirks };
+    this.ladderHost = this.createLadderHost();
   }
 
   quirks(): Quirks {
@@ -135,7 +148,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
   }
 
   async generateText(options: GenerateOptions): Promise<string> {
-    const result = await this.complete(options, { purpose: 'chat' });
+    const result = await this.complete(options, {});
     return result.text;
   }
 
@@ -148,10 +161,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
     }
     let budget = this.budget(options.maxTokens);
     for (let pass = 0; ; pass++) {
-      const response = await this.post(
-        () => this.body(options, { purpose: 'chat' }, budget, true),
-        options.signal,
-      );
+      const response = await this.post(() => this.body(options, {}, budget, true), options.signal);
       let emitted = false;
       let finish: string | undefined;
       for await (const piece of this.readStream(response, options.signal, (f) => (finish = f))) {
@@ -165,7 +175,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
       // Cut off before any visible text: the budget went on hidden reasoning.
       if (pass === 0 && budget !== undefined) {
         budget = budget * 4 + REASONING_HEADROOM;
-        this.learn({ headroom: true });
+        this.learnReasoning();
         continue;
       }
       throw new ModelError(
@@ -178,7 +188,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
 
   generateObject<T>(options: GenerateObjectOptions<T>): Promise<T> {
     this.guard(options);
-    return runLadder(this.ladderHost(), options);
+    return runLadder(this.ladderHost, options);
   }
 
   async tryMode<T>(mode: ObjectMode, options: GenerateObjectOptions<T>): Promise<T> {
@@ -196,14 +206,16 @@ export class OpenAICompatibleModel implements ProbeableModel {
 
   /* ───────────── internals ───────────── */
 
-  private ladderHost(): LadderHost {
+  private createLadderHost(): LadderHost {
     return {
       looseSchema: true,
+      start: () => this.q.objectStart,
+      setStart: (mode) => this.learn({ objectStart: mode }),
+      schemaMisses: 0,
       modes: () => {
-        const known = this.capabilities.probedAt > 0;
         const modes: ObjectMode[] = [];
-        if ((!known || this.capabilities.jsonSchema) && !this.q.noJsonSchema) modes.push('schema');
-        if ((!known || this.capabilities.jsonMode) && !this.q.noJsonMode) modes.push('json');
+        if (mayHave(this.capabilities, 'jsonSchema') && !this.q.noJsonSchema) modes.push('schema');
+        if (mayHave(this.capabilities, 'jsonMode') && !this.q.noJsonMode) modes.push('json');
         modes.push('prompt');
         return modes;
       },
@@ -232,16 +244,12 @@ export class OpenAICompatibleModel implements ProbeableModel {
     } else if (mode === 'json') {
       responseFormat = { type: 'json_object' };
     }
-    return this.complete(options, { purpose: 'object', responseFormat });
+    return this.complete(options, { responseFormat });
   }
 
   private guard(options: GenerateOptions): void {
     throwIfAborted(options.signal);
-    if (
-      hasImages(options.messages) &&
-      this.capabilities.probedAt > 0 &&
-      !this.capabilities.vision
-    ) {
+    if (hasImages(options.messages) && !mayHave(this.capabilities, 'vision')) {
       throw new ModelError('unsupported', 'This model does not accept images.', HINTS.unsupported);
     }
   }
@@ -249,6 +257,18 @@ export class OpenAICompatibleModel implements ProbeableModel {
   private learn(patch: Quirks): void {
     this.q = { ...this.q, ...patch };
     this.onQuirks?.({ ...this.q });
+  }
+
+  /**
+   * The whole budget went on hidden reasoning. Allow for it from now on, and if this endpoint has
+   * never been asked to reason less, ask: a self-hosted model to skip it (most local models only
+   * have on and off, where "low" means on), a hosted one to keep it low.
+   */
+  private learnReasoning(): void {
+    const patch: Quirks = { headroom: true };
+    if (this.q.reasoningEffort === undefined)
+      patch.reasoningEffort = this.ctx.selfHosted ? 'none' : 'low';
+    this.learn(patch);
   }
 
   private budget(maxTokens: number | undefined): number | undefined {
@@ -270,8 +290,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
     if (budget !== undefined) body[this.q.tokenParam ?? 'max_tokens'] = budget;
     if (options.temperature !== undefined && !this.q.noTemperature)
       body.temperature = options.temperature;
-    if (extras.purpose === 'chat' && this.q.reasoningEffort)
-      body.reasoning_effort = this.q.reasoningEffort;
+    if (this.q.reasoningEffort) body.reasoning_effort = this.q.reasoningEffort;
     if (extras.responseFormat) body.response_format = extras.responseFormat;
     return body;
   }
@@ -298,8 +317,10 @@ export class OpenAICompatibleModel implements ProbeableModel {
   ): Promise<Response> {
     const url = joinUrl(this.baseUrl, '/chat/completions');
     const headers = await this.headers();
+    let trialWithoutEffort = false;
     for (let attempt = 0; ; attempt++) {
       const body = build();
+      if (trialWithoutEffort) delete body.reasoning_effort;
       const { response, errorText = '' } = await sendWithRetry(
         this.transport,
         url,
@@ -307,13 +328,25 @@ export class OpenAICompatibleModel implements ProbeableModel {
         this.endpoint,
         this.retry,
       );
-      if (response.ok) return response;
+      if (response.ok) {
+        if (trialWithoutEffort) this.learn({ reasoningEffort: null });
+        return response;
+      }
       if (
         (response.status === 400 || response.status === 422) &&
         attempt < 3 &&
         this.adapt(body, errorText)
       )
         continue;
+      // A 400 that does not say what it objects to: see whether it was the reasoning setting.
+      if (
+        (response.status === 400 || response.status === 422) &&
+        'reasoning_effort' in body &&
+        OPAQUE_REJECTION.test(parseErrorBody(errorText).message.trim())
+      ) {
+        trialWithoutEffort = true;
+        continue;
+      }
       throw httpError(response.status, errorText, this.ctx);
     }
   }
@@ -326,7 +359,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
       /unsupported|not supported|does not support|unrecogni[sz]ed|unknown|unexpected|not permitted|extra_forbidden|not allowed|only the default|deprecated|invalid/.test(
         hay,
       );
-    if (!rejected) return false;
+    if (!rejected && !('reasoning_effort' in body && /reasoning[_ ]effort/.test(hay))) return false;
     // "not accepted at all" — as opposed to "accepted, but that value is out of range"
     const unknownField =
       /unsupported|not supported|unrecogni[sz]ed|unknown|unexpected|not permitted|extra_forbidden|deprecated/.test(
@@ -343,7 +376,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
       this.learn({ tokenParam: 'max_tokens' });
       return true;
     }
-    if ('reasoning_effort' in body && hay.includes('reasoning')) {
+    if ('reasoning_effort' in body && EFFORT_NAMED.test(hay)) {
       this.learn({ reasoningEffort: null });
       return true;
     }
@@ -417,7 +450,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
       if (!text.trim() && truncated) {
         if (pass === 0 && budget !== undefined) {
           budget = budget * 4 + REASONING_HEADROOM;
-          this.learn({ headroom: true });
+          this.learnReasoning();
           continue;
         }
         throw new ModelError(

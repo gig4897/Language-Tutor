@@ -6,12 +6,29 @@
  *
  * Every cloud provider below was confirmed to answer browser (CORS) preflights for a direct
  * request with the learner's own key.
+ *
+ * There is no central service behind any of this. A cloud key goes from this device straight to
+ * the provider; a self-hosted model is reached either through the household's own server (same
+ * origin, set up by whoever runs it — not a preset here) or directly, which is what the
+ * self-hosted presets' setup steps describe.
  */
 import type { ProviderPreset } from '@/contracts/model';
 import type { Quirks } from './types';
 
 /** Placeholder in setup steps that is replaced with the app's own origin. */
 export const ORIGIN_PLACEHOLDER = '{origin}';
+
+/**
+ * Who the self-hosted steps are for. There is no central service: a household that runs the app's
+ * own server gives that server the model's address, and everyone signed in reaches the model
+ * through it ("This server's model", same origin: no key, no allowed origins, no browser
+ * permission). The steps below are for the other case — the app opened from a site that is not
+ * your own server (the public app-only site), talking straight to a model server you run.
+ */
+const OWN_SERVER_NOTE =
+  'First check whether you need these steps. If you opened this app from your own server, you do not: give that server the model’s address (its MODEL_UPSTREAM setting) and choose “This server’s model” instead, which needs no key, no allowed-origins setting and no browser permission. Unless a step says otherwise, the steps below are for using the app from a site that is not your own server.';
+
+const TEST_BUTTON = '“Test the connection”';
 
 const TAILSCALE_PHONE_NOTE =
   'On your phone, install Tailscale and sign in to the same account. The https://…ts.net address only works on devices in your tailnet, so nobody else can reach your model.';
@@ -36,7 +53,7 @@ export const PRESETS: ProviderPreset[] = [
     ],
     keyUrl: 'https://openrouter.ai/keys',
     blurb:
-      'Sign in once and use almost any model, paying OpenRouter as you go. Nothing to copy or paste.',
+      'Sign in to OpenRouter and use almost any model, paying OpenRouter as you go. Nothing to paste; the key it issues is kept on this device only.',
     selfHosted: false,
   },
   {
@@ -68,7 +85,7 @@ export const PRESETS: ProviderPreset[] = [
     models: ['claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-opus-5-6', 'claude-fable-5-2'],
     keyUrl: 'https://platform.claude.com/settings/keys',
     blurb:
-      'Claude, straight from Anthropic. Sonnet is a strong, patient tutor; Haiku is quicker and cheaper.',
+      'Claude models, straight from Anthropic. Sonnet is the all-round choice; Haiku is quicker and costs less.',
     selfHosted: false,
   },
   {
@@ -112,7 +129,7 @@ export const PRESETS: ProviderPreset[] = [
     auth: 'key',
     models: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'],
     keyUrl: 'https://console.groq.com/keys',
-    blurb: 'Open models served very fast. Replies arrive almost instantly.',
+    blurb: 'Open models, served very fast.',
     selfHosted: false,
     speech: { sttModel: 'whisper-large-v3' },
   },
@@ -128,7 +145,7 @@ export const PRESETS: ProviderPreset[] = [
     auth: 'key',
     models: ['mistral-large-latest', 'mistral-5-flash', 'mistral-5-nano'],
     keyUrl: 'https://console.mistral.ai/api-keys',
-    blurb: 'European models that handle many languages well.',
+    blurb: 'Models from Mistral, a European provider.',
     selfHosted: false,
     speech: { sttModel: 'voxtral-mini-transcribe-3-1' },
   },
@@ -189,14 +206,17 @@ export const PRESETS: ProviderPreset[] = [
     auth: 'none',
     models: [],
     blurb:
-      'Run a model on your own computer with Ollama. Free and private; a bigger model teaches better.',
+      'A model on your own computer, run by Ollama. Free, and what you say to it stays on your machine.',
     selfHosted: true,
     setup: [
-      'Install Ollama from ollama.com on the computer that will run the model, then download a model: ollama pull mistral-5-nano (any chat model works; larger ones are better tutors).',
+      OWN_SERVER_NOTE,
+      'Install Ollama from ollama.com on the computer that will run the model, then download a model, for example: ollama pull gemma3:12b. After you connect, the app checks how well the model handles the language you are learning.',
+      // The OpenAI-compatible API has no per-request context size (docs.ollama.com/context-length).
+      'Give the model room to remember a conversation. On many computers Ollama keeps only about 4,000 tokens and silently forgets the rest, and this app cannot change that for you. In the Ollama app’s settings, move the context length slider to 16k or more; without the app, set the environment variable OLLAMA_CONTEXT_LENGTH to 16384 and restart Ollama. Do this even if you use “This server’s model”. It needs more memory: if replies become very slow, try 8192.',
       `Let this app talk to Ollama: set the environment variable OLLAMA_ORIGINS to ${ORIGIN_PLACEHOLDER} and restart Ollama. Mac app: launchctl setenv OLLAMA_ORIGINS "${ORIGIN_PLACEHOLDER}". Linux service: systemctl edit ollama.service, add Environment="OLLAMA_ORIGINS=${ORIGIN_PLACEHOLDER}" under [Service], then systemctl restart ollama. Windows: add it under “Edit environment variables for your account”.`,
-      'Using this app on that same computer? Keep the address http://localhost:11434/v1 and press Connect. Your browser may ask to let this site reach apps on your device: choose Allow.',
+      `Using this app on that same computer? Keep the address http://localhost:11434/v1 and press ${TEST_BUTTON}. Your browser may ask to let this site reach apps on your device: choose Allow.`,
       'To use it from your phone too: install Tailscale on the computer, turn on MagicDNS and HTTPS certificates in the Tailscale admin console, set OLLAMA_HOST to 0.0.0.0 the same way as above (Ollama otherwise refuses requests that arrive through Tailscale) and restart Ollama, then run: tailscale serve --bg localhost:11434',
-      'Tailscale prints an address like https://my-computer.my-tailnet.ts.net. Paste it here with /v1 on the end.',
+      `Tailscale prints an address like https://my-computer.my-tailnet.ts.net. Paste it here with /v1 on the end, then press ${TEST_BUTTON}.`,
       TAILSCALE_PHONE_NOTE,
     ],
   },
@@ -208,14 +228,16 @@ export const PRESETS: ProviderPreset[] = [
     baseUrl: 'http://localhost:1234/v1',
     auth: 'none',
     models: [],
-    blurb: 'Run a model on your own computer with LM Studio. Free and private.',
+    blurb:
+      'A model on your own computer, run by LM Studio. Free, and what you say to it stays on your machine.',
     selfHosted: true,
     setup: [
-      'Install LM Studio from lmstudio.ai, download a chat model in it, and load the model.',
+      OWN_SERVER_NOTE,
+      'Install LM Studio from lmstudio.ai, download a chat model in it, and load the model. After you connect, the app checks how well the model handles the language you are learning.',
       'Open the Developer tab, turn on CORS in the server settings (this app cannot connect without it) and start the local server. From a terminal the same thing is: lms server start --cors',
-      'Using this app on that same computer? Keep the address http://localhost:1234/v1 and press Connect. Your browser may ask to let this site reach apps on your device: choose Allow.',
+      `Using this app on that same computer? Keep the address http://localhost:1234/v1 and press ${TEST_BUTTON}. Your browser may ask to let this site reach apps on your device: choose Allow.`,
       'To use it from your phone too: install Tailscale on the computer, turn on MagicDNS and HTTPS certificates in the Tailscale admin console, then run: tailscale serve --bg localhost:1234',
-      'Tailscale prints an address like https://my-computer.my-tailnet.ts.net. Paste it here with /v1 on the end.',
+      `Tailscale prints an address like https://my-computer.my-tailnet.ts.net. Paste it here with /v1 on the end, then press ${TEST_BUTTON}.`,
       TAILSCALE_PHONE_NOTE,
     ],
   },
@@ -230,10 +252,11 @@ export const PRESETS: ProviderPreset[] = [
       'Any server that speaks the OpenAI chat API: llama.cpp, vLLM, a tunnel to your own machine, or another provider.',
     selfHosted: true,
     setup: [
+      OWN_SERVER_NOTE,
       'Paste the address of the server’s OpenAI-compatible API. It usually ends in /v1.',
       'The address must start with https:// (http:// is only allowed for localhost on this same computer). Tailscale Serve, Cloudflare Tunnel and ngrok all give you an https:// address for a server on your own machine.',
       `The server must allow requests from this app’s origin, ${ORIGIN_PLACEHOLDER}. Look for “allowed origins” or “CORS” in its settings.`,
-      'If the server needs a key, paste it too. It is stored encrypted on this device only.',
+      `If the server needs a key, paste it too: it is stored encrypted on this device only. Then press ${TEST_BUTTON}.`,
     ],
   },
 ];
@@ -246,12 +269,16 @@ export const PRESETS: ProviderPreset[] = [
  *   gemini  — Gemini 3/4 always think; reasoning_effort "low" is accepted by every current model
  *             (ai.google.dev/gemini-api/docs/openai).
  *   openrouter — forwards reasoning_effort and ignores it for models without reasoning.
+ *   ollama  — "none", not "low": Gemma 4 and Qwen 3.5 can only switch thinking on or off, and
+ *             Ollama maps every level except "none" to on (docs.ollama.com/api/openai-compatibility).
+ *             Models that cannot switch it off get their lowest level.
  */
 export const PRESET_QUIRKS: Record<string, Quirks> = {
   openai: { tokenParam: 'max_completion_tokens', reasoningEffort: 'low', headroom: true },
   gemini: { reasoningEffort: 'low', headroom: true },
   openrouter: { reasoningEffort: 'low' },
   'openrouter-key': { reasoningEffort: 'low' },
+  ollama: { reasoningEffort: 'none' },
 };
 
 export function findPreset(id: string): ProviderPreset | null {

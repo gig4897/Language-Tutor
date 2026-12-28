@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listModels, probeConnection, probeVision } from './probe';
+import { listModels, probeConnection, probeTimeouts, probeVision } from './probe';
 import { twoColorPng, twoColorPngDataUrl } from './png';
 import { createOpenAICompatibleModel } from './openai';
 import { createTransport } from './reach';
@@ -117,7 +117,6 @@ function probe(
     secret: 'sk-secret',
     transport: createTransport({ fetch: fake.fetch }),
     now: () => (clock += 50),
-    sleep: async () => undefined,
     retry: { attempts: 0 },
     ...overrides,
   });
@@ -216,18 +215,24 @@ describe('probeConnection', () => {
     expect(test.capabilities!.contextTokens).toBeUndefined();
   });
 
-  it('asks again, one at a time, when a side-by-side ability check was rate limited', async () => {
-    let limited = false;
-    const handler = provider();
-    const test = await probe((request, i) => {
-      if (request.body?.response_format?.type === 'json_schema' && !limited) {
-        limited = true;
-        return openAiError(429, 'Rate limit reached');
-      }
-      return handler(request, i);
-    }).result;
-    expect(limited).toBe(true);
-    expect(test.capabilities!.jsonSchema).toBe(true);
+  it('a rate-limited ability check is uncertain, not absent; the adapter’s retry normally rides it out', async () => {
+    const limitedOnce = (): FakeHandler => {
+      let limited = false;
+      const handler = provider();
+      return (request, i) => {
+        if (request.body?.response_format?.type === 'json_schema' && !limited) {
+          limited = true;
+          return openAiError(429, 'Rate limit reached');
+        }
+        return handler(request, i);
+      };
+    };
+    const noRetry = await probe(limitedOnce()).result;
+    expect(noRetry.ok).toBe(true);
+    expect(noRetry.capabilities).toMatchObject({ jsonSchema: false, uncertain: ['jsonSchema'] });
+    const retried = await probe(limitedOnce(), { retry: { sleep: async () => undefined } }).result;
+    expect(retried.capabilities!.jsonSchema).toBe(true);
+    expect(retried.capabilities!.uncertain).toBeUndefined();
   });
 
   it('reports an unreachable self-hosted server with a helpful hint', async () => {
@@ -248,6 +253,7 @@ describe('probeConnection', () => {
     });
     expect(test).toMatchObject({ ok: false, error: { code: 'network' } });
     expect(test.error!.hint).toMatch(/allowed origins/);
+    expect(fake.calls).toHaveLength(1); // stopped at the first clear failure
   });
 
   it('returns the request shape it learned, so the connection can keep it', async () => {
@@ -365,5 +371,204 @@ describe('probeVision', () => {
     expect(await answer((l, r) => `${r} ${l}`)).toBe(false);
     expect(await answer((l) => l)).toBe(false);
     expect(await answer(() => 'I cannot see images.')).toBe(false);
+  });
+});
+
+/** A request that never answers, but ends when its signal aborts — like a hung server. */
+function hang(request: RecordedRequest): Promise<Response> {
+  return new Promise((_resolve, reject) => {
+    const signal = request.init.signal;
+    const fail = () => reject(signal?.reason ?? new DOMException('Aborted', 'AbortError'));
+    if (signal?.aborted) fail();
+    else signal?.addEventListener('abort', fail, { once: true });
+  });
+}
+
+const selfHosted = {
+  connection: {
+    id: 'probe',
+    preset: 'ollama',
+    protocol: 'openai-compatible' as const,
+    baseUrl: 'http://localhost:11434/v1',
+    model: 'gemma3:4b',
+    label: 'x',
+  },
+  secret: undefined,
+  selfHosted: true,
+};
+
+describe('probe: unanswered checks are uncertain, never "absent"', () => {
+  it('a server that drops during the picture check leaves vision uncertain', async () => {
+    const handler = provider();
+    const test = await probe((request, i) => {
+      if (imageOf(request)) throw new TypeError('Failed to fetch');
+      return handler(request, i);
+    }).result;
+    expect(test.ok).toBe(true);
+    expect(test.capabilities).toMatchObject({ jsonSchema: true, jsonMode: true, vision: false });
+    expect(test.capabilities!.uncertain).toEqual(['vision']);
+    expect(test.confirmed).toEqual({ jsonSchema: true, jsonMode: true, streaming: true });
+  });
+
+  it('keeps what an earlier probe established when a check goes unanswered', async () => {
+    const handler = provider();
+    const test = await probe(
+      (request, i) =>
+        imageOf(request) ? openAiError(503, 'server busy, please try again') : handler(request, i),
+      { previous: { vision: true, jsonSchema: true, jsonMode: true, streaming: true } },
+    ).result;
+    expect(test.capabilities!.vision).toBe(true); // known from before
+    expect(test.capabilities!.uncertain).toEqual(['vision']); // but not confirmed this time
+    expect(test.confirmed!.vision).toBe(true);
+  });
+
+  it('records an ability as absent when the endpoint answers no', async () => {
+    const answers: [string, Response | (() => Response)][] = [
+      [
+        'a 400 that rejects images',
+        () => openAiError(400, 'This model does not support image input'),
+      ],
+      ['a 422 for the request shape', () => openAiError(422, 'Unprocessable content part')],
+      ['a wrong answer', () => openAiReply('I see a lovely landscape.')],
+      ['an empty answer', () => openAiReply('')],
+    ];
+    for (const [, reply] of answers) {
+      const handler = provider();
+      const test = await probe(
+        (request, i) => (imageOf(request) ? (reply as () => Response)() : handler(request, i)),
+        { previous: { vision: true } },
+      ).result;
+      expect(test.capabilities!.vision).toBe(false);
+      expect(test.capabilities!.uncertain).toBeUndefined();
+      expect(test.confirmed!.vision).toBe(false);
+    }
+  });
+
+  it('treats a timeout, an overloaded server and a 500 as unanswered', async () => {
+    for (const fail of [
+      (request: RecordedRequest) => hang(request),
+      () => openAiError(529, 'Overloaded'),
+      () => openAiError(500, 'Internal server error'),
+    ]) {
+      const handler = provider();
+      const test = await probe(
+        (request, i) => (imageOf(request) ? fail(request) : handler(request, i)),
+        { timeoutMs: { ability: 40 } },
+      ).result;
+      expect(test.ok).toBe(true);
+      expect(test.capabilities!.vision).toBe(false);
+      expect(test.capabilities!.uncertain).toEqual(['vision']);
+    }
+  });
+
+  it('self-hosted: asks one question at a time and stops asking once the server is gone', async () => {
+    const handler = provider();
+    const asked: string[] = [];
+    const fake = fakeFetch((request, i) => {
+      if (request.method === 'POST') {
+        const kind = imageOf(request) ? 'vision' : (request.body.response_format?.type ?? 'text');
+        asked.push(kind);
+        if (kind === 'json_schema') throw new TypeError('Failed to fetch'); // the server just went away
+      }
+      return handler(request, i);
+    });
+    const test = await probeConnection({
+      ...selfHosted,
+      transport: createTransport({ fetch: fake.fetch, acceptsTargetAddressSpace: () => false }),
+      retry: { attempts: 0 },
+    });
+    expect(asked).toEqual(['text', 'json_schema']); // JSON mode and vision were not attempted
+    expect(test.ok).toBe(true);
+    expect(test.capabilities).toMatchObject({ jsonSchema: false, jsonMode: false, vision: false });
+    expect(test.capabilities!.uncertain).toEqual(['jsonSchema', 'jsonMode', 'vision']);
+  });
+
+  it('self-hosted: a "no" does not stop the remaining questions', async () => {
+    const asked: string[] = [];
+    const handler = provider({ jsonSchema: false });
+    const fake = fakeFetch((request, i) => {
+      if (request.method === 'POST')
+        asked.push(imageOf(request) ? 'vision' : (request.body.response_format?.type ?? 'text'));
+      return handler(request, i);
+    });
+    const test = await probeConnection({
+      ...selfHosted,
+      transport: createTransport({ fetch: fake.fetch, acceptsTargetAddressSpace: () => false }),
+      retry: { attempts: 0 },
+    });
+    expect(asked).toEqual(['text', 'json_schema', 'json_object', 'vision']);
+    expect(test.capabilities).toMatchObject({ jsonSchema: false, jsonMode: true, vision: true });
+    expect(test.capabilities!.uncertain).toBeUndefined();
+  });
+});
+
+describe('probe: time limits and progress', () => {
+  it('scales the limits by where the model lives', () => {
+    const cloud = probeTimeouts('public', false);
+    const home = probeTimeouts('loopback', true);
+    expect(cloud.reply).toBeLessThanOrEqual(60_000);
+    expect(cloud.ability).toBeLessThanOrEqual(60_000);
+    expect(home.reply).toBeGreaterThanOrEqual(240_000);
+    expect(home.ability).toBeGreaterThan(cloud.ability);
+    expect(probeTimeouts('private', false)).toEqual(home); // a tailnet address is someone's own machine
+    expect(probeTimeouts('public', true)).toEqual(home); // so is a tunnel to it
+  });
+
+  it('gives up on a server that never answers, at the first request', async () => {
+    const { result, calls } = probe((request) => hang(request), { timeoutMs: 30 });
+    const test = await result;
+    expect(test).toMatchObject({ ok: false, error: { code: 'network' } });
+    expect(test.error!.hint).toMatch(/too long/);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('stops at once when the first reply fails for good', async () => {
+    const { result, calls } = probe((request) =>
+      request.method === 'GET'
+        ? jsonResponse({ data: [] })
+        : openAiError(503, 'Service unavailable'),
+    );
+    expect(await result).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
+  });
+
+  it('reports each phase as it starts (self-hosted: one at a time)', async () => {
+    const steps: string[] = [];
+    const fake = fakeFetch(provider());
+    await probeConnection({
+      ...selfHosted,
+      transport: createTransport({ fetch: fake.fetch, acceptsTargetAddressSpace: () => false }),
+      onProgress: (step) => steps.push(step),
+    });
+    expect(steps).toEqual(['models', 'reply', 'json', 'vision']);
+  });
+
+  it('reports each phase for a cloud provider too, and survives a throwing listener', async () => {
+    const steps: string[] = [];
+    const test = await probe(provider(), {
+      onProgress: (step) => {
+        steps.push(step);
+        throw new Error('listener bug');
+      },
+    }).result;
+    expect(test.ok).toBe(true);
+    expect(steps.slice(0, 3)).toEqual(['models', 'reply', 'json']);
+    expect(new Set(steps).size).toBe(steps.length); // no step announced twice
+  });
+
+  it('can be cancelled', async () => {
+    const controller = new AbortController();
+    const handler = provider();
+    const { result } = probe(
+      (request, i) => {
+        if (request.method === 'POST') {
+          controller.abort();
+          return hang(request);
+        }
+        return handler(request, i);
+      },
+      { signal: controller.signal },
+    );
+    expect(await result).toMatchObject({ ok: false, error: { code: 'aborted' } });
   });
 });

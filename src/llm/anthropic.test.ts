@@ -367,6 +367,19 @@ describe('Anthropic adapter: generateObject ladder', () => {
     expect(body.messages).toEqual([{ role: 'user', content: 'Greet me' }]);
   });
 
+  it('remembers to start at the described schema once native output has failed', async () => {
+    const { model, calls } = setup((r) =>
+      r.body.output_config?.format
+        ? anthropicReply('', 'schema_enforcement_failed')
+        : anthropicReply(VALID),
+    );
+    const ask = () =>
+      model.generateObject({ messages: user('x'), schema: Greeting, schemaName: 'Greeting' });
+    await ask();
+    await ask();
+    expect(calls.map((c) => !!c.body.output_config?.format)).toEqual([true, false, false]);
+  });
+
   it('reads the JSON from the last text block', async () => {
     const { model } = setup(() =>
       jsonResponse({
