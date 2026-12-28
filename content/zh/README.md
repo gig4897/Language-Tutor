@@ -2,6 +2,7 @@
 
 Authored reference content for English-speaking adult learners. AI-drafted and AI-cross-checked,
 not yet reviewed by a human native speaker: corrections by pull request are welcome.
+The independent second review of 2026-12-27 is recorded in `REVIEW.md`.
 
 ## Variety
 
@@ -36,12 +37,17 @@ Hanyu Pinyin with tone marks, on every target-language string.
   them (`Xī'ān`, `shí'èr`).
 - In cloze drills the gap `____` appears in both `text` and `rom`. Where several words would be
   correct, part of the word is left visible so that only one answer fits (如____ → 果).
+- Verb + compound directional complement is written as two words (`zhàn qǐlai`, `ná chūlai`,
+  `shuō xiàqu`). When an object splits the complement, the final 来 / 去 is written with its tone
+  (`huí jiā qù`, `shuō bu chū huà lái`).
+- A position word after a noun is a separate, neutral-tone word (`zhuōzi shang`, `bāo li`);
+  里面, 上面, 楼上 and 网上 are single words with their full tone.
 
 ## Files
 
 | File | Notes |
 | --- | --- |
-| `grammar.json` | 61 points, A1 → B2, with prerequisites. |
+| `grammar.json` | 66 points, A1 → B2, with prerequisites. |
 | `script.json` | 225 units in teaching order: tones, finals and initials with spelling rules, 28 components, 123 high-frequency characters. `components` is given only where the breakdown is clean. |
 | `sounds.json` | 8 contrasts × 8 minimal pairs. |
 | `chunks.json` | 100 formulaic phrases, fillers and discourse markers. |
