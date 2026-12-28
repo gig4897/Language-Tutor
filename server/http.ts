@@ -14,6 +14,11 @@ export type ErrorCode =
   | 'reauth_required'
   | 'rate_limited'
   | 'not_found'
+  | 'not_configured'
+  | 'upstream_unreachable'
+  | 'upstream_timeout'
+  | 'upstream_redirect'
+  | 'upstream_rejected'
   | 'internal';
 
 /** An error with a status and a stable code. The message is safe to show to a learner. */
@@ -61,7 +66,9 @@ export function securityHeaders(config: Config): MiddlewareHandler {
     c.header('Cross-Origin-Opener-Policy', 'same-origin');
     c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     c.header('Cache-Control', 'no-store');
-    if (config.secure) c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    // Opt-in: HSTS covers a whole hostname, and a self-hosted machine's name is often shared
+    // with other services that are only reachable over plain http.
+    if (config.hsts) c.header('Strict-Transport-Security', 'max-age=31536000');
   };
 }
 
@@ -69,10 +76,14 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * CSRF guard. Session cookies are SameSite=Lax already; on top of that every state-changing
- * request must name an allowed Origin. Browsers always send Origin on such requests, so a
- * missing header means a non-browser client, which has to state the origin explicitly.
+ * request must name an origin listed in APP_ORIGIN. Browsers always send Origin on such
+ * requests, so a missing header means a non-browser client, which has to state it explicitly.
  */
-export function originGuard(config: Config): MiddlewareHandler {
+export function originGuard(
+  config: Config,
+  log: (line: string) => void = () => {},
+): MiddlewareHandler {
+  const reported = new Set<string>();
   return async (c, next) => {
     if (!SAFE_METHODS.has(c.req.method)) {
       const origin = c.req.header('origin');
@@ -81,7 +92,24 @@ export function originGuard(config: Config): MiddlewareHandler {
         !config.origins.includes(origin) ||
         c.req.header('sec-fetch-site') === 'cross-site'
       ) {
-        throw new ApiError(403, 'bad_origin', 'This request did not come from the app.');
+        // The usual cause on a new self-hosted server: the app was opened at an address that is
+        // not in APP_ORIGIN yet. Say so once per address, where the person running it will look.
+        if (
+          origin &&
+          !config.origins.includes(origin) &&
+          reported.size < 20 &&
+          !reported.has(origin)
+        ) {
+          reported.add(origin);
+          log(
+            `refused a request from ${JSON.stringify(origin)}: add it to APP_ORIGIN if people should use the app at that address`,
+          );
+        }
+        throw new ApiError(
+          403,
+          'bad_origin',
+          'This server does not accept requests from this address. Add it to APP_ORIGIN.',
+        );
       }
     }
     await next();

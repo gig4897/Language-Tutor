@@ -5,9 +5,9 @@
  * Add `?sample=1` to the URL (or build with VITE_SAMPLE=1) to run on in-memory sample data,
  * which is what the component gallery and screenshots use.
  */
-import type { DataPortability, ServerInfo, TutorDeps } from '@/contracts';
+import type { ServerInfo, TutorDeps } from '@/contracts';
 import { createContentRepo } from '@/content';
-import { createAuthClient, createEventStore, createSyncEngine, requestPersistentStorage } from '@/data';
+import { createAuthClient, createDataPortability, createEventStore, createSyncEngine, requestPersistentStorage } from '@/data';
 import { createEngine } from '@/engine';
 import { createLanguageTools } from '@/lang';
 import { createModelHub } from '@/llm';
@@ -60,13 +60,14 @@ async function probeServer(): Promise<ServerInfo> {
       }
       return NO_SERVER;
     }
-    const body = (await response.json()) as { ok?: boolean; sync?: boolean; model?: boolean; speech?: boolean; version?: string };
+    const body = (await response.json()) as { ok?: boolean; sync?: boolean; model?: boolean; speech?: boolean; signup?: boolean; version?: string };
     const info: ServerInfo = {
       available: body.ok === true,
       // Older servers answer { ok: true } only: they have sync and nothing else.
       sync: body.ok === true && body.sync !== false,
       model: body.model === true,
       speech: body.speech === true,
+      signup: body.signup !== false,
       version: body.version,
     };
     try {
@@ -96,8 +97,10 @@ export async function createServices(): Promise<Services> {
   const tools = createLanguageTools(content);
 
   const events = createEventStore();
-  const auth = createAuthClient();
-  const sync = createSyncEngine({ events, auth });
+  // With no server (app-only hosting) these never touch the network and report signed-out.
+  const auth = createAuthClient({ enabled: server.sync });
+  const sync = createSyncEngine({ events, auth, enabled: server.sync });
+  const portability = createDataPortability({ events });
 
   const models = createModelHub();
   const speech = createSpeechHub({ modelHub: models });
@@ -118,19 +121,6 @@ export async function createServices(): Promise<Services> {
   // get a short head start, then the app opens with whatever is known and updates when they land.
   await Promise.all([server.sync ? withTimeout(sync.ready(), 2500) : undefined, withTimeout(refreshModel(), 1500)]);
   void requestPersistentStorage();
-
-  // Interim until src/data exports its own implementation (createDataPortability).
-  const portability: DataPortability = {
-    async exportAll() {
-      throw new Error('Export is not available yet.');
-    },
-    async importAll() {
-      throw new Error('Import is not available yet.');
-    },
-    async eraseDevice() {
-      throw new Error('Erase is not available yet.');
-    },
-  };
 
   return { engine, tutor, content, tools, events, sync, auth, models, speech, server, portability };
 }

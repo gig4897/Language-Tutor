@@ -717,3 +717,57 @@ describe('two accounts on one device', () => {
     expect(new Set(seen)).toEqual(new Set([account.id]));
   });
 });
+
+describe('app-only mode (no server)', () => {
+  it('reports signed out, makes no request and leaves the store alone', async () => {
+    const events = createEventStore({ name: freshDbName() });
+    // This device belonged to a server once; its learner's data must stay in view.
+    await events.setOwner('alice');
+    await events.append([encounter('kept')]);
+
+    const calls: string[] = [];
+    const auth = {
+      current: async () => (calls.push('auth.current'), null),
+      signUp: async () => Promise.reject(new Error('unused')),
+      signIn: async () => Promise.reject(new Error('unused')),
+      signOut: async () => {},
+      deleteAccount: async () => {},
+      subscribe: () => (calls.push('auth.subscribe'), () => {}),
+    };
+    const fetchSpy: typeof fetch = async (input) => {
+      calls.push(`fetch ${String(input)}`);
+      return new Response('{}');
+    };
+    const timers = manualTimers();
+    const sync = createSyncEngine({
+      enabled: false,
+      events,
+      auth,
+      fetch: fetchSpy,
+      listen: true,
+      setTimeout: timers.setTimeout,
+      clearTimeout: timers.clearTimeout,
+    });
+    cleanups.push(() => {
+      sync.dispose();
+      events.close();
+    });
+    const statuses: SyncStatus[] = [];
+    sync.subscribe((status) => statuses.push(status));
+
+    await sync.ready();
+    await events.append([encounter('more')]);
+    window.dispatchEvent(new Event('online'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    timers.advance(600_000);
+
+    expect(await sync.syncNow()).toEqual({ state: 'signed-out', pending: 0, lastSyncedAt: null });
+    expect(sync.status()).toEqual({ state: 'signed-out', pending: 0, lastSyncedAt: null });
+    expect(calls).toEqual([]);
+    expect(statuses).toEqual([]);
+    expect(timers.delays()).toEqual([]);
+    expect(await events.owner()).toBe('alice');
+    expect(await events.count()).toBe(2);
+  });
+});

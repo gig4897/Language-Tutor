@@ -11,7 +11,7 @@ import { createApp } from '../app';
 import type { App, AppDeps } from '../app';
 import { poolConfigFromUrl } from '../db';
 import type { AppEnv } from '../env';
-import { migrate } from '../migrate';
+import { migrate } from '../migrator';
 import { loadLocalEnv } from '../node';
 
 loadLocalEnv();
@@ -86,6 +86,8 @@ export class Client {
   lastSetCookies: string[] = [];
   origin: string | null;
   ip = randomIp();
+  /** Abort signal attached to every request (to play a learner who navigates away). */
+  signal: AbortSignal | undefined;
 
   constructor(
     private readonly app: App,
@@ -101,7 +103,10 @@ export class Client {
     headers: Record<string, string> = {},
   ): Promise<Response> {
     const h = new Headers(headers);
-    if (this.origin && !h.has('origin')) h.set('origin', this.origin);
+    // Like a browser: the address in the Host header, and an Origin on anything but a plain GET.
+    const base = this.origin ?? ORIGIN;
+    if (!h.has('host')) h.set('host', new URL(base).host);
+    if (this.origin && method !== 'GET' && !h.has('origin')) h.set('origin', this.origin);
     if (!h.has(IP_HEADER)) h.set(IP_HEADER, this.ip);
     if (this.cookies.size > 0)
       h.set('cookie', [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '));
@@ -111,7 +116,7 @@ export class Client {
       if (!h.has('content-type')) h.set('content-type', 'application/json');
     }
     const res = await this.app.fetch(
-      new Request(`${ORIGIN}${path}`, { method, headers: h, body: payload }),
+      new Request(`${base}${path}`, { method, headers: h, body: payload, signal: this.signal }),
     );
     this.lastSetCookies = res.headers.getSetCookie();
     for (const line of this.lastSetCookies) {

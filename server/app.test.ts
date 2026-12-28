@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SYNC_MAX_EVENT_BYTES, SYNC_MAX_PUSH, zSyncResponse } from '../src/contracts/sync-protocol';
 import { ACCOUNT_HEADER, SYNC_MAX_BODY_BYTES } from '../src/data/wire';
-import { migrate } from './migrate';
+import { migrate } from './migrator';
 import {
   Client,
   HAS_DB,
@@ -45,10 +45,37 @@ describe.skipIf(!HAS_DB)('API', () => {
   const client = (origin: string | null = ORIGIN) => new Client(h.app, origin);
 
   describe('basics', () => {
-    it('answers the health check', async () => {
+    it('says what this server offers', async () => {
       const res = await client().get('/api/health');
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ ok: true });
+      expect(await res.json()).toEqual({
+        ok: true,
+        sync: true,
+        model: false,
+        speech: false,
+        signup: true,
+        version: expect.stringMatching(/^\d+\.\d+\.\d+/),
+      });
+
+      const full = await createHarness({
+        MODEL_UPSTREAM: 'http://127.0.0.1:9',
+        SPEECH_UPSTREAM: 'http://127.0.0.1:9',
+        ALLOW_SIGNUP: 'false',
+      });
+      try {
+        const body = await (await new Client(full.app).get('/api/health')).json();
+        expect(body).toMatchObject({
+          ok: true,
+          sync: true,
+          model: true,
+          speech: true,
+          signup: false,
+        });
+        // The upstream addresses and keys are nobody's business.
+        expect(JSON.stringify(body)).not.toContain('127.0.0.1');
+      } finally {
+        await full.close();
+      }
     });
 
     it('sets security headers on every API response, including errors', async () => {
@@ -82,12 +109,24 @@ describe.skipIf(!HAS_DB)('API', () => {
         expect(res.status).toBe(500);
         const text = await res.text();
         expect(JSON.parse(text)).toEqual({
-          error: { code: 'internal', message: 'Something went wrong on our side.' },
+          error: { code: 'internal', message: 'Something went wrong on this server.' },
         });
         expect(text).not.toMatch(/pool|at .*\.ts|node_modules/i);
-        expect(res.headers.get('strict-transport-security')).toContain('max-age=');
       } finally {
         // pool already closed
+      }
+    });
+
+    it('adds HSTS only when asked: a home server shares its hostname with other services', async () => {
+      expect(
+        (await client().get('/api/health')).headers.get('strict-transport-security'),
+      ).toBeNull();
+      const strict = await createHarness({ HSTS: '1', APP_ORIGIN: 'https://app.test' });
+      try {
+        const res = await new Client(strict.app, 'https://app.test').get('/api/health');
+        expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000');
+      } finally {
+        await strict.close();
       }
     });
   });
@@ -145,9 +184,78 @@ describe.skipIf(!HAS_DB)('API', () => {
         expect(cookie).toMatch(/Secure/i);
         expect(cookie).toMatch(/HttpOnly/i);
         expect(cookie).toMatch(/SameSite=Lax/i);
-        expect(res.headers.get('strict-transport-security')).toContain('max-age=');
       } finally {
         await secure.close();
+      }
+    });
+
+    it('serves an https address and a plain-http one at once, each with cookies its browser will keep', async () => {
+      const tailnet = 'https://box.tail1234.ts.net';
+      const lan = 'http://192.168.1.20:8080';
+      const home = await createHarness({ APP_ORIGIN: `${tailnet}, ${lan}, http://localhost:8080` });
+      try {
+        const email = randomEmail();
+        const phone = new Client(home.app, tailnet);
+        const user = await phone.signUp(email);
+        expect([...phone.cookies.keys()]).toEqual(['__Secure-lt.session_token']);
+        expect(phone.lastSetCookies[0]).toMatch(/; Secure/i);
+
+        const laptop = new Client(home.app, lan);
+        expect(
+          (await laptop.post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
+        ).toBe(200);
+        expect([...laptop.cookies.keys()]).toEqual(['lt.session_token']);
+        expect(laptop.lastSetCookies[0]).not.toMatch(/Secure/i);
+
+        // Same account, same data, whichever way in. (A same-origin GET carries no Origin header.)
+        for (const device of [phone, laptop]) {
+          const session = (await (await device.get('/api/auth/get-session')).json()) as {
+            user: { id: string };
+          };
+          expect(session.user.id).toBe(user.id);
+        }
+        const pushed = wireEvent();
+        await syncOk(await phone.sync([pushed]));
+        expect((await syncOk(await laptop.sync([]))).pull.map((e) => e.id)).toEqual([pushed.id]);
+
+        // An address that is not listed is refused, whatever its scheme.
+        const stranger = new Client(home.app, 'https://box.tail9999.ts.net');
+        expect(
+          (await stranger.post('/api/auth/sign-in/email', { email, password: PASSWORD })).status,
+        ).toBe(403);
+
+        // Signing out on one device leaves the other signed in, and clears the right cookie.
+        expect((await laptop.post('/api/auth/sign-out')).status).toBe(200);
+        expect(laptop.cookies.size).toBe(0);
+        expect((await phone.sync([])).status).toBe(200);
+      } finally {
+        await home.close();
+      }
+    });
+
+    it('can be closed to new accounts once a household has its own', async () => {
+      const email = randomEmail();
+      await client().signUp(email);
+      const closed = await createHarness({ ALLOW_SIGNUP: 'false' });
+      try {
+        const res = await new Client(closed.app).post('/api/auth/sign-up/email', {
+          name: '',
+          email: randomEmail(),
+          password: PASSWORD,
+        });
+        expect(res.status).toBe(400);
+        expect((await errorOf(res)).code).toBe('email_password_sign_up_disabled');
+        // Existing accounts carry on as before.
+        expect(
+          (
+            await new Client(closed.app).post('/api/auth/sign-in/email', {
+              email,
+              password: PASSWORD,
+            })
+          ).status,
+        ).toBe(200);
+      } finally {
+        await closed.close();
       }
     });
 

@@ -121,12 +121,20 @@ export const zPackSource = z.object({
 export type PackSource = z.infer<typeof zPackSource>;
 
 /** public/packs/<lang>/lexicon.json — the frequency-ordered core vocabulary (top ~5,000 lemmas). */
+/** Licence of a generated pack as a whole (CC BY-SA 4.0), with the attribution line to show. */
+const packLicence = {
+  license: z.string().optional(),
+  licenseUrl: zUrl.optional(),
+  attribution: z.string().optional(),
+};
+
 export const zLexiconPack = z.object({
   lang: zLang,
   version: z.string(),
   generatedAt: z.string(),
   sources: z.array(zPackSource),
   entries: z.array(zLexEntry),
+  ...packLicence,
 });
 export type LexiconPack = z.infer<typeof zLexiconPack>;
 
@@ -163,6 +171,7 @@ export const zPackManifest = z.object({
   }),
   authored: z.record(z.string(), z.string()),
   sources: z.array(zPackSource),
+  ...packLicence,
 });
 export type PackManifest = z.infer<typeof zPackManifest>;
 

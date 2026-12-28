@@ -21,6 +21,11 @@ type TimerId = ReturnType<typeof setTimeout>;
 export interface SyncEngineOptions {
   events: LocalEventStore;
   auth: AuthClient;
+  /**
+   * False in app-only mode (the app is hosted statically, no server): the engine then reports
+   * "signed out", does nothing and never makes a request. Default true.
+   */
+  enabled?: boolean;
   fetch?: typeof fetch;
   /** Defaults to the same-origin sync route. */
   endpoint?: string;
@@ -563,6 +568,23 @@ async function errorCode(res: Response): Promise<string | undefined> {
   return typeof body?.error?.code === 'string' ? body.error.code : undefined;
 }
 
+/** App-only mode: no server, so nothing to sync with. Everything stays on the device. */
+class NoServerEngine implements LocalSyncEngine {
+  status(): SyncStatus {
+    return { state: 'signed-out', pending: 0, lastSyncedAt: null };
+  }
+  syncNow(): Promise<SyncStatus> {
+    return Promise.resolve(this.status());
+  }
+  subscribe(): () => void {
+    return () => {};
+  }
+  ready(): Promise<void> {
+    return Promise.resolve();
+  }
+  dispose(): void {}
+}
+
 export function createSyncEngine(options: SyncEngineOptions): LocalSyncEngine {
-  return new Engine(options);
+  return options.enabled === false ? new NoServerEngine() : new Engine(options);
 }

@@ -11,7 +11,7 @@ import type { LangCode } from '@/contracts/languages';
 import type { LearnEvent, NewEvent } from '@/contracts/learner';
 import type { EventStore } from '@/contracts/services';
 import { DEFAULT_DB_NAME, GUEST, LocalDb, NO_LANG, prefixRange } from './db';
-import type { EventRow } from './db';
+import type { EventKey, EventRow } from './db';
 import { createUuid7 } from './uuid7';
 
 export interface EventStoreOptions {
@@ -65,10 +65,20 @@ export interface LocalEventStore extends EventStore {
   syncState(owner: string): Promise<SyncPosition>;
   setSyncState(owner: string, patch: Partial<SyncPosition>): Promise<void>;
 
+  /** Every event of the current owner — all languages and account-level — in replay order. */
+  exportEvents(): Promise<LearnEvent[]>;
+  /**
+   * Add complete events (from an export) to the current owner's log, keeping their id, ts and
+   * device. Ones already there are skipped; new ones are queued for sync. Returns the new ones.
+   */
+  importEvents(events: LearnEvent[]): Promise<LearnEvent[]>;
+
   /** Remove one account's events and sync position from this device. */
   purge(owner: string): Promise<void>;
-  /** Remove everything stored on this device: all events, sync positions and the device id. */
+  /** Remove all events, sync positions and the device id, but stay with the current owner. */
   clear(): Promise<void>;
+  /** Remove everything, as if the app had never been used on this device. */
+  erase(): Promise<void>;
   close(): void;
   /** IndexedDB database name. */
   readonly name: string;
@@ -76,7 +86,8 @@ export interface LocalEventStore extends EventStore {
 
 type Listener = (added: LearnEvent[]) => void;
 
-type Broadcast = { kind: 'added'; ids: string[] } | { kind: 'owner' } | { kind: 'cleared' };
+type Broadcast =
+  { kind: 'added'; owner: string; ids: string[] } | { kind: 'owner' } | { kind: 'cleared' };
 
 const openStores = new Set<DexieEventStore>();
 
@@ -87,6 +98,18 @@ export function openEventStores(): LocalEventStore[] {
 
 export function byReplayOrder(a: LearnEvent, b: LearnEvent): number {
   return a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+function toRow(event: LearnEvent, owner: string, synced: 0 | 1): EventRow {
+  return {
+    id: event.id,
+    ts: event.ts,
+    lang: event.lang ?? NO_LANG,
+    type: event.type,
+    owner,
+    synced,
+    event,
+  };
 }
 
 function mergeSorted(a: LearnEvent[], b: LearnEvent[]): LearnEvent[] {
@@ -161,7 +184,7 @@ class DexieEventStore implements LocalEventStore {
       await this.db.events.bulkAdd(rows);
       const added = rows.map((row) => row.event);
       this.emit(added);
-      this.broadcast({ kind: 'added', ids: added.map((e) => e.id) });
+      this.broadcast({ kind: 'added', owner, ids: added.map((e) => e.id) });
       return added;
     });
   }
@@ -208,13 +231,7 @@ class DexieEventStore implements LocalEventStore {
       const revealed = await this.db.transaction('rw', this.db.events, this.db.meta, async () => {
         // What the new owner already had here, before any guest events are adopted.
         const existing = await this.ownedBy(next);
-        if (next !== GUEST) {
-          const [lower, upper] = prefixRange([GUEST]);
-          await this.db.events
-            .where('[owner+lang+ts+id]')
-            .between(lower, upper)
-            .modify({ owner: next, synced: 0 });
-        }
+        if (next !== GUEST) await this.adoptGuestEvents(next);
         await this.db.meta.put({ key: 'owner', value: next });
         return existing;
       });
@@ -225,6 +242,19 @@ class DexieEventStore implements LocalEventStore {
       this.emit(wasGuest && next !== GUEST ? revealed : await this.ownedBy(next));
       this.broadcast({ kind: 'owner' });
     });
+  }
+
+  /** Move the guest log into an account's. An event the account already has is not duplicated. */
+  private async adoptGuestEvents(owner: string): Promise<void> {
+    const [lower, upper] = prefixRange([GUEST]);
+    const guest = await this.db.events.where('[owner+lang+ts+id]').between(lower, upper).toArray();
+    if (guest.length === 0) return;
+    const already = await this.db.events.bulkGet(guest.map((row): EventKey => [owner, row.id]));
+    const adopted = guest
+      .filter((_, i) => already[i] === undefined)
+      .map((row): EventRow => ({ ...row, owner, synced: 0, rejections: undefined }));
+    await this.db.events.bulkDelete(guest.map((row): EventKey => [GUEST, row.id]));
+    if (adopted.length > 0) await this.db.events.bulkAdd(adopted);
   }
 
   /* ───────────── sync support ───────────── */
@@ -272,36 +302,21 @@ class DexieEventStore implements LocalEventStore {
     if (events.length === 0) return [];
     const added = await this.db.transaction('rw', this.db.events, async () => {
       const unique = [...new Map(events.map((e) => [e.id, e])).values()];
-      const existing = await this.db.events.bulkGet(unique.map((e) => e.id));
+      const existing = await this.db.events.bulkGet(unique.map((e): EventKey => [owner, e.id]));
       const fresh: EventRow[] = [];
-      const confirmed: string[] = [];
+      const confirmed: EventKey[] = [];
       unique.forEach((event, i) => {
         const row = existing[i];
-        if (!row) {
-          fresh.push({
-            id: event.id,
-            ts: event.ts,
-            lang: event.lang ?? NO_LANG,
-            type: event.type,
-            owner,
-            synced: 1,
-            event,
-          });
-        } else if (row.owner === owner && row.synced !== 1) {
-          // The server has it, so it no longer needs pushing.
-          confirmed.push(row.id);
-        }
+        if (!row) fresh.push(toRow(event, owner, 1));
+        // The server has it, so it no longer needs pushing.
+        else if (row.synced !== 1) confirmed.push([owner, row.id]);
       });
       if (fresh.length > 0) await this.db.events.bulkAdd(fresh);
       if (confirmed.length > 0)
-        await this.db.events.where('id').anyOf(confirmed).modify({ synced: 1 });
+        await this.db.events.where('[owner+id]').anyOf(confirmed).modify({ synced: 1 });
       return fresh.map((row) => row.event);
     });
-    if (added.length > 0) {
-      added.sort(byReplayOrder);
-      if (owner === this.ownerKey) this.emit(added);
-      this.broadcast({ kind: 'added', ids: added.map((e) => e.id) });
-    }
+    this.announce(owner, added);
     return added;
   }
 
@@ -318,6 +333,32 @@ class DexieEventStore implements LocalEventStore {
     await this.db.transaction('rw', this.db.meta, async () => {
       const current = await this.syncState(owner);
       await this.db.meta.put({ key: `sync:${owner}`, value: { ...current, ...patch } });
+    });
+  }
+
+  /* ───────────── export / import ───────────── */
+
+  async exportEvents(): Promise<LearnEvent[]> {
+    await this.tail;
+    return this.ownedBy(this.ownerKey);
+  }
+
+  importEvents(events: LearnEvent[]): Promise<LearnEvent[]> {
+    if (events.length === 0) return Promise.resolve([]);
+    return this.exclusive(async () => {
+      const owner = this.ownerKey;
+      const added = await this.db.transaction('rw', this.db.events, async () => {
+        const unique = [...new Map(events.map((e) => [e.id, e])).values()];
+        const existing = await this.db.events.bulkGet(unique.map((e): EventKey => [owner, e.id]));
+        // Unsynced: a signed-in device pushes them, so an import reaches the learner's other devices.
+        const fresh = unique
+          .filter((_, i) => existing[i] === undefined)
+          .map((event) => toRow(event, owner, 0));
+        if (fresh.length > 0) await this.db.events.bulkAdd(fresh);
+        return fresh.map((row) => row.event);
+      });
+      this.announce(owner, added);
+      return added;
     });
   }
 
@@ -338,17 +379,26 @@ class DexieEventStore implements LocalEventStore {
   }
 
   clear(): Promise<void> {
+    return this.wipe(true);
+  }
+
+  erase(): Promise<void> {
+    return this.wipe(false);
+  }
+
+  private wipe(keepOwner: boolean): Promise<void> {
     return this.exclusive(async () => {
       await this.db.transaction('rw', this.db.events, this.db.meta, async () => {
         await this.db.events.clear();
-        // The owner survives: who is signed in is decided by the auth client, not by a wipe.
-        const owner = await this.db.meta.get('owner');
+        // After `clear` the owner survives: who is signed in is the auth client's to decide.
+        const owner = keepOwner ? await this.db.meta.get('owner') : undefined;
         await this.db.meta.clear();
         if (owner) await this.db.meta.put(owner);
       });
+      if (!keepOwner) this.ownerKey = GUEST;
       this.device = null;
       this.emit([]);
-      this.broadcast({ kind: 'cleared' });
+      this.broadcast({ kind: keepOwner ? 'cleared' : 'owner' });
     });
   }
 
@@ -384,6 +434,12 @@ class DexieEventStore implements LocalEventStore {
     return this.device;
   }
 
+  /** Events of the current owner, without waiting for queued work (for use inside it). */
+  private count0(): Promise<number> {
+    const [lower, upper] = prefixRange([this.ownerKey]);
+    return this.db.events.where('[owner+lang+ts+id]').between(lower, upper).count();
+  }
+
   /** Wall clock that never runs backwards within this page. */
   private tick(): number {
     this.lastTs = Math.max(this.lastTs, Math.floor(this.now()));
@@ -405,13 +461,21 @@ class DexieEventStore implements LocalEventStore {
   private async flag(owner: string, ids: string[], synced: 1 | 2): Promise<void> {
     if (ids.length === 0) return;
     await this.db.events
-      .where('id')
-      .anyOf(ids)
+      .where('[owner+id]')
+      .anyOf(ids.map((id): EventKey => [owner, id]))
       .modify((row) => {
-        if (row.owner !== owner || row.synced !== 0) return;
+        if (row.synced !== 0) return;
         row.synced = synced;
         if (synced === 2) row.rejections = (row.rejections ?? 0) + 1;
       });
+  }
+
+  /** Tell this tab's listeners (if the owner is on screen) and the other tabs about new events. */
+  private announce(owner: string, added: LearnEvent[]): void {
+    if (added.length === 0) return;
+    added.sort(byReplayOrder);
+    if (owner === this.ownerKey) this.emit(added);
+    this.broadcast({ kind: 'added', owner, ids: added.map((e) => e.id) });
   }
 
   private emit(added: LearnEvent[]): void {
@@ -437,16 +501,21 @@ class DexieEventStore implements LocalEventStore {
     try {
       if (message.kind === 'added') {
         await this.tail;
-        const rows = await this.db.events.bulkGet(message.ids);
+        if (message.owner !== this.ownerKey) return;
+        const rows = await this.db.events.bulkGet(
+          message.ids.map((id): EventKey => [message.owner, id]),
+        );
         const mine = rows
-          .filter((row): row is EventRow => row !== undefined && row.owner === this.ownerKey)
+          .filter((row): row is EventRow => row !== undefined)
           .map((row) => row.event);
         if (mine.length > 0) this.emit(mine.sort(byReplayOrder));
       } else if (message.kind === 'owner') {
         await this.exclusive(async () => {
           const before = this.ownerKey;
           await this.loadOwner();
+          this.device = null; // the other tab may have erased the device
           if (this.ownerKey !== before) this.emit(await this.ownedBy(this.ownerKey));
+          else if ((await this.count0()) === 0) this.emit([]);
         });
       } else {
         this.device = null;

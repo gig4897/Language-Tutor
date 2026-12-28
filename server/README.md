@@ -1,90 +1,82 @@
-# API server
+# The server
 
-Login and cross-device sync. A standard `Request → Response` app ([Hono](https://hono.dev)) with
-[Better Auth](https://better-auth.com) and Postgres. The server stores each account's events as
-opaque rows and never interprets them; learner state is derived on the device.
+The project runs no central service. This is the server a learner or household runs for
+themselves: it serves the app, keeps accounts for the household, syncs each person's learning
+record between their devices, and passes model requests through to their own model server — all
+from one origin. To run it, follow [`docs/SELF-HOSTING.md`](../docs/SELF-HOSTING.md); this page
+is for people working on the code.
 
-| Route                                                                                                                  | What                                                                                                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/auth/sign-up/email`, `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session` | Email + password, cookie session                                                                                                                                |
-| `POST /api/auth/change-password`                                                                                       | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                        |
-| `POST /api/sync`                                                                                                       | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else |
-| `DELETE /api/account`                                                                                                  | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is required once the sign-in is more than a day old                             |
-| `GET /api/health`                                                                                                      | `{ "ok": true }`                                                                                                                                                |
+It is a standard `Request → Response` app ([Hono](https://hono.dev)) with
+[Better Auth](https://better-auth.com) on PostgreSQL. Events are stored per account as opaque
+rows and never interpreted: learner state is derived on the device.
 
-Nothing else under `/api/auth` is reachable. Errors are always `{ "error": { "code", "message" } }`.
-Every request that changes something must send an `Origin` header listed in `APP_ORIGIN`.
+## Routes
+
+| Route                                                                            | What                                                                                                                                                            |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                                                                | `{ ok, sync, model, speech, signup, version }` — what this server offers. The app asks at start-up; a static host answers 404 and the app runs device-only      |
+| `POST /api/auth/sign-up/email`, `sign-in/email`, `sign-out`, `GET …/get-session` | Email + password, cookie session                                                                                                                                |
+| `POST /api/auth/change-password`                                                 | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                        |
+| `POST /api/sync`                                                                 | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else |
+| `DELETE /api/account`                                                            | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is required once the sign-in is more than a day old                             |
+| `GET\|POST /api/model/v1/*`                                                      | Pass-through to `MODEL_UPSTREAM` (`/api/model/v1/chat/completions` → `<upstream>/v1/chat/completions`), streamed. Signed-in only                                |
+| `GET\|POST /api/speech/v1/*`                                                     | The same for `SPEECH_UPSTREAM`                                                                                                                                  |
+
+Nothing else under `/api/auth` is reachable. Errors are always
+`{ "error": { "code", "message" } }`. Every request that changes something must carry an
+`Origin` header listed in `APP_ORIGIN`.
+
+The pass-through (`proxy.ts`) cannot be pointed anywhere by a request: the upstream host is fixed
+at start-up, redirects are not followed, only `/v1/…` paths of plain characters are forwarded,
+request headers come from a short allowlist (no cookie, no client `Authorization`, no client
+address), `MODEL_UPSTREAM_KEY` is added server-side, and upstream response headers are filtered.
+
+## Files
+
+| File                              | What                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `app.ts`                          | `createApp(env, deps?)` — the API                                                     |
+| `env.ts`                          | Configuration (`AppEnv` → `Config`), validated at start                               |
+| `auth.ts`                         | Better Auth options; one instance per scheme in `APP_ORIGIN` (https / http cookies)   |
+| `sync.ts`                         | Push + pull SQL                                                                       |
+| `proxy.ts`                        | Model / speech pass-through                                                           |
+| `migrator.ts`, `migrations/*.sql` | Schema; `migrate.ts` is the `pnpm db:migrate` command                                 |
+| `selfhost.ts`, `site.ts`          | The self-hosted server: app + API on one port, migrations on start, graceful shutdown |
+| `secret.ts`                       | Generates and keeps the cookie-signing secret when none is configured                 |
+| `static-headers.ts`               | Applies `public/_headers` (CSP, caching) to the self-hosted app                       |
+| `build.config.ts`                 | Bundles `selfhost.ts` into one file for the container image                           |
+| `dev.ts`                          | `pnpm dev:api` on :8787 (Vite proxies `/api` to it)                                   |
+| `../netlify/functions/api.ts`     | Serverless entry; answers a JSON 404 for everything when `DATABASE_URL` is unset      |
+| `email.ts`                        | The seam for email verification and password reset (no mail provider is configured)   |
 
 ## Configuration
 
-| Variable                                | Required       | Notes                                                                                                                                                                                                                                                |
-| --------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | yes            | `postgres://…`. TLS follows `sslmode` (`require`/`verify-full` verify the certificate, `disable` turns it off, `no-verify` skips verification); without `sslmode`, TLS is used for `*.neon.tech` only. On Neon use the **pooled** connection string. |
-| `BETTER_AUTH_SECRET`                    | yes            | 32+ random characters: `openssl rand -base64 32`. Changing it signs everyone out.                                                                                                                                                                    |
-| `APP_ORIGIN`                            | yes            | Public origin of the app, e.g. `https://learn.example.com`. Comma-separate several; the first is canonical. Must be https in production. On Netlify it defaults to the site URL.                                                                     |
-| `NODE_ENV`                              | —              | `production` enforces https, Secure cookies, HSTS, rate limiting, and hides error details.                                                                                                                                                           |
-| `CLIENT_IP_HEADER`                      | behind a proxy | Header your reverse proxy sets to the real client IP (e.g. `x-real-ip`). Netlify needs nothing. Without a proxy, leave it unset: the socket address is used.                                                                                         |
-| `SYNC_QUOTA_EVENTS`, `SYNC_QUOTA_BYTES` | —              | Per-account storage limits. Default 1,000,000 events and 256 MB.                                                                                                                                                                                     |
-| `DB_POOL_MAX`                           | —              | Connections per process or function instance. Default 3.                                                                                                                                                                                             |
-| `PORT`, `HOST`                          | —              | `selfhost.ts` only. Default `8080`, `0.0.0.0`.                                                                                                                                                                                                       |
-| `DISABLE_RATE_LIMIT`                    | —              | `1` switches sign-in rate limiting off for local end-to-end tests. Ignored in production.                                                                                                                                                            |
+All settings are listed, with defaults, at the end of
+[`docs/SELF-HOSTING.md`](../docs/SELF-HOSTING.md#reference-every-setting). For development the
+ones that matter are in `.env.local`: `DATABASE_URL`, `TEST_DATABASE_URL`, `BETTER_AUTH_SECRET`,
+`APP_ORIGIN`. `DISABLE_RATE_LIMIT=1` switches sign-in rate limiting off for local end-to-end
+tests (ignored when `NODE_ENV=production`).
+
+`DATABASE_URL`: TLS follows `sslmode` (`require` / `verify-full` verify the certificate,
+`disable` turns it off, `no-verify` skips verification); without `sslmode`, TLS is used for
+`*.neon.tech` only.
 
 ## Develop
 
 ```
-pnpm db:migrate     # creates/updates tables in DATABASE_URL (.env.local)
-pnpm dev:api        # API on :8787; `pnpm dev` proxies /api to it
-pnpm exec vitest run server src/data   # needs TEST_DATABASE_URL
+pnpm db:migrate                          # create/update tables in DATABASE_URL
+pnpm dev:api                             # API on :8787
+pnpm exec tsx server/selfhost.ts         # the whole self-hosted server on :8080 (needs `pnpm build`)
+pnpm exec vitest run server src/data     # needs TEST_DATABASE_URL (database tests skip without it)
 ```
 
-Migrations are plain SQL in `server/migrations/NNNN_name.sql`, applied once each in name order
-and recorded in `schema_migrations`. Better Auth's tables are created first by its own migration
-API. Add a new file; never edit one that has shipped.
+Migrations are plain SQL in `migrations/NNNN_name.sql`, applied once each in name order and
+recorded in `schema_migrations`; Better Auth's own tables are created first through its
+migration API. Add a new file; never edit one that has shipped.
 
-## Self-host
+## Not built
 
-You need Node 22+ and PostgreSQL 14+.
-
-```
-pnpm install
-pnpm build                                   # the app → dist/
-export DATABASE_URL=postgres://tutor:…@localhost:5432/tutor
-export BETTER_AUTH_SECRET=$(openssl rand -base64 32)
-export APP_ORIGIN=https://learn.example.com  # exactly what the browser shows
-export NODE_ENV=production
-pnpm db:migrate
-pnpm exec tsx server/selfhost.ts             # app + API on :8080
-```
-
-Put it behind a TLS-terminating reverse proxy (Caddy, nginx): installable web apps, cookies marked
-`Secure`, the camera and the microphone all need https. Tell the server which header carries the
-client address, and make sure the proxy overwrites it:
-
-```
-# Caddyfile
-learn.example.com {
-  reverse_proxy localhost:8080 {
-    header_up X-Real-IP {remote_host}
-  }
-}
-```
-
-```
-export CLIENT_IP_HEADER=x-real-ip
-```
-
-Back up the database; it is the only server-side state. Learners who run their own model server
-must allow `APP_ORIGIN` in that server's CORS settings — the API never sees model keys or traffic.
-
-## Netlify + Neon
-
-`netlify/functions/api.ts` serves `/api/*`. Set `DATABASE_URL` (Neon pooled URL, `sslmode=require`)
-and `BETTER_AUTH_SECRET` as environment variables scoped to Functions, and run `pnpm db:migrate`
-against the same database before the first deploy and after adding a migration.
-
-## Not built yet
-
-- **Email verification and password reset.** No mail provider is configured. The seam is
-  `server/email.ts`: pass a `Mailer` to `createApp(env, { mailer })` and the verification/reset
-  mails and routes switch on.
-- A per-account request rate limit on `/api/sync` (storage is bounded by the quota).
+- **Email verification and password reset.** No mail provider is configured. Pass a `Mailer` to
+  `createApp(env, { mailer })` (see `email.ts`) and the mails and routes switch on.
+- A per-account request rate limit on `/api/sync` and the pass-through (sync storage is bounded
+  by the quota; the pass-through is for the household's own signed-in members).

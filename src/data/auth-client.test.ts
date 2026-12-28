@@ -187,6 +187,38 @@ describe('auth client', () => {
     expect((await failure(auth.deleteAccount())).code).toBe('reauth_required');
   });
 
+  it('explains a closed server and an address the server does not know', async () => {
+    const answering = (status: number, code: string) =>
+      createAuthClient({
+        storage: null,
+        fetch: async () =>
+          new Response(JSON.stringify({ error: { code, message: code } }), {
+            status,
+            headers: { 'content-type': 'application/json' },
+          }),
+      });
+
+    const closed = await failure(
+      answering(400, 'email_password_sign_up_disabled').signUp('new@example.test', PASSWORD),
+    );
+    expect(closed.code).toBe('signup_closed');
+    expect(closed.message).toMatch(/new accounts/);
+
+    const elsewhere = await failure(
+      answering(403, 'bad_origin').signIn('ada@example.test', PASSWORD),
+    );
+    expect(elsewhere.code).toBe('origin_not_allowed');
+    expect(elsewhere.message).toMatch(/APP_ORIGIN/);
+  });
+
+  it('never speaks of the server as "ours": it is the learner’s own', async () => {
+    const { api, auth } = setup();
+    api.failWith = 500;
+    const error = await failure(auth.signIn('ada@example.test', PASSWORD));
+    expect(error.message).toMatch(/This server/);
+    expect(error.message).not.toMatch(/\bour\b|\bwe\b/i);
+  });
+
   it('follows a sign-in made in another tab', async () => {
     const storage = memoryStorage();
     const api = new FakeApi();
@@ -199,5 +231,37 @@ describe('auth client', () => {
     const account = await tabA.signUp('ada@example.test', PASSWORD);
     await settle();
     expect(seen).toEqual([account]);
+  });
+});
+
+describe('app-only mode (no server)', () => {
+  it('reports signed out and never makes a request', async () => {
+    let calls = 0;
+    const fetchSpy: typeof fetch = async () => {
+      calls += 1;
+      return new Response('{}');
+    };
+    const storage = memoryStorage({
+      [ACCOUNT_STORAGE_KEY]: JSON.stringify({ id: 'u1', email: 'ada@example.test' }),
+    });
+    const auth = createAuthClient({ enabled: false, fetch: fetchSpy, storage });
+    const changes: unknown[] = [];
+    auth.subscribe((account) => changes.push(account));
+
+    expect(await auth.current()).toBeNull();
+    await auth.signOut();
+    for (const attempt of [
+      auth.signIn('ada@example.test', PASSWORD),
+      auth.signUp('ada@example.test', PASSWORD),
+      auth.deleteAccount(),
+    ]) {
+      const error = await failure(attempt);
+      expect(error.code).toBe('no_server');
+      expect(error.message).toMatch(/stays on this device/);
+    }
+    auth.close();
+
+    expect(calls).toBe(0);
+    expect(changes).toEqual([]);
   });
 });

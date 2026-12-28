@@ -14,14 +14,17 @@ const base: AppEnv = {
 };
 
 describe('readConfig', () => {
-  it('reads origins, canonical first, and derives cookie security from the scheme', () => {
+  it('reads every address the app is opened at, in order, without duplicates', () => {
     const config = readConfig({
       ...base,
-      APP_ORIGIN: 'https://app.example/, https://preview.example ,https://app.example',
+      APP_ORIGIN:
+        'https://box.tail1234.ts.net/, http://192.168.1.20:8080 ,http://localhost:8080,https://box.tail1234.ts.net',
     });
-    expect(config.origins).toEqual(['https://app.example', 'https://preview.example']);
-    expect(config.secure).toBe(true);
-    expect(readConfig({ ...base, APP_ORIGIN: 'http://localhost:5173' }).secure).toBe(false);
+    expect(config.origins).toEqual([
+      'https://box.tail1234.ts.net',
+      'http://192.168.1.20:8080',
+      'http://localhost:8080',
+    ]);
   });
 
   it('refuses to start without the essentials', () => {
@@ -36,15 +39,80 @@ describe('readConfig', () => {
     expect(() =>
       readConfig({ ...base, NODE_ENV: 'production', BETTER_AUTH_SECRET: 'short' }),
     ).toThrow(/32 characters/);
-    expect(() =>
-      readConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'http://app.example' }),
-    ).toThrow(/https/);
     // Rate limiting cannot be switched off in production.
     expect(readConfig({ ...base, NODE_ENV: 'production', DISABLE_RATE_LIMIT: '1' }).rateLimit).toBe(
       true,
     );
     expect(readConfig({ ...base, DISABLE_RATE_LIMIT: '1' }).rateLimit).toBe(false);
     expect(readConfig(base).rateLimit).toBe(true);
+    // A home server on a LAN address is a legitimate production setup.
+    expect(
+      readConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'http://192.168.1.20:8080' })
+        .origins,
+    ).toHaveLength(1);
+  });
+
+  it('leaves sign-up open unless it is switched off', () => {
+    expect(readConfig(base).allowSignup).toBe(true);
+    expect(readConfig({ ...base, ALLOW_SIGNUP: 'true' }).allowSignup).toBe(true);
+    expect(readConfig({ ...base, ALLOW_SIGNUP: '' }).allowSignup).toBe(true);
+    for (const off of ['false', '0', 'no', 'off', ' FALSE ']) {
+      expect(readConfig({ ...base, ALLOW_SIGNUP: off }).allowSignup, off).toBe(false);
+    }
+  });
+
+  it('keeps HSTS off unless asked for', () => {
+    expect(readConfig(base).hsts).toBe(false);
+    expect(readConfig({ ...base, HSTS: '1' }).hsts).toBe(true);
+  });
+
+  it('reads the model and speech servers, with or without a trailing /v1', () => {
+    expect(readConfig(base).model).toBeUndefined();
+    expect(
+      readConfig({ ...base, MODEL_UPSTREAM: 'http://host.docker.internal:11434' }).model,
+    ).toEqual({
+      origin: 'http://host.docker.internal:11434',
+      basePath: '',
+      key: undefined,
+    });
+    expect(
+      readConfig({
+        ...base,
+        MODEL_UPSTREAM: ' http://localhost:1234/v1/ ',
+        MODEL_UPSTREAM_KEY: ' sk-local ',
+      }).model,
+    ).toEqual({
+      origin: 'http://localhost:1234',
+      basePath: '',
+      key: 'sk-local',
+    });
+    expect(
+      readConfig({ ...base, SPEECH_UPSTREAM: 'https://speech.internal/openai/v1' }).speech,
+    ).toEqual({
+      origin: 'https://speech.internal',
+      basePath: '/openai',
+      key: undefined,
+    });
+  });
+
+  it('rejects upstream addresses that are not a plain http(s) server', () => {
+    for (const bad of [
+      'localhost:11434',
+      'ftp://host/models',
+      'http://user:pass@host:11434',
+      'http://host:11434/?x=1',
+      'file:///etc/passwd',
+    ]) {
+      expect(() => readConfig({ ...base, MODEL_UPSTREAM: bad }), bad).toThrow(ConfigError);
+    }
+  });
+
+  it('caps the upstream timeout at what the HTTP client allows', () => {
+    expect(readConfig(base).upstreamTimeoutMs).toBe(300_000);
+    expect(readConfig({ ...base, UPSTREAM_TIMEOUT_SECONDS: '30' }).upstreamTimeoutMs).toBe(30_000);
+    expect(readConfig({ ...base, UPSTREAM_TIMEOUT_SECONDS: '3600' }).upstreamTimeoutMs).toBe(
+      300_000,
+    );
   });
 
   it('defaults the client IP header to the one the Node entrypoints stamp', () => {
@@ -158,7 +226,7 @@ describe('adaptAuthResponse', () => {
     const prod = (await (await adaptAuthResponse(make(), { production: true })).json()) as {
       error: { message: string };
     };
-    expect(prod.error.message).toBe('Something went wrong on our side.');
+    expect(prod.error.message).toBe('Something went wrong on this server.');
     const dev = (await (await adaptAuthResponse(make(), { production: false })).json()) as {
       error: { message: string };
     };

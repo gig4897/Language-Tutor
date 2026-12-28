@@ -110,6 +110,8 @@ export interface ServerInfo {
   model: boolean;
   /** A same-origin pass-through to a self-hosted speech server, at `/api/speech/v1`. */
   speech: boolean;
+  /** Whether this server still accepts new accounts (its owner can close sign-ups). */
+  signup?: boolean;
   version?: string;
 }
 

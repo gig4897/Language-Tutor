@@ -1,12 +1,15 @@
 /**
  * The API as a standard `Request → Response` app, mounted under /api:
  *
- *   /api/auth/*          Better Auth (email + password, cookie sessions)
- *   POST   /api/sync     push + pull the learner's event log (see src/contracts/sync-protocol.ts)
- *   DELETE /api/account  delete the account, its sessions and every event it owns
- *   GET    /api/health
+ *   GET    /api/health     what this server offers (the app asks at start-up)
+ *   /api/auth/*            Better Auth (email + password, cookie sessions)
+ *   POST   /api/sync       push + pull the learner's event log (see src/contracts/sync-protocol.ts)
+ *   DELETE /api/account    delete the account, its sessions and every event it owns
+ *   /api/model/v1/*        pass-through to the household's model server (MODEL_UPSTREAM)
+ *   /api/speech/v1/*       pass-through to a self-hosted speech server (SPEECH_UPSTREAM)
  *
- * Runs unchanged on Netlify Functions (netlify/functions/api.ts) and plain Node (dev.ts, selfhost.ts).
+ * The project runs no central service: this is the server a learner or household runs for
+ * themselves (selfhost.ts). The same app also runs under dev.ts and as a serverless function.
  */
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -14,13 +17,14 @@ import { HTTPException } from 'hono/http-exception';
 import type { Context } from 'hono';
 import type { Pool } from 'pg';
 import { ACCOUNT_HEADER, SYNC_MAX_BODY_BYTES } from '../src/data/wire';
-import { createAuth, isExposedAuthRoute } from './auth';
+import { createAuthSet, isExposedAuthRoute } from './auth';
 import type { Auth } from './auth';
 import { createIdleGuard, createPool } from './db';
 import type { Mailer } from './email';
 import { readConfig } from './env';
 import type { AppEnv, Config } from './env';
 import { ApiError, errorResponse, originGuard, readJson, securityHeaders } from './http';
+import { UPSTREAM_MAX_BODY_BYTES, createPassThrough } from './proxy';
 import { sync } from './sync';
 
 export interface AppDeps {
@@ -30,6 +34,8 @@ export interface AppDeps {
   mailer?: Mailer;
   /** Silence request-error and auth logging (tests). */
   quiet?: boolean;
+  /** How the pass-through reaches its upstream (tests). */
+  fetch?: typeof fetch;
 }
 
 const AUTH_BASE = '/api/auth';
@@ -43,16 +49,26 @@ const tooLarge = () => {
 export function createApp(env: AppEnv, deps: AppDeps = {}) {
   const config = readConfig(env);
   const pool = deps.pool ?? createPool(config.databaseUrl, config.poolMax);
-  const auth = createAuth(config, { pool, mailer: deps.mailer, quiet: deps.quiet });
+  const auth = createAuthSet(config, { pool, mailer: deps.mailer, quiet: deps.quiet });
   const hasMailer = Boolean(deps.mailer);
+  const log = deps.quiet ? () => {} : (line: string) => console.warn(`[api] ${line}`);
 
   const app = new Hono();
   const wakePool = createIdleGuard();
 
   app.use('/api/*', securityHeaders(config));
-  app.use('/api/*', originGuard(config));
+  app.use('/api/*', originGuard(config, log));
 
-  app.get('/api/health', (c) => c.json({ ok: true }));
+  app.get('/api/health', (c) =>
+    c.json({
+      ok: true,
+      sync: true,
+      model: Boolean(config.model),
+      speech: Boolean(config.speech),
+      signup: config.allowSignup,
+      version: config.version,
+    }),
+  );
 
   // Everything below talks to Postgres.
   app.use('/api/*', async (_c, next) => {
@@ -72,7 +88,7 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
       const path = new URL(c.req.url).pathname.slice(AUTH_BASE.length);
       if (!isExposedAuthRoute(c.req.method, path, hasMailer))
         throw new ApiError(404, 'not_found', 'Not found.');
-      return adaptAuthResponse(await auth.handler(c.req.raw), config);
+      return adaptAuthResponse(await auth.pick(c.req.raw).handler(c.req.raw), config);
     },
   );
 
@@ -80,7 +96,7 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
     '/api/sync',
     bodyLimit({ maxSize: SYNC_MAX_BODY_BYTES, onError: tooLarge }),
     async (c) => {
-      const user = await requireUser(auth, c);
+      const user = await requireUser(auth.pick(c.req.raw), c);
       // The client says which account it believes it is syncing. If the cookie now belongs to
       // someone else (a sign-in raced the request), refuse rather than mix two learners' logs.
       const expected = c.req.header(ACCOUNT_HEADER);
@@ -100,7 +116,8 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
     '/api/account',
     bodyLimit({ maxSize: SMALL_BODY_BYTES, onError: tooLarge }),
     async (c) => {
-      await requireUser(auth, c);
+      const instance = auth.pick(c.req.raw);
+      await requireUser(instance, c);
       const body = await readJson(c);
       const password =
         isRecord(body) && typeof body.password === 'string' && body.password
@@ -110,7 +127,7 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
       // transaction and expires the cookies. Foreign keys cascade to sessions, events and usage.
       let res: Response;
       try {
-        res = await auth.api.deleteUser({
+        res = await instance.api.deleteUser({
           headers: c.req.raw.headers,
           body: { password },
           asResponse: true,
@@ -130,6 +147,35 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
     },
   );
 
+  for (const [mount, upstream, label] of [
+    ['/api/model', config.model, 'model'],
+    ['/api/speech', config.speech, 'speech'],
+  ] as const) {
+    const forward = upstream
+      ? createPassThrough({
+          upstream,
+          label,
+          timeoutMs: config.upstreamTimeoutMs,
+          fetch: deps.fetch,
+        })
+      : null;
+    app.on(
+      ['GET', 'POST'],
+      `${mount}/*`,
+      bodyLimit({ maxSize: UPSTREAM_MAX_BODY_BYTES, onError: tooLarge }),
+      async (c) => {
+        if (!forward)
+          throw new ApiError(
+            404,
+            'not_configured',
+            `This server has no ${label} server connected.`,
+          );
+        await requireUser(auth.pick(c.req.raw), c);
+        return forward(c.req.raw, new URL(c.req.url).pathname.slice(mount.length));
+      },
+    );
+  }
+
   app.notFound(() => errorResponse(404, 'not_found', 'Not found.'));
 
   app.onError((err) => {
@@ -140,7 +186,7 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
       console.error('[api] unhandled error:', config.production ? describe(err) : err);
     // Never a stack trace, and in production never the underlying message either.
     const message = config.production
-      ? 'Something went wrong on our side.'
+      ? 'Something went wrong on this server.'
       : `Internal error: ${describe(err)}`;
     return errorResponse(500, 'internal', message);
   });
@@ -259,7 +305,7 @@ export async function adaptAuthResponse(
       const retry = res.headers.get('x-retry-after');
       if (retry) headers.set('retry-after', retry);
     }
-    if (res.status >= 500 && config.production) message = 'Something went wrong on our side.';
+    if (res.status >= 500 && config.production) message = 'Something went wrong on this server.';
     return new Response(JSON.stringify({ error: { code, message } }), {
       status: res.status,
       headers,

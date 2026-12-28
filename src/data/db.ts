@@ -31,18 +31,22 @@ export interface MetaRow {
   value: unknown;
 }
 
-export const DEFAULT_DB_NAME = 'language-tutor';
+export const DEFAULT_DB_NAME = 'continuo-events';
+
+/** Primary key of an event row: an event id is unique within one owner's log, as on the server. */
+export type EventKey = [owner: string, id: string];
 
 export class LocalDb extends Dexie {
-  events!: Table<EventRow, string>;
+  events!: Table<EventRow, EventKey>;
   meta!: Table<MetaRow, string>;
 
   constructor(name: string) {
     super(name);
     this.version(1).stores({
+      // [owner+id]           → one log per owner; two accounts on a device never share a row
       // [owner+lang+ts+id]   → replay order for one account and language
       // [owner+synced+ts+id] → the push queue, oldest first
-      events: 'id, [owner+lang+ts+id], [owner+synced+ts+id]',
+      events: '[owner+id], [owner+lang+ts+id], [owner+synced+ts+id]',
       meta: 'key',
     });
   }

@@ -24,11 +24,26 @@ export interface AuthDeps {
   quiet?: boolean;
 }
 
-export function authOptions(config: Config, deps: AuthDeps) {
+export const COOKIE_PREFIX = 'lt';
+/** Name of the session cookie on an https origin; over plain http the `__Secure-` prefix is absent. */
+const SECURE_SESSION_COOKIE = `__Secure-${COOKIE_PREFIX}.session_token`;
+
+const isHttps = (origin: string) => origin.startsWith('https://');
+
+/**
+ * @param baseOrigin the origin this instance answers for. Its scheme decides whether cookies are
+ *   marked Secure (see `createAuthSet`).
+ */
+export function authOptions(
+  config: Config,
+  deps: AuthDeps,
+  baseOrigin: string = config.origins[0]!,
+) {
   const mail = deps.mailer ? mailOptions(deps.mailer) : null;
+  const secure = isHttps(baseOrigin);
   return {
     appName: 'Language Tutor',
-    baseURL: config.origins[0],
+    baseURL: baseOrigin,
     basePath: '/api/auth',
     secret: config.secret,
     database: deps.pool,
@@ -36,6 +51,8 @@ export function authOptions(config: Config, deps: AuthDeps) {
 
     emailAndPassword: {
       enabled: true,
+      // A household can close the door once its accounts exist (ALLOW_SIGNUP=false).
+      disableSignUp: !config.allowSignup,
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       autoSignIn: true,
@@ -61,21 +78,16 @@ export function authOptions(config: Config, deps: AuthDeps) {
 
     rateLimit: {
       enabled: config.rateLimit,
-      // Function instances share no memory, so counters live in Postgres.
+      // Kept in Postgres so the limit holds across restarts and across processes.
       storage: 'database',
       window: 60,
       max: 100,
     },
 
     advanced: {
-      cookiePrefix: 'lt',
-      useSecureCookies: config.secure,
-      defaultCookieAttributes: {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: config.secure,
-        path: '/',
-      },
+      cookiePrefix: COOKIE_PREFIX,
+      useSecureCookies: secure,
+      defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure, path: '/' },
       // Better Auth relaxes both under NODE_ENV=test; we want them on everywhere.
       disableCSRFCheck: false,
       disableOriginCheck: false,
@@ -89,8 +101,46 @@ export function authOptions(config: Config, deps: AuthDeps) {
 
 export type Auth = ReturnType<typeof createAuth>;
 
-export function createAuth(config: Config, deps: AuthDeps) {
-  return betterAuth(authOptions(config, deps));
+export function createAuth(config: Config, deps: AuthDeps, baseOrigin?: string) {
+  return betterAuth(authOptions(config, deps, baseOrigin));
+}
+
+export interface AuthSet {
+  /** The instance that matches how this request reached the server. */
+  pick(request: Request): Auth;
+}
+
+/**
+ * A self-hosted server is often reached at several addresses at once: an https tailnet name, a
+ * plain-http LAN address, localhost. A browser only keeps a `Secure` cookie on https (and drops
+ * the `__Secure-` name elsewhere), so one cookie policy cannot serve both. There is therefore one
+ * Better Auth instance per scheme in APP_ORIGIN — same database, same secret, same sessions —
+ * and each request is handled by the one for the scheme it came in on.
+ */
+export function createAuthSet(config: Config, deps: AuthDeps): AuthSet {
+  const httpsOrigin = config.origins.find(isHttps);
+  const httpOrigin = config.origins.find((origin) => !isHttps(origin));
+  const secure = httpsOrigin ? createAuth(config, deps, httpsOrigin) : undefined;
+  const plain = httpOrigin ? createAuth(config, deps, httpOrigin) : undefined;
+  const fallback = (isHttps(config.origins[0]!) ? secure : plain)!;
+
+  return {
+    pick(request) {
+      if (!secure || !plain) return fallback;
+      // 1. The Origin header, when the browser sent one we allow.
+      const origin = request.headers.get('origin');
+      if (origin && config.origins.includes(origin)) return isHttps(origin) ? secure : plain;
+      // 2. Otherwise (a same-origin GET carries no Origin) the session cookie tells: the browser
+      //    only ever sends the `__Secure-` one over https.
+      const cookies = request.headers.get('cookie') ?? '';
+      if (cookies.includes(`${SECURE_SESSION_COOKIE}=`)) return secure;
+      if (cookies.includes(`${COOKIE_PREFIX}.session_token=`)) return plain;
+      // 3. No cookie yet: go by the Host the request was addressed to.
+      const host = request.headers.get('host');
+      const match = config.origins.find((candidate) => new URL(candidate).host === host);
+      return match ? (isHttps(match) ? secure : plain) : fallback;
+    },
+  };
 }
 
 /**

@@ -18,6 +18,12 @@ export type AuthErrorCode =
   | 'wrong_password'
   | 'reauth_required'
   | 'rate_limited'
+  /** The server is closed to new accounts (ALLOW_SIGNUP=false). */
+  | 'signup_closed'
+  /** The app was opened at an address the server does not list in APP_ORIGIN. */
+  | 'origin_not_allowed'
+  /** This copy of the app is not served by a server at all (app-only mode). */
+  | 'no_server'
   | 'offline'
   | 'server';
 
@@ -30,8 +36,13 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   wrong_password: "That password isn't right.",
   reauth_required: 'Enter your password to confirm.',
   rate_limited: 'Too many attempts. Wait a moment and try again.',
-  offline: "You're offline. Try again when you're connected.",
-  server: 'Something went wrong on our side. Try again in a moment.',
+  signup_closed: "This server isn't taking new accounts. Ask whoever runs it to add you.",
+  origin_not_allowed:
+    "This server isn't set up for this address yet. Whoever runs it needs to add it to APP_ORIGIN.",
+  no_server:
+    'This copy of the app has no server to sign in to. Your progress stays on this device.',
+  offline: "Can't reach the server. Check your connection and try again.",
+  server: 'This server ran into a problem. Try again in a moment.',
 };
 
 export class AuthError extends Error {
@@ -54,6 +65,11 @@ export class AuthError extends Error {
 }
 
 export interface AuthClientOptions {
+  /**
+   * False in app-only mode (the app is hosted statically, no server): the client then reports
+   * "signed out" and never makes a request. Default true.
+   */
+  enabled?: boolean;
   fetch?: typeof fetch;
   /** Prefix for API paths. Same origin ('') in the app. */
   baseUrl?: string;
@@ -75,8 +91,8 @@ export interface LocalAuthClient extends AuthClient {
   close(): void;
 }
 
-export const ACCOUNT_STORAGE_KEY = 'language-tutor.account';
-const CHANNEL = 'language-tutor:auth';
+export const ACCOUNT_STORAGE_KEY = 'continuo.account.v1';
+const CHANNEL = 'continuo:auth';
 
 /** Server error codes (see server/app.ts) → what the learner needs to know. */
 const SERVER_CODES: Record<string, AuthErrorCode> = {
@@ -91,6 +107,8 @@ const SERVER_CODES: Record<string, AuthErrorCode> = {
   session_expired: 'reauth_required',
   session_not_fresh: 'reauth_required',
   rate_limited: 'rate_limited',
+  email_password_sign_up_disabled: 'signup_closed',
+  bad_origin: 'origin_not_allowed',
 };
 
 function toAccount(user: unknown): Account | null {
@@ -313,6 +331,29 @@ class FetchAuthClient implements LocalAuthClient {
   }
 }
 
+/** App-only mode: there is nobody to sign in to, and nothing here ever touches the network. */
+class NoServerAuthClient implements LocalAuthClient {
+  current(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  signUp(): Promise<Account> {
+    return Promise.reject(new AuthError('no_server'));
+  }
+  signIn(): Promise<Account> {
+    return Promise.reject(new AuthError('no_server'));
+  }
+  signOut(): Promise<void> {
+    return Promise.resolve();
+  }
+  deleteAccount(): Promise<void> {
+    return Promise.reject(new AuthError('no_server'));
+  }
+  subscribe(): () => void {
+    return () => {};
+  }
+  close(): void {}
+}
+
 export function createAuthClient(options: AuthClientOptions = {}): LocalAuthClient {
-  return new FetchAuthClient(options);
+  return options.enabled === false ? new NoServerAuthClient() : new FetchAuthClient(options);
 }

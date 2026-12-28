@@ -1,0 +1,70 @@
+# Your own server: the app, sync between your devices, and a route to your own model.
+#
+#   docker compose up -d            # then open http://localhost:8080
+#
+# Settings go in a file named `.env` next to this one (see docs/SELF-HOSTING.md). Every setting
+# has a working default, so the line above is enough to try it on this computer.
+
+name: continuo
+
+services:
+  app:
+    build: .
+    image: continuo:local
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://continuo:${POSTGRES_PASSWORD:-continuo}@db:5432/continuo
+      # Every address people open the app at, comma-separated. Sign-in only works from these.
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${PORT:-8080}}
+      # Set to false once your household's accounts exist.
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      # Your model server (Ollama, LM Studio, …). Empty = people connect a model in the app instead.
+      MODEL_UPSTREAM: ${MODEL_UPSTREAM:-}
+      MODEL_UPSTREAM_KEY: ${MODEL_UPSTREAM_KEY:-}
+      SPEECH_UPSTREAM: ${SPEECH_UPSTREAM:-}
+      SPEECH_UPSTREAM_KEY: ${SPEECH_UPSTREAM_KEY:-}
+      # Leave empty: a secret is generated on first start and kept in the `appdata` volume.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+    ports:
+      # Only this computer by default; Tailscale Serve (or a reverse proxy) publishes it over
+      # HTTPS. Set BIND=0.0.0.0 to open it to your local network over plain http.
+      - '${BIND:-127.0.0.1}:${PORT:-8080}:8080'
+    volumes:
+      - appdata:/data
+    extra_hosts:
+      # Lets MODEL_UPSTREAM=http://host.docker.internal:11434 reach a model server on this computer.
+      - 'host.docker.internal:host-gateway'
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: continuo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-continuo}
+      POSTGRES_DB: continuo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U continuo -d continuo']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # No ports: the database is reachable only from the app container.
+
+  # Optional: run Ollama here too.  docker compose --profile ollama up -d
+  # and set MODEL_UPSTREAM=http://ollama:11434 in .env.
+  ollama:
+    profiles: ['ollama']
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  appdata:
+  ollama:
