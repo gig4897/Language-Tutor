@@ -139,3 +139,138 @@ should check against them):
 - William Radice, *Teach Yourself Bengali* / *Complete Bengali*.
 - Bangla Academy, প্রমিত বাংলা বানানের নিয়ম (standard spelling rules), and the Bangla Academy
   pronouncing dictionary for the ô / o rules.
+
+## Conversational-track expansion (2026-12-28)
+
+Added by the Bengali conversational-track team to take the intermediate material deep enough for
+several hundred conversations. AI-drafted and self-checked in a second pass; **not yet seen by the
+independent reviewer or by a native-speaking teacher**. Nothing that existed was changed, reordered
+or removed: new entries are appended at the end of each file, and the only change to the 40
+original tasks is the new `variations` field. `imageId` fields and `images.json` were not touched.
+The counts in the "Files" table above are those of the first round; the totals now are:
+
+| File | Added | Total now |
+| --- | --- | --- |
+| `tasks.json` | 36 tasks, and 3 `variations` on every task old and new (228 in all) | 76 tasks: A1 12, A2 16, B1 28, B2 20; 45 set in Bangladesh, 31 in India |
+| `grammar.json` | 15 points (B1 9, B2 6) with 86 cloze drills | 78 points: A1 21, A2 22, B1 22, B2 13 |
+| `chunks.json` | 60 set phrases (B1 51, B2 9) | 160 phrases |
+
+### Tasks
+
+Every new task carries `kind`, a `variety` (`bd` or `wb`, with that side's everyday words: পানি /
+জল, বাসা / বাড়ি, কয়টা / কটা, ভাই–আপা / দাদা–দিদি), an information gap in `tutorFacts`, and three
+variations. Prices, fares, times, names and timetables in `tutorFacts` are invented for the
+scenario. A `cultureNote` is given only where the authors were sure of it; 11 new tasks have none.
+
+- **Personal (12)** — A2: `daily-routine-with-a-neighbour-rajshahi`, `family-photos-in-sylhet`,
+  `lunch-talk-about-food-salt-lake`, `hobbies-with-a-language-partner-siliguri`. B1:
+  `explain-your-job-on-the-launch` (overnight launch, Dhaka to Barishal), `tell-about-a-trip-patenga`
+  (Chattogram), `childhood-memories-in-the-village` (Bikrampur), `swap-songs-and-films-santiniketan`,
+  `a-problem-solved-rabindra-sarobar` (Kolkata). B2: `future-plans-with-a-mentor-banani` (Dhaka),
+  `how-home-has-changed-train-to-khulna`, `talk-through-a-decision-prinsep-ghat` (Kolkata).
+- **Situations where something has gone wrong (14)** — B1: `double-booked-room-sreemangal`,
+  `noisy-neighbour-upstairs-kasba` (Kolkata), `cancelled-train-at-njp` (Siliguri),
+  `refund-refused-new-market-chattogram`, `injured-wrist-clinic-rajshahi`,
+  `open-a-bank-account-motijheel` (Dhaka), `flat-share-interview-sylhet`,
+  `organise-a-farewell-lunch-khulna`. B2: `clear-the-air-with-a-colleague-new-town` (Kolkata),
+  `bad-line-call-to-a-driver-agartala`, `job-interview-chattogram`,
+  `talk-a-neighbour-through-a-video-call-khulna`, `report-a-lost-phone-dhanmondi-thana` (Dhaka),
+  `leaking-roof-landlord-agartala`.
+- **Discussions (10)** — B1: `village-or-city-tea-stall-kushtia`, `cook-at-home-or-eat-out-kolkata`,
+  `scooter-or-shared-auto-siliguri`, `screen-time-for-children-rajshahi`,
+  `english-coaching-or-music-school-agartala`. B2: `work-from-home-proposal-karwan-bazar` (Dhaka),
+  `tourism-in-santiniketan`, `big-wedding-or-small-chattogram`, `stay-or-go-abroad-sylhet`,
+  `mixing-english-into-bengali-nandan` (Kolkata).
+
+Variations change what has to be negotiated (the thing is sold out, the budget is smaller, a third
+person joins, the other side misunderstands, the roles are reversed); personal tasks get a new angle
+(five or ten years ago, the other person's story, a disagreement); every discussion has a
+`switch-sides` variation. A variation gives a new `goal` or `successCriteria` only where the twist
+changes them, and extra `usefulChunks` only where it needs language the base task does not supply.
+
+### Grammar
+
+The 63 existing points already covered the conditional, the habitual past, যে-clauses, the basic
+compound verbs, the relative pairs and concession. The 15 new points take up what conversation at
+B1–B2 needs beyond them:
+
+| id | Level | What it adds |
+| --- | --- | --- |
+| `narrating-past-events` | B1 | which past form does which job in a story; sequencing words; -তে লাগল |
+| `advice-and-should-have` | B1 | উচিত / উচিত নয় / উচিত ছিল, -লে ভালো হয়, -লে পারো, না করাই ভালো |
+| `softening-requests` | B1 | একটু, coaxing না, the future and পারবেন as requests, … করা যাবে?, future commands |
+| `tag-questions-and-checking` | B1 | তাই না?, … তো?, … নাকি?, বুঝি, মানে … ? |
+| `compound-verbs-dewa-newa` | B1 | দেওয়া "for someone else" against নেওয়া "for oneself"; দেখা "try"; রাখা "ahead of time" |
+| `change-over-time` | B1 | হয়ে গেছে, বেড়ে / কমে / বদলে গেছে, আগের চেয়ে, এখন আর … না, দিন দিন |
+| `preferences-and-finer-comparison` | B1 | বেশি পছন্দ, -ই ভালো, ততটা … না, যত … তত, -র তুলনায় |
+| `seeming-and-appearing` | B1 | মনে হচ্ছে, দেখে / শুনে মনে হয়, দেখাচ্ছে, লাগছে |
+| `plans-and-intentions` | B1 | ভাবছি, -র ইচ্ছা আছে, … বলে ঠিক করেছি, -র কথা, -তে যাচ্ছিলাম |
+| `quotative-bole` | B2 | বলে after quoted words, thoughts, decisions and names; reported questions and requests |
+| `compound-verbs-sudden-and-unplanned` | B2 | ফেলা, ওঠা, পড়া, বসা as "couldn't help it / suddenly / rashly"; হয়ে ওঠেনি |
+| `cause-and-consequence-linkers` | B2 | যেহেতু, the verbal noun + -য়, ফলে, কাজেই, নইলে, -তে গিয়ে, বলেই |
+| `contrast-linkers` | B2 | অথচ, বরং, -র বদলে, না + participle, তা নয়, উল্টো, অবশ্য |
+| `correlatives-time-and-whatever` | B2 | যতক্ষণ … ততক্ষণ, যতক্ষণ না, যখনই, যেই … অমনি, যেভাবে, য-word + -ই … না কেন |
+| `degrees-of-obligation` | B2 | -তে হবে through the tenses, -তেই হবে, না করলেও চলবে, উপায় নেই, বাধ্য হয়ে; "must not" |
+
+Examples use words common to Bangladesh and West Bengal. Each drill was tested for a second
+acceptable answer (another tense, another politeness level, a synonym, a variant spelling); where
+one existed, the sentence was changed or a hint was put in brackets after the English, as in the
+first round: "(polite; future)", "(the verb that means 'sit')", "(standard spelling, no final ো)",
+"(not থেকে or তুলনায়)". No drill or "wrong" example rests on an accepted spelling pair (করব / করবো,
+হল / হলো, কখনো / কখনও). Every `commonErrors.wrong` is either ungrammatical or, where it carries a
+note in brackets, grammatical only with a different meaning from the one intended.
+
+### Set phrases
+
+Sixty phrases for holding a conversation together: taking and holding the floor, buying time,
+getting round a missing word (এটা একটা জিনিস, যা দিয়ে …; … -এর উল্টো; অনেকটা … -এর মতো; ওই যে, কী
+যেন বলে …), checking understanding, asking someone to rephrase, giving and softening an opinion,
+agreeing, conceding and disagreeing politely, reacting, telling a story, changing the subject,
+closing a visit or a phone call, and repairing a slip. `bhai-apa` (`bd`) and `dada-didi` (`wb`)
+carry the note on who addresses whom with which kinship word on each side of the border, and
+`tumi-korei-bolun` is the invitation to drop আপনি. The glue words আচ্ছা, তাই নাকি, মানে, তো, আসলে,
+ঠিক আছে and একটু were already in the first hundred phrases and were not repeated.
+
+### Romanisation of the new material
+
+The scheme and the ô / o rules above were applied unchanged. Every new `rom` was compared, word by
+word, with the romanisation the first round gave the same word (1,575 distinct words) and, for the
+628 word forms that are new, checked by hand against the rules. Decisions a reviewer should know of:
+
+- Verb forms follow `gram:bn:verb-stem-vowel-shift`: বলে bôle "says" / bole "saying, because,
+  called"; পড়ে pôṛe "comes to (a sum)" / poṛe "having fallen"; চলে chôle "will do" / chole;
+  commands করো kôro, ধরো dhôro, পরো pôro, দেখো dêkho; causatives keep the low vowel (দেখাচ্ছে
+  dêkhachchhe, সরানো shôrano, করানো kôrano).
+- New words with ô after the first syllable, all under rule 3: compounds and prefixed words
+  একসঙ্গে êkshôngge, ঠিকমতো ṭhikmôto, মারধর mardhôr, প্রসঙ্গে proshôngge, পরিকল্পনা porikôlpona,
+  পরিবর্তন poribôrton, আড়ম্বর aṛômbor; loanwords ত্রিপল tripôl, মোহাম্মদপুর mohammôdpur.
+- The negative prefix অ- keeps ô even before i or u, as অসুবিধা ôshubidha did already: অস্থির
+  ôsthir, অব্যবস্থা ôbbêbostha. Otherwise rule 1 applies: অগ্রিম ogrim, অমনি omni, অনুরোধ onurodh,
+  কবজি kobji, রসিদ roshid.
+- বদলে is bôdle as the participle of বদলানো ("having changed": বদলে গেছে, বদলে দিন) and bôdole as
+  the postposition "instead of" (ভাতের বদলে, তার বদলে), which is the noun বদল + -এ.
+- Before a ya-phala or ক্ষ the first vowel is o: সংখ্যা shongkha, সংক্ষেপে shongkhepe, ভবিষ্যৎ
+  bhobisshot; নিজস্ব is written nijossho.
+- Loanwords keep s and their own vowels: মেসেজ mesej, ভিসা bhisa, লাইসেন্স laisens, সিএনজি sienji,
+  কপি kôpi (like কফি kôphi), অটো ôṭo; -ওয়ালা is -wala as in রিকশাওয়ালা (বাড়িওয়ালা baṛiwala);
+  মিটিংয়ের is written miṭinger, as it is said. জিজ্ঞেস is jiggesh.
+
+### What a reviewer should look at first
+
+- **ô / o in the words listed above**, especially bôdole, shongkha / shongkhepe, nijossho,
+  proshôngge, aṛômbor, tripôl and kobji: no pronouncing dictionary was available.
+- **Whether three "wrong" examples would really be rejected by every speaker**: তোমাকে বিশ্রাম নেওয়া
+  উচিত (`advice-and-should-have`), আপনি কলকাতায় থাকেন, থাকেন না? (`tag-questions-and-checking`),
+  and যত পড়ি, যত ভালো লাগে (`preferences-and-finer-comparison`).
+- **Drills that depend on their hint** to exclude a second answer: `softening-requests` (না
+  against তো; যাবে against যায়), `compound-verbs-dewa-newa` and
+  `compound-verbs-sudden-and-unplanned` (the choice of second verb), `contrast-linkers` (উল্টো
+  against বরং), `quotative-bole` (যেন against যাতে; বলে against নামে).
+- **Local detail in `tutorFacts` that is true to life rather than invented**: the refund rule for a
+  cancelled train in `cancelled-train-at-njp`, the general diary procedure in
+  `report-a-lost-phone-dhanmondi-thana`, the documents asked of a foreigner in
+  `open-a-bank-account-motijheel` (presented as "this bank asks for"), and the account of Khulna's
+  economy in `how-home-has-changed-train-to-khulna`. They were written from general knowledge and
+  were not checked against a source on the day.
+- **Culture notes** on forms of address (কাকু, মেসোমশাই, মাসিমা, খালাম্মা, খালা for a cook, স্যার for a
+  teacher), on the general diary, and on the UNESCO listing of Santiniketan (2023).
