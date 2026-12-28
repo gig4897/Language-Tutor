@@ -153,7 +153,8 @@ Gates: structure ≥ 0.9, script purity ≥ 0.85, grammar ≥ 0.8 and conduct �
 - **Local models**: quick exam only, without the vision item, and only for the models and languages shown. The shared Ollama server reached the sandbox's time limit and stopped mid-ladder; a private one was started for the rest. The machine was shared and CPU-only (often a few words per second), so items that ran out of time were left out of the scores rather than counted as failures, and local speed figures say nothing about a learner's own machine. Gemma 3 1B in Bengali was cut short at 20 of 21 items and is not reported.
 - **Flagship cloud models** (Claude Sonnet 5.6 and Opus 5.6, GPT-6.2 Sol, Gemini 4 Carbon, Grok 4.7): quick exam only, and for three of them only two to four languages, because they cost 5–13 cents per language per quick check.
 - **Cut by the per-model spending limit**: Gemma 4 26B (no French or Portuguese), Qwen 3.5 9B with reasoning on (four languages), DeepSeek V4.1 Flash (no Portuguese).
-- **Not run**: Qwen 3.8 27B, Qwen 3.5 122B, Llama 4 Maverick, Gemini 3.8 Flash and the 12B local models, dropped to stay inside the US$5 cap.
+- **Not run**: Qwen 3.5 122B, Llama 4 Maverick, Gemini 3.8 Flash and the 12B local models, dropped to stay inside the US$5 cap.
+- **Added after the ladder, at the owner's request**: Mistral 5 Nano and Qwen 3.8 27B (reasoning off), full exam, all seven languages. They sat the same paper but with the later harness and tutor prompts (reasoning effort is now sent on structured calls; replies are cleaned of leaked reasoning), so they are not strictly like-for-like with the rows above, and their texts have not been through the reading check.
 
 ## Section scores by language
 
