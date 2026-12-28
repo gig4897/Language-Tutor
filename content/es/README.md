@@ -71,9 +71,10 @@ its changes and open questions are in `REVIEW.md`.
 
 ## Conversational-track expansion (2026-12-28)
 
-AI-drafted and self-reviewed on 2026-12-28; not yet cross-checked by a second reviewer or by a
-human native speaker. Nothing that existed before was changed: new entries are appended at the end
-of each file, and the 40 original tasks gained only a `variations` field.
+AI-drafted on 2026-12-28 and cross-checked the same day by a second, independent AI reviewer (its
+changes and open questions are in `REVIEW.md`); not yet reviewed by a human native speaker.
+Nothing that existed before was changed: new entries are appended at the end of each file, and
+the 40 original tasks gained only a `variations` field.
 
 ### What was added
 
@@ -124,8 +125,9 @@ of each file, and the 40 original tasks gained only a `variations` field.
   was moved to a word that has no rival (*debe ____ estar* rather than *____ de estar*, which also
   takes *ha*; *todavía ____ he visto*, because *todavía* and *aún* are interchangeable) or the
   English gloss names the meaning. No drill has *todavía* or *aún* as its answer for that reason.
-- **Error pairs**: every `wrong` is a sentence a careful teacher would change; two are wrong only
-  for the meaning stated in "(meant as: …)". Forms that natives use were left out on purpose
+- **Error pairs**: every `wrong` is a sentence a careful teacher would change; three are wrong only
+  for the meaning stated in "(meant as: …)" and one is labelled in the same way as a calque of
+  English, so those four are not used to score models. Forms that natives use were left out on purpose
   (*prefiero X que Y*, *no vivo más aquí*, sentence-initial *porque*, *te sugiero ir*, *yo que tú
   hablaba*); the few that are unidiomatic rather than ungrammatical are listed below.
 - **Facts**: every `cultureNote` states only what the author is confident of; seven new tasks have
@@ -136,7 +138,9 @@ of each file, and the 40 original tasks gained only a `variations` field.
 
 ### For the next reviewer
 
-Least certain, in the author's own judgment:
+Least certain, in the author's own judgment when the material was written. The cross-check went
+through every item on this list; what was changed, what was kept and what is still open is in
+`REVIEW.md` ("Conversational-track expansion — cross-check").
 
 - `gram:es:softening-requests` — the error pair "¿Puedo tener la cuenta, por favor?" is a calque
   that teachers correct, but it is unidiomatic rather than ungrammatical. Its drill answer
