@@ -10,11 +10,13 @@ are not recorded; they are spoken by the device or the learner's own provider.
 
 ```
 pnpm exec tsx scripts/audio/plan.ts [lang …] [--list|--json]     # what would be recorded; no network
+pnpm exec tsx scripts/audio/plan.ts [lang …] --delta [--list]    # what this round adds and leaves behind
 NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/record.ts [lang …] [--only pair,symbol] [--dry]
-NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/verify.ts [lang …] [--controls] [--no-stt]
-NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/record.ts --redo .cache/audio/verify/redo.json
+NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/record.ts [lang …] --delta [--limit N] [--dry]
+NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/verify.ts [lang …] [--controls] [--no-stt] [--only pairs|others]
+NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/audio/record.ts [--delta] --redo .cache/audio/verify/redo.json
 pnpm exec tsx scripts/audio/build.ts [lang …]                     # writes public/audio/<lang>/
-pnpm exec vitest run scripts/audio                                # 64 tests, no network
+pnpm exec vitest run scripts/audio                                # 83 tests, no network
 ```
 
 The API key never appears here: requests carry a placeholder header that the sandbox proxy
@@ -24,7 +26,9 @@ replaces. Outside that sandbox, put a proxy or your own header injection in fron
 | --- | --- |
 | `lib/config.ts` | The cap, the model, the settings, the voices (ids from the voice library listing), the carrier |
 | `lib/content.ts` | Reads the four authored files **from a frozen commit** (`CONTENT_COMMIT`), not the working tree |
-| `lib/plan.ts` | Pure planner: clips, voices, requests, characters |
+| `lib/plan.ts` | Pure planner: clips, voices, requests, characters; keeps the voices a text already has, closes a category to new recordings |
+| `lib/delta.ts` | Pure: what a round adds to the round before (new, corrected), the order to record it in, and the orphans it leaves |
+| `lib/current.ts` | The plan every script uses: content at `CONTENT_COMMIT` + what is already recorded (take cache, published manifests) |
 | `lib/ledger.ts` | Counts every character before it is sent; refuses to pass the cap |
 | `lib/elevenlabs.ts` | The two HTTP calls (speech, transcription), retries, a concurrency pool |
 | `lib/media.ts` | ffmpeg: decode, measure silence and speech, cut on frame boundaries, join clips |
@@ -37,10 +41,17 @@ takes, trimmed files (`final/`), verification state (`verify/`), the ledgers.
 
 ## What is recorded
 
-The plan is frozen to the content at commit `fbb2572` (see `lib/content.ts`): phrases added to
+The plan is frozen to the content at commit `f74c028` (see `lib/content.ts`): phrases added to
 `content/` later are not recorded until they have been reviewed and the extra characters agreed.
-To record newer content, move `CONTENT_COMMIT` and re-run plan → record → verify → build; clips
-already in the cache are not requested again.
+There have been two rounds: the first from the content at `fbb2572`, the second from `f74c028`,
+which added the intermediate (B1–B2) set phrases.
+
+To record newer content, move `CONTENT_COMMIT` to the new commit and `RECORDED_COMMIT` to the one
+it replaces, then `plan --delta` → `record --delta` → `verify` → `record --delta --redo` →
+`build`. A text that is already recorded keeps its voice and is never requested again; only the
+difference is sent, in this order if the budget runs short: new set phrases, corrected set
+phrases, script examples and symbols, sound pairs. A clip whose text is gone from the content is
+removed by the build with its manifest entry — except a checkpoint sentence, which stays.
 
 | Category | What | Voices |
 | --- | --- | --- |
@@ -48,7 +59,11 @@ already in the cache are not requested again.
 | `symbol` | a script unit's own symbol — letters, vowels, consonants, characters, numerals only | one, rotating by unit |
 | `example` | every script unit's example words | one, rotating by unit |
 | `chunk` | every set phrase | one, rotating by phrase |
-| `imitation` | every checkpoint sentence | one, rotating by sentence |
+| `imitation` | the checkpoint sentences of the first round — **closed**: no new sentence is recorded | one, rotating by sentence |
+
+The periodic checkpoint is being retired from the product, so `imitation` is closed to new
+recordings (`NO_NEW_RECORDING` in `lib/config.ts`): the planner leaves out any checkpoint
+sentence that has no recording, `--redo` never takes one again, and the build never removes one.
 
 Not recorded on their own: diacritics, vowel signs, tone marks, spelling rules, pinyin initials
 and finals, Han components, conjuncts — their example words carry the sound. A text is recorded
@@ -56,18 +71,37 @@ once per voice however many places use it. The key is `audioKey(text)` of the te
 app passes it to `speak`; what is sent has the dotted circle (U+25CC) removed and `" / "` read as
 a comma. Arabic strings go to a voice of their own variety (`msa` or `egy`).
 
-Plan: 4,927 requests, 30,136 characters.
+Plan: 5,356 requests, 37,089 characters (first round 4,927 requests, 30,136 characters; second
+round 429 requests, 6,953 characters — all of them new set phrases: zh 60, hi 60, es 60, ar 64,
+fr 65, bn 60, pt 60. Between the two commits nothing changed in the sound pairs, the script
+units, the checkpoint sentences or the text of an older phrase, so nothing was corrected and no
+clip was orphaned).
 
 ## Budget
 
-Hard cap: **40,000 characters**, pilot, failed requests and retries included. Used: **35,421**
-(probe 6 · pilot 1,077 · first takes 30,156 · second and third takes 4,182) in 6,451 requests.
+Hard cap: **46,000 characters**, pilot, failed requests and retries included (40,000 for the
+first round; raised by the owner for the second). Used: **42,431** (probe 6 · pilot 1,077 ·
+first takes 37,109 · second and third takes 4,239) in 6,887 requests; 3,569 are left.
 The ledger (`.cache/audio/ledger.json`) is written before each request leaves.
 
+| Round | Characters | Requests | Of which retakes |
+| --- | --- | --- | --- |
+| First (pilot included) | 35,421 | 6,451 | 4,182 characters |
+| Second (intermediate phrases) | 7,010 | 436 | 57 characters (7 requests) |
+
 Credits are not characters. On this plan `eleven_v4` charged 0.4 credits per character with a
-minimum of one credit per request (one French voice, Koraly, charges 1.0), so speech cost
-15,975 credits. The round-trip check used ElevenLabs speech-to-text (about 15,560 seconds of
-audio, roughly 8,400 credits — about 0.54 per second). Account usage went from 35 to 24,401.
+minimum of one credit per request (one French voice, Koraly, charged 1.0, and about 0.9 in the
+second round). First
+round: speech cost 15,975 credits; the round-trip check used ElevenLabs speech-to-text (about
+15,560 seconds of audio, roughly 8,400 credits — about 0.54 per second); account usage went
+from 35 to 24,401. Second round: speech cost 3,004 credits (as the response headers reported);
+938 seconds of audio were transcribed; account usage went from 24,401 to 27,679, so 3,278
+credits in all and about 274 for the transcription (about 0.29 per second this time; the
+figure `verify.ts` prints is an estimate at the first round's rate).
+
+A recording run gives up at once if the service refuses outright (401, 402, 403 — no credit, no
+permission) or five requests fail one after another: every request sent is counted in the
+ledger whether or not it is answered.
 
 ## What the pilot showed
 
@@ -105,7 +139,8 @@ Nobody has listened to these clips. Every clip — not a sample — was checked 
 
 1. **Mechanics** (ffmpeg). Decodes; has speech; speech length plausible for the text; no long
    hole. More than 120 ms of lead-in or 450 ms of tail is cut off on MP3 frame boundaries (no
-   re-encoding): 60 clips were trimmed, 41 takes were rejected.
+   re-encoding): 60 clips were trimmed, 41 takes were rejected (second round: 7 trimmed, none
+   rejected).
 2. **Sound pairs: the contrast test.** The two words are played to the recogniser one after the
    other, in both orders, in each voice. A voice passes only if both come back as *a, b* and
    *b, a*. A recogniser that cannot hear the difference writes the same word twice, and one that
@@ -133,22 +168,55 @@ written as words.
 
 ### Results
 
-Files shipped / planned, after up to three takes:
+Files shipped / planned, after up to three takes (both rounds):
 
 | | pairs | symbols | examples | phrases | sentences | all | pairs kept |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zh | 289 / 357 | 98 / 101 | 343 / 347 | 99 / 100 | 29 / 30 | 858 / 935 | 54 / 64 |
-| hi | 248 / 360 | 48 / 62 | 226 / 238 | 95 / 99 | 27 / 28 | 644 / 787 | 43 / 62 |
-| es | 305 / 315 | 13 / 14 | 79 / 81 | 97 / 97 | 30 / 30 | 524 / 537 | 53 / 54 |
-| ar | 384 / 438 | 37 / 47 | 136 / 139 | 99 / 99 | 30 / 30 | 686 / 753 | 67 / 74 |
-| fr | 221 / 348 | 3 / 4 | 97 / 98 | 100 / 100 | 29 / 29 | 450 / 579 | 44 / 64 |
-| bn | 182 / 318 | 40 / 57 | 255 / 260 | 98 / 100 | 30 / 30 | 605 / 765 | 34 / 56 |
-| pt | 304 / 348 | 3 / 5 | 89 / 89 | 100 / 100 | 29 / 29 | 525 / 571 | 52 / 58 |
-| **all** | 1,933 / 2,484 | 242 / 290 | 1,225 / 1,252 | 688 / 695 | 204 / 206 | **4,292 / 4,927** | **347 / 432** |
+| zh | 289 / 357 | 98 / 101 | 343 / 347 | 158 / 160 | 29 / 30 | 917 / 995 | 54 / 64 |
+| hi | 248 / 360 | 48 / 62 | 226 / 238 | 155 / 159 | 27 / 28 | 704 / 847 | 43 / 62 |
+| es | 305 / 315 | 13 / 14 | 79 / 81 | 157 / 157 | 30 / 30 | 584 / 597 | 53 / 54 |
+| ar | 384 / 438 | 37 / 47 | 136 / 139 | 162 / 163 | 30 / 30 | 749 / 817 | 67 / 74 |
+| fr | 221 / 348 | 3 / 4 | 97 / 98 | 164 / 165 | 29 / 29 | 514 / 644 | 44 / 64 |
+| bn | 182 / 318 | 40 / 57 | 255 / 260 | 158 / 160 | 30 / 30 | 665 / 825 | 34 / 56 |
+| pt | 304 / 348 | 3 / 5 | 89 / 89 | 160 / 160 | 29 / 29 | 585 / 631 | 52 / 58 |
+| **all** | 1,933 / 2,484 | 242 / 290 | 1,225 / 1,252 | 1,114 / 1,124 | 204 / 206 | **4,718 / 5,356** | **347 / 432** |
 
-4,292 files, 17.6 MB. Pair-voices that passed the contrast test (of those tested; in brackets,
+4,718 files, 20.5 MB (first round 4,292 files, 17.6 MB; second round 426 files, 2.9 MB). A
+phrase that is also a script example is counted once, under the example. Pair-voices that passed
+the contrast test (of those tested; in brackets,
 without key terms in both orders): zh 163/192 (100) · hi 138/186 (102) · es 158/162 (141) ·
 ar 199/222 (138) · fr 138/189 (82) · bn 113/168 (71) · pt 155/172 (101).
+
+#### The second round: intermediate set phrases
+
+429 phrases were recorded once each, in the voice the rotation gave them (Arabic: 58 Egyptian
+phrases in the two Egyptian voices, 6 standard ones in the three standard voices). 425 passed on
+the first take; the 4 that failed were recorded again, 3 of those a third time. **426 ship; 3 do
+not** (the app uses the device's voice for them):
+
+- **zh** 有点儿像…，但是… — written down three times as 有点像，但是; the recogniser may simply
+  not write the 儿, but the clip could not be confirmed.
+- **ar** صحيح، … (Egyptian) — all three takes say a word after it (heard: صحيح، ده).
+- **fr** Attends, … — all three takes say a word after it (heard: "Attends, Dar", "deux", "bar").
+
+Of the 426, the recogniser's text matched exactly for 407; 18 passed on a near miss, which a
+sentence may (a single word may not), and 1 on a spelling variant. The 19 transcripts were read
+(the transcripts, not the audio): each is another spelling of the same or nearly the same
+sound — Hindi यह / ये, न / ना, बिलकुल / बिल्कुल, दुःख / दुख and a missing nukta (9); Bengali
+কী / কি, বাহ্ / বাহ, লাগল / লাগলো (5); French *irais* / *irai*, *trompé* / *trompée*,
+*exprimé* / *exprimée* (3); Egyptian مخدتش / ما خدتش and فاهمني / فهمني (2). In one Spanish list
+the recogniser's timing put the first word of "¿A qué te refieres?" on the end of the phrase
+before it; both clips were heard again alone and matched exactly.
+
+176 of the 429 intermediate phrases are frames with "…" in them ("Lo que quiero decir es
+que…"). The model sometimes makes up a word to follow the dots — that is what the rejected
+Arabic and French clips do, in all three takes. For the other 173 the recogniser wrote nothing
+that is not in the text, and they ship; but a short, quiet extra syllable is exactly what a
+recogniser might leave out, so these frames are the part of this round most worth a human ear.
+
+Set phrases with no clip, both rounds (10): **zh** 便宜一点儿吧。, 有点儿像…，但是… · **hi**
+सॉरी।, टेंशन मत लो।, बिल ले आइए।, हेलो, कौन बोल रहा है? (English loans the recogniser writes in
+Latin letters) · **ar** صحيح، … · **fr** Attends, … · **bn** সরি!, বাহ্!
 
 Pairs **not** shipped (the app falls back to the device's voice for both words):
 

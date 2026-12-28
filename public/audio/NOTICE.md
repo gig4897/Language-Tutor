@@ -10,7 +10,7 @@ the listening drills work on every device and in more than one voice.
 | Provider | ElevenLabs (elevenlabs.io), text-to-speech API |
 | Model | `eleven_v4` for all seven languages (chosen from a pilot; see `scripts/audio/README.md`) |
 | Account | paid "Starter" subscription held by the project owner |
-| Generated | 2026-12-28 |
+| Generated | 2026-12-28, in two rounds (the second added the intermediate set phrases) |
 | Format | MP3, 22.05 kHz mono, as returned by the service (`mp3_22050_32`); silence trimmed by dropping whole MP3 frames, never re-encoded |
 | Voices | listed with id, name, gender and accent in each `<lang>/manifest.json` — all are voices from the ElevenLabs voice library, used unmodified; no voice was cloned or designed |
 
@@ -110,8 +110,9 @@ are listed in a manifest:
 - every other clip was transcribed and compared with its text using the app's own answer
   checker.
 
-Of 4,927 planned recordings, 4,292 passed and are shipped (17.6 MB); 347 of 432 sound pairs are
-covered. The rest fall back to the device's voice.
+Of 5,356 planned recordings, 4,718 passed and are shipped (20.5 MB); 347 of 432 sound pairs are
+covered. The rest fall back to the device's voice. (4,292 of these files come from the first
+recording; 426 intermediate set phrases were added in a second, from 429 recorded.)
 
 A recogniser is weak evidence for some of the contrasts being taught — tones, aspiration, dental
 against retroflex, vowel quality — and it cannot hear a wrong reading that is spelled the same.

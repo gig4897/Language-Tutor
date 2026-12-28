@@ -27,14 +27,14 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join as joinPath } from 'node:path';
 import { LANG_CODES, type LangCode } from '../../src/contracts/languages';
-import { AUDIO_CONFIG, CACHE_DIR, CHARACTER_CAP } from './lib/config';
-import { loadAuthored } from './lib/content';
+import { CACHE_DIR, CHARACTER_CAP } from './lib/config';
+import { currentPlan } from './lib/current';
 import { heardInOrder, judgeMechanics, matchHeard, passes, settlePairs, type MatchKind, type PairEvidence } from './lib/check';
 import { pool, STT_LANGUAGE, withRetries, type FetchLike, type TranscriptResult } from './lib/elevenlabs';
 import { API_BASE, PROXY_KEY_PLACEHOLDER } from './lib/config';
 import { Ledger } from './lib/ledger';
 import { cut, decode, join, measure, type ClipMeasure } from './lib/media';
-import { clipFile, planLanguage, primaryCategory, type Category, type LanguagePlan, type PlannedClip } from './lib/plan';
+import { clipFile, primaryCategory, type Category, type LanguagePlan, type PlannedClip } from './lib/plan';
 import { clipsDir } from './record';
 
 export const STT_MODEL = 'scribe_v3';
@@ -373,7 +373,7 @@ async function main(): Promise<void> {
   const redo: Array<{ lang: LangCode; key: string; voice: number; why: string }> = [];
 
   for (const lang of langs.length ? langs : LANG_CODES) {
-    const plan = planLanguage(lang, loadAuthored(lang), AUDIO_CONFIG[lang].voices);
+    const { plan } = currentPlan(lang);
     const state = loadState(lang);
     await prepare(plan, state);
     if (args.includes('--recheck') || args.includes('--recheck-others')) {

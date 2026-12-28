@@ -13,8 +13,19 @@ export const CACHE_DIR = join(ROOT, '.cache/audio');
 export const OUT_DIR = join(ROOT, 'public/audio');
 export const LEDGER_FILE = join(CACHE_DIR, 'ledger.json');
 
-/** Hard cap on characters sent to the speech API, pilot, tests and retries included. */
-export const CHARACTER_CAP = 40_000;
+/**
+ * Hard cap on characters sent to the speech API, pilot, tests and retries included. 40,000 for
+ * the first recording; raised to 46,000 (approved by the owner) to record the intermediate
+ * phrases added to the content afterwards.
+ */
+export const CHARACTER_CAP = 46_000;
+/** A clip is recorded at most this many times (a first take and two retakes). */
+export const MAX_TAKES = 3;
+/**
+ * Categories that get no NEW recordings. The periodic checkpoint is being retired from the
+ * product, so no further `imitation` sentence is recorded; the clips that exist stay published.
+ */
+export const NO_NEW_RECORDING = ['imitation'] as const;
 /** The pilot may spend at most this much of the cap. */
 export const PILOT_CAP = 1_500;
 /** Requests in flight at once (the Starter plan allows 3; the response headers confirm it). */

@@ -160,7 +160,10 @@ Report:
 1. In a conversation, answer by voice. Does it hear you correctly? Is what it heard shown?
 2. Listen to the tutor's voice. Which voice is it — the phone's own, or a provider's?
 3. Sounds activities: listen to at least ten pairs.
-4. Set phrases: play at least ten, including some intermediate ones.
+4. Set phrases: play at least ten, including some intermediate ones. Many intermediate phrases
+   are sentence starters that end in "…". The recording voice sometimes invents a word after the
+   dots; the check that was run catches that only weakly, so listen for a word that is not
+   written.
 5. Settings → turn on **Type instead of speaking**, then **Read instead of listening**: nothing
    should ask for the microphone or require sound afterwards.
 

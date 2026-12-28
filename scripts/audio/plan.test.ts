@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { zAudioManifest } from '../../src/contracts/content';
 import { audioKey } from '../../src/contracts/dict-key';
-import { AUDIO_CONFIG, CHARACTER_CAP, type VoiceConfig } from './lib/config';
+import { AUDIO_CONFIG, CHARACTER_CAP, MAX_TAKES, NO_NEW_RECORDING, type VoiceConfig } from './lib/config';
 import { loadAuthored } from './lib/content';
 import { buildManifest } from './lib/manifest';
 import { arabicVariety, clipFile, planLanguage, primaryCategory, sendText, type AuthoredAudioInput } from './lib/plan';
@@ -170,6 +170,74 @@ describe('planLanguage', () => {
   });
 });
 
+describe('planLanguage, after a first recording', () => {
+  const sentence = (text: string) => ({ text, en: 'x', cefr: 'A1' as const });
+  const recordedIn = (voices: Record<string, number[]>) => (key: string) => voices[key];
+
+  it('records nothing new in a closed category, and keeps what that category already has', () => {
+    const data = input({
+      chunks: [chunk('Hola'), chunk('Gracias')],
+      checkpoint: { imitation: [sentence('Vivo en Madrid.'), sentence('Me llamo Ana.'), sentence('Gracias')] },
+    });
+    const open = planLanguage('es', data, VOICES);
+    expect(open.byCategory.imitation.requests).toBe(2);
+    expect(open.withheld).toEqual([]);
+
+    // "Vivo en Madrid." was recorded (voice 1) in the first round; "Me llamo Ana." is new.
+    const plan = planLanguage('es', data, VOICES, { noNew: ['imitation'], recorded: recordedIn({ [audioKey('Vivo en Madrid.')]: [1] }) });
+    const by = new Map(plan.clips.map((c) => [c.text, c]));
+    expect(by.get('Vivo en Madrid.')).toMatchObject({ categories: ['imitation'], voices: [1] });
+    expect(by.has('Me llamo Ana.')).toBe(false);
+    expect(plan.requests.some((r) => r.send === 'Me llamo Ana.')).toBe(false);
+    expect(plan.withheld).toEqual([{ key: audioKey('Me llamo Ana.'), text: 'Me llamo Ana.', category: 'imitation' }]);
+    // A sentence that is also a set phrase is recorded for the phrase, and is not withheld.
+    expect(by.get('Gracias')?.categories).toEqual(['chunk', 'imitation']);
+    expect(plan.byCategory.imitation).toEqual({ clips: 1, requests: 1, characters: 15 });
+    expect(plan.byCategory.chunk.requests).toBe(2);
+  });
+
+  it('withholds every sentence of a closed category when nothing has been recorded', () => {
+    const data = input({ chunks: [chunk('Hola')], checkpoint: { imitation: [sentence('Uno.'), sentence('Dos.')] } });
+    const plan = planLanguage('es', data, VOICES, { noNew: ['imitation'] });
+    expect(plan.clips.map((c) => c.text)).toEqual(['Hola']);
+    expect(plan.withheld.map((item) => item.text)).toEqual(['Uno.', 'Dos.']);
+  });
+
+  it('does not withhold a text an open category plans later', () => {
+    // The closed use comes first here (a symbol), the open one (a phrase) after it.
+    const data = input({ script: [unit(1, 'letter', 'a', [])], chunks: [chunk('a')] });
+    const plan = planLanguage('es', data, VOICES, { noNew: ['symbol'] });
+    expect(plan.clips.map((c) => [c.text, c.categories])).toEqual([['a', ['chunk']]]);
+    expect(plan.withheld).toEqual([]);
+  });
+
+  it('keeps the voice a text was recorded in when the rotation has moved', () => {
+    const before = planLanguage('es', input({ chunks: [chunk('uno'), chunk('dos'), chunk('tres')] }), VOICES);
+    const recorded = new Map(before.clips.map((c) => [c.key, c.voices]));
+    // A phrase is put in front: by rotation alone every old phrase would move on one voice.
+    const data = input({ chunks: [chunk('cero'), chunk('uno'), chunk('dos'), chunk('tres'), chunk('cuatro')] });
+    expect(planLanguage('es', data, VOICES).clips.map((c) => c.voices[0])).toEqual([0, 1, 2, 0, 1]);
+    const plan = planLanguage('es', data, VOICES, { recorded: (key) => recorded.get(key) });
+    const voiceOf = (text: string) => plan.clips.find((c) => c.text === text)?.voices;
+    expect(['uno', 'dos', 'tres'].map(voiceOf)).toEqual([[0], [1], [2]]);
+    // New phrases take their turn in the rotation as before.
+    expect(['cero', 'cuatro'].map(voiceOf)).toEqual([[0], [1]]);
+    const again = new Set(before.requests.map((r) => clipFile(r.key, r.voice)));
+    expect(plan.requests.filter((r) => !again.has(clipFile(r.key, r.voice))).map((r) => r.send)).toEqual(['cero', 'cuatro']);
+  });
+
+  it('still gives a pair word every voice, and never keeps an Arabic voice of the wrong variety', () => {
+    const pairPlan = planLanguage('es', input({ sounds: [contrast('sound:es:r', 1, [['pero', 'perro']])] }), VOICES, {
+      recorded: recordedIn({ [audioKey('pero')]: [1] }),
+    });
+    expect(pairPlan.clips.find((c) => c.text === 'pero')?.voices).toEqual([0, 1, 2]);
+
+    // Recorded by an Egyptian voice, now labelled standard Arabic: it goes to a standard voice.
+    const ar = planLanguage('ar', input({ chunks: [chunk('شكرا', { variety: 'msa' })] }), AR_VOICES, { recorded: recordedIn({ [audioKey('شكرا')]: [3] }) });
+    expect(ar.clips[0]).toMatchObject({ variety: 'msa', voices: [0] });
+  });
+});
+
 describe('loadAuthored', () => {
   it('reads the four files through the reader it is given and keeps the Arabic variety on imitation sentences', () => {
     const files: Record<string, unknown> = {
@@ -203,7 +271,9 @@ describe('the configured voices', () => {
       expect(config.model).toBe('eleven_v4');
     }
     expect(AUDIO_CONFIG.ar.voices.filter((v) => v.variety === 'egy').length).toBeGreaterThanOrEqual(1);
-    expect(CHARACTER_CAP).toBe(40_000);
+    expect(CHARACTER_CAP).toBe(46_000);
+    expect(NO_NEW_RECORDING).toEqual(['imitation']);
+    expect(MAX_TAKES).toBe(3);
   });
 });
 

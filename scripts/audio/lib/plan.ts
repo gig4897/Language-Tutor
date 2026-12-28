@@ -10,6 +10,10 @@
  *   imitation  every checkpoint imitation sentence
  * Everything but the pairs is recorded once, the voice rotating from unit to unit (phrase to
  * phrase), and a text is recorded at most once per voice however many places use it.
+ *
+ * When content is added after a recording, the planner is told what is already recorded: such a
+ * text keeps the voices it has (it is never asked for again because the rotation moved), and a
+ * category can be closed to new recordings (`noNew`) without losing the clips it already has.
  */
 import type { CheckpointPack, Chunk, ScriptUnit, SoundContrast } from '../../../src/contracts/content';
 import { audioKey } from '../../../src/contracts/dict-key';
@@ -77,6 +81,19 @@ export interface LanguagePlan {
   byCategory: Record<Category, { clips: number; requests: number; characters: number }>;
   /** Symbols deliberately not recorded on their own, by unit kind. */
   symbolsSkipped: Record<string, number>;
+  /** Texts left out because their category takes no new recordings and they have none yet. */
+  withheld: Array<{ key: string; text: string; category: Category }>;
+}
+
+export interface PlanOptions {
+  /**
+   * The voices a text is already recorded in, by clip key. A text that has recordings keeps
+   * those voices instead of the rotation's (in its own variety's pool); a pair word still gets
+   * every voice.
+   */
+  recorded?: (key: string) => readonly number[] | undefined;
+  /** Categories closed to new recordings: a text used only by these is planned only if `recorded`. */
+  noNew?: readonly Category[];
 }
 
 const DOTTED_CIRCLE = /\u25CC/g;
@@ -129,7 +146,7 @@ function sayable(symbol: string): boolean {
   return symbol.length > 0 && !/[\s,/+\u25CC\u0640]/u.test(symbol);
 }
 
-export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: readonly VoiceConfig[]): LanguagePlan {
+export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: readonly VoiceConfig[], options: PlanOptions = {}): LanguagePlan {
   const poolOf = (variety?: 'msa' | 'egy'): number[] => {
     const all = voices.map((_, index) => index);
     if (lang !== 'ar') return all;
@@ -138,6 +155,7 @@ export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: 
   };
 
   const clips = new Map<string, PlannedClip>();
+  const withheld = new Map<string, { key: string; text: string; category: Category }>();
   const add = (
     text: string,
     category: Category,
@@ -157,6 +175,14 @@ export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: 
       existing.voices.sort((x, y) => x - y);
       return existing;
     }
+    const pool = poolOf(variety);
+    const had = (options.recorded?.(key) ?? []).filter((voice) => pool.includes(voice));
+    if (had.length === 0 && options.noNew?.includes(category)) {
+      if (!withheld.has(key)) withheld.set(key, { key, text, category });
+      return null;
+    }
+    // Already recorded: keep those voices. A pair still needs the whole pool.
+    const wanted = had.length === 0 ? voicesFor(pool) : category === 'pair' ? [...new Set([...had, ...voicesFor(pool)])] : had;
     const clip: PlannedClip = {
       lang,
       key,
@@ -164,7 +190,7 @@ export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: 
       send,
       categories: [category],
       ...(variety ? { variety } : {}),
-      voices: voicesFor(poolOf(variety)).slice().sort((x, y) => x - y),
+      voices: wanted.slice().sort((x, y) => x - y),
       accept: [...(extra.accept ?? [])],
       ...(extra.rom ? { rom: extra.rom } : {}),
     };
@@ -231,6 +257,8 @@ export function planLanguage(lang: LangCode, input: AuthoredAudioInput, voices: 
     characters: requests.reduce((n, r) => n + r.characters, 0),
     byCategory,
     symbolsSkipped,
+    // A withheld text that another, open category went on to plan is not withheld after all.
+    withheld: [...withheld.values()].filter((item) => !clips.has(item.key)),
   };
 }
 

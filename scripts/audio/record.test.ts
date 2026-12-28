@@ -6,7 +6,7 @@ import { API_BASE, AUDIO_CONFIG } from './lib/config';
 import { ApiError, pool, speechBody, synthesize, withRetries, type FetchLike } from './lib/elevenlabs';
 import { Ledger } from './lib/ledger';
 import type { PlannedRequest } from './lib/plan';
-import { BASE_SEED, clipsDir, recordRequests, takesSoFar } from './record';
+import { BASE_SEED, clipsDir, MAX_CONSECUTIVE_FAILURES, recordRequests, redoRequests, takesSoFar } from './record';
 
 const audio = (cost = '2') => new Response(new Uint8Array([0x49, 0x44, 0x33, 1, 2, 3]), { status: 200, headers: { 'character-cost': cost, 'request-id': 'req-1' } });
 const request = (key: string, voice: number, send = 'perro'): PlannedRequest => ({ lang: 'es', key, voice, send, characters: send.length, category: 'pair' });
@@ -140,7 +140,7 @@ describe('recordRequests', () => {
     const { fetch } = fakeFetch((_call, n) => (n === 1 ? new Response('bad voice', { status: 400 }) : audio()));
     const ledger = new Ledger(null, { cap: 100 });
     const outcome = await recordRequests([request('k1', 0), request('k2', 0)], { fetch, ledger, cacheDir });
-    expect(outcome.failed).toEqual([{ key: 'k1', voice: 0, reason: '400' }]);
+    expect(outcome.failed).toEqual([{ key: 'k1', voice: 0, reason: '400 bad voice' }]);
     expect(outcome.recorded).toBe(1);
     expect(ledger.snapshot.characters).toBe(10);
     expect(existsSync(join(clipsDir('es', cacheDir), 'k1-0.mp3'))).toBe(false);
@@ -155,5 +155,57 @@ describe('recordRequests', () => {
     expect(ledger.snapshot.byPurpose).toEqual({ retry: 5 });
     const log = JSON.parse(readFileSync(join(clipsDir('es', cacheDir), 'takes.jsonl'), 'utf8').trim()) as { seed: number; model: string };
     expect(log).toMatchObject({ seed: BASE_SEED + 2, model: 'eleven_v4' });
+  });
+});
+
+describe('giving up', () => {
+  const many = (n: number) => Array.from({ length: n }, (_, i) => request(`k${i}`, 0));
+
+  it('stops at once when the service refuses outright, so the budget is not spent on refusals', async () => {
+    for (const status of [401, 402, 403]) {
+      const cacheDir = cache();
+      const { fetch, calls } = fakeFetch(() => new Response('{"detail":{"status":"quota_exceeded"}}', { status }));
+      const ledger = new Ledger(null, { cap: 1000 });
+      const outcome = await recordRequests(many(30), { fetch, ledger, cacheDir });
+      expect(outcome.halted).toBe(`the service refused (${status})`);
+      expect(outcome.recorded).toBe(0);
+      // At most the requests already in flight were sent (and counted).
+      expect(calls.length).toBeLessThanOrEqual(3);
+      expect(ledger.snapshot.characters).toBe(calls.length * 5);
+    }
+  });
+
+  it('stops after failure upon failure, but not for failures with successes between them', async () => {
+    const broken = fakeFetch(() => new Response('bad', { status: 400 }));
+    const ledger = new Ledger(null, { cap: 1000 });
+    const outcome = await recordRequests(many(30), { fetch: broken.fetch, ledger, cacheDir: cache() });
+    expect(outcome.halted).toMatch(/failed one after another/);
+    expect(broken.calls.length).toBeGreaterThanOrEqual(MAX_CONSECUTIVE_FAILURES);
+    expect(broken.calls.length).toBeLessThanOrEqual(MAX_CONSECUTIVE_FAILURES + 2);
+    expect(ledger.snapshot.characters).toBe(broken.calls.length * 5);
+
+    const patchy = fakeFetch((_call, n) => (n % 2 ? new Response('bad', { status: 400 }) : audio()));
+    const mixed = await recordRequests(many(30), { fetch: patchy.fetch, ledger: new Ledger(null, { cap: 1000 }), cacheDir: cache() });
+    expect(mixed.halted).toBeUndefined();
+    expect(mixed.recorded + mixed.failed.length).toBe(30);
+  });
+});
+
+describe('redoRequests', () => {
+  const chunkRequest = (key: string, category: PlannedRequest['category'] = 'chunk'): PlannedRequest => ({ lang: 'es', key, voice: 0, send: 'Hola', characters: 4, category });
+  const wanted = new Set(['es/k1-0.mp3', 'es/k2-0.mp3', 'es/k3-0.mp3', 'es/k4-0.mp3', 'es/gone-0.mp3']);
+  const takes: Record<string, number> = { k1: 1, k2: 3, k3: 2 };
+  const takesOf = (r: PlannedRequest) => takes[r.key] ?? 0;
+
+  it('takes again only what failed, is still planned, is open, and has takes left', () => {
+    const planned = [chunkRequest('k1'), chunkRequest('k2'), chunkRequest('k3'), chunkRequest('k4', 'imitation'), chunkRequest('k5')];
+    const redo = redoRequests(planned, wanted, takesOf, { closed: ['imitation'], maxTakes: 3 });
+    expect(redo.requests.map((r) => r.key)).toEqual(['k1', 'k3']);
+    expect(redo).toMatchObject({ closed: 1, spent: 1 });
+  });
+
+  it('matches by language as well as file name', () => {
+    const fr: PlannedRequest = { ...chunkRequest('k1'), lang: 'fr' };
+    expect(redoRequests([fr], wanted, takesOf).requests).toEqual([]);
   });
 });
