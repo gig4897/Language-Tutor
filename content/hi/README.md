@@ -16,6 +16,9 @@ Bambaiya (Mumbai) and Delhi slang are named as such in `slang.json`.
 - International digits in running text; Devanagari digits are taught in `script.json`.
 - Sentences said differently by men and women are marked "(a man speaking)" etc. in `en`.
 - All strings are NFC-normalised (nukta letters are base + U+093C).
+- A vowel sign or other combining mark shown on its own (the `symbol` of a script unit, or in a
+  note) is written on a dotted circle, ◌ U+25CC: ◌ा, ◌ि, ◌ँ. In English explanations, bold never
+  starts in the middle of a Devanagari syllable (the ending is bolded in the romanisation instead).
 
 ## Romanisation (`rom`)
 
@@ -71,6 +74,10 @@ Romanised forms quoted inside English explanations use the same scheme.
   the word and its meaning; entries for which only one could be found were dropped.
 - Pseudowords were checked against English and Hindi Wiktionary (the latter includes the
   Hindi Śabdasāgar); candidates found there were discarded.
+- Pseudowords were then screened a second time against English and Hindi Wikipedia titles
+  (place and personal names) and Hindi technical vocabulary; eleven were replaced.
+- An independent second review was made on 2026-12-27; what it checked and changed is in
+  `REVIEW.md`.
 - Content is AI-drafted and AI-checked, not reviewed by a native-speaker editor.
 
 ## Main references
