@@ -11,8 +11,9 @@
  * (http:// to a loopback or private host), and a TypeError is retried once without it.
  * Source: developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access
  */
+import { ModelError } from '@/contracts/model';
 import type { EndpointReach } from '@/contracts/model';
-import { networkError } from './errors';
+import { NETWORK_HINTS, networkError } from './errors';
 import type { ErrorContext, NetworkFailureFacts } from './errors';
 
 export type AddressSpace = 'loopback' | 'local';
@@ -160,6 +161,39 @@ function pageProtocolOf(origin: string | undefined): string | undefined {
   }
 }
 
+/** Whether a request carries a key: any header whose name says so, not only the ones we set. */
+function carriesSecret(headers: HeadersInit | undefined): boolean {
+  let found = false;
+  new Headers(headers).forEach((_value, name) => {
+    if (/auth|cookie|(^|-)(api-?)?key$|token|secret/i.test(name)) found = true;
+  });
+  return found;
+}
+
+/**
+ * How a request may treat redirects. Browsers strip Authorization on a cross-origin redirect but
+ * not x-api-key, and neither the body, so nothing is ever passed on to another host:
+ *   • with a key: the browser fails the request at any redirect;
+ *   • without one, to the app's own server: followed, but only within that origin;
+ *   • without one, anywhere else: not followed. Browsers do not reveal where a redirect points
+ *     until it has been followed, so "only if it stays on the same host" cannot be checked first.
+ */
+function redirectPolicy(secret: boolean, sameOrigin: boolean): RequestInit {
+  if (secret) return { redirect: 'error' };
+  if (sameOrigin) return { redirect: 'follow', mode: 'same-origin' };
+  return { redirect: 'manual' };
+}
+
+function isRedirect(response: Response): boolean {
+  return response.type === 'opaqueredirect' || [301, 302, 303, 307, 308].includes(response.status);
+}
+
+const redirectError = () =>
+  new ModelError('network', 'The address answered with a redirect.', NETWORK_HINTS.redirect);
+
+/** How long to spend finding out whether a failure was a redirect. */
+const REDIRECT_CHECK_MS = 5000;
+
 export function createTransport(options: TransportOptions = {}): Transport {
   // Always call fetch with the global as `this`: a bare reference to window.fetch throws
   // "Illegal invocation" when called unbound.
@@ -207,10 +241,59 @@ export function createTransport(options: TransportOptions = {}): Transport {
     return networkError(err, ctx, signal, facts);
   }
 
+  /**
+   * A refused redirect looks like any other network failure. Ask the same address again with no
+   * key, headers or body, and see whether it redirects.
+   */
+  async function redirects(
+    url: string,
+    space: AddressSpace | undefined,
+    signal: AbortSignal | undefined,
+  ): Promise<boolean> {
+    try {
+      const limit = AbortSignal.timeout(REDIRECT_CHECK_MS);
+      const init: RequestInit = {
+        method: 'GET',
+        redirect: 'manual',
+        credentials: 'omit',
+        signal: signal ? AbortSignal.any([signal, limit]) : limit,
+      };
+      return isRedirect(
+        await doFetch(url, space ? ({ ...init, targetAddressSpace: space } as RequestInit) : init),
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  async function perform(
+    url: string,
+    init: RequestInit,
+    space: AddressSpace | undefined,
+    origin: string,
+    signal: AbortSignal | undefined,
+  ): Promise<Response> {
+    if (space) {
+      try {
+        return await doFetch(url, { ...init, targetAddressSpace: space } as RequestInit);
+      } catch (err) {
+        if (signal?.aborted || !(err instanceof TypeError)) throw err;
+        // Either this browser rejects the option, or the declared space was wrong. Try plain.
+        const response = await doFetch(url, init);
+        withoutSpace.add(origin);
+        return response;
+      }
+    }
+    return doFetch(url, init);
+  }
+
   return {
     isSameOrigin,
-    async send(url, init, endpoint) {
-      const signal = init.signal ?? undefined;
+    async send(url, given, endpoint) {
+      const signal = given.signal ?? undefined;
+      const sameOrigin = isSameOrigin(url);
+      const secret = carriesSecret(given.headers);
+      const init: RequestInit = { ...given, ...redirectPolicy(secret, sameOrigin) };
       let origin = url;
       try {
         origin = new URL(url).origin;
@@ -218,26 +301,19 @@ export function createTransport(options: TransportOptions = {}): Transport {
         /* keep the raw string as the cache key */
       }
       // The app's own server is never "another address space", whatever its address looks like.
-      const space = isSameOrigin(url) ? undefined : addressSpaceFor(url, endpoint.reach);
+      let space = sameOrigin ? undefined : addressSpaceFor(url, endpoint.reach);
+      if (space && (withoutSpace.has(origin) || !(accepted ??= accepts()))) space = undefined;
+      let response: Response;
       try {
-        if (space && !withoutSpace.has(origin)) {
-          accepted ??= accepts();
-          if (accepted) {
-            try {
-              return await doFetch(url, { ...init, targetAddressSpace: space } as RequestInit);
-            } catch (err) {
-              if (signal?.aborted || !(err instanceof TypeError)) throw err;
-              // Either this browser rejects the option, or the declared space was wrong. Try plain.
-              const response = await doFetch(url, init);
-              withoutSpace.add(origin);
-              return response;
-            }
-          }
-        }
-        return await doFetch(url, init);
+        response = await perform(url, init, space, origin, signal);
       } catch (err) {
+        if (secret && err instanceof TypeError && !signal?.aborted && !isOffline()) {
+          if (await redirects(url, space, signal)) throw redirectError();
+        }
         throw await explain(err, url, endpoint, signal);
       }
+      if (isRedirect(response)) throw redirectError();
+      return response;
     },
   };
 }

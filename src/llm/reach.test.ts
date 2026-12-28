@@ -206,6 +206,68 @@ describe('transport', () => {
   });
 });
 
+describe('transport: redirects', () => {
+  const url = 'https://llm.example.com/v1/chat/completions';
+  const redirect = () =>
+    new Response(null, { status: 307, headers: { location: 'https://x.example/' } });
+  const opaque = () => {
+    const response = new Response(null, { status: 200 });
+    Object.defineProperty(response, 'type', { value: 'opaqueredirect' }); // what a browser returns
+    return response;
+  };
+
+  it.each([
+    ['authorization', { authorization: 'Bearer k' }],
+    ['x-api-key', { 'x-api-key': 'k' }],
+  ])('never follows one with a key (%s), and explains it', async (_name, headers) => {
+    const seen: RequestInit[] = [];
+    const transport = createTransport({
+      fetch: (async (_url: unknown, init: RequestInit) => {
+        seen.push(init);
+        if (init.redirect === 'error') throw new TypeError('Failed to fetch');
+        return opaque();
+      }) as typeof fetch,
+    });
+    const err = await transport
+      .send(url, { method: 'POST', headers, body: 'private' }, { reach: 'public' })
+      .catch((e) => e);
+    expect(err).toMatchObject({ name: 'ModelError', code: 'network' });
+    expect(err.hint).toMatch(/^The address answered with a redirect — use the final address/);
+    expect(seen[0]!.redirect).toBe('error');
+    expect(seen[1]).toMatchObject({ method: 'GET', redirect: 'manual' });
+    expect(seen[1]!.headers).toBeUndefined();
+    expect(seen[1]!.body).toBeUndefined();
+  });
+
+  it('still reports an ordinary failure of a keyed request as one', async () => {
+    const { fetch } = recorder(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    const err = await createTransport({ fetch })
+      .send(url, { headers: { authorization: 'Bearer k' } }, { reach: 'public', preset: 'openai' })
+      .catch((e) => e);
+    expect(err.hint).toMatch(/OpenAI/);
+  });
+
+  it('does not follow one from another host without a key either', async () => {
+    for (const answer of [redirect, opaque]) {
+      const { fetch, inits } = recorder(answer);
+      await expect(
+        createTransport({ fetch }).send(url, {}, { reach: 'public', selfHosted: true }),
+      ).rejects.toMatchObject({ code: 'network', hint: expect.stringMatching(/redirect/) });
+      expect(inits).toHaveLength(1);
+      expect(inits[0]!.redirect).toBe('manual');
+    }
+  });
+
+  it('lets the app’s own server redirect, but only within its origin', async () => {
+    const { fetch, inits } = recorder(ok);
+    const transport = createTransport({ fetch, origin: 'https://app.example.com' });
+    await transport.send('https://app.example.com/api/model/v1/models', {}, { reach: 'public' });
+    expect(inits[0]).toMatchObject({ redirect: 'follow', mode: 'same-origin' });
+  });
+});
+
 describe('normalizeBaseUrl', () => {
   it.each([
     ['localhost:11434', 'http://localhost:11434/v1'],

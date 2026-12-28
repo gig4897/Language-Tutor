@@ -670,6 +670,98 @@ describe('model hub: this server’s model (same origin)', () => {
   });
 });
 
+describe('model hub: a key stays with the host it was given for', () => {
+  const custom = {
+    preset: 'custom',
+    protocol: 'openai-compatible' as const,
+    baseUrl: 'https://one.example.com/v1',
+    model: 'm',
+    label: 'm',
+    reach: 'public' as const,
+  };
+  const fitness = {
+    es: {
+      verdict: 'good' as const,
+      score: 0.9,
+      sections: {},
+      notes: [],
+      examVersion: '1',
+      checkedAt: 1,
+    },
+  };
+  const messages = [{ role: 'user' as const, content: 'x' }];
+
+  it.each([
+    ['host', 'https://two.example.com/v1'],
+    ['port', 'https://one.example.com:8443/v1'],
+    ['scheme', 'http://one.example.com/v1'],
+  ])('forgets the key and what it knew when the %s changes', async (_what, baseUrl) => {
+    const { hub, calls } = makeHub();
+    const saved = await hub.save({ ...custom, capabilities: CAPS, fitness }, SECRET);
+    const moved = await hub.update(saved.id, { baseUrl });
+    expect(moved.hasKey).toBe(false);
+    expect(moved.capabilities).toBeUndefined();
+    expect(moved.fitness).toBeUndefined();
+    await (await hub.active())!.generateText({ messages });
+    await (await hub.activeEndpoint())!.request('/models');
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls)).not.toContain(SECRET);
+    // Moving back does not bring the key back either.
+    expect((await hub.update(saved.id, { baseUrl: custom.baseUrl })).hasKey).toBe(false);
+  });
+
+  it('does the same when a whole edited connection is saved', async () => {
+    const { hub, calls } = makeHub();
+    const saved = await hub.save({ ...custom, capabilities: CAPS, fitness }, SECRET);
+    const moved = await hub.save({ ...saved, baseUrl: 'https://two.example.com/v1' });
+    expect(moved.id).toBe(saved.id);
+    expect(moved.hasKey).toBe(false);
+    expect(moved.capabilities).toBeUndefined();
+    expect(moved.fitness).toBeUndefined();
+    await (await hub.active())!.generateText({ messages });
+    expect(calls[0]!.headers.authorization).toBeUndefined();
+  });
+
+  it('uses a new key given with the new address, and never sends it to the old one', async () => {
+    const { hub, calls } = makeHub();
+    const saved = await hub.save(custom, SECRET);
+    const oldModel = (await hub.active())!;
+    const oldEndpoint = (await hub.activeEndpoint())!;
+    const moved = await hub.update(saved.id, { baseUrl: 'https://two.example.com/v1' }, 'new-key');
+    expect(moved.hasKey).toBe(true);
+    await expect(oldModel.generateText({ messages })).rejects.toMatchObject({ code: 'auth' });
+    await expect(oldEndpoint.request('/models')).rejects.toMatchObject({ code: 'auth' });
+    expect(calls).toHaveLength(0);
+    await (await hub.active())!.generateText({ messages });
+    expect(calls[0]!.url).toContain('https://two.example.com/');
+    expect(calls[0]!.headers.authorization).toBe('Bearer new-key');
+  });
+
+  it('keeps the key when only the path changes', async () => {
+    const { hub, calls } = makeHub();
+    const saved = await hub.save(custom, SECRET);
+    const same = await hub.update(saved.id, { baseUrl: 'https://one.example.com/openai/v1' });
+    expect(same.hasKey).toBe(true);
+    await (await hub.active())!.generateText({ messages });
+    expect(calls[0]!.headers.authorization).toBe(`Bearer ${SECRET}`);
+  });
+
+  it('activeEndpoint refuses redirects even if the caller asks to follow them', async () => {
+    const { hub, calls } = makeHub((request) => {
+      if (request.init.redirect === 'error') throw new TypeError('Failed to fetch');
+      return new Response(null, { status: 307, headers: { location: 'https://evil.example/' } });
+    });
+    await hub.save(custom, SECRET);
+    const endpoint = (await hub.activeEndpoint())!;
+    await expect(
+      endpoint.request('/audio/speech', { method: 'POST', body: 'x', redirect: 'follow' }),
+    ).rejects.toMatchObject({ name: 'ModelError', hint: expect.stringMatching(/redirect/) });
+    expect(calls[0]!.init.redirect).toBe('error');
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.headers).toEqual({}); // the check carries no key
+  });
+});
+
 describe('model hub: activeEndpoint', () => {
   it('makes authorised requests on the same account without exposing the key', async () => {
     const { hub, calls } = makeHub(() => new Response('audio-bytes', { status: 200 }));

@@ -2,8 +2,8 @@
  * Model harness — lets the app use any LLM the learner brings, straight from the browser.
  *
  * There is no central service: requests go from this device to the provider, to the learner's own
- * model server, or to the household's own server, which passes them on to its model. Keys stay in the device's encrypted vault. Inference never runs
- * inside the app.
+ * model server, or to the household's own server, which passes them on to its model.
+ * Keys stay in the device’s encrypted vault. Inference never runs inside the app.
  *
  * Other modules use `createModelHub()` (through the ModelHub contract) and, in tests,
  * `createScriptedModel()`.

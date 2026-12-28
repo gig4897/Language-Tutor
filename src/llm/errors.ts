@@ -71,6 +71,7 @@ export const NETWORK_HINTS = {
   notFoundSelfHosted:
     'The server did not recognise that model or address — check the model name, and that the address ends with /v1.',
   keyMissing: 'This connection needs its key again — open the connection and paste the key.',
+  redirect: 'The address answered with a redirect — use the final address it leads to instead.',
   empty: 'The model returned nothing — try again, or switch to a different model.',
   thisServer: 'Could not reach this server — check your connection to it, then try again.',
   signIn: 'Sign in to this server, then try again.',

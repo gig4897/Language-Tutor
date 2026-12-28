@@ -105,6 +105,14 @@ interface PendingOAuth {
 const ACTIVE = 'active';
 const OAUTH = 'oauth';
 
+function originOf(baseUrl: string): string {
+  try {
+    return new URL(baseUrl).origin;
+  } catch {
+    return baseUrl;
+  }
+}
+
 function randomId(): string {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
@@ -202,6 +210,17 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
     return id ? record(id) : undefined;
   }
 
+  /**
+   * The connection's key, but only while the saved connection still points at the host the caller
+   * is about to call: a key saved for a new address must not go out on a request for the old one.
+   */
+  async function keyFor(connection: ModelConnection): Promise<string | undefined> {
+    const current = await record(connection.id);
+    if (!current || originOf(current.connection.baseUrl) !== originOf(connection.baseUrl))
+      return undefined;
+    return vault.get(connection.id);
+  }
+
   async function rememberQuirks(learnedOn: ModelConnection, quirks: Quirks): Promise<void> {
     const { id, baseUrl, model } = learnedOn;
     const current = await record(id);
@@ -234,7 +253,20 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
     const remembered = probed.get(probeKey(protocol, baseUrl, model));
     const sameTarget =
       !!existing && existing.connection.baseUrl === baseUrl && existing.connection.model === model;
-    if (secret) await vault.put(id, secret);
+    // A key belongs to the host it was given for. At a new one, only a key supplied now is used,
+    // and what was found out about the old one says nothing.
+    const moved = !!existing && originOf(existing.connection.baseUrl) !== originOf(baseUrl);
+    if (moved) {
+      await vault.delete(id);
+      const carried = (value: unknown, old: unknown) =>
+        !!value && JSON.stringify(value) === JSON.stringify(old);
+      draft = { ...draft };
+      if (carried(draft.capabilities, existing.connection.capabilities))
+        draft.capabilities = undefined;
+      if (carried(draft.fitness, existing.connection.fitness)) draft.fitness = undefined;
+    } else if (secret) {
+      await vault.put(id, secret);
+    }
     const connection: ModelConnection = {
       id,
       preset: draft.preset,
@@ -269,6 +301,8 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
       quirks,
       confirmed,
     } satisfies StoredConnection);
+    // Stored only once the record names the new host, so the two never mismatch.
+    if (moved && secret) await vault.put(id, secret);
     if (!(await storage.get<string>('meta', ACTIVE))) await storage.set('meta', ACTIVE, id);
     notify();
     return connection;
@@ -371,7 +405,7 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
     if (cached && cached.stamp === stamp) return cached.model;
     const model = createTutorModel({
       connection,
-      secret: () => vault.get(connection.id),
+      secret: () => keyFor(connection),
       expectsSecret: connection.hasKey,
       transport,
       selfHosted: findPreset(connection.preset)?.selfHosted ?? connection.reach !== 'public',
@@ -456,7 +490,7 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
           },
         };
       }
-      const secret = await vault.get(id);
+      const secret = await keyFor(existing.connection);
       if (existing.connection.hasKey && !secret) {
         return {
           ok: false,
@@ -477,7 +511,10 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
       // A test that failed outright (server unreachable, cancelled) changes nothing that is saved.
       if (result.ok && result.capabilities) {
         const fresh = await record(id);
-        if (fresh) {
+        if (
+          fresh?.connection.baseUrl === existing.connection.baseUrl &&
+          fresh.connection.model === existing.connection.model
+        ) {
           await storage.set('connections', id, {
             connection: { ...fresh.connection, capabilities: result.capabilities },
             quirks: { ...fresh.quirks, ...result.quirks },
@@ -612,7 +649,7 @@ export function createModelHub(options: ModelHubOptions = {}): LlmHub {
           // joinUrl refuses absolute URLs and anything off the connection's host, so the key
           // cannot be sent anywhere else.
           const url = joinUrl(connection.baseUrl, path);
-          const secret = await vault.get(connection.id);
+          const secret = await keyFor(connection);
           if (connection.hasKey && !secret) {
             throw new ModelError(
               'auth',
