@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FluencyPoint } from '@/contracts';
 import { sampleHistory } from '../sample/data';
-import { describeFluency, FluencyChart, FluencySpark, isMeasured, monotonePath, peakIndex, returnAfter, threadPaths, unmeasuredStretches } from './FluencyChart';
+import { describeFluency, FluencyChart, FluencySpark, isMeasured, monotonePath, peakIndex, rangeLabel, returnAfter, threadPaths, unmeasuredStretches } from './FluencyChart';
 
 afterEach(cleanup);
 
@@ -38,6 +38,25 @@ describe('FluencyChart', () => {
     expect(text).toContain('Level A1, 29% of the way to the next level.');
     expect(describeFluency([])).toMatch(/No fluency score yet/);
     expect(describeFluency(short.slice(0, 3))).toContain('This is the highest it has been.');
+  });
+
+  it('never prints a range whose two ends are the same number', () => {
+    expect(rangeLabel(9, 16)).toBe('9–16');
+    expect(rangeLabel(1, 1)).toBe('1');
+    expect(rangeLabel(0.6, 1.4)).toBe('1'); // the same once rounded
+    expect(rangeLabel(115, 143, ' to ')).toBe('115 to 143');
+    expect(rangeLabel(1200, 1200)).toBe('1,200');
+    const pinned: FluencyPoint[] = [
+      { day: '2026-12-01', score: 598, lo: 590, hi: 600 },
+      { day: '2026-12-02', score: 600, lo: 600, hi: 600 },
+    ];
+    expect(describeFluency(pinned)).toContain('Fluency score 600 on 2 Dec 2026.');
+    expect(describeFluency(pinned)).not.toMatch(/between 600 and 600/);
+    render(<FluencyChart history={pinned} />);
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toBe('2 Dec 2026: 600, likely 600');
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(within(rows[1]!).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['600 (highest)', '600']);
+    expect(document.body.textContent).not.toContain('600–600');
   });
 
   it('offers the full data as a table', () => {

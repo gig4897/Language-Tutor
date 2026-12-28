@@ -22,6 +22,7 @@ export {
   monotonePath,
   monotoneSegments,
   peakIndex,
+  rangeLabel,
   resolvePeak,
   returnAfter,
   studyLabel,

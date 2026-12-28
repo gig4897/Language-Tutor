@@ -223,19 +223,27 @@ export function applyRecallTest(est: AbilityEstimate, ts: number): AbilityEstima
   };
 }
 
+/** The most a sample of this LENGTH can demonstrate: `1 + log2(tokens / 5)` levels. */
+function lengthCeiling(measures: ProductionMeasures): number {
+  const tokens = Math.max(0, measures.tokens);
+  return clamp(
+    tokens > 0 ? 1 + Math.log2(tokens / PRODUCTION_TOKEN_CEILING_BASE) : 0,
+    THETA_MIN,
+    THETA_MAX,
+  );
+}
+
+/** The most a sample with this ERROR RATE can demonstrate. */
+function errorCeiling(measures: ProductionMeasures): number {
+  if (Number.isFinite(measures.errorsPer100))
+    for (const [errors, cap] of PRODUCTION_ERROR_CEILINGS)
+      if (measures.errorsPer100 >= errors) return clamp(cap, THETA_MIN, THETA_MAX);
+  return THETA_MAX;
+}
+
 /** The level a production sample can demonstrate at most, from its objective measures. */
 export function productionCeiling(measures: ProductionMeasures): number {
-  const tokens = Math.max(0, measures.tokens);
-  let ceiling = tokens > 0 ? 1 + Math.log2(tokens / PRODUCTION_TOKEN_CEILING_BASE) : 0;
-  if (Number.isFinite(measures.errorsPer100)) {
-    for (const [errors, cap] of PRODUCTION_ERROR_CEILINGS) {
-      if (measures.errorsPer100 >= errors) {
-        ceiling = Math.min(ceiling, cap);
-        break;
-      }
-    }
-  }
-  return clamp(ceiling, THETA_MIN, THETA_MAX);
+  return Math.min(lengthCeiling(measures), errorCeiling(measures));
 }
 
 /**
@@ -260,6 +268,14 @@ export function applyProduction(
   if (measures.tokens < PRODUCTION_MIN_TOKENS) return est;
   const quality = clamp(confidence, 0, 1) * clamp(measures.tokens / PRODUCTION_FULL_TOKENS, 0.1, 1);
   if (quality <= 0) return est;
+
+  // A sample can move the estimate no further than its own measures support — in either
+  // direction. Upwards that is the ceiling. Downwards: a sample graded above what its LENGTH
+  // can show says only "at least that much"; for a learner who already stands there it is no
+  // evidence at all, and being brief must not cost them. (Many errors are different: they are
+  // evidence, so the error ceiling does pull down.)
+  const short = lengthCeiling(measures);
+  if (Math.min(level, errorCeiling(measures)) > short && est.theta + gain >= short) return est;
 
   const observed = clamp(Math.min(level, productionCeiling(measures)), THETA_MIN, THETA_MAX);
   const sigma = sigmaAt(est, ts);

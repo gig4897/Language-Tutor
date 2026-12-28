@@ -7,7 +7,7 @@
 import { CEFR_LEVELS } from '@/contracts/languages';
 import { SKILLS } from '@/contracts/learner';
 import type { Cefr, FluencyPoint, FluencySummary, ItemState, LearnerState, LexEntry, Skill } from '@/contracts';
-import { hasStudyInfo, isMeasured, returnAfter, unmeasuredStretches } from '@/ui';
+import { hasStudyInfo, isMeasured, rangeLabel, returnAfter, unmeasuredStretches } from '@/ui';
 
 const DAY_MS = 86_400_000;
 
@@ -301,6 +301,21 @@ export function wordSummary(state: Pick<LearnerState, 'items'>, lexicon: Readonl
       .map((item) => wordOf(item, byId))
       .filter((row): row is WordRow => row !== null);
   return { due, learning, recent: rows(recent, (item) => item.lastSeenAt), own: rows([...own], (item) => item.introducedAt), ownTotal: own.length };
+}
+
+/* ───────────────────────────── ranges in words ───────────────────────────── */
+
+// "9–16", or one number when both ends are the same: shared with the chart.
+export { rangeLabel } from '@/ui';
+
+/**
+ * Study hours to the next level, as the engine estimates them: `count` is "9–16" or, when
+ * both ends are the same, the one number; `single` says which; `unit` agrees with it ("hour"
+ * for exactly one, else "hours"), so nothing ever reads "1–1" or "1 hours".
+ */
+export function hoursAhead(range: { lo: number; hi: number }): { count: string; single: boolean; unit: 'hour' | 'hours' } {
+  const single = Math.round(range.lo) === Math.round(range.hi);
+  return { count: rangeLabel(range.lo, range.hi), single, unit: single && Math.round(range.hi) === 1 ? 'hour' : 'hours' };
 }
 
 /* ───────────────────────────── time ───────────────────────────── */

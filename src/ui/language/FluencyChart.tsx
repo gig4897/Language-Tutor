@@ -63,6 +63,16 @@ export function monotoneSegments(points: ReadonlyArray<readonly [number, number]
   return out;
 }
 
+/**
+ * A range of rounded numbers as text: "9–16" — or one number when both ends are the same,
+ * because "1–1" says nothing. `join` is what goes between the ends ("–", " to ", " and ").
+ */
+export function rangeLabel(lo: number, hi: number, join = '–'): string {
+  const a = Math.round(Math.min(lo, hi));
+  const b = Math.round(Math.max(lo, hi));
+  return a === b ? a.toLocaleString('en') : `${a.toLocaleString('en')}${join}${b.toLocaleString('en')}`;
+}
+
 /** Smooth path through the points that never overshoots them (monotone cubic interpolation). */
 export function monotonePath(points: ReadonlyArray<readonly [number, number]>): string {
   const first = points[0];
@@ -206,7 +216,8 @@ export function describeFluency(points: ReadonlyArray<FluencyPoint>, options: De
   if (!first || !last) return 'No fluency score yet. The line appears after your first few days of study.';
   const round = Math.round;
   const { cefr, progress } = scoreToCefr(last.score);
-  const parts = [`Fluency score ${round(last.score)} on ${formatDay(last.day, true)}, likely between ${round(last.lo)} and ${round(last.hi)}.`];
+  const sure = round(last.lo) === round(last.hi);
+  const parts = [`Fluency score ${round(last.score)} on ${formatDay(last.day, true)}${sure ? '' : `, likely between ${rangeLabel(last.lo, last.hi, ' and ')}`}.`];
   if (points.length > 1) {
     const change = round(last.score) - round(first.score);
     const direction = change > 0 ? `up ${change} from` : change < 0 ? `down ${Math.abs(change)} from` : 'unchanged from';
@@ -474,7 +485,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
     if (!p) return '';
     const study = p.studyMs === undefined ? '' : p.studyMs > 0 ? `, studied ${studyLabel(p.studyMs)}` : ', no study';
     const carried = p.measured === false ? ', not measured: carried forward' : '';
-    return `${formatDay(p.day, true)}: ${Math.round(p.score)}, likely ${Math.round(p.lo)} to ${Math.round(p.hi)}${study}${carried}`;
+    return `${formatDay(p.day, true)}: ${Math.round(p.score)}, likely ${rangeLabel(p.lo, p.hi, ' to ')}${study}${carried}`;
   };
 
   const nearest = (clientX: number, target: HTMLElement) => {
@@ -623,7 +634,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
           >
             <div className="text-base leading-tight font-bold text-ink">{Math.round(activePoint.score)}</div>
             <div className="text-xs text-muted">
-              likely {Math.round(activePoint.lo)}–{Math.round(activePoint.hi)}
+              likely {rangeLabel(activePoint.lo, activePoint.hi)}
             </div>
             <div className="text-xs text-subtle">{formatDay(activePoint.day)}</div>
             {activePoint.studyMs !== undefined ? <div className="text-xs text-subtle">{studyLabel(activePoint.studyMs)}</div> : null}
@@ -697,9 +708,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
                       {Math.round(point.score)}
                       {top && top.day === point.day ? <span className="text-muted"> (highest)</span> : null}
                     </td>
-                    <td>
-                      {Math.round(point.lo)}–{Math.round(point.hi)}
-                    </td>
+                    <td>{rangeLabel(point.lo, point.hi)}</td>
                     {studyKnown ? <td className={(point.studyMs ?? 0) <= 0 ? 'text-muted' : undefined}>{studyLabel(point.studyMs ?? 0)}</td> : null}
                     {measureKnown ? <td className={point.measured === false ? 'text-muted' : undefined}>{point.measured === false ? 'carried forward' : 'scored'}</td> : null}
                   </tr>

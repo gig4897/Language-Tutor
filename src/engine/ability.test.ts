@@ -305,6 +305,43 @@ describe('rubric-scored production', () => {
     );
     expect(inflated.theta).toBeCloseTo(honest.theta, 10);
   });
+
+  it('a sample moves the estimate no further than its own measures support, up or down', () => {
+    // Up. A beginner we know nothing about (θ 0, σ 1) writes three lines, 19 tokens, graded
+    // 2.4 with middling agreement. The sample can show at most 2.93; the Kalman gain from
+    // σ = 1 is 0.29, which would be +0.69 — and one observation moves θ by 0.4 at most.
+    const beginner = freshAbility();
+    const first = applyProduction(beginner, { level: 2.4, confidence: 0.54, measures: measures(19) }, 1000);
+    expect(productionCeiling(measures(19))).toBeCloseTo(2.93, 2);
+    expect(first.theta).toBeCloseTo(0.4, 10);
+    expect(first.theta).toBeLessThan(productionCeiling(measures(19)));
+    expect(first.sigma).toBeGreaterThan(0.8); // still far from sure: it counts as a quarter of an observation
+    expect(first.n).toBeCloseTo(0.54 * (19 / 40), 10);
+    // However often it is repeated, the estimate never passes what such a sample can show.
+    let est = beginner;
+    for (let i = 0; i < 200; i++)
+      est = applyProduction(est, { level: 6, confidence: 1, measures: measures(19) }, 1000 + i);
+    expect(est.theta).toBeLessThanOrEqual(productionCeiling(measures(19)) + 1e-9);
+    expect(est.theta).toBeGreaterThan(2.5);
+
+    // Down. A B1 learner answers briefly — ten tokens, graded at their own level or above.
+    // Ten tokens can show A2 at most; that is no evidence that they are only A2.
+    const b1: AbilityEstimate = { theta: 3.2, sigma: 0.3, n: 40, updatedAt: 0 };
+    for (const level of [3.2, 4, 6])
+      expect(applyProduction(b1, { level, confidence: 1, measures: measures(10) }, 1000)).toBe(b1);
+    // The same holds when part of the level comes from held words.
+    const stream: AbilityEstimate = { theta: 2.6, sigma: 0.3, n: 40, updatedAt: 0 };
+    expect(applyProduction(stream, { level: 4, confidence: 1, measures: measures(10) }, 1000, 0.6)).toBe(stream);
+    // But a brief sample graded BELOW what its length could show is evidence, and lowers them …
+    expect(applyProduction(b1, { level: 1.5, confidence: 1, measures: measures(10) }, 1000).theta).toBeLessThan(3.2);
+    // … so does a long one full of errors: the error ceiling is about quality, not length …
+    expect(applyProduction(b1, { level: 4, confidence: 1, measures: measures(80, 35) }, 1000).theta).toBeLessThan(3.2);
+    // … and a brief sample still raises a learner who stands below what it shows.
+    const a1: AbilityEstimate = { theta: 1, sigma: 0.3, n: 40, updatedAt: 0 };
+    const raised = applyProduction(a1, { level: 4, confidence: 1, measures: measures(10) }, 1000);
+    expect(raised.theta).toBeGreaterThan(1);
+    expect(raised.theta).toBeLessThan(2);
+  });
 });
 
 describe('headline and reported abilities', () => {

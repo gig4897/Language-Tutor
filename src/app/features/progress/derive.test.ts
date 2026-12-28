@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityEstimate, FluencyPoint, FluencySummary, ItemState, LearnerState, LexEntry } from '@/contracts';
-import { availableRanges, defaultRange, measureNote, nextLevelOf, peakOf, periodRows, returnAfter, skillRows, sliceRange, studyTime, unmeasuredStretches, wordSummary } from './derive';
+import { availableRanges, defaultRange, hoursAhead, measureNote, nextLevelOf, peakOf, periodRows, returnAfter, skillRows, sliceRange, studyTime, unmeasuredStretches, wordSummary } from './derive';
 
 const DAY = 86_400_000;
 const START = Date.UTC(2026, 8, 7); // a Monday
@@ -144,6 +144,14 @@ describe('score helpers', () => {
     const old = history(30, () => 100, (i) => i < 10);
     expect(measureNote(summary(old), end(old))).toMatchObject({ kind: 'unmeasured' });
     expect(measureNote(summary(history(30, () => 100)), end(old))).toBeNull();
+  });
+
+  it('gives hours ahead as a range, or as one number with the right word when both ends are the same', () => {
+    expect(hoursAhead({ lo: 9, hi: 16 })).toEqual({ count: '9–16', single: false, unit: 'hours' });
+    expect(hoursAhead({ lo: 1, hi: 1 })).toEqual({ count: '1', single: true, unit: 'hour' });
+    expect(hoursAhead({ lo: 12, hi: 12 })).toEqual({ count: '12', single: true, unit: 'hours' });
+    expect(hoursAhead({ lo: 1, hi: 2 })).toEqual({ count: '1–2', single: false, unit: 'hours' });
+    expect(hoursAhead({ lo: 1200, hi: 1800 })).toEqual({ count: '1,200–1,800', single: false, unit: 'hours' });
   });
 
   it('formats study time', () => {

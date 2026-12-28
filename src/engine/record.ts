@@ -148,6 +148,12 @@ export interface ReviewInput {
   ms: number;
   /** A hint, gloss or romanisation reveal was used, or the answer had just been shown. */
   assisted: boolean;
+  /**
+   * The learner judged the answer themself ("I had it" / "Not yet", "Matches") instead of it
+   * being checked. Such an answer can lose a held item or win a lapsed one back, but never
+   * makes an item held for the first time. Pass it wherever nothing checked the answer.
+   */
+  selfChecked?: boolean;
   activityId?: string;
   /** Where the item came from, if this review is also its introduction (no-model reviews). */
   source?: ItemSource;
@@ -163,7 +169,9 @@ export interface ReviewInput {
  * counts towards the score, once; failed, it stops counting until it is passed again (see
  * "scored recall" in params). Sooner than that it is practice and changes nothing in the
  * score. `assisted` matters: an assisted success is not a pass, does not count as a recall,
- * does not clear doubt, and does not repair an error.
+ * does not clear doubt, and does not repair an error. `selfChecked` matters too: only an answer
+ * that was checked (typed, spoken and recognised, chosen) can make an item held for the first
+ * time; the learner's own verdict can lose it, or win it back.
  */
 export function review(input: ReviewInput): NewEvent[] {
   const { state, itemId } = input;
@@ -187,6 +195,8 @@ export function review(input: ReviewInput): NewEvent[] {
       rating: input.rating,
       ms: safeMs(input.ms),
       assisted: !!input.assisted,
+      // Written only when true, so logs read the same as before for checked answers.
+      selfChecked: input.selfChecked ? true : undefined,
       activityId: input.activityId,
     }),
   );
@@ -201,6 +211,8 @@ export function scriptTrial(input: {
   correct: boolean;
   ms: number;
   assisted?: boolean;
+  /** The learner judged it themself (compared with the answer, the audio or the model stroke). */
+  selfChecked?: boolean;
   activityId?: string;
   now?: number;
 }): NewEvent[] {
@@ -212,6 +224,7 @@ export function scriptTrial(input: {
     rating: grade({ correct: input.correct, assisted: input.assisted }),
     ms: input.ms,
     assisted: !!input.assisted,
+    selfChecked: input.selfChecked,
     activityId: input.activityId,
     source: 'script',
     now: input.now,

@@ -18,7 +18,7 @@ import { useLearner } from '../../state/learner';
 import { spanInWords } from '../account/format';
 import { SignInSheet } from '../account/SignInSheet';
 import { GOAL_DAYS } from '../onboarding/choices';
-import { isBrandNew, measureNote, nextLevelOf, peakOf, skillRows, studyTime, wordSummary, worthKeeping } from './derive';
+import { hoursAhead, isBrandNew, measureNote, nextLevelOf, peakOf, rangeLabel, skillRows, studyTime, wordSummary, worthKeeping } from './derive';
 import type { MeasureNote, WordRow } from './derive';
 import { FluencyHistory } from './FluencyHistory';
 import { ScoreExplainer } from './ScoreExplainer';
@@ -115,7 +115,7 @@ function NewLearner({ info, state, onExplain }: { info: LanguageInfo; state: Lea
         </h2>
         <p className="mt-2 text-muted">
           {placed
-            ? `Your placement puts you at about ${Math.round(state.fluency.score)}, somewhere between ${Math.round(state.fluency.lo)} and ${Math.round(state.fluency.hi)}. That is a first guess; it sharpens as soon as you start.`
+            ? `Your placement puts you at about ${Math.round(state.fluency.score)}${Math.round(state.fluency.lo) === Math.round(state.fluency.hi) ? '' : `, somewhere between ${rangeLabel(state.fluency.lo, state.fluency.hi, ' and ')}`}. That is a first guess; it sharpens as soon as you start.`
             : 'There is nothing to show yet, and that is as it should be. After your first few activities this page begins to fill in.'}
         </p>
         <svg viewBox="0 0 520 90" className="mt-6 w-full max-w-md text-thread" fill="none" aria-hidden="true">
@@ -175,6 +175,7 @@ function Full({
   const next = nextLevelOf(fluency.cefr);
   const peak = peakOf(fluency.history);
   const note = measureNote(fluency, now);
+  const ahead = fluency.hoursToNext ? hoursAhead(fluency.hoursToNext) : null;
   const words = useMemo(() => wordSummary(state, lexicon, now, 6), [state, lexicon, now]);
   const atPeak = !peak || Math.round(peak.score) <= score;
 
@@ -191,7 +192,7 @@ function Full({
               <span className="mb-2 flex flex-col items-start gap-1.5">
                 <LevelBadge level={fluency.cefr} progress={fluency.levelProgress} showName />
                 <span className="text-sm text-muted">
-                  likely {Math.round(fluency.lo)}–{Math.round(fluency.hi)}
+                  likely {rangeLabel(fluency.lo, fluency.hi)}
                 </span>
               </span>
             </p>
@@ -235,9 +236,9 @@ function Full({
         />
         <StatTile label="Being learned" value={words.learning.toLocaleString('en')} note={words.due > 0 ? `${words.due.toLocaleString('en')} due for another look now.` : 'Nothing is due right now.'} />
         <StatTile
-          label={next ? `Study hours to ${next}` : 'Study hours'}
-          value={next ? (fluency.hoursToNext ? `${fluency.hoursToNext.lo.toLocaleString('en')}–${fluency.hoursToNext.hi.toLocaleString('en')}` : '—') : studyTime(fluency.studyMs)}
-          note={next ? (fluency.hoursToNext ? 'a range, from your own recent pace.' : 'not enough data yet to estimate from your own pace.') : 'so far, for the record.'}
+          label={next ? `Study ${ahead?.unit ?? 'hours'} to ${next}` : 'Study hours'}
+          value={next ? (ahead ? (ahead.single ? `about ${ahead.count}` : ahead.count) : '—') : studyTime(fluency.studyMs)}
+          note={next ? (ahead ? (ahead.single ? 'an estimate, from your own recent pace.' : 'a range, from your own recent pace.') : 'not enough data yet to estimate from your own pace.') : 'so far, for the record.'}
         />
       </Card>
 
@@ -570,11 +571,12 @@ function Week({ state, profile, onRecordGoal }: { state: LearnerState; profile: 
 
 function Hours({ info, state, next }: { info: LanguageInfo; state: LearnerState; next: string | null }) {
   const { fluency } = state;
+  const ahead = fluency.hoursToNext ? hoursAhead(fluency.hoursToNext) : null;
   return (
     <Panel id="hours-heading" title="Hours">
       <p className="text-muted">
         <span className="font-semibold text-ink">{studyTime(fluency.studyMs)} studied so far.</span>{' '}
-        {next ? (fluency.hoursToNext ? `At your recent pace, ${next} is about ${fluency.hoursToNext.lo.toLocaleString('en')}–${fluency.hoursToNext.hi.toLocaleString('en')} study hours away.` : `There is not enough data yet to say how far ${next} is at your own pace.`) : ''}
+        {next ? (ahead ? `At your recent pace, ${next} is about ${ahead.count} study ${ahead.unit} away.` : `There is not enough data yet to say how far ${next} is at your own pace.`) : ''}
       </p>
       <p className="mt-4 flex items-start gap-2 text-sm text-muted">
         <BookOpen className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

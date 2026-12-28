@@ -11,7 +11,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import type { FluencyPoint } from '@/contracts';
-import { Button, cn, FluencyChart, SegmentedControl } from '@/ui';
+import { Button, cn, FluencyChart, rangeLabel, SegmentedControl } from '@/ui';
 import { availableRanges, defaultRange, periodKindFor, periodRows, RANGE_LABEL, sliceRange } from './derive';
 import type { PeriodRow, RangeId } from './derive';
 
@@ -120,7 +120,7 @@ function HistoryList({ points }: { points: ReadonlyArray<FluencyPoint> }) {
                 <td className="px-1.5 py-2.5 text-end tabular-nums">
                   <span className="font-semibold text-ink">{Math.round(row.score)}</span>
                   <span className="sr-only">
-                    , likely {Math.round(row.lo)} to {Math.round(row.hi)}
+                    , likely {rangeLabel(row.lo, row.hi, ' to ')}
                   </span>
                 </td>
                 <td className="px-1.5 py-2.5 text-start sm:px-3 whitespace-nowrap text-muted" data-unmeasured={unmeasured(row) ? '' : undefined}>

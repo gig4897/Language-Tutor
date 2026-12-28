@@ -98,6 +98,8 @@ describe('script', () => {
       ['read-aloud', 'speaking', 3],
       ['trace', 'writing', 1],
     ]);
+    // Picking among options is checked; comparing with the recording or the guide is the learner's own verdict.
+    expect(eventsOf(outcome, 'item.review').map((e) => e.selfChecked === true)).toEqual([false, false, true, true]);
     expect(eventsOf(outcome, 'activity.completed')[0]).toMatchObject({ kind: 'script', strand: 'language', completed: true });
   });
 
@@ -108,6 +110,7 @@ describe('script', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Start speaking' }));
     await waitFor(() => expect(h.onDone).toHaveBeenCalled());
     expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'read-aloud', rating: 3 });
+    expect('selfChecked' in eventsOf(h.outcome(), 'item.review')[0]!).toBe(false); // recognised: checked
     cleanup();
 
     const typed = mount(ScriptActivity, { plan, content: only, state: makeState('ar'), speech: { canListen: true, sttProvider: 'test' } });
@@ -115,6 +118,7 @@ describe('script', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'bayt' } });
     press('Check');
     expect(eventsOf(typed.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'recognize', skill: 'reading', rating: 3 });
+    expect('selfChecked' in eventsOf(typed.outcome(), 'item.review')[0]!).toBe(false); // typed and compared: checked
   });
 
   it('asks by sound description instead of audio when sound is off', async () => {

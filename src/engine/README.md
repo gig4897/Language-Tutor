@@ -156,7 +156,7 @@ learner can **recall** add (`lexical.gain`, below). `state.abilities` is that su
 | --------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Comprehension answers             | `ability.evidence` origin `comprehension` | Elo step with a 0.3 guessing floor, weight 0.5                                                                         |
 | Task goal met / missed            | origin `task`                             | weight 0.5 (productive skill), 0.25 (receptive)                                                                        |
-| Rubric-graded production          | `production.scored`                       | Kalman pull towards the level; weighted by grader agreement and length; capped by what the sample can objectively show |
+| Rubric-graded production          | `production.scored`                       | Kalman pull towards the level; weighted by grader agreement and length; bounded by what the sample can objectively show (below) |
 | Recall of items                   | `item.review`                             | not a stream: moves `lexical.gain` when an item becomes held or lapses (below)                                         |
 | Placement                         | origin `placement`                        | identical "half right at level b" anchors; σ floored at 0.5; not counted in `n`; a STARTING estimate, not a measurement |
 | Old logs                          | origin `checkpoint`                       | ordinary evidence, weight as written                                                                                   |
@@ -180,6 +180,15 @@ A skill with far less evidence than its sibling (listening ↔ reading, speaking
 _reported_ as borrowing from it, 0.2 lower and less sure, so learners without a microphone or
 audio still get a meaningful score; evidence itself is never shared.
 
+**A graded sample moves the estimate no further than its own measures support.** Upwards, the
+rubric level is cut to the sample's ceiling: `1 + log2(tokens / 5)` levels for its length, and
+less at a high error rate. Downwards, a sample graded above what its LENGTH can show says only
+"at least that much": for a learner who already stands there it is ignored, so a brief answer
+never costs a learner anything (many errors still do: they are evidence). The first
+conversation of a learner we know nothing about is the largest move there is — σ = 1, so a
+19-token sample graded 2.4 at 0.54 agreement has a Kalman gain of 0.29: +0.69, held to +0.4 by
+`MAX_THETA_STEP`, with the band still 0–95 afterwards.
+
 **Recall is scored as state.** A review outcome is not an IRT observation: the scheduler holds
 success near 90 % whatever the level, and reading outcomes against "ability minus difficulty"
 made the score drift to the difficulty of the words under review (measured: writing 3.2 for a
@@ -191,6 +200,11 @@ items the learner **holds**:
   failed. Anything sooner is practice and changes nothing; a hinted success says nothing;
 - a passed test makes the item **held** — once: passing it again, daily or for years, adds
   nothing. A failed test on a held item makes it **lapsed** until it is passed again;
+- an answer the learner judged themself (`selfChecked`: "I had it", "Matches", "I said it")
+  cannot make an item held for the first time — only a checked answer (typed and compared,
+  spoken and recognised, chosen among options) adds to the score. For an item a checked
+  answer has already made held, the learner's own verdict does count: "Not yet" makes it
+  lapse, and "I had it" wins a lapsed one back. Memory and scheduling follow it either way;
 - each change moves `lexical.gain` of the item's skills by `level(N after) − level(N before)`,
   through the shared vocabulary → level mapping, with `N` = outside vocabulary + held. A word,
   chunk, slang item or grammar point is one word for all four skills; a script unit half a
@@ -400,9 +414,8 @@ checkpoints, the placement-correction counts and the six-weeks-away scenario.
   script placement.
 - A "first exposure pre-test" (the learner already knows a word the first time it is shown)
   is not used as evidence.
-- Self-checked prompts ("I had it" / "Not yet": hearing or reading aloud with nothing to compare
-  against) count as retention tests like typed ones. `item.review` does not say which a result
-  was, so the engine cannot weigh them differently.
+- A learner can still talk a lapsed word back with "I had it" (a self-checked answer wins back
+  what a checked one once earned). It cannot take them above where checked answers put them.
 - A setback is measured only as fast as the learner is asked: one review holds about twelve
   items. After a long break, the first sitting therefore shows the words asked for and the
   answers given, not the whole of what may have gone.

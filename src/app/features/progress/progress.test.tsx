@@ -80,6 +80,27 @@ describe('progress — a learner with history', () => {
     expect(screen.getByText(/it does not move the score/)).toBeInTheDocument();
   });
 
+  it('prints one number, with the right word, when the range to the next level is a single hour count', async () => {
+    setup({ state: (base) => ({ ...base, fluency: { ...base.fluency, hoursToNext: { lo: 1, hi: 1 } } }) });
+    const numbers = await screen.findByRole('region', { name: 'In numbers' });
+    expect(within(numbers).getByText('Study hour to A2')).toBeInTheDocument();
+    expect(within(numbers).getByText('about 1')).toBeInTheDocument();
+    expect(within(numbers).getAllByText('an estimate, from your own recent pace.').length).toBeGreaterThan(0);
+    expect(screen.getByText(/At your recent pace, A2 is about 1 study hour away\./)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/(^|\D)1–1(\D|$)|about 1 study hours|a range, from/);
+    cleanup();
+
+    setup({ state: (base) => ({ ...base, fluency: { ...base.fluency, hoursToNext: { lo: 12, hi: 12 }, lo: 180, hi: 180 } }) });
+    const again = await screen.findByRole('region', { name: 'In numbers' });
+    expect(within(again).getByText('Study hours to A2')).toBeInTheDocument();
+    expect(within(again).getByText('about 12')).toBeInTheDocument();
+    expect(screen.getByText(/At your recent pace, A2 is about 12 study hours away\./)).toBeInTheDocument();
+    // The score's own range, when it is a single number, is printed as one too.
+    const hero = screen.getByRole('region', { name: 'Fluency score' });
+    expect(within(hero).getByText('likely 180')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/12–12|180–180/);
+  });
+
   it('says “not enough data yet” rather than inventing hours to the next level', async () => {
     setup({ state: (base) => ({ ...base, fluency: { ...base.fluency, hoursToNext: null } }) });
     expect((await screen.findAllByText(/not enough data yet/i)).length).toBeGreaterThan(0);

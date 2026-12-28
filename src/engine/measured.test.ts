@@ -82,6 +82,7 @@ function randomLog(seed: number): Log {
               assisted: rng() < 0.15,
               prompt: pick(prompts),
               skill: pick(SKILLS),
+              selfChecked: rng() < 0.2,
             }),
           ],
           at,
@@ -488,6 +489,69 @@ describe('reviews are scored as what the learner can recall', () => {
     const again = scoreOf(log, back + 3 * DAY_MS + HOUR_MS);
     expect(again.engine.lexical).toMatchObject({ words: 60, lapsed: 0, tracked: 60 });
     expect(again.fluency.score).toBeCloseTo(held.fluency.score, 8);
+  });
+
+  describe('an answer the learner judged themself ("I had it", "Matches")', () => {
+    const self = { selfChecked: true, prompt: 'speak', skill: 'speaking' } as const;
+
+    it('cannot make an item held for the first time: only a checked answer adds to the score', () => {
+      const log = new Log();
+      for (let rank = 1; rank <= 40; rank++) {
+        log.append([make.intro(LANG, word(rank))], T0 + rank);
+        // Day after day the learner says they had it. Nothing ever checked.
+        for (let day = 1; day <= 5; day++)
+          log.append([make.review(LANG, word(rank), 4, self)], T0 + day * DAY_MS + rank);
+      }
+      const claimed = scoreOf(log, T0 + 6 * DAY_MS);
+      expect(claimed.engine.lexical).toMatchObject({ held: 0, words: 0, tracked: 0, lapsed: 0 });
+      expect(claimed.fluency.score).toBe(0);
+      expect(claimed.fluency.history.every((point) => point.measured === false)).toBe(true);
+      expect(claimed.fluency.lastMeasuredAt).toBeUndefined();
+      // Memory still follows what the learner reported: scheduling is theirs to steer.
+      expect(claimed.items.get(word(1))!.recalls).toBe(5);
+      expect(claimed.items.get(word(1))!.held).toBe(false);
+
+      // The same words typed and checked the next day: now they count.
+      for (let rank = 1; rank <= 40; rank++)
+        log.append([make.review(LANG, word(rank), 3)], T0 + 7 * DAY_MS + rank);
+      const checked = scoreOf(log, T0 + 8 * DAY_MS);
+      expect(checked.engine.lexical).toMatchObject({ held: 40, words: 40, tracked: 40 });
+      expect(checked.fluency.score).toBeGreaterThan(5);
+    });
+
+    it('can make a held item lapse: saying "Not yet" is believed', () => {
+      const { log, ids, at } = holding(40);
+      const held = scoreOf(log, at);
+      ids.slice(0, 10).forEach((id, i) =>
+        log.append([make.review(LANG, id, 1, self)], T0 + 3 * DAY_MS + i),
+      );
+      const after = scoreOf(log, T0 + 3 * DAY_MS + HOUR_MS);
+      expect(after.engine.lexical).toMatchObject({ words: 30, lapsed: 10, tracked: 40 });
+      expect(after.fluency.score).toBeLessThan(held.fluency.score);
+      expect(after.fluency.history.at(-1)!.measured).toBe(true);
+    });
+
+    it('can win a lapsed item back — exactly what was lost, and never more', () => {
+      const { log, ids, at } = holding(40);
+      const held = scoreOf(log, at);
+      // Ten are failed (a checked answer), then the learner says they have them again.
+      ids.slice(0, 10).forEach((id, i) => log.append([make.review(LANG, id, 1)], T0 + 3 * DAY_MS + i));
+      ids.slice(0, 10).forEach((id, i) =>
+        log.append([make.review(LANG, id, 3, self)], T0 + 5 * DAY_MS + i),
+      );
+      const back = scoreOf(log, T0 + 5 * DAY_MS + HOUR_MS);
+      expect(back.engine.lexical).toMatchObject({ words: 40, lapsed: 0, tracked: 40 });
+      expect(back.fluency.score).toBeCloseTo(held.fluency.score, 8);
+      // Going on saying so adds nothing; nor does it bring in words that were never checked.
+      for (let rank = 500; rank < 520; rank++) {
+        log.append([make.intro(LANG, word(rank))], T0 + 5 * DAY_MS + rank);
+        log.append([make.review(LANG, word(rank), 4, self)], T0 + 7 * DAY_MS + rank);
+      }
+      ids.forEach((id, i) => log.append([make.review(LANG, id, 4, self)], T0 + 8 * DAY_MS + i));
+      const more = scoreOf(log, T0 + 9 * DAY_MS);
+      expect(more.engine.lexical).toMatchObject({ words: 40, lapsed: 0, tracked: 40 });
+      expect(more.fluency.score).toBeCloseTo(held.fluency.score, 8);
+    });
   });
 
   it('a retention test needs the gap: the same recall counts after eight hours and not before', () => {

@@ -142,6 +142,11 @@ interface Settled {
   skill?: Skill;
   /** Skip the "here is the answer" step: the learner has just seen it. */
   seen?: boolean;
+  /**
+   * The learner judged this answer themself (nothing checked it). Recorded as such: it can lose
+   * a word they held or win one back, but cannot add a word to the score for the first time.
+   */
+  selfChecked?: boolean;
   note?: string;
   /** What the recogniser heard, if speech was used. */
   heard?: string;
@@ -154,6 +159,7 @@ interface Result {
   rating: Rating;
   ms: number;
   assisted: boolean;
+  selfChecked?: boolean;
   at: number;
 }
 
@@ -182,6 +188,7 @@ export function reviewEvents(input: {
         rating: result.rating,
         ms: result.ms,
         assisted: result.assisted,
+        selfChecked: result.selfChecked,
         activityId: plan.id,
         now: result.at,
       }),
@@ -261,6 +268,7 @@ export default function ReviewActivity({ plan, content, state, onDone }: Activit
         rating,
         ms: Math.max(0, clock.elapsed() - stepStart.current),
         assisted: outcome.assisted,
+        ...(outcome.selfChecked ? { selfChecked: true } : {}),
         at: Date.now(),
       },
     ];
@@ -661,7 +669,8 @@ function SpokenRecall({ prompt, lang, plan, player, onLookup, onSettle, leading,
       return;
     }
     if (result.via === 'self') {
-      onSettle({ correct: true, assisted: false });
+      // "I said it": nothing heard it, so it is the learner's own word for it.
+      onSettle({ correct: true, assisted: false, selfChecked: true });
       return;
     }
     if (result.understood) {
@@ -724,7 +733,7 @@ function AloudCheck({ prompt, lang, player, onSettle, leading }: AskProps) {
       revealLabel={player ? 'Hear it and compare' : 'Show how it is read'}
       yesLabel="Matched"
       onReveal={() => void player?.play('answer', prompt.sentence.text)}
-      onResult={(ok) => onSettle({ correct: ok, assisted: false, seen: true })}
+      onResult={(ok) => onSettle({ correct: ok, assisted: false, seen: true, selfChecked: true })}
       answer={
         <div className="flex items-center gap-3">
           {player ? <AudioButton label="Hear it again" state={player.stateOf('answer')} onPlay={() => void player.play('answer', prompt.sentence.text)} onStop={player.stop} /> : null}
@@ -749,7 +758,7 @@ function TraceCheck({ prompt, lang, onSettle }: AskProps) {
         <TraceCanvas guide={prompt.sentence.text} lang={lang} />
       </div>
       <ActivityFooter>
-        <TwoWay no="Not yet" yes="Matches" onResult={(ok) => onSettle({ correct: ok, assisted: false, seen: true })} />
+        <TwoWay no="Not yet" yes="Matches" onResult={(ok) => onSettle({ correct: ok, assisted: false, seen: true, selfChecked: true })} />
       </ActivityFooter>
     </>
   );
@@ -781,7 +790,7 @@ function MeaningCheck({ prompt, lang, plan, player, onLookup, onSettle, leading,
   return (
     <SelfCheck
       leading={leading}
-      onResult={(ok) => onSettle({ correct: ok, assisted: peeked.current, seen: true, ...(prompt.prompt === 'listen' && !byEar ? { prompt: 'recognize' as const, skill: 'reading' as const } : {}) })}
+      onResult={(ok) => onSettle({ correct: ok, assisted: peeked.current, seen: true, selfChecked: true, ...(prompt.prompt === 'listen' && !byEar ? { prompt: 'recognize' as const, skill: 'reading' as const } : {}) })}
       answer={
         <div className="flex flex-col gap-2">
           {byEar ? sentence : null}

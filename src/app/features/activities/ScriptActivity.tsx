@@ -38,6 +38,8 @@ export interface ScriptTrial {
   correct: boolean;
   ms: number;
   assisted: boolean;
+  /** The learner judged it themself: compared with the answer, the recording or the guide. */
+  selfChecked?: boolean;
   at: number;
 }
 
@@ -62,7 +64,7 @@ export function scriptEvents(input: {
   const { plan, state } = input;
   const events: NewEvent[] = [];
   for (const trial of input.trials) {
-    events.push(...record.scriptTrial({ state, unitId: trial.unitId, prompt: trial.prompt, correct: trial.correct, ms: trial.ms, assisted: trial.assisted, activityId: plan.id, now: trial.at }));
+    events.push(...record.scriptTrial({ state, unitId: trial.unitId, prompt: trial.prompt, correct: trial.correct, ms: trial.ms, assisted: trial.assisted, selfChecked: trial.selfChecked, activityId: plan.id, now: trial.at }));
   }
   const drilled = new Set(input.trials.map((trial) => trial.unitId));
   for (const unitId of input.met) {
@@ -135,8 +137,8 @@ export default function ScriptActivity({ plan, content, state, onDone }: Activit
     onDone({ events: build(list, true), completed: true });
   };
 
-  const push = (prompt: ScriptPrompt, correct: boolean, as: TrialKind = prompt.prompt, assisted = false): ScriptTrial[] => {
-    const list = [...trials, { unitId: prompt.unitId, prompt: as, correct, ms: Math.max(0, clock.elapsed() - stepStart.current), assisted, at: Date.now() }];
+  const push = (prompt: ScriptPrompt, correct: boolean, as: TrialKind = prompt.prompt, assisted = false, selfChecked = false): ScriptTrial[] => {
+    const list = [...trials, { unitId: prompt.unitId, prompt: as, correct, ms: Math.max(0, clock.elapsed() - stepStart.current), assisted, ...(selfChecked ? { selfChecked: true } : {}), at: Date.now() }];
     setTrials(list);
     return list;
   };
@@ -174,7 +176,8 @@ export default function ScriptActivity({ plan, content, state, onDone }: Activit
             setAnswered({ chosen, correct });
             push(step.prompt, correct, as);
           }}
-          onSelf={(correct, as, assisted) => advance(push(step.prompt, correct, as, assisted))}
+          onSelf={(correct, as, assisted) => advance(push(step.prompt, correct, as, assisted, true))}
+          onChecked={(correct, as) => advance(push(step.prompt, correct, as))}
           onContinue={() => advance(trials)}
           leading={<NotNow label={index === 0 ? 'Not now' : 'Stop here'} />}
           problem={player.problem}
@@ -313,7 +316,10 @@ interface DrillProps {
   /** A choice was tapped: show its feedback, then the footer moves on. */
   onChoice: (chosen: number, correct: boolean, as?: TrialKind) => void;
   /** A self-checked or spoken result: move on at once. */
+  /** The learner's own verdict on an answer nothing checked. */
   onSelf: (correct: boolean, as?: TrialKind, assisted?: boolean) => void;
+  /** An answer that was checked (typed and compared, or said and recognised). */
+  onChecked: (correct: boolean, as?: TrialKind) => void;
   /** After a choice's feedback. */
   onContinue: () => void;
   /** The quiet way out, for the action row each prompt draws. */
@@ -457,7 +463,7 @@ function PickByEar({ prompt, lang, player, answered, onChoice, onSelf, onContinu
   );
 }
 
-function ReadAloud({ prompt, lang, player, canSpeak, onSelf, leading, problem }: DrillProps) {
+function ReadAloud({ prompt, lang, player, canSpeak, onSelf, onChecked, leading, problem }: DrillProps) {
   const [attempts, setAttempts] = useState(0);
   const [heard, setHeard] = useState<string | null>(null);
   const [decideMyself, setSelf] = useState(false);
@@ -494,9 +500,9 @@ function ReadAloud({ prompt, lang, player, canSpeak, onSelf, leading, problem }:
   }
 
   const onResult = (result: SpokenResult) => {
-    if (result.via === 'typed') onSelf(result.correct, 'recognize');
+    if (result.via === 'typed') onChecked(result.correct, 'recognize');
     else if (result.via === 'self') onSelf(true);
-    else if (result.understood) onSelf(true);
+    else if (result.understood) onChecked(true);
     else if (attempts === 0) {
       setAttempts(1);
       setHeard(result.transcript);

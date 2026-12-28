@@ -132,6 +132,22 @@ describe('record.review', () => {
     ]);
   });
 
+  it('says when the learner judged the answer themself, and only then', () => {
+    const now = T0 + 30 * DAY_MS;
+    const state = withReviewedWord(8, now);
+    const self = record.review({ ...base, state, selfChecked: true, now });
+    expect(self).toHaveLength(1);
+    expect(self[0]).toMatchObject({ type: 'item.review', selfChecked: true });
+    // A checked answer is written exactly as before: no field at all.
+    for (const selfChecked of [false, undefined])
+      expect('selfChecked' in record.review({ ...base, state, selfChecked, now })[0]!).toBe(false);
+    // Script trials carry it through.
+    const trial = record.scriptTrial({ state: empty(), unitId: 'script:ar:ba', prompt: 'trace', correct: true, ms: 900, selfChecked: true });
+    expect(trial.find((event) => event.type === 'item.review')).toMatchObject({ selfChecked: true, prompt: 'trace' });
+    const chosen = record.scriptTrial({ state: empty(), unitId: 'script:ar:ba', prompt: 'recognize', correct: true, ms: 900 });
+    expect('selfChecked' in chosen.find((event) => event.type === 'item.review')!).toBe(false);
+  });
+
   it('is one review event — spaced or not, right or wrong, assisted or not: what it says about the score is decided when the log is folded', () => {
     const now = T0 + 30 * DAY_MS;
     for (const days of [0.01, 1, 8, 90]) {

@@ -432,9 +432,12 @@ export function reduceEvents(
         tracker.markStudy(ts);
 
         // Scored recall. Passed without help: the item is held. Failed: it is not, until it is
-        // passed again. A success that needed help says nothing either way.
+        // passed again. A success that needed help says nothing either way. And the learner's
+        // own verdict on an answer nothing checked cannot ADD to the score: it counts only for
+        // an item a checked answer has already made held — to lose it, or to win it back.
         const worth = isErrorItemId(item.itemId) ? null : RECALL_WORTH[item.kind];
-        if (worth && worth.words > 0 && spaced && recall && (unassisted || !success)) {
+        const checked = event.selfChecked !== true || item.everHeld;
+        if (worth && worth.words > 0 && spaced && recall && checked && (unassisted || !success)) {
           const outside = vocabularyAt(vocabulary.theta);
           if (success && !item.held) {
             item.held = true;

@@ -713,6 +713,8 @@ export const make = {
       assisted?: boolean;
       prompt?: 'cloze' | 'produce' | 'speak' | 'listen' | 'recognize' | 'read-aloud' | 'trace';
       skill?: Skill;
+      /** The learner judged the answer themself. */
+      selfChecked?: boolean;
     } = {},
   ): NewEvent => ({
     type: 'item.review',
@@ -723,6 +725,7 @@ export const make = {
     rating,
     ms: 3000,
     assisted: options.assisted ?? false,
+    ...(options.selfChecked ? { selfChecked: true } : {}),
   }),
   encounter: (lang: LangCode, itemId: string, lookedUp = false): NewEvent => ({
     type: 'item.encounter',

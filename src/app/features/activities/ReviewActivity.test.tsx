@@ -126,6 +126,7 @@ describe('review — typed recall', () => {
     press('Continue');
     const [event] = eventsOf(h.outcome(), 'item.review');
     expect(event).toMatchObject({ itemId: CHAT, prompt: 'cloze', skill: 'writing', rating: 3, assisted: false, activityId: plan.id });
+    expect('selfChecked' in event!).toBe(false); // typed and checked: it can add to the score
     expect(eventsOf(h.outcome(), 'item.introduced')).toHaveLength(0);
     expect(eventsOf(h.outcome(), 'activity.completed')[0]).toMatchObject({ kind: 'review', strand: 'language', completed: true });
     expect(h.outcome().completed).toBe(true);
@@ -278,7 +279,8 @@ describe('review — first meetings and meaning prompts', () => {
     press('Show the answer');
     expect(screen.getByText('cat')).toBeInTheDocument();
     press('Not yet');
-    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'recognize', skill: 'reading', rating: 1, assisted: false });
+    // Their word is taken for it — and recorded as theirs: it cannot add a word to the score.
+    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'recognize', skill: 'reading', rating: 1, assisted: false, selfChecked: true });
   });
 
   it('plays a listening prompt, and falls back to reading when audio is off', async () => {
@@ -290,7 +292,7 @@ describe('review — first meetings and meaning prompts', () => {
     await waitFor(() => expect(h.speech.spoken[0]?.text).toBe('Le chat dort.'));
     press('Show the answer');
     press('I had it');
-    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'listen', skill: 'listening', rating: 3 });
+    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'listen', skill: 'listening', rating: 3, selfChecked: true });
     cleanup();
 
     const quiet = mount(ReviewActivity, { plan, content: review(listen), state: knowing(CHAT), a11y: { noAudio: true } });
@@ -311,7 +313,9 @@ describe('review — speaking', () => {
     expect(await screen.findByText('The recogniser understood you.')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/accent score|pronunciation score|%/i);
     press('Continue');
-    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'speak', skill: 'speaking', rating: 3 });
+    const [event] = eventsOf(h.outcome(), 'item.review');
+    expect(event).toMatchObject({ prompt: 'speak', skill: 'speaking', rating: 3 });
+    expect('selfChecked' in event!).toBe(false); // the recogniser checked it
   });
 
   it('offers a second go when the recogniser did not catch it', async () => {
@@ -331,6 +335,8 @@ describe('review — speaking', () => {
     fireEvent.change(field, { target: { value: 'chat' } });
     press('Check');
     press('Continue');
-    expect(eventsOf(h.outcome(), 'item.review')[0]).toMatchObject({ prompt: 'produce', skill: 'writing', rating: 3 });
+    const [event] = eventsOf(h.outcome(), 'item.review');
+    expect(event).toMatchObject({ prompt: 'produce', skill: 'writing', rating: 3 });
+    expect('selfChecked' in event!).toBe(false);
   });
 });
