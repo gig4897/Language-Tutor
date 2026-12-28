@@ -279,6 +279,10 @@ export async function openApp({ viewport = PHONE, model = false, voices = true, 
 const EXPECTED = [
   /\/api\/health/, // a static host has no API: the app asks once and carries on device-only
   /favicon/,
+  // Netlify's free plan injects its own badge script into every page. The site's security policy
+  // blocks it on purpose (scripts/netlify/headers.mjs), and the browser logs each refusal. That
+  // message is the policy working, not a fault in the app.
+  /\/\.netlify\/scripts\/hud/,
 ];
 
 export function watch(page, problems) {
