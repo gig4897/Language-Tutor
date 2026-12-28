@@ -140,11 +140,11 @@ describe('week progress (rule 12: forgiving, no streak)', () => {
     ); // 30 s: not a study day
     const friday = monday + 4 * DAY_MS + 10 * HOUR_MS;
     const week = engine.reduce('es', log.events, [], friday).week;
-    expect(week).toEqual({ daysThisWeek: 2, goalDays: 4, days: ['2026-01-05', '2026-01-07'] });
+    expect(week).toEqual({ daysThisWeek: 2, goalDays: 5, days: ['2026-01-05', '2026-01-07'] });
 
     // The following Monday starts a clean week; nothing is "lost".
     const next = engine.reduce('es', log.events, [], monday + 7 * DAY_MS + HOUR_MS).week;
-    expect(next).toEqual({ daysThisWeek: 0, goalDays: 4, days: [] });
+    expect(next).toEqual({ daysThisWeek: 0, goalDays: 5, days: [] });
   });
 
   it("uses the learner's time zone for the day and the week boundary", () => {

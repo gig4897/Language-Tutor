@@ -14,7 +14,8 @@ describe('profile', () => {
       activeLang: null,
       reason: '',
       interests: [],
-      weeklyGoalDays: 4,
+      // The same five days onboarding writes, so the goal reads the same before and after it is set.
+      weeklyGoalDays: 5,
       startedLevel: {},
       a11y: DEFAULT_A11Y,
     });

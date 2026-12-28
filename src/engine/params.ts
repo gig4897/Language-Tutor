@@ -308,8 +308,11 @@ export const CHECKPOINT_MIN_VOCAB_ITEMS = 12;
 /** [design] If more than this share of pseudowords is claimed, the vocabulary test is discounted heavily. */
 export const CHECKPOINT_MAX_FALSE_ALARMS = 0.5;
 
-/** [design] Forgiving weekly goal: default days, bounds (contract: 3..7), and what counts as a study day. */
-export const DEFAULT_WEEKLY_GOAL_DAYS = 4;
+/**
+ * [design] Forgiving weekly goal: default days (the same 5 that onboarding writes), bounds
+ * (contract: 3..7), and what counts as a study day.
+ */
+export const DEFAULT_WEEKLY_GOAL_DAYS = 5;
 export const WEEKLY_GOAL_MIN = 3;
 export const WEEKLY_GOAL_MAX = 7;
 export const STUDY_DAY_MIN_MS = MINUTE_MS;

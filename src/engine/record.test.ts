@@ -891,6 +891,61 @@ describe('record.taskFinished', () => {
     ]);
   });
 
+  it('a goal reached with help is not evidence of ability; everything else is still recorded', () => {
+    const p = plan('task', {
+      newItemIds: ['chunk:es:por-favor'],
+      seed: { taskId: task.id, grammarIds: ['gram:es:gustar'] },
+    });
+    const outcome = {
+      plan: p,
+      state: empty(),
+      task,
+      debrief,
+      skill: 'speaking' as const,
+      measures,
+      tutorTokens: 80,
+      learnerTokens: 52,
+      ms: 6 * MINUTE_MS,
+      completed: true,
+      now: T0,
+    };
+    const alone = record.taskFinished(outcome);
+    const helped = record.taskFinished({ ...outcome, assisted: true });
+
+    // Exactly the two goal observations are left out — nothing else changes.
+    expect(alone.filter((e) => e.type === 'ability.evidence')).toHaveLength(2);
+    expect(helped.some((e) => e.type === 'ability.evidence')).toBe(false);
+    const untimed = (events: typeof alone) => events.map(({ ts: _ts, ...event }) => event);
+    expect(untimed(helped)).toEqual(untimed(alone.filter((e) => e.type !== 'ability.evidence')));
+    expect(types(helped)).toEqual([
+      'item.introduced', // the chunk the task was built on
+      'item.introduced', // its grammar point
+      'item.introduced', // each error becomes a schedulable item …
+      'error.logged', // … and is logged for the feedback that follows
+      'item.introduced',
+      'error.logged',
+      'item.introduced',
+      'error.logged',
+      'production.scored',
+      'activity.completed',
+    ]);
+    expect(helped[helped.length - 1]).toMatchObject({ goalMet: true, taskId: task.id });
+    // `assisted: false` is the same as leaving it out.
+    expect(record.taskFinished({ ...outcome, assisted: false })).toEqual(alone);
+
+    // In the learner model: the errors are scheduled and the time counts, but the estimate of
+    // what the learner can do alone has not moved on the strength of the goal.
+    const a = engine.reduce('es', new Log().append(alone, T0), [], T0 + MINUTE_MS);
+    const h = engine.reduce('es', new Log().append(helped, T0), [], T0 + MINUTE_MS);
+    expect(h.errors).toHaveLength(3);
+    expect(h.strands.ms.output).toBe(a.strands.ms.output);
+    expect(h.seenTasks[task.id]).toBeGreaterThan(0);
+    expect(a.abilities.speaking.n).toBeGreaterThan(h.abilities.speaking.n);
+    expect(a.abilities.listening.n).toBe(W_TASK_GOAL_RECEPTIVE); // `n` adds up weights
+    expect(h.abilities.listening.n).toBe(0);
+    expect(h.abilities.listening.theta).toBe(empty().abilities.listening.theta);
+  });
+
   it('a repeated task (fluency strand) is known material: no goal evidence', () => {
     const p = plan('retell', { seed: { taskId: task.id } });
     const events = record.taskFinished({
@@ -1106,6 +1161,82 @@ describe('record.checkpointFinished', () => {
     expect(after.engine.checkpoints).toBe(1);
     expect(after.abilities.reading.theta).toBeGreaterThan(0.5);
     expect(after.strands.ms.language).toBe(0); // a checkpoint is not language-focused practice
+  });
+
+  it('a typed imitation is evidence of listening and writing, never of speaking', () => {
+    const outcome = {
+      plan: p,
+      state: empty(),
+      vocab: vocab(800, 0),
+      ms: 150_000,
+      completed: true,
+      now: T0,
+    };
+    const oral = (events: ReturnType<typeof record.checkpointFinished>) =>
+      events
+        .filter((e) => e.type === 'ability.evidence' && e.skill !== 'reading')
+        .map((e) => [
+          (e as { skill: string }).skill,
+          (e as { b: number }).b,
+          (e as { score: number }).score,
+          (e as { weight: number }).weight,
+        ]);
+
+    const mixed = record.checkpointFinished({
+      ...outcome,
+      imitation: [
+        { b: 0.6, score: 1, mode: 'spoken' },
+        { b: 1.2, score: 0.8, mode: 'typed' },
+        { b: 1.8, score: 0.4 }, // no mode: spoken, as before
+      ],
+    });
+    expect(oral(mixed)).toEqual([
+      ['listening', 0.6, 1, W_CHECKPOINT_IMITATION],
+      ['speaking', 0.6, 1, W_CHECKPOINT_IMITATION],
+      ['listening', 1.2, 0.8, W_CHECKPOINT_IMITATION],
+      ['writing', 1.2, 0.8, W_CHECKPOINT_IMITATION],
+      ['listening', 1.8, 0.4, W_CHECKPOINT_IMITATION],
+      ['speaking', 1.8, 0.4, W_CHECKPOINT_IMITATION],
+    ]);
+    // The summary still averages every sentence, however it was answered.
+    expect(mixed[mixed.length - 1]).toMatchObject({ type: 'checkpoint.completed', imitation: 0.733 });
+
+    // A learner with no microphone: speaking is left exactly where it was.
+    const typed = record.checkpointFinished({
+      ...outcome,
+      imitation: [
+        { b: 0.6, score: 1, mode: 'typed' },
+        { b: 1.2, score: 1, mode: 'typed' },
+      ],
+    });
+    expect(oral(typed).map(([skill]) => skill)).toEqual([
+      'listening',
+      'writing',
+      'listening',
+      'writing',
+    ]);
+    const before = empty();
+    const after = engine.reduce('es', new Log().append(typed, T0), [], T0 + MINUTE_MS);
+    // Nothing was observed about speaking. (What is reported for it leans on writing, its
+    // sibling skill, as it does for any skill with no evidence of its own — and stays below it.)
+    expect(after.abilities.speaking.n).toBe(0);
+    expect(after.abilities.speaking.theta).toBeLessThan(after.abilities.writing.theta);
+    expect(after.abilities.writing.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10); // `n` adds up weights
+    expect(after.abilities.writing.theta).toBeGreaterThan(before.abilities.writing.theta);
+    expect(after.abilities.listening.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10);
+
+    // The same sentences spoken: now it is writing that has no evidence of its own.
+    const spoken = record.checkpointFinished({
+      ...outcome,
+      imitation: [
+        { b: 0.6, score: 1, mode: 'spoken' },
+        { b: 1.2, score: 1, mode: 'spoken' },
+      ],
+    });
+    const said = engine.reduce('es', new Log().append(spoken, T0), [], T0 + MINUTE_MS);
+    expect(said.abilities.speaking.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10);
+    expect(said.abilities.writing.n).toBe(0);
+    expect(said.abilities.speaking.theta).toBeCloseTo(after.abilities.writing.theta, 10);
   });
 
   it('an abandoned checkpoint with too few answers records only the time', () => {

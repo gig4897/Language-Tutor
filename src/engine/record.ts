@@ -519,13 +519,20 @@ export interface TaskOutcome {
   learnerTokens: number;
   ms: number;
   completed: boolean;
+  /**
+   * The learner had help on the way to the goal: a hint, the phrase list or a translation.
+   * Everything else is recorded as usual, but the goal is then not counted as evidence of
+   * ability (PLAN §4: only unassisted attempts move ability). Defaults to false.
+   */
+  assisted?: boolean;
   now?: number;
 }
 
 /**
  * A task ended. Emits (rule 7): up to three of the learner's errors, each tied to a schedulable
  * item; the rubric grade of their production; evidence from reaching or missing the real-world
- * goal (only if the task ran to its end); and the activity record.
+ * goal (only if the task ran to its end, and only if the learner had no help); and the activity
+ * record.
  */
 export function taskFinished(input: TaskOutcome): NewEvent[] {
   const { plan, state, task, debrief, skill } = input;
@@ -590,8 +597,9 @@ export function taskFinished(input: TaskOutcome): NewEvent[] {
         activityId: plan.id,
       });
     }
-    // A repeated task (fluency strand) is known material: its goal is not evidence.
-    if (input.completed && plan.kind === 'task') {
+    // A repeated task (fluency strand) is known material, and a goal reached with help says
+    // little about what the learner can do alone: neither is evidence.
+    if (input.completed && plan.kind === 'task' && input.assisted !== true) {
       const b = cefrToB(task.cefr);
       const score = debrief.goalMet ? 1 : 0;
       events.push({
@@ -682,8 +690,12 @@ export interface CheckpointOutcome {
   state: LearnerState;
   /** Yes/no answers: real words (with their frequency rank, and item id if they have one) and pseudowords. */
   vocab: Array<{ real: boolean; yes: boolean; rank?: number; itemId?: string }>;
-  /** Elicited imitation: difficulty of each sentence and the share of it repeated correctly. */
-  imitation?: Array<{ b: number; score: number }>;
+  /**
+   * Elicited imitation: difficulty of each sentence and the share of it given back correctly.
+   * `mode` says how the learner answered: 'spoken' (the default) is evidence of listening and
+   * speaking; 'typed' (no microphone) is evidence of listening and writing.
+   */
+  imitation?: Array<{ b: number; score: number; mode?: 'spoken' | 'typed' }>;
   /** The timed speaking (or typed) prompt, rubric-graded. */
   production?: {
     skill: 'speaking' | 'writing';
@@ -734,7 +746,8 @@ export function scoreVocabTest(vocab: CheckpointOutcome['vocab']): {
 /**
  * The periodic calibration check ended. Its items are the highest-weight evidence the score
  * gets: yes/no vocabulary (corrected by the pseudoword false-alarm rate) for reading, elicited
- * imitation for listening and speaking, and the rubric grade of the timed prompt.
+ * imitation for listening and speaking (listening and writing when the sentence was typed back),
+ * and the rubric grade of the timed prompt.
  */
 export function checkpointFinished(input: CheckpointOutcome): NewEvent[] {
   const { plan, state } = input;
@@ -765,7 +778,10 @@ export function checkpointFinished(input: CheckpointOutcome): NewEvent[] {
     (s) => Number.isFinite(s.b) && Number.isFinite(s.score),
   );
   for (const sentence of imitation) {
-    for (const skill of ['listening', 'speaking'] as const) {
+    // Hearing a sentence and giving it back shows it was understood, and that it could be
+    // produced — aloud or in writing, whichever the learner did. Typing says nothing of speaking.
+    const productive = sentence.mode === 'typed' ? 'writing' : 'speaking';
+    for (const skill of ['listening', productive] as const) {
       events.push({
         type: 'ability.evidence',
         lang,

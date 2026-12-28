@@ -97,7 +97,7 @@ describe('replay', () => {
     expect(state.fluency.vocabEstimate).toBeNull();
     expect(state.fluency.hoursToNext).toBeNull();
     expect(state.abilities.listening).toMatchObject({ theta: 0, sigma: 1, n: 0 });
-    expect(state.week).toEqual({ daysThisWeek: 0, goalDays: 4, days: [] });
+    expect(state.week).toEqual({ daysThisWeek: 0, goalDays: 5, days: [] });
     expect(state.strands.share).toEqual({ input: 0, output: 0, language: 0, fluency: 0 });
     expect(state.errors).toEqual([]);
     expect(state.canDo).toEqual([]);
