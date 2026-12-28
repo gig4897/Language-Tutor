@@ -298,7 +298,13 @@ describe('transport: a model the learner serves themselves gets a few requests a
   it('holds the fourth request until one of the first three has been read to the end', async () => {
     const server = slowServer();
     const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example' });
-    const sent = [1, 2, 3, 4, 5].map((n) => transport.send(`http://192.168.1.20:11434/v1/chat/completions?n=${n}`, { method: 'POST' }, OWN));
+    const sent = [1, 2, 3, 4, 5].map((n) =>
+      transport.send(
+        `http://192.168.1.20:11434/v1/chat/completions?n=${n}`,
+        { method: 'POST' },
+        OWN,
+      ),
+    );
     await tick();
     expect(server.open.map((entry) => entry.url.slice(-1))).toEqual(['1', '2', '3']);
 
@@ -324,9 +330,21 @@ describe('transport: a model the learner serves themselves gets a few requests a
 
   it('gives the turn back when a response is cancelled or the request fails', async () => {
     const server = slowServer();
-    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example', ownServerConcurrency: 1 });
-    const one = transport.send('http://localhost:11434/v1/a', {}, { reach: 'loopback', selfHosted: true });
-    const two = transport.send('http://localhost:11434/v1/b', {}, { reach: 'loopback', selfHosted: true });
+    const transport = createTransport({
+      fetch: server.fetchFn,
+      origin: 'https://app.example',
+      ownServerConcurrency: 1,
+    });
+    const one = transport.send(
+      'http://localhost:11434/v1/a',
+      {},
+      { reach: 'loopback', selfHosted: true },
+    );
+    const two = transport.send(
+      'http://localhost:11434/v1/b',
+      {},
+      { reach: 'loopback', selfHosted: true },
+    );
     await tick();
     server.open[0]!.finish();
     await (await one).body!.cancel();
@@ -335,8 +353,16 @@ describe('transport: a model the learner serves themselves gets a few requests a
 
     // The one in flight is aborted by its caller: the next in line goes ahead.
     const controller = new AbortController();
-    const three = transport.send('http://localhost:11434/v1/c', { signal: controller.signal }, { reach: 'loopback', selfHosted: true });
-    const four = transport.send('http://localhost:11434/v1/d', {}, { reach: 'loopback', selfHosted: true });
+    const three = transport.send(
+      'http://localhost:11434/v1/c',
+      { signal: controller.signal },
+      { reach: 'loopback', selfHosted: true },
+    );
+    const four = transport.send(
+      'http://localhost:11434/v1/d',
+      {},
+      { reach: 'loopback', selfHosted: true },
+    );
     server.open[0]!.finish();
     await (await two).text();
     await tick();
@@ -351,10 +377,18 @@ describe('transport: a model the learner serves themselves gets a few requests a
 
   it('a request cancelled while it waits never reaches the server', async () => {
     const server = slowServer();
-    const transport = createTransport({ fetch: server.fetchFn, origin: 'https://app.example', ownServerConcurrency: 1 });
+    const transport = createTransport({
+      fetch: server.fetchFn,
+      origin: 'https://app.example',
+      ownServerConcurrency: 1,
+    });
     void transport.send('http://localhost:11434/v1/a', {}, { reach: 'loopback', selfHosted: true });
     const controller = new AbortController();
-    const waiting = transport.send('http://localhost:11434/v1/b', { signal: controller.signal }, { reach: 'loopback', selfHosted: true });
+    const waiting = transport.send(
+      'http://localhost:11434/v1/b',
+      { signal: controller.signal },
+      { reach: 'loopback', selfHosted: true },
+    );
     await tick();
     controller.abort();
     await expect(waiting).rejects.toMatchObject({ code: 'aborted' });
@@ -364,10 +398,20 @@ describe('transport: a model the learner serves themselves gets a few requests a
   it('covers the household server’s pass-through (same origin), and leaves cloud providers alone', async () => {
     const server = slowServer();
     const transport = createTransport({ fetch: server.fetchFn, origin: 'https://home.example' });
-    for (let n = 1; n <= 5; n++) void transport.send(`https://home.example/api/model/v1/chat/completions?n=${n}`, {}, { reach: 'public' });
+    for (let n = 1; n <= 5; n++)
+      void transport.send(
+        `https://home.example/api/model/v1/chat/completions?n=${n}`,
+        {},
+        { reach: 'public' },
+      );
     await tick();
     expect(server.open).toHaveLength(3);
-    for (let n = 1; n <= 6; n++) void transport.send(`https://openrouter.ai/api/v1/chat/completions?n=${n}`, {}, { reach: 'public' });
+    for (let n = 1; n <= 6; n++)
+      void transport.send(
+        `https://openrouter.ai/api/v1/chat/completions?n=${n}`,
+        {},
+        { reach: 'public' },
+      );
     await tick();
     expect(server.open).toHaveLength(3 + 6);
   });

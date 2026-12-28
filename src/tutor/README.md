@@ -69,7 +69,8 @@ tutor tokens` over the task (floor 4, cap 30); whole sentences are released only
   its own parts). `prompts/task.ts` adds rules for `personal` (follow-up questions, a little
   about itself, the learner does the talking) and `discussion` (holds a view, concedes good
   points, short turns).
-- **A turn's line is whole and readable.** `task-turn.ts`: a stream that breaks off mid-sentence
+- **A turn's line is whole and readable.** `task-turn.ts`: a stream that breaks off mid-sentence,
+  or that the model reports as cut off by the token limit (`onFinish`),
   keeps its finished sentences or is asked for once more; a line most of whose words no pack
   knows (leaked working notes) is asked for once more; one or two unknown words get a single
   spelling repair, used only if nothing else changed. All bounded; none blocks the reply.
@@ -103,6 +104,9 @@ debrief returns whatever finished.
 image; see `isFirstMeeting`) and recalled once a few prompts later.
 
 ## Prompts
+
+Output caps go through `capFor(lang, n)` (`ctx.ts`): the same text takes more tokens in Arabic,
+Hindi, Bengali and Chinese than in Latin script.
 
 All in `prompts/`, each file with its schema at the top; `PROMPTS_VERSION` in `prompts/shared.ts`.
 Format examples use placeholders (`<level>`), never sample values: small models copy samples.

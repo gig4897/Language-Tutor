@@ -22,7 +22,7 @@ import type {
   TutorModel,
 } from '@/contracts';
 import { ModelError } from '@/contracts';
-import { ask, within } from './ctx';
+import { ask, capFor, within } from './ctx';
 import type { Ctx } from './ctx';
 import { changedRanges, explainError, GRAMMATICAL } from './grammar';
 import { measureProduction } from './measure';
@@ -127,7 +127,7 @@ export async function debrief(ctx: Ctx, input: DebriefInput): Promise<DebriefRes
             messages: analysisPrompt.build(brief),
             schema: analysisPrompt.schema,
             temperature: 0.2,
-            maxTokens: 900,
+            maxTokens: capFor(lang, 900),
             signal,
           }),
         ),

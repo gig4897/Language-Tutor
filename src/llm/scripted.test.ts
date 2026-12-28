@@ -85,3 +85,17 @@ describe('createScriptedModel', () => {
     expect(model.capabilities.vision).toBe(false);
   });
 });
+
+describe('scripted model: onFinish', () => {
+  it('reports a complete reply by default, and a cut-off one when told to', async () => {
+    const seen: boolean[] = [];
+    const options = {
+      messages: [{ role: 'user' as const, content: 'x' }],
+      onFinish: (info: { truncated: boolean }) => void seen.push(info.truncated),
+    };
+    await createScriptedModel().generateText(options);
+    for await (const piece of createScriptedModel({ truncated: true }).streamText(options))
+      void piece;
+    expect(seen).toEqual([false, true]);
+  });
+});

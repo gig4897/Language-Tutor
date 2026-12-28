@@ -38,7 +38,7 @@ import { sendWithRetry } from './retry';
 import type { RetryOptions } from './retry';
 import { readSse } from './sse';
 import { ThinkFilter, appendUserText, hasImages, partsOf, stripThink } from './text';
-import { UNPROBED, mayHave, resolveSecret } from './types';
+import { UNPROBED, mayHave, reportFinish, resolveSecret } from './types';
 import type { AdapterConfig, ProbeableModel, Quirks, SecretSource } from './types';
 
 /** Extra output tokens allowed when a model is known to spend some on hidden reasoning. */
@@ -67,6 +67,18 @@ function contentText(content: unknown): string {
     }
   }
   return out;
+}
+
+/**
+ * Why the reply (or this chunk of it) ended. Ollama's own name for the field is `done_reason`,
+ * and some gateways pass another provider's word for "token limit" straight through.
+ */
+function finishOf(reply: Record<string, unknown>): string | undefined {
+  const choice = (Array.isArray(reply.choices) ? reply.choices[0] : undefined) as
+    { finish_reason?: unknown; done_reason?: unknown } | undefined;
+  const reason = choice?.finish_reason ?? choice?.done_reason ?? reply.done_reason;
+  if (typeof reason !== 'string' || !reason) return undefined;
+  return /^(length|max_tokens|max_output_tokens)$/i.test(reason) ? 'length' : reason;
 }
 
 export function toOpenAIMessages(messages: ChatMessage[]): Record<string, unknown>[] {
@@ -149,6 +161,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
 
   async generateText(options: GenerateOptions): Promise<string> {
     const result = await this.complete(options, {});
+    reportFinish(options, result.truncated);
     return result.text;
   }
 
@@ -171,7 +184,10 @@ export class OpenAICompatibleModel implements ProbeableModel {
       if (!emitted && finish === 'content_filter') {
         throw new ModelError('refused', 'The model declined to answer.', HINTS.refused);
       }
-      if (emitted || finish !== 'length') return;
+      if (emitted || finish !== 'length') {
+        reportFinish(options, finish === 'length');
+        return;
+      }
       // Cut off before any visible text: the budget went on hidden reasoning.
       if (pass === 0 && budget !== undefined) {
         budget = budget * 4 + REASONING_HEADROOM;
@@ -438,12 +454,13 @@ export class OpenAICompatibleModel implements ProbeableModel {
       );
       const json = await this.readJson(response, options.signal);
       const choice = (Array.isArray(json.choices) ? json.choices[0] : undefined) as
-        { message?: { content?: unknown; refusal?: unknown }; finish_reason?: unknown } | undefined;
+        { message?: { content?: unknown; refusal?: unknown } } | undefined;
       const text = stripThink(contentText(choice?.message?.content));
-      const truncated = choice?.finish_reason === 'length';
+      const finish = finishOf(json);
+      const truncated = finish === 'length';
       const declined =
         (typeof choice?.message?.refusal === 'string' && !!choice.message.refusal) ||
-        choice?.finish_reason === 'content_filter';
+        finish === 'content_filter';
       if (!text.trim() && declined) {
         throw new ModelError('refused', 'The model declined to answer.', HINTS.refused);
       }
@@ -473,8 +490,9 @@ export class OpenAICompatibleModel implements ProbeableModel {
       // The server ignored `stream: true` and answered in one piece.
       const json = await this.readJson(response, signal);
       const choice = (Array.isArray(json.choices) ? json.choices[0] : undefined) as
-        { message?: { content?: unknown }; finish_reason?: unknown } | undefined;
-      if (typeof choice?.finish_reason === 'string') onFinish(choice.finish_reason);
+        { message?: { content?: unknown } } | undefined;
+      const finish = finishOf(json);
+      if (finish) onFinish(finish);
       const text = stripThink(contentText(choice?.message?.content));
       if (text) yield text;
       return;
@@ -491,8 +509,9 @@ export class OpenAICompatibleModel implements ProbeableModel {
         }
         if (chunk.error) throw this.payloadError(chunk.error);
         const choice = (Array.isArray(chunk.choices) ? chunk.choices[0] : undefined) as
-          { delta?: { content?: unknown }; finish_reason?: unknown } | undefined;
-        if (typeof choice?.finish_reason === 'string') onFinish(choice.finish_reason);
+          { delta?: { content?: unknown } } | undefined;
+        const finish = finishOf(chunk);
+        if (finish) onFinish(finish);
         const delta = contentText(choice?.delta?.content);
         if (delta) {
           const out = filter.push(delta);

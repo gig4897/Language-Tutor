@@ -470,3 +470,44 @@ describe('Anthropic adapter: generateObject ladder', () => {
     ).rejects.toMatchObject({ code: 'unsupported' });
   });
 });
+
+describe('Anthropic adapter: onFinish', () => {
+  const Greet = z.object({ phrase: z.string() });
+  const run = async (handler: FakeHandler, how: 'text' | 'stream' | 'object') => {
+    const { model } = setup(handler);
+    const seen: boolean[] = [];
+    const options = {
+      messages: [{ role: 'user' as const, content: 'x' }],
+      maxTokens: 20,
+      onFinish: (info: { truncated: boolean }) => void seen.push(info.truncated),
+    };
+    let failed = false;
+    try {
+      if (how === 'text') await model.generateText(options);
+      else if (how === 'stream') await collect(model.streamText(options));
+      else await model.generateObject({ ...options, schema: Greet, schemaName: 'Greet' });
+    } catch {
+      failed = true;
+    }
+    return { seen, failed };
+  };
+
+  it('says once whether the token limit cut the reply short', async () => {
+    const half = 'أَهْلًا بِ';
+    for (const stop of ['max_tokens', 'model_context_window_exceeded']) {
+      expect((await run(() => anthropicReply(half, stop), 'text')).seen).toEqual([true]);
+      expect((await run(() => anthropicStream([half], stop), 'stream')).seen).toEqual([true]);
+      expect((await run(() => anthropicReply(half, stop), 'stream')).seen).toEqual([true]);
+    }
+    expect((await run(() => anthropicReply('Hola.'), 'text')).seen).toEqual([false]);
+    expect((await run(() => anthropicStream(['Hola.']), 'stream')).seen).toEqual([false]);
+    expect((await run(() => anthropicReply('{"phrase":"Hola"}'), 'object')).seen).toEqual([false]);
+  });
+
+  it('is not called on a refusal or an error', async () => {
+    const refused = () => anthropicStream(['Ho'], 'refusal');
+    expect(await run(refused, 'stream')).toEqual({ seen: [], failed: true });
+    const denied = () => anthropicError(401, 'authentication_error', 'x');
+    expect(await run(denied, 'text')).toEqual({ seen: [], failed: true });
+  });
+});

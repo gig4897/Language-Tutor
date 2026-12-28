@@ -48,7 +48,7 @@ import { sendWithRetry } from './retry';
 import type { RetryOptions } from './retry';
 import { readSse } from './sse';
 import { appendUserText, hasImages, parseDataUrl, partsOf } from './text';
-import { UNPROBED, mayHave, resolveSecret } from './types';
+import { UNPROBED, mayHave, reportFinish, resolveSecret } from './types';
 import type { AdapterConfig, ProbeableModel, Quirks, SecretSource } from './types';
 
 export const ANTHROPIC_FALLBACK_BETA = 'server-side-fallback-2026-07-01';
@@ -123,6 +123,11 @@ interface AnthropicResponse {
   stop_reason?: string | null;
 }
 
+/** Out of room: the request's own cap, or the model's whole context window. */
+function isLengthStop(stop: string | undefined): boolean {
+  return stop === 'max_tokens' || stop === 'model_context_window_exceeded';
+}
+
 export class AnthropicModel implements ProbeableModel {
   readonly connectionId: string;
   readonly label: string;
@@ -175,6 +180,7 @@ export class AnthropicModel implements ProbeableModel {
 
   async generateText(options: GenerateOptions): Promise<string> {
     const result = await this.complete(options, { purpose: 'chat' });
+    reportFinish(options, result.truncated);
     return result.text;
   }
 
@@ -193,6 +199,7 @@ export class AnthropicModel implements ProbeableModel {
           false,
         );
         if (result.text) yield result.text;
+        reportFinish(options, result.truncated);
         return;
       }
       let emitted = false;
@@ -231,7 +238,10 @@ export class AnthropicModel implements ProbeableModel {
         // Any text already shown is a partial the caller should discard.
         throw new ModelError('refused', 'The model declined to answer.', HINTS.refused);
       }
-      if (emitted || stop !== 'max_tokens') return;
+      if (emitted || !isLengthStop(stop)) {
+        reportFinish(options, isLengthStop(stop));
+        return;
+      }
       if (pass === 0) {
         budget = budget * 4;
         continue;
@@ -423,7 +433,7 @@ export class AnthropicModel implements ProbeableModel {
       .map((b) => b.text as string);
     // Structured replies: the JSON is the last text block.
     const text = structured ? (texts[texts.length - 1] ?? '') : texts.join('');
-    return { text, truncated: stop === 'max_tokens' };
+    return { text, truncated: isLengthStop(stop) };
   }
 
   private async complete(options: GenerateOptions, extras: CallExtras): Promise<RungResult> {

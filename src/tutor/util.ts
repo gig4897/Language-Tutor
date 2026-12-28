@@ -83,6 +83,24 @@ export function splitSentences(text: string): string[] {
   return out;
 }
 
+/** A line that ends the way a sentence does, in any of the seven languages' scripts. */
+export const ENDS_A_SENTENCE = /[.!?…。！？।॥؟]["'»”’)\]]*\s*$/u;
+
+/**
+ * The leading sentences of a line that were finished; '' when not even the first was. For text
+ * known to be cut off, "3." at the very end does not count: it may have been going to be "3.50".
+ */
+export function wholeSentences(text: string, cutOff = false): string {
+  let out = '';
+  for (const piece of splitSentences(text)) {
+    if (!ENDS_A_SENTENCE.test(piece)) break;
+    out += piece;
+  }
+  if (cutOff && out.trim() === text.trim() && /\p{Nd}\.\s*$/u.test(out))
+    return splitSentences(out).slice(0, -1).join('').trim();
+  return out.trim();
+}
+
 /** Keep at most `max` sentences of an English note (error notes are ≤ 2 sentences by rule 7). */
 export function firstSentences(text: string, max: number): string {
   return splitSentences(text.trim())

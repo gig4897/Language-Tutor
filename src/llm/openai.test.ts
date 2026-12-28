@@ -757,3 +757,86 @@ describe('OpenAI-compatible adapter: secret handling', () => {
     );
   });
 });
+
+describe('OpenAI-compatible adapter: onFinish', () => {
+  const Greet = z.object({ phrase: z.string() });
+  const run = async (handler: FakeHandler, how: 'text' | 'stream' | 'object') => {
+    const { model } = setup(handler);
+    const seen: boolean[] = [];
+    const options = {
+      messages: [{ role: 'user' as const, content: 'x' }],
+      maxTokens: 20,
+      onFinish: (info: { truncated: boolean }) => void seen.push(info.truncated),
+    };
+    let failed = false;
+    try {
+      if (how === 'text') await model.generateText(options);
+      else if (how === 'stream') await collect(model.streamText(options));
+      else await model.generateObject({ ...options, schema: Greet, schemaName: 'Greet' });
+    } catch {
+      failed = true;
+    }
+    return { seen, failed };
+  };
+
+  it('says once whether the token limit cut the reply short', async () => {
+    const half = 'أَهْلًا بِ';
+    expect((await run(() => openAiReply(half, 'length'), 'text')).seen).toEqual([true]);
+    expect((await run(() => openAiReply('Hola.'), 'text')).seen).toEqual([false]);
+    expect((await run(() => openAiStream([half], 'length'), 'stream')).seen).toEqual([true]);
+    expect((await run(() => openAiStream(['Hola.']), 'stream')).seen).toEqual([false]);
+    // a server that ignores stream: true
+    expect((await run(() => openAiReply(half, 'length'), 'stream')).seen).toEqual([true]);
+  });
+
+  it('reads Ollama’s done_reason', async () => {
+    const choice = { message: { content: 'Ho' }, finish_reason: null, done_reason: 'length' };
+    expect((await run(() => jsonResponse({ choices: [choice] }), 'text')).seen).toEqual([true]);
+    const chunks = [
+      { choices: [{ delta: { content: 'Ho' } }] },
+      { choices: [{ delta: {} }], done_reason: 'length' },
+    ].map((c) => `data: ${JSON.stringify(c)}\n\n`);
+    expect((await run(() => streamResponse(chunks), 'stream')).seen).toEqual([true]);
+  });
+
+  it('is called once for a structured call, however many requests it took', async () => {
+    const { seen } = await run(
+      (_r, i) =>
+        i === 0 ? openAiReply('{"phrase":"Ho', 'length') : openAiReply('{"phrase":"Hola"}'),
+      'object',
+    );
+    expect(seen).toEqual([false]);
+  });
+
+  it('is called once when an empty first reply is retried', async () => {
+    const { seen } = await run(
+      (_r, i) => (i === 0 ? openAiStream([], 'length') : openAiStream(['Hola.'])),
+      'stream',
+    );
+    expect(seen).toEqual([false]);
+  });
+
+  it('is not called when the call fails or is cancelled', async () => {
+    const broken = () =>
+      streamResponse([
+        'data: {"choices":[{"delta":{"content":"Ho"}}]}\n\n',
+        'data: {"error":{"message":"down","code":503}}\n\n',
+      ]);
+    expect(await run(broken, 'stream')).toEqual({ seen: [], failed: true });
+    expect(await run(() => openAiError(500, 'x'), 'text')).toEqual({ seen: [], failed: true });
+    expect(await run(() => openAiReply('no'), 'object')).toEqual({ seen: [], failed: true });
+
+    const controller = new AbortController();
+    const seen: boolean[] = [];
+    const { model } = setup(() => openAiStream(['Ho', 'la']));
+    for await (const _piece of model.streamText({
+      messages: user('x'),
+      signal: controller.signal,
+      onFinish: (info) => void seen.push(info.truncated),
+    })) {
+      void _piece;
+      controller.abort();
+    }
+    expect(seen).toEqual([]);
+  });
+});

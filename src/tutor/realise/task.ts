@@ -10,7 +10,7 @@ import type {
   Sentence,
   TaskContent,
 } from '@/contracts';
-import { ask, buildPitch, isBadOutput, styleOf } from '../ctx';
+import { ask, buildPitch, capFor, isBadOutput, styleOf } from '../ctx';
 import type { Ctx } from '../ctx';
 import { isAbort, NEEDS_MODEL_HINT, TutorError } from '../errors';
 import { varietyOf, wantsRom } from '../prompts/shared';
@@ -78,7 +78,7 @@ export async function realiseTask(
           messages: openingPrompt.build(brief, maxWords),
           schema: openingPrompt.schema(brief.rom),
           temperature: 0.7,
-          maxTokens: 300,
+          maxTokens: capFor(lang, 300),
         });
         return [{ text: cleanLine(last.text), en: last.en, rom: last.rom }];
       },
@@ -88,7 +88,7 @@ export async function realiseTask(
           messages: openingPrompt.repair(brief, maxWords, last, problem.unknown),
           schema: openingPrompt.schema(brief.rom),
           temperature: 0.4,
-          maxTokens: 300,
+          maxTokens: capFor(lang, 300),
         });
         return [{ text: cleanLine(last.text), en: last.en, rom: last.rom }];
       },

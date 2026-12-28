@@ -6,15 +6,18 @@ import { describe, expect, it } from 'vitest';
 import { ModelError } from '@/contracts';
 import type { ChatMessage, GenerateOptions, TaskContent } from '@/contracts';
 import type { Limits } from './ctx';
+import { wholeSentences } from './util';
 import {
   FakeModel,
   fakeContent,
   fakeEngine,
   fakeTools,
+  lexEntry,
   makeContext,
   makePlan,
   makeState,
 } from './testing/fakes';
+import { capFor } from './ctx';
 import { ES_LEXICON, ES_PACKS, ES_TASK } from './testing/fixtures';
 import { createTutor } from './tutor';
 
@@ -260,5 +263,123 @@ describe('a line that broke off is not passed off as the reply', () => {
     const result = await turn('Quiero un café con leche.');
     expect(result.reply.text).toBe('Claro, un café con leche');
     expect(textCalls(model).filter((c) => c.prompt.includes('Write only what YOU say next'))).toHaveLength(0);
+  });
+});
+
+describe('a line cut off by the token limit is never the reply', () => {
+  // The first turn: the model has no record of sending its state block, so only its own report
+  // that it ran out of room says the line is not whole.
+  const AR_LEXICON = 'أهلًا وسهلًا بالتأكيد يا سيدي قهوة بالحليب حالًا هل تريد السكر'
+    .split(' ')
+    .map((word, i) => lexEntry('ar', i + 1, word, 'noun', `word ${i + 1}`));
+  async function arabic(model: FakeModel, level = 1.2) {
+    const arState = makeState('ar');
+    const arContext = makeContext('ar', { level });
+    const arTask = { ...ES_TASK, id: 'task:ar:order-coffee', tutorFacts: [] };
+    model.object('task_opening', { text: 'أهلًا وسهلًا.', en: 'Welcome.' });
+    const tutor = createTutor(
+      {
+        model,
+        content: fakeContent({ lexicon: AR_LEXICON, tasks: [arTask] }),
+        tools: fakeTools(AR_LEXICON),
+        engine: fakeEngine({ knownB: 0.9 }),
+      },
+      { now: () => 0 },
+    );
+    const task = (await tutor.realise(
+      makePlan('ar', 'task', { seed: { taskId: arTask.id }, skills: ['speaking'] }),
+      arState,
+      arContext,
+    )) as TaskContent;
+    const deltas: string[] = [];
+    const turn = () =>
+      tutor.taskTurn({
+        task,
+        history: [{ role: 'assistant', content: task.opening.text }],
+        learnerSaid: 'أريد قهوة بالحليب من فضلك يا صديقي العزيز اليوم',
+        state: arState,
+        context: arContext,
+        onDelta: (d) => deltas.push(d),
+      });
+    return { turn, deltas };
+  }
+  const HALF = 'بالتأكيد يا سيدي قهوة بالحل';
+
+  it.each([1.2, 3])('Arabic, level %s: half a line is asked for once more', async (level) => {
+    const model = new FakeModel();
+    const { turn } = await arabic(model, level);
+    model.truncateNext().stream(HALF).text('قهوة بالحليب؟ حالًا.');
+    const result = await turn();
+    expect(result.reply.text).toBe('قهوة بالحليب؟ حالًا.');
+    const again = textCalls(model).filter((c) => c.prompt.includes('Write only what YOU say next'));
+    expect(again).toHaveLength(1);
+  });
+
+  it('Arabic: finished sentences are kept, the half one is dropped and never shown when held back', async () => {
+    const model = new FakeModel();
+    const { turn, deltas } = await arabic(model, 3); // from A2 only whole sentences are released
+    model.truncateNext().stream(`هل تريد السكر؟ ${HALF}`);
+    const result = await turn();
+    expect(result.reply.text).toBe('هل تريد السكر؟');
+    expect(deltas.join('').trim()).toBe('هل تريد السكر؟');
+  });
+
+  it.each([1.2, 3])('Arabic, level %s: with nothing whole to show, the turn fails', async (level) => {
+    const model = new FakeModel();
+    const { turn } = await arabic(model, level);
+    model.truncateNext().stream(HALF).text(HALF);
+    // The re-ask is cut off as well.
+    const original = model.generateText.bind(model);
+    model.generateText = async (options) => {
+      const text = await original({ ...options, onFinish: undefined });
+      options.onFinish?.({ truncated: true });
+      return text;
+    };
+    await expect(turn()).rejects.toMatchObject({ code: 'bad-output' });
+    expect(textCalls(model)).toHaveLength(1); // asked again once, not over and over
+  });
+
+  it('a model that does not stream is held to the same', async () => {
+    const model = new FakeModel({ streaming: false });
+    const { turn } = await arabic(model);
+    const original = model.generateText.bind(model);
+    let first = true;
+    model.generateText = async (options) => {
+      const text = await original({ ...options, onFinish: undefined });
+      options.onFinish?.({ truncated: first });
+      first = false;
+      return text;
+    };
+    model.text(HALF, 'حالًا.');
+    expect((await turn()).reply.text).toBe('حالًا.');
+  });
+
+  it('running out inside the state block leaves the line alone but drops the half translation', async () => {
+    const model = new FakeModel();
+    const { turn } = await begin(model);
+    model.truncateNext().stream('Claro, un café con leche.\n###\nen: Sure, a cof');
+    const result = await turn('Quiero un café con leche.');
+    expect(result.reply.text).toBe('Claro, un café con leche.');
+    expect(result.reply.en).toBeFalsy();
+  });
+
+  it('knows a finished sentence in every script', () => {
+    for (const [text, whole] of [
+      ['Hola. Un ca', 'Hola.'],
+      ['ठीक है। दूध के सा', 'ठीक है।'],
+      ['ঠিক আছে। দুধ দি', 'ঠিক আছে।'],
+      ['好的。一杯咖', '好的。'],
+      ['هل تريد السكر؟ قهو', 'هل تريد السكر؟'],
+      ['Claro. Son 3.', 'Claro.'], // may have been going to be 3.50
+      ['Un ca', ''],
+    ] as const)
+      expect(wholeSentences(text, true)).toBe(whole);
+  });
+
+  it('gives scripts that take more tokens a larger cap', () => {
+    expect(capFor('es', 600)).toBe(600);
+    for (const lang of ['zh', 'ar', 'hi', 'bn'] as const)
+      expect(capFor(lang, 600)).toBeGreaterThan(600);
+    expect(capFor('hi', 600)).toBeGreaterThan(capFor('ar', 600));
   });
 });

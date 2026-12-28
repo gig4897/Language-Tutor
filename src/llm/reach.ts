@@ -222,7 +222,8 @@ class Gate {
     };
     if (this.running < this.limit) return Promise.resolve(take());
     return new Promise((resolve, reject) => {
-      const abortError = () => signal?.reason ?? new DOMException('The request was cancelled.', 'AbortError');
+      const abortError = () =>
+        signal?.reason ?? new DOMException('The request was cancelled.', 'AbortError');
       if (signal?.aborted) {
         reject(abortError());
         return;
@@ -284,7 +285,11 @@ function heldUntilRead(response: Response, release: () => void): Response {
       return reader.cancel(reason);
     },
   });
-  const copy = new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+  const copy = new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
   // `url` is read-only on a constructed Response: keep the original's where something asks for it.
   Object.defineProperty(copy, 'url', { value: response.url, configurable: true });
   return copy;
@@ -320,7 +325,10 @@ export function createTransport(options: TransportOptions = {}): Transport {
   };
   /** One gate per self-served model server (by origin). */
   const gates = new Map<string, Gate>();
-  const ownLimit = Math.max(1, Math.floor(options.ownServerConcurrency ?? OWN_SERVER_MAX_CONCURRENT));
+  const ownLimit = Math.max(
+    1,
+    Math.floor(options.ownServerConcurrency ?? OWN_SERVER_MAX_CONCURRENT),
+  );
   const gateFor = (origin: string): Gate => {
     let gate = gates.get(origin);
     if (!gate) {

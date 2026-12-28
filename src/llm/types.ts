@@ -7,6 +7,7 @@ import type {
   ModelProtocol,
   TutorModel,
   GenerateObjectOptions,
+  GenerateOptions,
 } from '@/contracts/model';
 import type { ObjectMode } from './ladder';
 import type { Transport } from './reach';
@@ -102,6 +103,22 @@ export const UNPROBED: ModelCapabilities = {
   streaming: true,
   probedAt: 0,
 };
+
+/**
+ * Tell the caller a generation ended normally, and whether the token limit cut it short. Called
+ * once per generation, after its last text; never after an error or a cancel.
+ */
+export function reportFinish(
+  options: Pick<GenerateOptions, 'onFinish' | 'signal'>,
+  truncated: boolean,
+): void {
+  if (options.signal?.aborted) return;
+  try {
+    options.onFinish?.({ truncated });
+  } catch {
+    /* a listener must not break the call */
+  }
+}
 
 export async function resolveSecret(source: SecretSource): Promise<string | undefined> {
   const value = typeof source === 'function' ? await source() : source;

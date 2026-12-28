@@ -6,7 +6,7 @@
  *   • nothing matches → an honest "no vetted note", plus word-by-word glosses from the lexicon.
  */
 import type { LangCode, LearnerContext } from '@/contracts';
-import { ask, attempt } from './ctx';
+import { ask, attempt, capFor } from './ctx';
 import type { Ctx } from './ctx';
 import { matchGrammar } from './grammar';
 import { explainPrompt } from './prompts/explain';
@@ -59,7 +59,7 @@ export async function explain(ctx: Ctx, input: ExplainInput): Promise<Explanatio
         }),
         schema: explainPrompt.schema,
         temperature: 0.2,
-        maxTokens: 400,
+        maxTokens: capFor(lang, 400),
       }),
     );
     if (out) {

@@ -20,6 +20,7 @@ import type {
 } from '@/contracts/model';
 import { HINTS } from './errors';
 import { formatIssues } from './json';
+import { reportFinish } from './types';
 
 type MaybePromise<T> = T | Promise<T>;
 type ObjectHandler = (options: GenerateObjectOptions<unknown>) => MaybePromise<unknown>;
@@ -33,6 +34,8 @@ export interface ScriptedHandlers {
   object?: ObjectHandler;
   /** Replies for generateObject by schemaName: a value, or a function of the options. */
   objects?: Record<string, unknown | ObjectHandler>;
+  /** Report text and stream replies as cut off by the token limit. Default: false. */
+  truncated?: boolean | ((options: GenerateOptions) => boolean);
   capabilities?: Partial<ModelCapabilities>;
   label?: string;
   connectionId?: string;
@@ -77,6 +80,11 @@ export function createScriptedModel(handlers: ScriptedHandlers = {}): ScriptedMo
     return typeof source === 'function' ? source(options) : source;
   }
 
+  function finish(options: GenerateOptions): void {
+    const cut = handlers.truncated ?? false;
+    reportFinish(options, typeof cut === 'function' ? cut(options) : cut);
+  }
+
   return {
     connectionId: handlers.connectionId ?? 'scripted',
     label: handlers.label ?? 'Scripted model',
@@ -86,7 +94,9 @@ export function createScriptedModel(handlers: ScriptedHandlers = {}): ScriptedMo
     async generateText(options) {
       aborted(options.signal);
       calls.push({ kind: 'text', options });
-      return text(options);
+      const reply = await text(options);
+      finish(options);
+      return reply;
     },
 
     async *streamText(options) {
@@ -99,6 +109,7 @@ export function createScriptedModel(handlers: ScriptedHandlers = {}): ScriptedMo
         aborted(options.signal);
         yield chunk;
       }
+      finish(options);
     },
 
     async generateObject<T>(options: GenerateObjectOptions<T>): Promise<T> {
@@ -127,6 +138,7 @@ export function createScriptedModel(handlers: ScriptedHandlers = {}): ScriptedMo
           HINTS['bad-output'],
         );
       }
+      reportFinish(options, false);
       return parsed.data;
     },
 

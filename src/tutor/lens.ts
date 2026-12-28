@@ -5,7 +5,7 @@
  */
 import { LANGUAGES, ModelError } from '@/contracts';
 import type { LangCode, LearnerState, LensResult, LexEntry, Sentence, Text } from '@/contracts';
-import { ask } from './ctx';
+import { ask, capFor } from './ctx';
 import type { Ctx } from './ctx';
 import { bOfDict, lexId } from './packs';
 import type { LexIndex } from './packs';
@@ -63,7 +63,7 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
       messages: lensTextPrompt.build(lang, input.imageDataUrl, rom),
       schema: lensTextPrompt.schema(rom),
       temperature: 0,
-      maxTokens: 1200,
+      maxTokens: capFor(lang, 1200),
       signal,
     });
     cancelled();
@@ -95,7 +95,7 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
     messages: lensObjectPrompt.build(lang, input.imageDataUrl, rom, cefr, variety),
     schema: lensObjectPrompt.schema(rom),
     temperature: 0,
-    maxTokens: 500,
+    maxTokens: capFor(lang, 500),
     signal,
   });
   cancelled();

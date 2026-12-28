@@ -101,6 +101,18 @@ export class FakeModel implements TutorModel {
     this.calls.push({ via, schemaName, messages: options.messages, prompt });
   }
 
+  /** The next text or stream answer is reported as cut off by the token limit. */
+  truncateNext(): this {
+    this.cutNext = true;
+    return this;
+  }
+  private cutNext = false;
+  private takeCut(): boolean {
+    const cut = this.cutNext;
+    this.cutNext = false;
+    return cut;
+  }
+
   private async next<T>(
     queue: Array<Scripted<T>>,
     options: GenerateOptions,
@@ -135,17 +147,22 @@ export class FakeModel implements TutorModel {
 
   async generateText(options: GenerateOptions): Promise<string> {
     this.record('text', options);
-    return this.next(this.texts, options, 'generateText');
+    const cut = this.takeCut();
+    const answer = await this.next(this.texts, options, 'generateText');
+    options.onFinish?.({ truncated: cut });
+    return answer;
   }
 
   async *streamText(options: GenerateOptions): AsyncIterable<string> {
     this.record('stream', options);
+    const cut = this.takeCut();
     const answer = await this.next(this.streams, options, 'streamText');
     const chunks = Array.isArray(answer) ? answer : (answer.match(/[\s\S]{1,3}/g) ?? []);
     for (const chunk of chunks) {
       if (options.signal?.aborted) throw new ModelError('aborted', 'aborted');
       yield chunk;
     }
+    options.onFinish?.({ truncated: cut });
   }
 }
 

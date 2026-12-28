@@ -1,6 +1,6 @@
 /** Runtime context shared by the realisers, plus the helpers that describe the learner to the model. */
 import type { z } from 'zod';
-import { ModelError } from '@/contracts';
+import { LANGUAGES, ModelError } from '@/contracts';
 import type {
   ActivityContent,
   ActivityPlan,
@@ -12,6 +12,7 @@ import type {
   LearnerContext,
   LearnerState,
   LexEntry,
+  ScriptKind,
   TutorModel,
 } from '@/contracts';
 import { isAbort } from './errors';
@@ -172,6 +173,23 @@ export async function entriesFor(
     .filter((id) => kindOfId(id) === 'lex')
     .map((id) => lex.byId.get(id))
     .filter((e): e is LexEntry => !!e);
+}
+
+/**
+ * Models spend more tokens on the same sentence in some scripts than in others: about one per
+ * word in Spanish, two or more in Arabic, and more again in Hindi and Bengali.
+ */
+const SCRIPT_TOKENS: Record<ScriptKind, number> = {
+  latin: 1,
+  han: 1.5,
+  arabic: 2,
+  devanagari: 2.5,
+  bengali: 3,
+};
+
+/** An output cap sized for Latin script, made to fit the same amount of text in `lang`. */
+export function capFor(lang: LangCode, latinTokens: number): number {
+  return Math.ceil(latinTokens * SCRIPT_TOKENS[LANGUAGES[lang].script]);
 }
 
 export interface AskOptions<T> {

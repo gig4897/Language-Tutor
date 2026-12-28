@@ -14,6 +14,7 @@ import { HINTS, throwIfAborted, toModelError } from './errors';
 import { repairInstruction, schemaInstructions, toWireSchema, validateJsonText } from './json';
 import type { WireSchema } from './json';
 import { appendUserText } from './text';
+import { reportFinish } from './types';
 
 export type ObjectMode = 'schema' | 'json' | 'prompt';
 
@@ -134,6 +135,7 @@ export async function runLadder<T>(
             host.setStart(next);
           }
         }
+        reportFinish(base, result.truncated);
         return validation.value;
       }
       if (result.truncated) missedByLength = true;

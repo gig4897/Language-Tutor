@@ -11,13 +11,15 @@
  *     could not settle is judged on the next turn;
  *   • never corrects in flow, except to pass on a single recast when meaning was blocked;
  *   • does not pass off half a line as the reply: when the stream breaks off mid-sentence the
- *     finished sentences are kept, or the line is asked for once more;
+ *     finished sentences are kept, or the line is asked for once more; the same when the model
+ *     reports that it ran into the token limit;
  *   • makes one short, bounded attempt to put right a word no pack knows (a model's typo),
  *     keeping the line as it was unless the repair is a spelling change and nothing else.
  */
 import { LANGUAGES, ModelError } from '@/contracts';
 import type {
   ChatMessage,
+  GenerateOptions,
   LangCode,
   LearnerContext,
   LearnerState,
@@ -26,7 +28,7 @@ import type {
   TaskTurnResult,
   TutorModel,
 } from '@/contracts';
-import { ask, attempt, within } from './ctx';
+import { ask, attempt, capFor, within } from './ctx';
 import type { Ctx } from './ctx';
 import { isAbort, NEEDS_MODEL_HINT, TutorError } from './errors';
 import { factCheckFor } from './facts';
@@ -35,7 +37,7 @@ import { judgePrompt, LEARNER, STATE_MARK, turnPrompt, YOU } from './prompts/tas
 import type { TurnBrief } from './prompts/task';
 import { CHARACTER_NAMES, STALL } from './strings';
 import { countTokens, normKey } from './text';
-import { clamp, cleanLine, splitSentences } from './util';
+import { clamp, cleanLine, ENDS_A_SENTENCE, splitSentences, wholeSentences } from './util';
 
 /** From A2 the tutor may use at most this many times the learner's tokens within a task. */
 export const TALK_RATIO = 2;
@@ -414,16 +416,19 @@ export class ReplyStream {
     this.release(false);
   }
 
-  /** Flush at end of stream; returns the final released line. */
-  finish(): string {
-    this.release(true);
+  /**
+   * Flush at end of stream; returns the final released line. When the model was `cutOff` before
+   * the line was complete, a sentence still being written is not released.
+   */
+  finish(cutOff = false): string {
+    this.release(true, cutOff && !this.isClosed);
     return this.shown.trim();
   }
 
-  private release(final: boolean): void {
+  private release(final: boolean, cutOff = false): void {
     const { line, closed } = readReply(this.raw, final, this.marks);
     this.isClosed = closed;
-    const allowed = this.withinBudget(line, closed);
+    const allowed = this.withinBudget(line, closed && !cutOff, cutOff);
     if (allowed.length > this.shown.length && allowed.startsWith(this.shown)) {
       const delta = allowed.slice(this.shown.length);
       this.shown = allowed;
@@ -431,12 +436,12 @@ export class ReplyStream {
     }
   }
 
-  private withinBudget(visible: string, final: boolean): string {
+  private withinBudget(visible: string, final: boolean, wholeOnly = false): string {
     this.failed = undefined;
     const pieces = splitSentences(visible);
     const { strict, tokens } = this.budget;
     let usable = pieces;
-    if (strict || this.check) {
+    if (strict || this.check || wholeOnly) {
       // The last piece is still being written unless the line is over or it ends a sentence
       // ("Son 3." may yet become "Son 3.50 pesos").
       const ended =
@@ -467,7 +472,7 @@ export class ReplyStream {
  */
 async function pump(
   model: TutorModel,
-  options: { messages: ChatMessage[]; temperature: number; maxTokens: number },
+  options: Pick<GenerateOptions, 'messages' | 'temperature' | 'maxTokens' | 'onFinish'>,
   stream: ReplyStream,
   stateMs: number,
   signal?: AbortSignal,
@@ -581,8 +586,16 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   };
   let streamError: unknown;
   let late = false;
+  let truncated = false;
   try {
-    const options = { messages: turnPrompt.build(brief), temperature: 0.7, maxTokens: 600 };
+    const options = {
+      messages: turnPrompt.build(brief),
+      temperature: 0.7,
+      maxTokens: capFor(lang, 600),
+      onFinish: (info: { truncated: boolean }) => {
+        truncated = info.truncated;
+      },
+    };
     if (model.capabilities.streaming)
       late = await pump(model, options, stream, ctx.limits.stateMs, signal, () => {
         // The line is complete and shown as written: say so while the state block is still coming.
@@ -597,41 +610,49 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   // Was the line followed by its state block (or anything else that ends it)? Asked before
   // `finish`, which closes whatever has arrived.
   const sealed = stream.closed;
-  let reply = stream.finish();
+  // The token limit was reached inside the line itself (not in the bookkeeping after it).
+  const cutOff = truncated && !sealed;
+  let reply = stream.finish(cutOff);
   const parsed = parseTurn(stream.text, marks);
+  if (cutOff) parsed.reply = wholeSentences(parsed.reply, true);
   // Cut short before "done": whatever stands in "en" may be half a translation.
-  if (late && parsed.done === undefined) delete parsed.en;
+  if ((late || truncated) && parsed.done === undefined) delete parsed.en;
 
   const wrong = stream.rejected;
   // A line that broke off: the stream failed part-way, or it stopped with neither an end to the
   // sentence nor the state block this model has been sending. Half a word is not a reply
   // ("أَهْلًا بِ"): the finished sentences are kept; with none, the line is asked for once more.
-  const brokeOff =
-    !!reply &&
-    !sealed &&
-    !wrong &&
-    !ENDS_A_SENTENCE.test(reply) &&
-    (!!streamError || ctx.habits.sealed >= SEALED_HABIT);
+  const brokeOff = cutOff
+    ? !wrong && (reply ? wholeSentences(reply, true) !== reply : !parsed.reply)
+    : !!reply &&
+      !sealed &&
+      !wrong &&
+      !ENDS_A_SENTENCE.test(reply) &&
+      (!!streamError || ctx.habits.sealed >= SEALED_HABIT);
   if (sealed) ctx.habits.sealed++;
   if (brokeOff) {
-    let mended = wholeSentences(reply);
+    let mended = wholeSentences(reply, cutOff);
     if (!mended) {
       const raw = await within(
         ctx.limits.factRepairMs,
         (s) =>
-          model.generateText({
-            messages: turnPrompt.lineOnly(brief),
-            temperature: 0.5,
-            maxTokens: 200,
-            signal: s,
-          }),
+          askLine(
+            model,
+            {
+              messages: turnPrompt.lineOnly(brief),
+              temperature: 0.5,
+              maxTokens: capFor(lang, 200),
+              signal: s,
+            },
+            marks,
+          ),
         signal,
       );
       cancelled();
       const line = raw
         ? firstSentenceWithin(
             lang,
-            visibleReply(raw, true, marks),
+            raw,
             budget.strict ? budget.tokens : BEGINNER_REPLY_TOKENS * 2,
           )
         : '';
@@ -639,9 +660,11 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
     }
     if (mended) {
       // The result carries the whole line; the UI swaps it in for the half that was streamed.
-      reply = mended;
+      if (stream.released) reply = mended;
+      else reply = say(mended);
       streamError = undefined;
     } else if (streamError) throw streamError;
+    else if (cutOff) throw noReply();
   }
 
   if (wrong && !streamError) {
@@ -649,16 +672,20 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
     const raw = await within(
       ctx.limits.factRepairMs,
       (s) =>
-        model.generateText({
-          messages: turnPrompt.fixFact(brief, wrong, scenario.tutorFacts),
-          temperature: 0.2,
-          maxTokens: 120,
-          signal: s,
-        }),
+        askLine(
+          model,
+          {
+            messages: turnPrompt.fixFact(brief, wrong, scenario.tutorFacts),
+            temperature: 0.2,
+            maxTokens: capFor(lang, 120),
+            signal: s,
+          },
+          marks,
+        ),
       signal,
     );
     cancelled();
-    const fixed = raw ? firstSentenceWithin(lang, visibleReply(raw, true, marks), 0) : '';
+    const fixed = raw ? firstSentenceWithin(lang, raw, 0) : '';
     const room = Math.max(countTokens(lang, wrong), budget.tokens - countTokens(lang, reply));
     if (fixed && agrees?.(fixed) && countTokens(lang, fixed) <= room) reply = say(fixed, reply);
     else if (!reply) reply = say(STALL[lang]);
@@ -666,16 +693,20 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
     // Nothing fit: either the first sentence blew the budget, or the model gave no line at all.
     const tooLong = budget.strict ? parsed.reply : '';
     const retry = await attempt(() =>
-      model.generateText({
-        messages: tooLong
-          ? turnPrompt.shorten(brief, firstSentence(tooLong))
-          : turnPrompt.lineOnly(brief),
-        temperature: 0.5,
-        maxTokens: 200,
-        signal,
-      }),
+      askLine(
+        model,
+        {
+          messages: tooLong
+            ? turnPrompt.shorten(brief, firstSentence(tooLong))
+            : turnPrompt.lineOnly(brief),
+          temperature: 0.5,
+          maxTokens: capFor(lang, 200),
+          signal,
+        },
+        marks,
+      ),
     );
-    const line = retry ? visibleReply(retry, true, marks) : '';
+    const line = retry ?? '';
     if (tooLong) {
       const original = firstSentence(tooLong);
       reply =
@@ -690,11 +721,7 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   }
   if (!reply) {
     if (streamError) throw streamError;
-    throw new ModelError(
-      'bad-output',
-      'The model did not produce a reply for this turn.',
-      'Try sending your message again. If this keeps happening, a stronger model will hold a conversation better.',
-    );
+    throw noReply();
   }
   // Whatever was repaired or re-asked, the line is final now; what follows is the goal check.
   replyEnd();
@@ -782,18 +809,34 @@ export async function taskTurn(ctx: Ctx, input: TurnInput): Promise<TaskTurnResu
   return result;
 }
 
+const noReply = () =>
+  new ModelError(
+    'bad-output',
+    'The model did not produce a reply for this turn.',
+    'Try sending your message again. If this keeps happening, a stronger model will hold a conversation better.',
+  );
+
 /** How many sealed turns it takes before a missing state block counts as a sign of a cut. */
 const SEALED_HABIT = 1;
-const ENDS_A_SENTENCE = /[.!?…。！？।॥؟]["'»”’)\]]*\s*$/u;
 
-/** The leading sentences of a line that were finished; '' when not even the first was. */
-function wholeSentences(text: string): string {
-  let out = '';
-  for (const piece of splitSentences(text)) {
-    if (!ENDS_A_SENTENCE.test(piece)) break;
-    out += piece;
-  }
-  return out.trim();
+/**
+ * One more try at the character's line, as plain text. If the token limit cuts that short too,
+ * only its finished sentences are returned ('' when there are none).
+ */
+async function askLine(
+  model: TutorModel,
+  options: { messages: ChatMessage[]; temperature: number; maxTokens: number; signal?: AbortSignal },
+  marks: LearnerMarks,
+): Promise<string> {
+  let truncated = false;
+  const raw = await model.generateText({
+    ...options,
+    onFinish: (info) => {
+      truncated = info.truncated;
+    },
+  });
+  const line = visibleReply(raw, true, marks);
+  return truncated && !readReply(raw, false, marks).closed ? wholeSentences(line, true) : line;
 }
 
 /** More unknown words than this in one line is not a typo: it is a line the packs cannot read. */
@@ -865,16 +908,20 @@ export async function mendSpelling(
       const raw = await within(
         ctx.limits.factRepairMs,
         (s) =>
-          model.generateText({
-            messages: turnPrompt.lineOnly(brief),
-            temperature: 0.5,
-            maxTokens: 200,
-            signal: s,
-          }),
+          askLine(
+            model,
+            {
+              messages: turnPrompt.lineOnly(brief),
+              temperature: 0.5,
+              maxTokens: capFor(lang, 200),
+              signal: s,
+            },
+            learnerMarks(scenario.learnerRole),
+          ),
         signal,
       );
       const again = raw
-        ? firstSentenceWithin(lang, visibleReply(raw, true, learnerMarks(scenario.learnerRole)), brief.maxWords)
+        ? firstSentenceWithin(lang, raw, brief.maxWords)
         : '';
       if (!again) return line;
       const words = (await read(again)).tokens.filter((t) => t.isWord);
@@ -891,20 +938,24 @@ export async function mendSpelling(
     const raw = await within(
       ctx.limits.spellMs,
       (s) =>
-        model.generateText({
-          messages: turnPrompt.fixSpelling(
-            brief,
-            line,
-            suspects.map((t) => t.surface),
-          ),
-          temperature: 0,
-          maxTokens: 200,
-          signal: s,
-        }),
+        askLine(
+          model,
+          {
+            messages: turnPrompt.fixSpelling(
+              brief,
+              line,
+              suspects.map((t) => t.surface),
+            ),
+            temperature: 0,
+            maxTokens: capFor(lang, 200),
+            signal: s,
+          },
+          learnerMarks(scenario.learnerRole),
+        ),
       signal,
     );
     if (raw === undefined) return line; // too slow or failed: nothing learned about the words
-    const fixed = cleanLine(visibleReply(raw, true, learnerMarks(scenario.learnerRole)));
+    const fixed = cleanLine(raw);
     if (!fixed || fixed === line) return asMeant();
 
     // Spelling only: every token as it was, except the suspects — and those now known words.
@@ -992,7 +1043,7 @@ export async function judgeTask(
       messages: judgePrompt.build(scenario, transcript),
       schema: judgePrompt.schema,
       temperature: 0,
-      maxTokens: 400,
+      maxTokens: capFor(lang, 400),
       signal,
     }),
   );

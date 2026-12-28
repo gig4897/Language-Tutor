@@ -233,6 +233,21 @@ describe('story: verify → repair → gloss', () => {
     expect(story.verification.source).toBe('model');
   });
 
+  it('drops the line the plain fallback was still writing when the token limit cut it off', async () => {
+    const model = new FakeModel()
+      .object('text', new ModelError('bad-output', 'no JSON'))
+      .truncateNext()
+      .text(
+        'El café | The coffee\nAna quiere un café. | Ana wants a coffee.\nEl café está en la mesa. | The coffee is on the table.\nMi amigo come p',
+      )
+      .object('questions', QUESTIONS);
+    const story = await setup(model).realise(makePlan('es', 'story'), state, context);
+    expect((story as VerifiedStoryContent).sentences.map((s) => s.text)).toEqual([
+      'Ana quiere un café.',
+      'El café está en la mesa.',
+    ]);
+  });
+
   it('never shows a text it cannot verify: an English reply falls back to the packs', async () => {
     const english = text([
       ['Ana wants a coffee with milk today.', 'Ana wants a coffee with milk today.'],

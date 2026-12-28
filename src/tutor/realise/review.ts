@@ -33,7 +33,7 @@ import type {
   Text,
   TextToken,
 } from '@/contracts';
-import { ask, attempt, buildPitch, entryVariety, styleOf } from '../ctx';
+import { ask, attempt, buildPitch, capFor, entryVariety, styleOf } from '../ctx';
 import type { Ctx } from '../ctx';
 import { TutorError } from '../errors';
 import { glossOf } from '../packs';
@@ -658,7 +658,7 @@ async function carriersFromModel(
         }),
         schema: carriersPrompt.schema(rom),
         temperature: 0.6,
-        maxTokens: 120 + batch.length * 80,
+        maxTokens: capFor(lang, 120 + batch.length * 80),
       }),
     );
     for (const row of out?.items ?? []) {

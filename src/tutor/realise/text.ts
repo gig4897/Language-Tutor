@@ -21,7 +21,7 @@ import type {
   Text,
   TextToken,
 } from '@/contracts';
-import { ask, attempt, buildPitch, entriesFor, inputSkill, isBadOutput, styleOf } from '../ctx';
+import { ask, attempt, buildPitch, capFor, entriesFor, inputSkill, isBadOutput, styleOf } from '../ctx';
 import type { Ctx } from '../ctx';
 import { isAbort, NEEDS_MODEL_HINT, TutorError } from '../errors';
 import { glossOf, lexId } from '../packs';
@@ -192,7 +192,7 @@ async function generate(
       rom: l.rom,
       speaker: dialogue ? l.speaker : undefined,
     }));
-  const maxTokens = clamp(plan.constraints.lengthTokens * 12 + 300, 500, 2400);
+  const maxTokens = capFor(lang, clamp(plan.constraints.lengthTokens * 12 + 300, 500, 2400));
 
   const first = async (): Promise<Line[]> => {
     try {
@@ -206,12 +206,19 @@ async function generate(
     } catch (error) {
       if (!isBadOutput(error)) throw error;
       // The model cannot do JSON at all: ask for "sentence | meaning" lines instead.
+      let truncated = false;
       const raw = await model.generateText({
         messages: textPrompt.plain(brief),
         temperature: 0.8,
         maxTokens,
+        onFinish: (info) => {
+          truncated = info.truncated;
+        },
       });
-      last = textPrompt.parsePlain(raw);
+      // Cut off by the token limit: the line it was writing is not a whole one.
+      last = textPrompt.parsePlain(
+        truncated ? raw.slice(0, Math.max(0, raw.lastIndexOf('\n'))) : raw,
+      );
       if (!last) throw error;
     }
     return toLines(last);
@@ -438,7 +445,7 @@ async function modelQuestions(
       }),
       schema: questionsPrompt.schema(inTarget),
       temperature: 0.4,
-      maxTokens: 900,
+      maxTokens: capFor(lang, 900),
     }),
   );
   if (!out) return null;
