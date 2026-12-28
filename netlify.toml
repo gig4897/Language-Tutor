@@ -1,5 +1,7 @@
 [build]
-  command = "pnpm build"
+  # The second step narrows the security policy so that Netlify's injected badge script is
+  # blocked (see scripts/netlify/headers.mjs).
+  command = "pnpm build && node scripts/netlify/headers.mjs"
   publish = "dist"
 
 [build.environment]

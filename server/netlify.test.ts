@@ -13,10 +13,18 @@ describe('serverless function', () => {
     expect(config).toEqual({ path: '/api/*' });
   });
 
-  it('reports "no server" for everything when the site is deployed without a database', async () => {
+  it('answers the health check with "nothing here" when the site is deployed without a database', async () => {
+    delete process.env.DATABASE_URL;
+    const res = await handler(new Request('https://example.netlify.app/api/health'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/json');
+    expect(await res.json()).toEqual({ ok: false, sync: false, model: false, speech: false });
+  });
+
+  it('reports "no server" for everything else when the site is deployed without a database', async () => {
     delete process.env.DATABASE_URL;
     for (const [method, path] of [
-      ['GET', '/api/health'],
+      ['POST', '/api/health'],
       ['GET', '/api/auth/get-session'],
       ['POST', '/api/sync'],
       ['POST', '/api/auth/sign-up/email'],
