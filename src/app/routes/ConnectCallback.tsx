@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Banner, buttonClasses, Spinner, ThreadMark } from '@/ui';
+import { modelFailure } from '../features/account/format';
+import { RETURN_KEY } from '../features/connect/AddConnection';
+import type { ConnectState } from '../features/connect/ConnectScreen';
 import { useModelHub } from '../services';
 import { useDocumentTitle } from '../shell/Page';
 
@@ -18,10 +21,23 @@ export default function ConnectCallback() {
     hub
       .completeOAuth(window.location.href)
       .then((connection) => {
-        if (connection) void navigate('/learn', { replace: true });
-        else setFailed('The sign-in was cancelled or has expired.');
+        if (!connection) {
+          setFailed('The sign-in was cancelled or has expired.');
+          return;
+        }
+        // Back to the connect screen, which shows the new connection and checks it for the
+        // language being learned. It remembers whether this began in the welcome flow.
+        let from: ConnectState['from'];
+        try {
+          from = sessionStorage.getItem(RETURN_KEY) === '/learn' ? 'welcome' : undefined;
+          sessionStorage.removeItem(RETURN_KEY);
+        } catch {
+          from = undefined;
+        }
+        const state: ConnectState = { justConnected: connection.id, from };
+        void navigate('/connect', { replace: true, state });
       })
-      .catch((error: unknown) => setFailed(error instanceof Error ? error.message : 'Something went wrong while finishing the sign-in.'));
+      .catch((error: unknown) => setFailed(modelFailure(error).hint));
   }, [hub, navigate]);
 
   return (

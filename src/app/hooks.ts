@@ -8,6 +8,8 @@ import { isLangCode, LANGUAGES } from '@/contracts/languages';
 import type { Account, LangCode, LanguageInfo, ModelConnection, SpeechStatus, SyncStatus } from '@/contracts';
 import { useA11yPref } from '@/ui';
 import type { AudioState } from '@/ui';
+import { profileSyncFor } from './features/settings/profile-sync';
+import type { LangBinding } from './features/settings/profile-sync';
 import { useServices } from './services';
 
 /* ───────────────────────────── active language ───────────────────────────── */
@@ -26,12 +28,17 @@ function loadLang(): LangCode | null {
 interface LangStore {
   /** null until the learner has picked a language (onboarding). */
   chosen: LangCode | null;
+  /** Set the language on this device only. Screens call `useActiveLang().setLang` instead. */
   choose: (lang: LangCode) => void;
+  /** Forget the choice on this device (used when the learner removes their data from it). */
+  clear: () => void;
 }
 
 /**
- * Which language is being learned. Kept on this device for now; the integration step mirrors
- * it to the synced profile (`profile.set` key "activeLang").
+ * Which language is being learned, as kept on this device. This is the instant-on copy: it is
+ * what the app opens with, signed in or not. The choice also lives on the synced profile
+ * (`profile.set` key "activeLang") so that it follows the learner between devices —
+ * `useActiveLang()` keeps the two in step (see features/settings/profile-sync.ts).
  */
 export const useLangStore = create<LangStore>((set) => ({
   chosen: loadLang(),
@@ -43,25 +50,54 @@ export const useLangStore = create<LangStore>((set) => ({
     }
     set({ chosen: lang });
   },
+  clear: () => {
+    try {
+      globalThis.localStorage?.removeItem(LANG_KEY);
+    } catch {
+      // nothing was stored
+    }
+    set({ chosen: null });
+  },
 }));
 
 /** The language to show before one has been chosen (placeholders only). */
 export const FALLBACK_LANG: LangCode = 'es';
 
+const LANG_BINDING: LangBinding = {
+  get: () => useLangStore.getState().chosen,
+  apply: (lang) => useLangStore.getState().choose(lang),
+};
+
+/**
+ * The language being learned and how to change it.
+ *
+ * `setLang` applies the choice on this device at once and writes it to the synced profile.
+ * Until the profile has been read the local choice is used; after that the latest change —
+ * made here or on another device — wins. Accessibility preferences follow the same rule and
+ * are bridged by the same mechanism, which this hook keeps running wherever it is mounted.
+ */
 export function useActiveLang(): { lang: LangCode; info: LanguageInfo; hasChosen: boolean; setLang: (lang: LangCode) => void } {
+  const services = useServices();
   const chosen = useLangStore((state) => state.chosen);
-  const setLang = useLangStore((state) => state.choose);
+  const bridge = profileSyncFor(services, LANG_BINDING);
+  useEffect(() => bridge.retain(), [bridge]);
   const lang = chosen ?? FALLBACK_LANG;
-  return { lang, info: LANGUAGES[lang], hasChosen: chosen !== null, setLang };
+  return { lang, info: LANGUAGES[lang], hasChosen: chosen !== null, setLang: bridge.setLang };
 }
 
 /* ───────────────────────────── account, sync, model ───────────────────────────── */
 
-/** The signed-in account, or null. `undefined` while it is being looked up. */
+/**
+ * The signed-in account, or null. `undefined` while it is being looked up.
+ *
+ * Accounts exist only when the app is served by the learner's own server (`server.sync`). In
+ * app-only hosting this is always null and the auth service is never called.
+ */
 export function useAccount(): Account | null | undefined {
-  const { auth } = useServices();
+  const { auth, server } = useServices();
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   useEffect(() => {
+    if (!server.sync) return;
     let live = true;
     void auth.current().then((value) => {
       if (live) setAccount(value);
@@ -71,34 +107,59 @@ export function useAccount(): Account | null | undefined {
       live = false;
       unsubscribe();
     };
-  }, [auth]);
-  return account;
+  }, [auth, server.sync]);
+  return server.sync ? account : null;
 }
 
+const NO_SYNC: SyncStatus = { state: 'signed-out', pending: 0, lastSyncedAt: null };
+
+/** Where this device stands against the learner's server. Without one, nothing is ever synced. */
 export function useSyncStatus(): SyncStatus {
-  const { sync } = useServices();
-  const [status, setStatus] = useState<SyncStatus>(() => sync.status());
+  const { sync, server } = useServices();
+  const [status, setStatus] = useState<SyncStatus>(() => (server.sync ? sync.status() : NO_SYNC));
   useEffect(() => {
+    if (!server.sync) return;
     setStatus(sync.status());
     return sync.subscribe((next) => setStatus(next));
-  }, [sync]);
-  return status;
+  }, [sync, server.sync]);
+  return server.sync ? status : NO_SYNC;
+}
+
+/**
+ * Re-read the synced preferences (language, accessibility) from the event log — for use after
+ * something replaced the log wholesale, such as importing a file.
+ */
+export function useProfileRefresh(): () => Promise<void> {
+  const services = useServices();
+  const bridge = profileSyncFor(services, LANG_BINDING);
+  return useCallback(() => bridge.refresh(), [bridge]);
+}
+
+export interface ModelConnectionsState {
+  connections: ModelConnection[];
+  connected: boolean;
+  label: string | null;
+  loading: boolean;
+  /** The saved connection in use, if any. */
+  active: ModelConnection | null;
 }
 
 /** Saved model connections and whether one is active. Re-reads when the hub changes. */
-export function useModelConnections(): { connections: ModelConnection[]; connected: boolean; label: string | null; loading: boolean } {
+export function useModelConnections(): ModelConnectionsState {
   const { models } = useServices();
-  const [state, setState] = useState<{ connections: ModelConnection[]; connected: boolean; label: string | null; loading: boolean }>({
-    connections: [],
-    connected: false,
-    label: null,
-    loading: true,
-  });
+  const [state, setState] = useState<ModelConnectionsState>({ connections: [], connected: false, label: null, loading: true, active: null });
   useEffect(() => {
     let live = true;
     const read = async () => {
       const [connections, active] = await Promise.all([models.list(), models.active()]);
-      if (live) setState({ connections, connected: active !== null, label: active?.label ?? null, loading: false });
+      if (!live) return;
+      setState({
+        connections,
+        connected: active !== null,
+        label: active?.label ?? null,
+        loading: false,
+        active: active ? (connections.find((connection) => connection.id === active.connectionId) ?? null) : null,
+      });
     };
     void read();
     const unsubscribe = models.subscribe(() => void read());
