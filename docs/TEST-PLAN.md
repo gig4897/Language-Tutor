@@ -196,6 +196,12 @@ and your answers are worse.
 | 7 | Study normally | Drop if you had forgotten things, hold if you had not |
 | 8 | Study, answering carefully | Recover what day 7 took, as you get things right again |
 
+Two details that explain what you will see. Recalling a word counts only when it comes at
+least eight hours after you last met it, and only the first time you pass it, so repeating
+cards in one sitting does not move the score. And after a week or more away the app gives you
+overdue reviews first, so that anything you forgot is measured early. (Progress → **How is
+this worked out?** says the same in the app.)
+
 Report each day: minutes studied, score at the start and end, and one line — did the movement
 match how you actually did?
 
