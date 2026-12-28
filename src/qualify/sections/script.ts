@@ -21,6 +21,7 @@ import { askStream, askText, speedOf, sys, usr } from '../ask';
 import type { Bank, CleanSentence } from '../bank';
 import { sample, shuffle } from '../rng';
 import type { Rng } from '../rng';
+import { matchAnswer, normalizeLenient } from '../lenient';
 import { charSimilarity, cleanLines, clip, firstLine, mean, purityOf, scriptProfile } from '../text';
 import type { ScriptProfile } from '../text';
 import { languageName, scriptRule, shortName } from '../tutor-seam';
@@ -74,9 +75,9 @@ export function scoreTranscription(lang: LangCode, tools: LanguageTools, expecte
   if (!given) return 0;
   const profile = scriptProfile(lang, given);
   if (profile.latin > 0 || profile.foreign > 0) return 0;
-  const result = tools.compare(lang, [expected], given);
-  if (result.correct) return result.accentOnly ? 0.9 : 1;
-  const sim = charSimilarity(tools.normalize(lang, given), tools.normalize(lang, expected));
+  const match = matchAnswer(lang, tools, [expected], given);
+  if (match.correct) return match.slip ? 0.9 : 1;
+  const sim = charSimilarity(normalizeLenient(lang, tools, given), normalizeLenient(lang, tools, expected));
   return sim >= 0.9 ? 0.5 : 0;
 }
 

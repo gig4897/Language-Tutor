@@ -6,7 +6,7 @@ import { runExam, runPreparedExam, runQuickCheck, summarise } from './run';
 import { createFixture, createOracle } from './testing';
 import { ExamCancelled } from './types';
 import type { ExamCheckpoint, ItemResult } from './types';
-import { EXAM_VERSION } from './version';
+import { EXAM_VERSION, PAPER_SEED } from './version';
 
 describe('exam assembly', () => {
   it('is reproducible: the same seed gives the same paper', async () => {
@@ -14,7 +14,7 @@ describe('exam assembly', () => {
     const a = assembleExam(bank, { size: 'quick' });
     const b = await buildExam('es', deps, { size: 'quick' });
     expect(a.items.map((i) => i.id)).toEqual(b.items.map((i) => i.id));
-    expect(a.seed).toBe(EXAM_VERSION);
+    expect(a.seed).toBe(PAPER_SEED); // a change of scoring (the version) must not reshuffle the paper
     expect(a.version).toBe(EXAM_VERSION);
   });
 

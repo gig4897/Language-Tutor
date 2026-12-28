@@ -53,9 +53,11 @@ try {
 | `buildExam(lang, deps, { size, seed, sections })`, `estimate(exam)` | The paper itself, and its size in items and calls. |
 | `judge(lang, sections, speed?)`, `toFitness(…)`, `THRESHOLDS`, `overallScore`, `speedScore` | Verdict rules, in one place. |
 | `summarise(items)` | Item results → section scores (pure). |
-| `regrade(lang, items, tools)` | Re-apply the current scoring to stored replies and metrics (no model calls) — how earlier result files are brought up to date when a scorer changes. |
+| `regrade(lang, items, tools, { bank? })` | Re-apply the current scoring to stored replies and metrics (no model calls) — how earlier result files are brought up to date when a scorer changes. With `bank` (the answer key the items were drawn from) items that are no longer exam items are marked `skipped`. Scores are never lowered on a reply that was stored shortened. |
+| `matchAnswer(lang, tools, expected[], given)`, `normalizeLenient`, `foldAlternations` | The one lenient comparison every typed answer goes through (see "Fair scoring"). |
+| `buildBank` / `loadBank`, `isScorableError` | The answer key as the exam uses it: which drills, error pairs and correct sentences are exam items. |
 | `createCanvasRenderer()` | Browser text → PNG data URL for the vision section. |
-| `ExamCancelled`, `EXAM_VERSION`, `SECTIONS`, types | |
+| `ExamCancelled`, `EXAM_VERSION`, `PAPER_SEED`, `SECTIONS`, types | `EXAM_VERSION` names the scoring rules; `PAPER_SEED` is the default item-selection seed, kept apart so that a change of scoring does not reshuffle the questions. |
 
 `src/qualify/testing.ts` has a synthetic pack and an "oracle" model that answers from the
 answer key (`createFixture`, `createOracle`) for tests elsewhere.
@@ -67,8 +69,8 @@ Everything is scored in code against the vetted packs; no model grades another m
 | Section | Items (quick / full) | What it asks | Scoring |
 | --- | --- | --- | --- |
 | `structure` | 2 / 3 + every structured call below | The tutor's real task-opening, goal-judge and question schemas through `generateObject`'s own ladder | Valid object = 1. The judge item also checks the goal steps against a transcript whose answer is known. With a request meter, first-try rate is reported too. |
-| `grammar` | 5–6 / 32 | Cloze drills from `grammar.json`, A1 → B2, each shown under its grammar point's title with its English meaning. The model writes the whole sentence with the gap filled (small models do this far more reliably than isolating the word) | `LanguageTools.compare` on what was put in the gap: 1 exact or an accepted spelling variant, 0.75 accent/nukta slip, else 0. A bare answer is accepted too; multi-word and elided answers work. |
-| `correction` | 2 + 2 / 16 + 8 | A `commonErrors` wrong sentence to fix, and correct pack sentences under the same instruction | Fix: 1 the pack's wording · 0.75 another wording nearer to it than the error was · 0.5 changed (noticed; fix unverified) · 0 unchanged. Correct sentence: 1 only if returned unchanged. |
+| `grammar` | 5–6 / 32 | Cloze drills from `grammar.json`, A1 → B2, each shown under its grammar point's title with its English meaning (and the drill's own bracketed hint). The gap may stand for one word, several, or part of a word. The model writes the whole sentence with the gap filled (small models do this far more reliably than isolating the word) | What stands **in the gap**: the reply is aligned against the two halves of the drill sentence and what landed between them is compared with the answer — 1 exact or an accepted spelling variant, 0.75 accent or dot slip, else 0. The answer word elsewhere in the sentence earns nothing. A bare answer, the word the gap is part of, or a fragment that covers the gap is accepted too. |
+| `correction` | 2 + 2 / 16 + 8 | A `commonErrors` wrong sentence to fix, and correct pack sentences under the same instruction | Fix: 1 the pack's wording, always · 0.75 another wording nearer to it than the error was, or one that makes the pack's own change of words · 0.5 changed (noticed; fix unverified) · 0 unchanged. Correct sentence: 1 only if returned unchanged (a spelling variant is unchanged). |
 | `vocabulary` | 4 / 32 | Four-option multiple choice from the lexicon, four frequency bands, both directions | Exact. Distractors share the band and part of speech and no gloss with the answer. |
 | `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
 | `constraint` | 1 / 4 | The tutor's real text prompt: a story from the N most frequent words (A1: 200, A2: 300) plus 2–3 new nouns | Tokenised with `LanguageTools`; share of known running words. ≥ 95 % within the tutor's one real repair = 1; partial credit down to 75 %. Scaled down for a text under 60 % of the length asked for, and × 0.6 if none of the new words is used (staying inside a word list is easy if you write one line). |
@@ -97,11 +99,38 @@ points of the section that carries the most weight; a model near a boundary can 
 side. The connect screen should present a quick "good" as "passed the quick check" and point
 to the published table, which is built from the full exam.
 
+## Fair scoring
+
+The exam is only worth having if a good model cannot lose marks for being right. Rules that
+exist for that reason, each with tests in `fairness.test.ts` and, against the real content, in
+`scripts/qualify/key.test.ts`:
+
+- **The key's own answers always earn full marks.** For every drill, error pair and correct
+  sentence of all seven languages: the pack's answer scores 1, the wrong sentence returned
+  unchanged scores 0, the drill echoed with its gap open scores 0. This is tested against the
+  live content files, so a new pair that the scorers would mishandle fails the build.
+- **Position, not presence.** A cloze reply is graded on the gap (above). What counts as "the
+  sentence" is the frame as given, or a reply within 12 % of the expected sentence; inside that
+  tolerance a word added beside the right answer is not held against it.
+- **One lenient comparison** (`lenient.ts`): the language tools' `compare` — the one a learner's
+  typed answer goes through — after folding the standard alternations the tools do not fold
+  (Hindi बजाय / बजाए; Bengali নিচে / নীচে, করব / করবো, কোরো / করো; Egyptian مرحتش / ما رحتش).
+  What the tools "accept with a flag" otherwise (a missing accent, a dropped dot) is a slip and
+  earns part credit — except where the accent is the very error being corrected.
+- **Not everything in the pack is an exam item** (`bank.ts`). Left out: error pairs whose wrong
+  text carries a parenthesis ("(unnatural)", "(said by a woman)") or whose note says it is not
+  really a mistake; examples with a `variety` tag (recognition-only forms — except Arabic,
+  where every sentence has one and the model is told which); examples whose gloss marks them
+  as literary, everyday speech or slang; drills with alternative answers.
+- **Stored results are re-scored, not re-interpreted.** `regrade` only uses what the model was
+  asked and what it replied; the runner re-scores against the frozen content snapshot the models
+  sat and never against newer content.
+
 ## Things to know
 
-- **The paper is seeded.** The same exam version, language, size and seed always select the
+- **The paper is seeded.** The same content, language, size and seed always select the
   same items, so two models (or two devices) answer the same questions. The default seed is
-  the exam version. If the content packs change, the paper changes: the runner records a
+  `PAPER_SEED`. If the content packs change, the paper changes: the runner records a
   content fingerprint with every result.
 - **The answer key is not perfect.** Some drills admit a second answer and some "errors" are
   only errors in context, so even a flawless model does not reach 100 on grammar, correction
@@ -116,9 +145,11 @@ to the published table, which is built from the full exam.
 - **Coverage is counted locally.** The constraint section mirrors the tutor's annotator
   (names, numbers and the requested new words do not count against a text) but against a
   synthetic learner who knows exactly the top N lemmas, so no engine or learner state is needed.
-- Bump `EXAM_VERSION` when items, exam prompts, scoring or thresholds change.
+- Bump `EXAM_VERSION` when items, exam prompts, scoring or thresholds change (the history is in
+  `version.ts`). Leave `PAPER_SEED` alone unless the questions themselves should change.
 
 ## Tests
 
-`pnpm exec vitest run src/qualify` — scoring of every section, verdict rules, seeding,
-cancellation and resume, failure handling, with scripted models only (no network).
+`pnpm exec vitest run src/qualify scripts/qualify` — scoring of every section, the fairness
+rules, verdict rules, seeding, cancellation and resume, failure handling, with scripted models
+only (no network); and the scorers against the real answer key of all seven languages.

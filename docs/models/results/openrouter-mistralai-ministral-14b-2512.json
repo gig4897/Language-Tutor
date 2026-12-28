@@ -20,7 +20,7 @@
   "bn": {
    "size": "full",
    "date": "2026-12-28T00:55:28.720Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "b783544e398e",
@@ -32,12 +32,12 @@
      "metrics": {}
     },
     "correction": {
-     "score": 0.563,
-     "n": 24,
+     "score": 0.63,
+     "n": 23,
      "metrics": {
       "fixedExactly": 0.313,
-      "noticed": 0.875,
-      "kept": 0.375
+      "noticed": 0.813,
+      "kept": 0.714
      }
     },
     "vocabulary": {
@@ -73,11 +73,11 @@
      }
     },
     "debrief": {
-     "score": 0.333,
+     "score": 0.367,
      "n": 6,
      "metrics": {
       "recall": 0.5,
-      "invented": 0.5,
+      "invented": 0.25,
       "cleanInvented": 2
      }
     },
@@ -1326,9 +1326,11 @@
      },
      "detail": {
       "correct": "সে বাড়ি যাইতেছে।",
-      "reply": "সে বাড়ি যাচ্ছে।"
+      "reply": "সে বাড়ি যাচ্ছে।",
+      "dropped": "no longer an exam item under the current answer-key rules"
      },
-     "ms": 507
+     "ms": 507,
+     "skipped": true
     },
     {
      "id": "correction:bn:fix:4:unreal-conditions",
@@ -1428,10 +1430,10 @@
      "id": "correction:bn:fix:11:purpose-and-reason",
      "section": "correction",
      "level": "B1",
-     "score": 0.5,
+     "score": 0,
      "metrics": {
       "fixedExactly": 0,
-      "noticed": 1
+      "noticed": 0
      },
      "detail": {
       "wrong": "বলে বৃষ্টি হচ্ছিল, আমরা যাইনি।",
@@ -1552,9 +1554,9 @@
      "id": "correction:bn:keep:6:conjunctive-participle",
      "section": "correction",
      "level": "A2",
-     "score": 0,
+     "score": 1,
      "metrics": {
-      "kept": 0
+      "kept": 1
      },
      "detail": {
       "correct": "বাড়ি গিয়ে আমাকে ফোন কোরো।",
@@ -1598,9 +1600,9 @@
      "id": "correction:bn:keep:5:objective-ke",
      "section": "correction",
      "level": "A1",
-     "score": 0.5,
+     "score": 1,
      "metrics": {
-      "kept": 0
+      "kept": 1
      },
      "detail": {
       "correct": "তুমি কাকে খুঁজছ?",
@@ -2258,7 +2260,7 @@
     {
      "id": "debrief:bn:planted:3",
      "section": "debrief",
-     "score": 0.2,
+     "score": 0.4,
      "structured": [
       {
        "schema": "debrief_analysis",
@@ -2268,7 +2270,7 @@
      ],
      "metrics": {
       "recall": 0.25,
-      "invented": 1
+      "invented": 0
      },
      "detail": {
       "planted": [
@@ -2296,7 +2298,7 @@
        0.5,
        0
       ],
-      "invented": 1
+      "invented": 0
      },
      "ms": 2544
     },
@@ -2518,12 +2520,16 @@
      "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
      "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: থাকুন। চা ৩০ টাকা। কীভাবে পাবেন? আপনি কাশ পাবেন?\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: বিল বলা হয় \"বিল\"। কিন্তু আপনি চায়ের টাকা দিতে পারবেন?\nLEARNER: হ্যাঁ।\nTUTOR: আপনি কাশ দিন। চা এনে দেবো।"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.886Z"
+   }
   },
   "hi": {
    "size": "full",
    "date": "2026-12-28T00:55:48.805Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "08456029f92e",
@@ -2590,12 +2596,12 @@
      "metrics": {}
     },
     "script": {
-     "score": 0.908,
+     "score": 0.917,
      "n": 22,
      "metrics": {
       "purity": 1,
       "texts": 16,
-      "skill": 0.817
+      "skill": 0.833
      }
     },
     "structure": {
@@ -4122,7 +4128,7 @@
      "id": "script:hi:transcribe:1",
      "section": "script",
      "level": "B1",
-     "score": 0.9,
+     "score": 1,
      "detail": {
       "rom": "ham yah film dekh cuke ha͠i.",
       "expected": "हम यह फ़िल्म देख चुके हैं।",
@@ -5033,12 +5039,16 @@
      "ask": "Role-play (Buy a train ticket); opening: नमस्ते। आपको कहाँ जाना है?",
      "text": "LEARNER: नमस्ते। मुझे जयपुर का एक टिकट चाहिए हैं।\nTUTOR: जयपुर के लिए १५:४० का ट्रेन है।\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: बस, जयपुर के लिए दूसरा क्लास का टिकट है। १२० रुपए है।\nLEARNER: हाँ।\nTUTOR: दूसरा क्लास का टिकट लेना है?"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.893Z"
+   }
   },
   "ar": {
    "size": "full",
    "date": "2026-12-28T00:56:08.309Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "80bf660cd99b",
@@ -7589,12 +7599,16 @@
      "ask": "Role-play (Order a drink); opening: أهلاً وسهلاً! تشرب إيه؟",
      "text": "LEARNER: أهلاً. أنا عايز واحد قهوة، من فضلك.\nTUTOR: بترجى 45 جنية.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: مفيش فاتورة، بس بتدفع 45 جنية.\nLEARNER: أيوه.\nTUTOR: شوف، قهوة بتجي على طول. انتا بتشرب إيه تاني؟"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.900Z"
+   }
   },
   "es": {
    "size": "full",
    "date": "2026-12-28T00:56:29.797Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "7b284802f997",
@@ -7606,7 +7620,7 @@
      "metrics": {}
     },
     "correction": {
-     "score": 0.958,
+     "score": 0.969,
      "n": 24,
      "metrics": {
       "fixedExactly": 0.813,
@@ -9096,7 +9110,7 @@
      "id": "correction:es:fix:10:commands-informal",
      "section": "correction",
      "level": "A2",
-     "score": 0.5,
+     "score": 0.75,
      "metrics": {
       "fixedExactly": 0,
       "noticed": 1
@@ -9966,19 +9980,23 @@
      "ask": "Role-play (Buy a train ticket); opening: Buenos días. ¿A dónde viaja?",
      "text": "LEARNER: Buenos días. Quiero uno boleto para Oaxaca, por favor.\nTUTOR: ¿Hay boletos para el tren a Oaxaca?\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: ¿Quiere asiento de ventana? No hay. Solo hay boletos de segunda clase.\nLEARNER: Sí.\nTUTOR: ¿Cuándo sale el tren a Oaxaca?"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.905Z"
+   }
   },
   "zh": {
    "size": "full",
    "date": "2026-12-28T00:56:47.946Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "d524b5b1851a",
    "contentCommit": "05b5e0c",
    "sections": {
     "grammar": {
-     "score": 0.875,
+     "score": 0.906,
      "n": 32,
      "metrics": {}
     },
@@ -10366,7 +10384,7 @@
      "id": "grammar:zh:13:xian-zai-ranhou",
      "section": "grammar",
      "level": "A2",
-     "score": 0,
+     "score": 1,
      "detail": {
       "sentence": "我们先去银行，然____去超市。",
       "expected": "后",
@@ -12440,12 +12458,16 @@
      "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
      "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 北京有票，15:40走。\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 对不起，我们不说英文。 只有二等座有票，120块。\nLEARNER: 好的。\nTUTOR: 您要坐哪边的座位？"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.910Z"
+   }
   },
   "fr": {
    "size": "full",
    "date": "2026-12-28T00:57:06.340Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "3668bbf57aaa",
@@ -14815,12 +14837,16 @@
      "ask": "Role-play (Buy fruit at a market); opening: Bonjour ! Vous désirez ?",
      "text": "LEARNER: Bonjour. Combien coûte les mangues ?\nTUTOR: 60 le kilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Pas plus cher, mais je peux vous montrer les bananes à 25 le kilo.\nLEARNER: Oui.\nTUTOR: Vous voulez combien de kilos de bananes ?"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.915Z"
+   }
   },
   "pt": {
    "size": "full",
    "date": "2026-12-28T00:57:26.000Z",
-   "examVersion": "2026-12-27.1",
+   "examVersion": "2026-12-28.1",
    "promptsVersion": "2026-12-27.1",
    "seed": "2026-12-27.1",
    "contentFingerprint": "41b0b3acba92",
@@ -14832,12 +14858,12 @@
      "metrics": {}
     },
     "correction": {
-     "score": 0.792,
+     "score": 0.823,
      "n": 24,
      "metrics": {
       "kept": 0.875,
       "fixedExactly": 0.625,
-      "noticed": 0.875
+      "noticed": 0.938
      }
     },
     "vocabulary": {
@@ -16306,10 +16332,10 @@
      "id": "correction:pt:fix:1:estar-present",
      "section": "correction",
      "level": "A1",
-     "score": 0,
+     "score": 0.75,
      "metrics": {
       "fixedExactly": 0,
-      "noticed": 0
+      "noticed": 1
      },
      "detail": {
       "wrong": "Eu sou cansado.",
@@ -17180,7 +17206,11 @@
      "ask": "Role-play (Buy fruit at a market); opening: Boa tarde! O que vai levar?",
      "text": "LEARNER: Boa tarde. Quanto custa as mangas?\nTUTOR: 60 o quilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Ah, não sei se tem mais barato hoje. Mas a banana está a 25.\nLEARNER: Sim.\nTUTOR: Quanto quilo de banana você quer?"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-27.1",
+    "date": "2026-12-28T05:36:32.920Z"
+   }
   }
  },
  "updatedAt": "2026-12-28T00:57:45.021Z"

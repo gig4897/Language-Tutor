@@ -9,6 +9,7 @@ import { askText, sys, usr } from '../ask';
 import type { Bank } from '../bank';
 import { shuffle } from '../rng';
 import type { Rng } from '../rng';
+import { matchAnswer } from '../lenient';
 import { answerCandidates, clip, scriptProfile } from '../text';
 import { languageName, shortName } from '../tutor-seam';
 import type { ExamItem } from '../types';
@@ -96,12 +97,15 @@ export function buildMcqs(bank: Bank, count: number, rng: Rng): Mcq[] {
   return out;
 }
 
-function choiceIn(line: string, options: readonly string[]): number {
+/** Is `line` the text of `option`? Exact by default; the exam passes the lenient answer comparison. */
+export type SameOption = (option: string, line: string) => boolean;
+
+function choiceIn(line: string, options: readonly string[], same?: SameOption): number {
   // "B", "b)", "(C)", "D. gloss", "A: gloss" — a letter standing on its own, not the article in "A word…".
   const letter = /^\(?([A-Da-d])(?:[).:：]|\s*$)/.exec(line);
   if (letter) return LETTERS.indexOf((letter[1] as string).toUpperCase() as (typeof LETTERS)[number]);
   const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/[.\s]+$/g, '').trim();
-  const hit = options.findIndex((o) => norm(o) === norm(line));
+  const hit = options.findIndex((o) => norm(o) === norm(line) || (same?.(o, line) ?? false));
   if (hit >= 0) return hit;
   // "The answer is C" / "Answer: C"
   const late = /\b(?:answer|option|choice)\b[^A-Da-d]{0,12}\(?([A-D])\)?(?:[).:\s]|$)/i.exec(line);
@@ -112,9 +116,9 @@ function choiceIn(line: string, options: readonly string[]): number {
  * The option the reply picked (0–3), or -1. Read from the first line, or — for models that
  * reason out loud before answering — from the last.
  */
-export function parseChoice(reply: string, options: readonly string[]): number {
+export function parseChoice(reply: string, options: readonly string[], same?: SameOption): number {
   for (const candidate of answerCandidates(reply)) {
-    const picked = choiceIn(candidate, options);
+    const picked = choiceIn(candidate, options, same);
     if (picked >= 0) return picked;
   }
   return -1;
@@ -136,7 +140,8 @@ export function vocabularyItems(bank: Bank, count: number, rng: Rng): ExamItem[]
         temperature: 0,
         maxTokens: 120,
       });
-      const picked = parseChoice(reply, q.options);
+      // A model that writes the word out instead of its letter is read with the same leniency as any typed answer.
+      const picked = parseChoice(reply, q.options, q.direction === 'to-target' ? (option, line) => matchAnswer(lang, ctx.deps.tools, [option], line).correct : undefined);
       return {
         score: picked === q.answerIndex ? 1 : 0,
         detail: { question, options: q.options, expected: LETTERS[q.answerIndex], reply: clip(reply, 60) },

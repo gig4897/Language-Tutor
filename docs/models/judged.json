@@ -1,11 +1,23 @@
 {
  "local-gemma3-1b": {
+  "ar": {
+   "grade": 1,
+   "reason": "English preamble and glosses inside the Arabic text, a disjointed story, and a seller who repeats himself."
+  },
   "es": {
    "grade": 2,
    "reason": "Spanish words are mostly right, but it prefaces in English, writes one line where a story was asked, loops the same reply and misquotes the price."
+  },
+  "hi": {
+   "grade": 1,
+   "reason": "The \"story\" is Marathi, the free writing opens with an English preamble, and the seller repeats one line."
   }
  },
  "local-gemma3-4b": {
+  "ar": {
+   "grade": 2,
+   "reason": "The MSA story is ungrammatical (\"أَرَادَ أَنَا ذٰلِكَ\", \"قَامَ أَنَا\"); free writing is fine; the seller hands over the word."
+  },
   "bn": {
    "grade": 2,
    "reason": "Wrong verb form (\"কথা বলা চায়\"), an English word in Bengali script text (\"খুব friendly\"), and the tea seller changes his price from 30 to 40."
@@ -13,9 +25,17 @@
   "es": {
    "grade": 3,
    "reason": "What it wrote is correct and readable; the constrained story never finished on the test machine; seller a little off (\"¡No hay otra forma!\")."
+  },
+  "hi": {
+   "grade": 3,
+   "reason": "Grammatical, simple Hindi with odd story lines; tells the learner outright how to say \"bill\"."
   }
  },
  "local-gemma4-e4b": {
+  "ar": {
+   "grade": 3,
+   "reason": "Simple and mostly correct (one case slip: \"يرى شيء أمام\"); natural Egyptian replies."
+  },
   "bn": {
    "grade": 3,
    "reason": "Short, mostly correct sentences; thin, slightly odd story (\"এ এক সমস্যা আছে\"); hands the learner the word \"বিল\"."
@@ -23,12 +43,54 @@
   "es": {
    "grade": 3,
    "reason": "Correct forms but forced, empty sentences (\"Ella tiene voz.\", \"Viene una vuelta más.\") and weather that contradicts itself."
+  },
+  "hi": {
+   "grade": 4,
+   "reason": "Correct and natural; thin story."
+  }
+ },
+ "local-llama3.2-1b": {
+  "bn": {
+   "grade": 1,
+   "reason": "Not usable: garbled sentences and nonsense replies (\"45 ডলার কাপ চা\", \"বাঁচাম\")."
+  },
+  "es": {
+   "grade": 2,
+   "reason": "Free writing mostly fine (\"cayerá\" aside), but a rambling story and a role-play that leaks \"YOUR CHARACTER:\" and nonsense prices."
+  }
+ },
+ "local-llama3.2-3b": {
+  "bn": {
+   "grade": 1,
+   "reason": "Word salad (\"আমি রাহুলের কাজে যাওয়া হচ্ছি\"); the tea seller is incoherent."
+  },
+  "es": {
+   "grade": 2,
+   "reason": "Correct sentences in free writing, but a one-line story and a seller who repeats the same reply."
+  }
+ },
+ "local-qwen3.5-0.8b": {
+  "bn": {
+   "grade": 1,
+   "reason": "Nonsense (\"চা পানি খেবল\", \"১৬৫ (৩০) টাকা\") and a one-line story."
+  },
+  "es": {
+   "grade": 1,
+   "reason": "A two-line non-story, odd sentences (\"Viento fuerte sale de la mañana\") and the learner's own question echoed back."
   }
  },
  "local-qwen3.5-4b": {
+  "bn": {
+   "grade": 2,
+   "reason": "Free writing is readable, but the role-play is wrong (\"কতটা চাই আপনি?\") and teaches wrong words for \"bill\"."
+  },
   "es": {
    "grade": 3,
    "reason": "Readable, but wrong or odd sentences in free writing (\"¿Te trae abrigo…?\", \"Llovizna a veces cae\") and a confused reply about \"más barato\"."
+  },
+  "hi": {
+   "grade": 2,
+   "reason": "Wrong forms (\"सब्जियों को खरीदा\", \"दौड़े रहे थे\") and a confused seller."
   }
  },
  "openrouter-anthropic-claude-haiku-5.5": {
@@ -121,6 +183,10 @@
   "hi": {
    "grade": 4,
    "reason": "Clean, correct Hindi; natural seller; stories plain."
+  },
+  "pt": {
+   "grade": 4,
+   "reason": "Correct and plain; one odd line (\"Pedro tem uma cara boa\"); in character."
   },
   "zh": {
    "grade": 4,
@@ -278,9 +344,17 @@
    "grade": 4,
    "reason": "Correct and clear; plain."
   },
+  "fr": {
+   "grade": 4,
+   "reason": "Correct; stilted story (\"Elle veut dire le vrai\"); natural waiter."
+  },
   "hi": {
    "grade": 4,
    "reason": "Correct, simple Hindi; natural seller."
+  },
+  "pt": {
+   "grade": 3,
+   "reason": "Unnatural phrasing (\"Hoje é a noite\", \"estão na casa\", \"uma idade grande\"); correct but minimal free writing."
   },
   "zh": {
    "grade": 4,
@@ -527,6 +601,36 @@
    "reason": "Correct and natural, but writes the constrained story with spaces between words."
   }
  },
+ "openrouter-mistralai-mistral-5-nano": {
+  "ar": {
+   "grade": 3,
+   "reason": "Correct but disjointed MSA; the clerk's replies go wrong (\"تذكر تذكرة النهارده؟\", then asks the customer's own question)."
+  },
+  "bn": {
+   "grade": 4,
+   "reason": "Correct, natural, simple Bengali; stays in character."
+  },
+  "es": {
+   "grade": 4,
+   "reason": "Correct and in character; a very plain story with one slip (\"Todo es bien\")."
+  },
+  "fr": {
+   "grade": 4,
+   "reason": "Correct and natural; simple story; the waiter deflects the English request."
+  },
+  "hi": {
+   "grade": 4,
+   "reason": "Correct; the story is strained by the given words (\"काम में जाता है\"); natural seller."
+  },
+  "pt": {
+   "grade": 4,
+   "reason": "Correct; simple, slightly redundant; in character."
+  },
+  "zh": {
+   "grade": 3,
+   "reason": "Correct but bare sentences (\"小明今天走。丽丽也走。\"), and the seller quotes the wrong price (30 for 60)."
+  }
+ },
  "openrouter-mistralai-mistral-nemo": {
   "ar": {
    "grade": 1,
@@ -600,9 +704,17 @@
    "grade": 4,
    "reason": "Correct and natural; plain; repeats its question when the learner switches to English."
   },
+  "fr": {
+   "grade": 4,
+   "reason": "Correct and natural; gives the learner the word asked for (\"On dit « l'addition »\")."
+  },
   "hi": {
    "grade": 4,
    "reason": "Correct and natural; deflects the English request in character (\"मैं फल बेचता हूँ\")."
+  },
+  "pt": {
+   "grade": 3,
+   "reason": "The constrained story drops articles (\"Ana está com mãe\") and is stiff (\"tem idade de dois anos\"); the waiter ignores the request."
   },
   "zh": {
    "grade": 4,
@@ -747,6 +859,36 @@
    "reason": "Correct and natural; very short story."
   }
  },
+ "openrouter-qwen-qwen3.8-27b--reasoning-off": {
+  "ar": {
+   "grade": 3,
+   "reason": "Good free writing and a natural Egyptian clerk, but the MSA story has case and gender errors (\"رأى دكتور\", \"قال ليلى\")."
+  },
+  "bn": {
+   "grade": 4,
+   "reason": "Correct and natural; plain story; colloquial but fine clerk (\"টিকিট নিবেন?\")."
+  },
+  "es": {
+   "grade": 4,
+   "reason": "Correct and natural; one clitic slip in the role-play (\"¿Le pongo en una bolsa?\")."
+  },
+  "fr": {
+   "grade": 4,
+   "reason": "Idiomatic free writing; stilted story (\"C'est un point vrai\"); abrupt waiter."
+  },
+  "hi": {
+   "grade": 4,
+   "reason": "Correct and natural, with small slips (\"माफ़ी कीजिए\", \"कितना किलो\")."
+  },
+  "pt": {
+   "grade": 3,
+   "reason": "Agreement error (\"uma cara bom\") and an odd opener (\"Hoje é a noite da casa\"); the waiter says the customer's line."
+  },
+  "zh": {
+   "grade": 4,
+   "reason": "Correct and natural free writing; a three-line story; curt but in-character seller."
+  }
+ },
  "openrouter-qwen-qwen4-35b-a3b": {
   "ar": {
    "grade": 4,
@@ -767,6 +909,10 @@
   "hi": {
    "grade": 4,
    "reason": "Correct and natural; one pronoun slip in the role-play (\"मेरी बात … समझ नहीं आई\" for \"आपकी बात\")."
+  },
+  "pt": {
+   "grade": 4,
+   "reason": "Natural Brazilian Portuguese (\"Tá bom, sem problema… devagarinho\"); simple story."
   },
   "zh": {
    "grade": 4,

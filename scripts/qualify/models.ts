@@ -52,6 +52,9 @@ export const MODEL_META: Record<string, ModelMeta> = {
   'openai/gpt-oss-20b': { name: 'gpt-oss 20B', family: 'gpt-oss', paramsB: 21, open: true, note: 'mixture-of-experts, 3.6B active' },
   'openai/gpt-oss-120b': { name: 'gpt-oss 120B', family: 'gpt-oss', paramsB: 117, open: true, note: 'mixture-of-experts, 5.1B active' },
   'microsoft/phi-4': { name: 'Phi-4 14B', family: 'Phi', paramsB: 14.7, open: true },
+  // Listed by OpenRouter with open weights (mistralai/NemoChonk-Nano-95B-A7B-Preview and …-Flash-422B-A24B-Preview).
+  'mistralai/mistral-5-nano': { name: 'Mistral 5 Nano 95B (A7B)', family: 'Mistral', paramsB: 95, open: true, note: 'mixture-of-experts, ~7B active' },
+  'mistralai/mistral-5-flash': { name: 'Mistral 5 Flash 422B (A24B)', family: 'Mistral', paramsB: 422, open: true, note: 'mixture-of-experts, ~24B active' },
   'nvidia/nemotron-3-super-120b-a12b': { name: 'Nemotron 3 Super 120B', family: 'Nemotron', paramsB: 120, open: true, note: 'mixture-of-experts, ~12B active' },
 
   /* ── cloud models ── */
@@ -69,7 +72,7 @@ export const MODEL_META: Record<string, ModelMeta> = {
   'google/gemini-4-neon': { name: 'Gemini 4 Neon', family: 'Google', open: false, tier: 'flagship' },
   'deepseek/deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', family: 'DeepSeek', open: false, tier: 'small' },
   'x-ai/grok-4.7': { name: 'Grok 4.7', family: 'xAI', open: false, tier: 'flagship' },
-  'mistralai/mistral-5-flash': { name: 'Mistral 5 Flash', family: 'Mistral', open: false, tier: 'small' },
+
   'mistralai/mistral-large-4-0': { name: 'Mistral Large 4', family: 'Mistral', open: false, tier: 'flagship' },
 };
 

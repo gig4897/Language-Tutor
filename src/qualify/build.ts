@@ -17,7 +17,7 @@ import { structureItems } from './sections/structure';
 import { visionItems } from './sections/vision';
 import { vocabularyItems } from './sections/vocabulary';
 import type { Exam, ExamDeps, ExamItem, ExamSize, SectionId } from './types';
-import { EXAM_VERSION } from './version';
+import { EXAM_VERSION, PAPER_SEED } from './version';
 
 /** How many items of each kind a size has. */
 export interface Blueprint {
@@ -50,7 +50,7 @@ export interface BuildOptions {
 export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
   const lang = bank.lang;
   const size = options.size ?? 'quick';
-  const seed = options.seed ?? EXAM_VERSION;
+  const seed = options.seed ?? PAPER_SEED;
   const plan = BLUEPRINTS[size];
   const rng = (section: string) => createRng(`${seed}|${lang}|${size}|${section}`);
   const latin = LANGUAGES[lang].script === 'latin';

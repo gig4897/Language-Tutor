@@ -16,7 +16,7 @@
  *   --sections a,b        only these sections
  *   --merge               with --sections: sit those sections again and keep the rest of an earlier result
  *                         (used to re-check grammar-dependent sections after the content packs were corrected)
- *   --seed <s>            item-selection seed (default: the exam version)
+ *   --seed <s>            item-selection seed (default: the paper seed, the same for every model)
  *   --max-usd <x>         stop before the next language once this run has cost more than x (OpenRouter)
  *   --cap-usd <x>         stop before the next language once the key's total spend exceeds x (OpenRouter)
  *   --rpm <n>             start at most n model requests per minute (some providers cap new accounts at 20)
@@ -28,7 +28,8 @@
  *   --freeze              snapshot the content the exam reads, then exit (do this once per ladder)
  *   --live-content        ignore the snapshot and read the live content files
  *   --rescore             re-apply the current scoring to the replies stored in every result file (no model
- *                         calls), re-compute section scores, rebuild the page and exit
+ *                         calls) against the content snapshot they sat, re-compute section scores, say which
+ *                         verdicts moved, rebuild the page and exit
  *   --readme-only         rebuild docs/models/README.md from the result files and exit
  *
  * For OpenRouter behind this sandbox's proxy: NODE_USE_ENV_PROXY=1 … --key proxy-injected
@@ -40,14 +41,15 @@ import type { LangCode } from '../../src/contracts/languages';
 import type { ModelProtocol, TutorModel } from '../../src/contracts/model';
 import { createLanguageTools } from '../../src/lang';
 import { classifyReach, createMemoryStorage, createModelHub } from '../../src/llm';
-import { EXAM_VERSION, ExamCancelled, SECTIONS, judge, regrade, runExam, summarise } from '../../src/qualify';
-import type { ExamCheckpoint, ExamResult, ItemResult, SectionId } from '../../src/qualify';
+import { EXAM_VERSION, ExamCancelled, PAPER_SEED, SECTIONS, judge, loadBank, regrade, runExam, summarise } from '../../src/qualify';
+import type { Bank, ExamCheckpoint, ExamResult, ItemResult, SectionId } from '../../src/qualify';
 import {
-  PARTIAL_DIR, RESULTS_DIR, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, freezeContent, hasSnapshot, isOpenRouter, openRouterPrice, openRouterUsage, renderTextPng,
-  slugOf, snapshotDate,
+  PARTIAL_DIR, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, describeContent, freezeContent, hasSnapshot, isOpenRouter,
+  openRouterPrice, openRouterUsage, renderTextPng, restoreSnapshot, slugOf, snapshotDate,
 } from './lib';
+import type { SnapshotInfo } from './lib';
 import { writeReadme } from './report';
-import type { LangResult, ModelResultFile } from './report';
+import type { LangResult, ModelResultFile, RescoreRecord } from './report';
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(`--${name}`);
@@ -67,32 +69,100 @@ function dropLocalTimeouts(items: ItemResult[]): ItemResult[] {
   return items.map((item) => (item.error === 'timeout' && !item.skipped ? { ...item, skipped: true } : item));
 }
 
+/**
+ * Re-apply the current scoring to every stored result — against the content snapshot the models
+ * sat, never the live files — then rebuild the page. Prints what moved, and when the exam
+ * version changed records it in docs/models/rescore.json for the page.
+ */
+async function rescore(): Promise<number> {
+  const names = readdirSync(RESULTS_DIR).filter((f) => f.endsWith('.json')).sort();
+  const files = names.map((name) => ({ path: join(RESULTS_DIR, name), file: JSON.parse(readFileSync(join(RESULTS_DIR, name), 'utf8')) as ModelResultFile }));
+  if (!hasSnapshot()) {
+    const commits = [...new Set(files.flatMap(({ file }) => Object.values(file.languages).map((r) => r?.contentCommit).filter((c): c is string => !!c)))];
+    if (commits.length !== 1 || !restoreSnapshot(commits[0] as string)) {
+      say(`no content snapshot, and it cannot be rebuilt from git (results record ${commits.length ? commits.join(', ') : 'no commit'}); nothing re-scored`);
+      return 1;
+    }
+    say(`content snapshot rebuilt from commit ${commits[0]}`);
+  }
+  const content = createDiskContentRepo(true);
+  const tools = createLanguageTools(content);
+  const banks = new Map<LangCode, Bank>();
+  const moved = { raised: 0, lowered: 0, dropped: 0 };
+  const bySection: Record<string, { raised: number; lowered: number; dropped: number }> = {};
+  const verdicts: RescoreRecord['verdicts'] = [];
+  const otherContent: string[] = [];
+  let versionChanged = false;
+  let fromVersion = '';
+  for (const { path, file } of files) {
+    for (const [lang, entry] of Object.entries(file.languages) as Array<[LangCode, LangResult]>) {
+      if (!entry || entry.error || !entry.items.length) continue;
+      // Never mix snapshots: a result that sat other content is left exactly as it is.
+      if (entry.contentFingerprint !== contentFingerprint(lang, true)) {
+        otherContent.push(`${file.slug} ${lang}`);
+        continue;
+      }
+      let bank = banks.get(lang);
+      if (!bank) {
+        bank = await loadBank(lang, content, tools);
+        banks.set(lang, bank);
+      }
+      const regraded = regrade(lang, entry.items, tools, { bank });
+      const items = file.endpoint === 'local' ? dropLocalTimeouts(regraded) : regraded;
+      items.forEach((item, i) => {
+        const before = entry.items[i] as ItemResult;
+        const section = (bySection[item.section] ??= { raised: 0, lowered: 0, dropped: 0 });
+        const kind = item.skipped && !before.skipped ? 'dropped' : item.score > before.score + 1e-9 ? 'raised' : item.score < before.score - 1e-9 ? 'lowered' : null;
+        if (!kind) return;
+        moved[kind]++;
+        section[kind]++;
+      });
+      const rolled = summarise(items);
+      const was = judge(lang, entry.sections, entry.speed);
+      const now = judge(lang, rolled.sections, rolled.speed);
+      if (was.verdict !== now.verdict) verdicts.push({ slug: file.slug, model: file.model, variant: file.variant, endpoint: file.endpoint, lang, size: entry.size, before: was.verdict, after: now.verdict, scoreBefore: was.score, scoreAfter: now.score });
+      const changedVersion = entry.examVersion !== EXAM_VERSION;
+      if (changedVersion) {
+        versionChanged = true;
+        fromVersion ||= entry.examVersion;
+      }
+      file.languages[lang] = {
+        ...entry,
+        items,
+        sections: rolled.sections,
+        speed: rolled.speed,
+        examVersion: EXAM_VERSION,
+        ...(changedVersion ? { rescored: { from: entry.rescored?.from ?? entry.examVersion, date: new Date().toISOString() } } : {}),
+      };
+    }
+    writeFileSync(path, `${JSON.stringify(file, null, 1)}\n`);
+  }
+  // The snapshot directory is a cache: keep what it was next to the results.
+  const info = describeContent(true);
+  const kept: SnapshotInfo | null = existsSync(SNAPSHOT_INFO_PATH) ? (JSON.parse(readFileSync(SNAPSHOT_INFO_PATH, 'utf8')) as SnapshotInfo) : null;
+  writeFileSync(SNAPSHOT_INFO_PATH, `${JSON.stringify({ ...info, frozenAt: info.frozenAt ?? kept?.frozenAt ?? null }, null, 1)}\n`);
+  if (versionChanged) {
+    const record: RescoreRecord = { examVersion: EXAM_VERSION, from: fromVersion, date: new Date().toISOString(), contentCommit: info.commit, items: moved, bySection, verdicts };
+    writeFileSync(RESCORE_PATH, `${JSON.stringify(record, null, 1)}\n`);
+  }
+  writeReadme();
+  say(`re-scored against the snapshot of ${info.frozenAt?.slice(0, 10) ?? '?'} (commit ${info.commit ?? '?'}): ${moved.raised} item score(s) raised, ${moved.lowered} lowered, ${moved.dropped} item(s) taken out of the scores`);
+  for (const [section, n] of Object.entries(bySection)) if (n.raised + n.lowered + n.dropped) say(`  ${section}: +${n.raised} −${n.lowered} dropped ${n.dropped}`);
+  for (const v of verdicts) say(`  verdict ${v.slug} ${v.lang}: ${v.before} ${Math.round(v.scoreBefore * 100)} → ${v.after} ${Math.round(v.scoreAfter * 100)}`);
+  if (!verdicts.length) say('  no verdict changed');
+  if (otherContent.length) say(`  left alone (sat other content): ${otherContent.join(', ')}`);
+  say('docs/models/README.md rebuilt');
+  return 0;
+}
+
 async function main(): Promise<number> {
   if (flag('freeze')) {
     freezeContent();
+    writeFileSync(SNAPSHOT_INFO_PATH, `${JSON.stringify(describeContent(true), null, 1)}\n`);
     say(`content snapshot written (${LANG_CODES.map((l) => `${l} ${contentFingerprint(l, true)}`).join(' · ')})`);
     return 0;
   }
-  if (flag('rescore')) {
-    const tools = createLanguageTools(createDiskContentRepo());
-    let changed = 0;
-    for (const name of readdirSync(RESULTS_DIR).filter((f) => f.endsWith('.json'))) {
-      const path = join(RESULTS_DIR, name);
-      const file = JSON.parse(readFileSync(path, 'utf8')) as ModelResultFile;
-      for (const [lang, entry] of Object.entries(file.languages) as Array<[LangCode, LangResult]>) {
-        if (!entry || entry.error || !entry.items.length) continue;
-        const regraded = regrade(lang, entry.items, tools);
-        const items = file.endpoint === 'local' ? dropLocalTimeouts(regraded) : regraded;
-        changed += items.filter((item, i) => item !== entry.items[i]).length;
-        const rolled = summarise(items);
-        file.languages[lang] = { ...entry, items, sections: rolled.sections, speed: rolled.speed };
-      }
-      writeFileSync(path, `${JSON.stringify(file, null, 1)}\n`);
-    }
-    writeReadme();
-    say(`re-scored: ${changed} item score(s) raised; docs/models/README.md rebuilt`);
-    return 0;
-  }
+  if (flag('rescore')) return rescore();
   if (flag('readme-only')) {
     writeReadme();
     say('docs/models/README.md rebuilt');
@@ -221,7 +291,7 @@ async function main(): Promise<number> {
       const code = error instanceof ExamCancelled ? 'cancelled' : ((error as { code?: string }).code ?? 'error');
       say(`[${stamp()}] ${lang} FAILED [${code}] ${String((error as Error).message ?? error).slice(0, 300)}`);
       if (!file.languages[lang]) {
-        file.languages[lang] = { size, date: new Date().toISOString(), examVersion: EXAM_VERSION, promptsVersion: '', seed: arg('seed') ?? EXAM_VERSION, contentFingerprint: contentFingerprint(lang, useSnapshot), sections: {}, speed: null, durationMs: Date.now() - started, usage: { requests: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0 }, items: [], samples: [], error: code };
+        file.languages[lang] = { size, date: new Date().toISOString(), examVersion: EXAM_VERSION, promptsVersion: '', seed: arg('seed') ?? PAPER_SEED, contentFingerprint: contentFingerprint(lang, useSnapshot), sections: {}, speed: null, durationMs: Date.now() - started, usage: { requests: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0 }, items: [], samples: [], error: code };
         save();
       }
       if (['auth', 'quota', 'network', 'model-not-found', 'permission'].includes(code)) break;

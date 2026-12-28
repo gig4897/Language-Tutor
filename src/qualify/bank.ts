@@ -60,6 +60,31 @@ export const GAP = '____';
 
 /** Characters that mark a pair as needing explanation, alternatives or elision. */
 const UNSCORABLE = /[…(（/→=＝\[]|\.\.\./u;
+/**
+ * Reviewers mark a "wrong" sentence that is only unnatural, casual or regional — not an error a
+ * tutor must fix — with a parenthesis in the text ("… (unnatural)", caught by UNSCORABLE) or by
+ * saying so in the note. Such pairs are teaching material, not exam items.
+ */
+const NOT_AN_ERROR = /\bnot (?:a |an |really |strictly |actually |exactly )*(?:grammar |grammatical |grammatically )?(?:mistake|error|wrong|incorrect)\b|\bunnatural\b|\bis heard in (?:casual|everyday|informal|colloquial) speech\b|\bcasual and regional\b/i;
+/** …unless the note goes on to say it is an error all the same. */
+const STILL_AN_ERROR = /\bnot standard\b|\bnon-standard\b|\bcounts as an? (?:slip|error|mistake)\b/i;
+
+/**
+ * A gloss that labels the sentence as a form taught for recognition only — literary Bengali
+ * ("(literary; today: সে বাড়ি যাচ্ছে)"), everyday-speech French ("Je sais pas."), slang. A model may
+ * rightly rewrite such a sentence into the standard form, so it is no test of "leave a correct
+ * sentence alone". Labels of ordinary register (formal, informal, polite, familiar) are not this.
+ */
+const RECOGNITION_ONLY = /\((?:[^)]*[\s,;/])?(?:literary|archaic|old-fashioned|dated|everyday speech|colloquial|slang|casual)\b/i;
+
+/** Is this pair an error a tutor must fix (as opposed to a sentence that is merely unnatural)? */
+export function isScorableError(pair: { wrong?: unknown; right?: unknown; note?: unknown }): boolean {
+  const wrong = String(pair.wrong ?? '');
+  const right = String(pair.right ?? '');
+  if (UNSCORABLE.test(wrong) || UNSCORABLE.test(right)) return false;
+  const note = String(pair.note ?? '');
+  return !(NOT_AN_ERROR.test(note) && !STILL_AN_ERROR.test(note));
+}
 const EGYPTIAN_MARKERS = /(?:^|\s)(?:مش|عايز|عايزة|عاوز|ده|دي|إيه|ايه|فين|ازاي|إزاي|دلوقتي|كده|عشان|بتاع|النهارده|معنديش|مفيش|ليه|اللي)(?=\s|$|[؟.،!])/u;
 const ARABIC_TASHKEEL = /[\u064B-\u0652]/u;
 
@@ -95,6 +120,8 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
   const clean: CleanSentence[] = [];
   const nonLatin = LANGUAGES[lang].script !== 'latin';
   const seenWrong = new Set<string>();
+  // Sentences that carry a variety tag somewhere in the pack (they can recur, untagged, under another point).
+  const taggedElsewhere = new Set(grammar.flatMap((point) => (point.examples ?? []).filter((example) => example.variety).map((example) => String(example.text ?? '').trim())));
 
   for (const point of grammar) {
     const level = levelOf(point);
@@ -116,8 +143,9 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
     for (const pair of point.commonErrors ?? []) {
       const rawWrong = String(pair.wrong ?? '');
       const rawRight = String(pair.right ?? '');
-      // A parenthesis usually says "(meant as …)" or "(said by a woman)": the sentence is only wrong in context.
-      if (UNSCORABLE.test(rawWrong) || UNSCORABLE.test(rawRight)) continue;
+      // A parenthesis usually says "(meant as …)", "(said by a woman)" or "(unnatural)": the sentence
+      // is only wrong in context, or not wrong at all. A note can say the same.
+      if (!isScorableError(pair)) continue;
       const wrong = stripRomanTail(lang, rawWrong);
       const right = stripRomanTail(lang, rawRight);
       if (!wrong || !right) continue;
@@ -138,6 +166,9 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
       // is no test of "leave a correct sentence alone". Arabic tags every sentence; there the
       // model is told which variety it is reading.
       if (lang !== 'ar' && example.variety) continue;
+      // The same goes for a sentence the gloss marks as literary, colloquial or slang, and for a
+      // sentence that carries a variety tag anywhere else in the pack.
+      if (RECOGNITION_ONLY.test(String(example.en ?? '')) || (lang !== 'ar' && taggedElsewhere.has(text))) continue;
       const words = countWords(lang, text);
       if (words < minWords(lang) || words > (lang === 'zh' ? 22 : 14)) continue;
       if (nonLatin && scriptProfile(lang, text).latin > 0) continue;

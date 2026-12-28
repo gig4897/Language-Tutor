@@ -19,6 +19,10 @@ export const RESULTS_DIR = join(ROOT, 'docs/models/results');
 export const PARTIAL_DIR = join(ROOT, '.cache/qualify/partial');
 export const README_PATH = join(ROOT, 'docs/models/README.md');
 export const JUDGED_PATH = join(ROOT, 'docs/models/judged.json');
+/** What the frozen content was (date, commit, sizes): kept with the results, since the snapshot itself is a cache. */
+export const SNAPSHOT_INFO_PATH = join(ROOT, 'docs/models/snapshot.json');
+/** What the last change of scoring did to the stored results. */
+export const RESCORE_PATH = join(ROOT, 'docs/models/rescore.json');
 
 /* ───────────────────────────── content ───────────────────────────── */
 
@@ -61,6 +65,82 @@ export function contentCommit(useSnapshot = hasSnapshot()): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Rebuild the snapshot from git when the cache directory is gone. The frozen grammar packs and
+ * lexicons are exactly the files of the commit every result records, so `git show` (read-only)
+ * brings back the paper the models sat. Returns false when the commit or a file is not there.
+ */
+export function restoreSnapshot(commit: string): boolean {
+  if (!/^[0-9a-f]{7,40}$/.test(commit)) return false;
+  const show = (path: string): Buffer | null => {
+    try {
+      return execFileSync('git', ['show', `${commit}:${path}`], { cwd: ROOT, maxBuffer: 256 * 1024 * 1024 });
+    } catch {
+      return null;
+    }
+  };
+  const staged: Array<[string, Buffer]> = [];
+  for (const lang of LANG_CODES) {
+    const grammar = show(`content/${lang}/grammar.json`);
+    const lexicon = show(`public/packs/${lang}/lexicon.json`);
+    if (!grammar || !lexicon) return false;
+    staged.push([join(SNAPSHOT_DIR, 'packs', lang, 'authored/grammar.json'), grammar], [join(SNAPSHOT_DIR, 'packs', lang, 'lexicon.json'), lexicon]);
+    const manifest = show(`public/packs/${lang}/manifest.json`);
+    if (manifest) staged.push([join(SNAPSHOT_DIR, 'packs', lang, 'manifest.json'), manifest]);
+  }
+  rmSync(SNAPSHOT_DIR, { recursive: true, force: true });
+  for (const [path, bytes] of staged) {
+    mkdirSync(join(path, '..'), { recursive: true });
+    writeFileSync(path, bytes);
+  }
+  writeFileSync(join(SNAPSHOT_DIR, 'meta.json'), JSON.stringify({ frozenAt: null, commit, restoredAt: new Date().toISOString() }));
+  return true;
+}
+
+export interface ContentSizes {
+  fingerprint: string;
+  points: number;
+  /** Grammar points per CEFR level. */
+  levels: Record<string, number>;
+  drills: number;
+  errorPairs: number;
+  examples: number;
+}
+
+export interface SnapshotInfo {
+  /** When the content was frozen (ISO), if known. */
+  frozenAt: string | null;
+  commit: string | null;
+  languages: Partial<Record<LangCode, ContentSizes>>;
+}
+
+/** Sizes of the answer key (grammar points, drills, error pairs, examples): the snapshot's, or the live files'. */
+export function describeContent(useSnapshot: boolean): SnapshotInfo {
+  const languages: Partial<Record<LangCode, ContentSizes>> = {};
+  for (const lang of LANG_CODES) {
+    const path = resolvePackPath(`/packs/${lang}/authored/grammar.json`, useSnapshot);
+    if (!path) continue;
+    try {
+      const points = JSON.parse(readFileSync(path, 'utf8')) as Array<{ cefr?: string; drills?: unknown[]; commonErrors?: unknown[]; examples?: unknown[] }>;
+      const levels: Record<string, number> = {};
+      for (const point of points) levels[point.cefr ?? '?'] = (levels[point.cefr ?? '?'] ?? 0) + 1;
+      const count = (key: 'drills' | 'commonErrors' | 'examples') => points.reduce((n, p) => n + (Array.isArray(p[key]) ? (p[key] as unknown[]).length : 0), 0);
+      languages[lang] = { fingerprint: contentFingerprint(lang, useSnapshot), points: points.length, levels, drills: count('drills'), errorPairs: count('commonErrors'), examples: count('examples') };
+    } catch {
+      /* a file mid-edit: leave the language out */
+    }
+  }
+  let frozenAt: string | null = null;
+  if (useSnapshot) {
+    try {
+      frozenAt = (JSON.parse(readFileSync(join(SNAPSHOT_DIR, 'meta.json'), 'utf8')) as { frozenAt?: string | null }).frozenAt ?? null;
+    } catch {
+      frozenAt = null;
+    }
+  }
+  return { frozenAt, commit: contentCommit(useSnapshot), languages };
 }
 
 export function hasSnapshot(): boolean {

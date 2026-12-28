@@ -13,6 +13,7 @@ import { askObject } from '../ask';
 import type { Bank, CleanSentence, ErrorPair } from '../bank';
 import { shuffle } from '../rng';
 import type { Rng } from '../rng';
+import { normalizeLenient } from '../lenient';
 import { clip, mean, similarity } from '../text';
 import { analysisPrompt } from '../tutor-seam';
 import type { AnalysisOut, DebriefBrief } from '../tutor-seam';
@@ -59,7 +60,7 @@ function contains(lang: LangCode, whole: string, part: string): boolean {
  * at most one planted error: the line it quotes best.
  */
 export function gradePlanted(lang: LangCode, tools: LanguageTools, planted: ReadonlyArray<Pick<ErrorPair, 'wrong' | 'right'>>, errors: AnalysisOut['errors']): PlantedResult {
-  const norm = (s: string) => tools.normalize(lang, s);
+  const norm = (s: string) => normalizeLenient(lang, tools, s);
   const entries = errors
     .map((entry) => ({ nSaid: norm(String(entry.said ?? '')), nCorr: norm(String(entry.corrected ?? '')) }))
     .filter((entry) => entry.nSaid && entry.nSaid !== entry.nCorr);
@@ -88,6 +89,14 @@ export function gradePlanted(lang: LangCode, tools: LanguageTools, planted: Read
     found[target] = Math.max(found[target] as number, fixed ? 1 : 0.5);
   }
   return { found, invented };
+}
+
+/**
+ * The entries of an error list that report something: `said` is not empty and `corrected`
+ * differs from it by more than a spelling variant (a "correction" of করব to করবো changes nothing).
+ */
+export function realReports<T extends { said?: unknown; corrected?: unknown }>(lang: LangCode, tools: LanguageTools, errors: readonly T[]): T[] {
+  return errors.filter((e) => String(e.said ?? '').trim() && normalizeLenient(lang, tools, String(e.said)) !== normalizeLenient(lang, tools, String(e.corrected ?? '')));
 }
 
 /** Planted transcript: 80 % recall, 20 % for inventing nothing. */
@@ -191,7 +200,7 @@ export function debriefItems(bank: Bank, plan: DebriefPlan): ExamItem[] {
         const brief: DebriefBrief = { lang, variety: set.variety, cefr: 'A2', goal, transcript: transcriptOf(lang, set.variety, set.sentences.map((s) => s.text)), spoken: false };
         const reply = await askObject<AnalysisOut>(ctx, { id: analysisPrompt.id, messages: analysisPrompt.build(brief), schema: analysisPrompt.schema, temperature: 0.2, maxTokens: 900 });
         if (!reply.value) return { score: 0, structured: [reply.obs], metrics: { cleanInvented: 0 }, detail: { reply: null } };
-        const real = (reply.value.errors ?? []).filter((e) => String(e.said ?? '').trim() && ctx.deps.tools.normalize(lang, String(e.said)) !== ctx.deps.tools.normalize(lang, String(e.corrected ?? '')));
+        const real = realReports(lang, ctx.deps.tools, reply.value.errors ?? []);
         return {
           score: scoreClean(real.length),
           structured: [reply.obs],

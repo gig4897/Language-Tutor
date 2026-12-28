@@ -12,7 +12,8 @@ import type { LangCode } from '../../src/contracts/languages';
 import type { ModelCapabilities } from '../../src/contracts/model';
 import { EXAM_VERSION, SECTIONS, THRESHOLDS, judge } from '../../src/qualify';
 import type { ItemResult, Sample, SectionId, SectionSummary, SpeedSummary } from '../../src/qualify';
-import { JUDGED_PATH, README_PATH, RESULTS_DIR } from './lib';
+import { JUDGED_PATH, README_PATH, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, describeContent, hasSnapshot } from './lib';
+import type { SnapshotInfo } from './lib';
 import { metaOf } from './models';
 
 export interface LangResult {
@@ -36,6 +37,39 @@ export interface LangResult {
   error?: string;
   /** Sections that were sat again later (against newer content) and merged into this result. */
   resat?: { sections: SectionId[]; date: string; contentFingerprint: string; contentCommit?: string };
+  /** Set when the stored replies were re-scored under a later exam version (no model was re-run). */
+  rescored?: { from: string; date: string };
+}
+
+/** What a change of scoring did to the stored results (docs/models/rescore.json). */
+export interface RescoreRecord {
+  examVersion: string;
+  from: string;
+  date: string;
+  contentCommit: string | null;
+  items: { raised: number; lowered: number; dropped: number };
+  bySection: Record<string, { raised: number; lowered: number; dropped: number }>;
+  verdicts: Array<{
+    slug: string;
+    model: string;
+    variant?: string;
+    endpoint: string;
+    lang: LangCode;
+    size: 'quick' | 'full';
+    before: 'good' | 'marginal' | 'poor';
+    after: 'good' | 'marginal' | 'poor';
+    scoreBefore: number;
+    scoreAfter: number;
+  }>;
+}
+
+/** What the page needs to know beyond the results themselves. */
+export interface PageContext {
+  /** The frozen content the models sat. */
+  snapshot?: SnapshotInfo | null;
+  /** The content files as they are now. */
+  live?: SnapshotInfo | null;
+  rescore?: RescoreRecord | null;
 }
 
 export interface ModelResultFile {
@@ -123,7 +157,7 @@ function table(header: string[], rows: string[][]): string {
 
 const GROUP_TITLE: Record<Group, string> = {
   local: 'Local (Ollama in the test sandbox, 4-bit quantised, CPU only)',
-  open: 'Open-weight models at self-hosting sizes (served through OpenRouter)',
+  open: 'Open-weight models (served through OpenRouter)',
   cloud: 'Cloud models (through OpenRouter)',
 };
 
@@ -323,9 +357,72 @@ function thresholdsBlock(): string {
   ].join('\n');
 }
 
-export function renderReadme(files: ModelResultFile[], judged: Judged, analysis: string): string {
+const sum = (info: SnapshotInfo | null | undefined, key: 'points' | 'drills' | 'errorPairs') => LANG_CODES.reduce((n, lang) => n + (info?.languages[lang]?.[key] ?? 0), 0);
+const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/** Which content the scores are against, and what has not been sat. */
+function measuredAgainst(files: ModelResultFile[], context: PageContext): string {
+  const { snapshot, live, rescore } = context;
+  const commits = [...new Set(files.flatMap((f) => Object.values(f.languages).map((r) => r?.contentCommit).filter(Boolean)))];
+  const commit = snapshot?.commit ?? commits[0] ?? null;
+  const day = snapshot?.frozenAt?.slice(0, 10);
+  const lines: string[] = [];
+  lines.push(
+    `- **The answer key is the content snapshot${day ? ` of ${day}` : ''}**${commit ? ` (repository commit \`${commit}\`)` : ''}${snapshot && sum(snapshot, 'points') ? `: ${thousands(sum(snapshot, 'points'))} grammar points, ${thousands(sum(snapshot, 'drills'))} drills and ${thousands(sum(snapshot, 'errorPairs'))} error pairs across the seven languages` : ''}. Every model sat a paper drawn from it and every score on this page is against it.` +
+      (commits.length > 1 ? ` (Results record more than one content commit: ${commits.join(', ')}.)` : ''),
+  );
+  const changed = LANG_CODES.filter((lang) => snapshot?.languages[lang] && live?.languages[lang] && snapshot.languages[lang]?.fingerprint !== live.languages[lang]?.fingerprint);
+  if (snapshot && live && changed.length) {
+    const levels = ['A1', 'A2', 'B1', 'B2', 'C1'].map((level) => {
+      const delta = LANG_CODES.reduce((n, lang) => n + ((live.languages[lang]?.levels?.[level] ?? 0) - (snapshot.languages[lang]?.levels?.[level] ?? 0)), 0);
+      return delta ? `${level} ${delta > 0 ? '+' : ''}${delta}` : '';
+    }).filter(Boolean);
+    lines.push(
+      `- **The content has moved on since.** The live packs now hold ${thousands(sum(live, 'points'))} grammar points (${sum(live, 'points') - sum(snapshot, 'points') >= 0 ? '+' : ''}${sum(live, 'points') - sum(snapshot, 'points')}${levels.length ? `: ${levels.join(', ')}` : ''}), ${thousands(sum(live, 'drills'))} drills and ${thousands(sum(live, 'errorPairs'))} error pairs, and earlier points were corrected (changed in: ${changed.join(', ')}). ` +
+        '**None of the added or corrected material has been sat by any model**: stored replies can only be scored on the questions that were asked. The next ladder must freeze the content again and re-run the models.',
+    );
+  }
+  if (rescore) {
+    lines.push(
+      `- **Scoring is exam version ${rescore.examVersion}.** The replies stored under version ${rescore.from} were re-scored on ${rescore.date.slice(0, 10)} after fixes to the scorers — against the same snapshot, without re-running any model. What moved is listed under "Re-scoring" below.`,
+    );
+  }
+  if (snapshot && live) {
+    const cell = (c: SnapshotInfo['languages'][LangCode]) => (c ? `${c.points} / ${c.drills} / ${c.errorPairs}` : '–');
+    lines.push('', table(['Grammar points / drills / error pairs', ...LANG_CODES.map((l) => LANGUAGES[l].name.replace('Mandarin Chinese', 'Mandarin'))], [
+      ['Snapshot the models sat', ...LANG_CODES.map((l) => cell(snapshot.languages[l]))],
+      ['Live content now (not sat)', ...LANG_CODES.map((l) => cell(live.languages[l]))],
+    ]));
+  }
+  return lines.join('\n');
+}
+
+/** What the last change of scoring did: counts and every verdict that moved. */
+function rescoreSection(files: ModelResultFile[], rescore: RescoreRecord): string {
+  const bySlug = new Map(files.map((f) => [f.slug, f]));
+  const sections = Object.entries(rescore.bySection)
+    .filter(([, n]) => n.raised + n.lowered + n.dropped > 0)
+    .map(([id, n]) => `${id} ${[n.raised ? `${n.raised} raised` : '', n.lowered ? `${n.lowered} lowered` : '', n.dropped ? `${n.dropped} taken out` : ''].filter(Boolean).join(', ')}`);
+  const parts = [
+    `Exam version ${rescore.from} → ${rescore.examVersion}, ${rescore.date.slice(0, 10)}. Item scores raised: **${rescore.items.raised}** · lowered: **${rescore.items.lowered}** · items taken out of the scores: **${rescore.items.dropped}**${sections.length ? ` (${sections.join('; ')})` : ''}.`,
+    '',
+  ];
+  if (!rescore.verdicts.length) parts.push('No verdict changed.');
+  else {
+    parts.push(`Verdicts that changed (${rescore.verdicts.length}):`, '');
+    parts.push(table(['Model', 'Language', 'Exam', 'Before', 'After'], rescore.verdicts.map((v) => {
+      const file = bySlug.get(v.slug);
+      const name = file ? `${displayName(file)}${file.endpoint === 'local' ? ' (local)' : ''}` : v.model;
+      const exact = (x: number) => (Math.round(x * 1000) / 10).toFixed(1);
+      return [name, LANGUAGES[v.lang].name, v.size, `${MARK[v.before]} ${v.before} ${exact(v.scoreBefore)}`, `${MARK[v.after]} ${v.after} ${exact(v.scoreAfter)}`];
+    })));
+  }
+  return parts.join('\n');
+}
+
+export function renderReadme(files: ModelResultFile[], judged: Judged, analysis: string, context: PageContext = {}): string {
   const dates = files.flatMap((f) => Object.values(f.languages).map((r) => r?.date ?? '')).filter(Boolean).sort();
-  const versions = [...new Set(files.flatMap((f) => Object.values(f.languages).map((r) => r?.examVersion ?? '')).filter(Boolean))];
+  const versions = [...new Set(files.flatMap((f) => Object.values(f.languages).map((r) => (r && !r.error ? r.examVersion : ''))).filter(Boolean))];
   const prompts = [...new Set(files.flatMap((f) => Object.values(f.languages).map((r) => r?.promptsVersion ?? '')).filter(Boolean))];
   const fingerprints = LANG_CODES.map((lang) => `${lang} ${[...new Set(files.map((f) => f.languages[lang]?.contentFingerprint).filter(Boolean))].join('/') || '–'}`).join(' · ');
   const notes = sorted(files)
@@ -349,11 +446,15 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     '',
     '_Generated by `pnpm exec tsx scripts/qualify/run.ts` — do not edit by hand. Analysis text comes from `analysis.md`, reading grades from `judged.json`._',
     '',
-    `Exam version **${versions.join(', ') || EXAM_VERSION}** · tutor prompts ${prompts.join(', ') || '–'} · run ${dates[0]?.slice(0, 10) ?? '–'}${dates.length && dates[dates.length - 1]?.slice(0, 10) !== dates[0]?.slice(0, 10) ? ` to ${dates[dates.length - 1]?.slice(0, 10)}` : ''} · ${files.length} models.`,
+    `Exam version **${versions.join(', ') || EXAM_VERSION}** · tutor prompts ${prompts.join(', ') || '–'} · models run ${dates[0]?.slice(0, 10) ?? '–'}${dates.length && dates[dates.length - 1]?.slice(0, 10) !== dates[0]?.slice(0, 10) ? ` to ${dates[dates.length - 1]?.slice(0, 10)}` : ''} · ${files.length} models.`,
     '',
     'The app lets a learner connect any model. This page says how well each model we tried does the',
     'tutor\'s actual job in each of the seven languages, measured by an automatic exam (`src/qualify`)',
     'that sends the app\'s real prompts and scores the replies against the vetted content packs.',
+    '',
+    '## What these results are measured against',
+    '',
+    measuredAgainst(files, context),
     '',
     '## Verdicts',
     '',
@@ -402,6 +503,7 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     '',
     thresholdsBlock(),
     '',
+    ...(context.rescore ? ['## Re-scoring', '', rescoreSection(files, context.rescore), ''] : []),
     ...(notes.length ? ['## Run notes', '', ...notes, ''] : []),
     '## Reproducing',
     '',
@@ -409,17 +511,32 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     'pnpm exec tsx scripts/qualify/run.ts --freeze                      # snapshot the content once per ladder',
     'pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:11434/v1 --model gemma3:4b --quick',
     'NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/run.ts --base-url https://openrouter.ai/api/v1 --model google/gemma-3-27b-it --key "$KEY" --full',
+    'pnpm exec tsx scripts/qualify/run.ts --rescore                     # re-apply the current scoring to the stored replies (no model calls)',
     'pnpm exec tsx scripts/qualify/run.ts --readme-only                 # rebuild this page from the result files',
     '```',
     '',
-    `Item selection is seeded by the exam version, so every model answers the same questions. Content fingerprints (grammar pack + lexicon) of the papers used: ${fingerprints}.`,
+    `Item selection is seeded (the same seed for every model), so every model answers the same questions. Content fingerprints (grammar pack + lexicon) of the papers used: ${fingerprints}.`,
+    'The snapshot is a cache (`.cache/qualify/snapshot`); if it is gone, `--rescore` rebuilds it from the commit recorded in the results.',
     `Sections in the exam: ${SECTIONS.join(', ')}. Raw per-item results and the kept texts are in \`results/<model>.json\`.`,
     '',
   ].join('\n');
 }
 
+const readJson = <T>(path: string): T | null => {
+  try {
+    return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
 export function writeReadme(): void {
   const analysisPath = join(README_PATH, '../analysis.md');
   const analysis = existsSync(analysisPath) ? readFileSync(analysisPath, 'utf8') : '';
-  writeFileSync(README_PATH, renderReadme(loadResults(), loadJudged(), analysis));
+  const context: PageContext = {
+    snapshot: readJson<SnapshotInfo>(SNAPSHOT_INFO_PATH) ?? (hasSnapshot() ? describeContent(true) : null),
+    live: describeContent(false),
+    rescore: readJson<RescoreRecord>(RESCORE_PATH),
+  };
+  writeFileSync(README_PATH, renderReadme(loadResults(), loadJudged(), analysis, context));
 }

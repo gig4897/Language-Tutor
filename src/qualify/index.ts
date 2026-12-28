@@ -8,11 +8,12 @@
  *   judge / THRESHOLDS / toFitness              verdict rules, in one place
  *   summarise                                   item results → section scores (pure)
  *   regrade                                     re-apply current scoring to stored replies (no model calls)
+ *   matchAnswer                                 the one lenient comparison every typed answer goes through
  *   createCanvasRenderer                        browser text → image, for the vision section
  *
  * See README.md in this directory.
  */
-export { EXAM_VERSION } from './version';
+export { EXAM_VERSION, PAPER_SEED } from './version';
 export { runExam, runFullExam, runPreparedExam, runQuickCheck, summarise } from './run';
 export { BLUEPRINTS, assembleExam, buildExam, estimate } from './build';
 export type { Blueprint, BuildOptions } from './build';
@@ -24,6 +25,9 @@ export type {
   Exam, ExamCheckpoint, ExamDeps, ExamItem, ExamOptions, ExamProgress, ExamResult, ExamSize, ItemOutcome, ItemResult, RunContext, Sample, SectionId, SectionSummary,
   SpeedSummary,
 } from './types';
-export { regrade } from './regrade';
-export { buildBank, loadBank } from './bank';
+export { DROPPED, regrade } from './regrade';
+export type { RegradeOptions } from './regrade';
+export { buildBank, isScorableError, loadBank } from './bank';
 export type { Bank } from './bank';
+export { foldAlternations, matchAnswer, normalizeLenient } from './lenient';
+export type { AnswerMatch } from './lenient';

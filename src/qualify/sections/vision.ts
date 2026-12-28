@@ -6,6 +6,7 @@ import type { LangCode } from '@/contracts/languages';
 import type { LanguageTools } from '@/contracts/services';
 import { askObject } from '../ask';
 import type { Bank } from '../bank';
+import { matchAnswer, normalizeLenient } from '../lenient';
 import type { Rng } from '../rng';
 import { sample } from '../rng';
 import { charSimilarity, clip, countWords } from '../text';
@@ -15,9 +16,9 @@ import type { ExamItem } from '../types';
 /** 1 = read exactly (0.9 if only accents or vowel marks differ); 0.5 = at least 90 % of the characters; 0 otherwise. */
 export function scoreReading(lang: LangCode, tools: LanguageTools, expected: string, read: string): number {
   if (!read.trim()) return 0;
-  const result = tools.compare(lang, [expected], read);
-  if (result.correct) return result.accentOnly ? 0.9 : 1;
-  return charSimilarity(tools.normalize(lang, read), tools.normalize(lang, expected)) >= 0.9 ? 0.5 : 0;
+  const match = matchAnswer(lang, tools, [expected], read);
+  if (match.correct) return match.slip ? 0.9 : 1;
+  return charSimilarity(normalizeLenient(lang, tools, read), normalizeLenient(lang, tools, expected)) >= 0.9 ? 0.5 : 0;
 }
 
 export function visionItems(bank: Bank, count: number, rng: Rng): ExamItem[] {

@@ -146,7 +146,7 @@ export interface ExamCheckpoint {
 
 export interface ExamOptions {
   size?: ExamSize;
-  /** Item-selection seed. Default: the exam version, so every model sits the same paper. */
+  /** Item-selection seed. Default: `PAPER_SEED`, so every model sits the same paper. */
   seed?: string;
   signal?: AbortSignal;
   onProgress?: (progress: ExamProgress) => void;
