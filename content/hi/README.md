@@ -88,3 +88,65 @@ Romanised forms quoted inside English explanations use the same scheme.
 - Manjari Ohala, *Aspects of Hindi Phonology* (schwa deletion; nasals before stops).
 - English Wiktionary Hindi entries and transliteration conventions; Rekhta Dictionary.
 - Sources for culture and slang are listed per entry in `culture.json` and `slang.json`.
+
+## Conversational-track expansion (2026-12-28)
+
+Added so that a learner aiming at a conversational level (solid B1, into B2) does not meet the
+same forty scenarios dozens of times. Nothing that existed was changed: existing tasks gained a
+`variations` field and nothing else; new entries are appended at the end of each file.
+
+| File | Added | Totals by level |
+| --- | --- | --- |
+| `tasks.json` | 36 tasks; 247 variations in all (126 on the 40 existing tasks, 121 on the new ones; 3–4 per task) | 76 tasks: A1 12 · A2 16 · B1 28 · B2 20 |
+| `grammar.json` | 14 points (87 examples, 81 drills, 51 common errors) | 74 points: A1 17 · A2 24 · B1 21 · B2 12 |
+| `chunks.json` | 60 set phrases (B1 50, B2 10) | 160 chunks: A1 50 · A2 39 · B1 59 · B2 12 |
+
+**Tasks.** 12 `personal` (A2 ×4, B1 ×5, B2 ×3): daily routine, home town, food cooked and
+missed, the weekend, explaining your job, a trip, a problem solved, films and music, hobbies and
+sport, a childhood memory, future plans, the people closest to you. 14 `situation` (B1 ×8,
+B2 ×6), all things that have gone wrong and must be negotiated: a double booking, a parcel
+delivered to the wrong flat, a noisy neighbour, a missed coach, a shop that refuses a return,
+opening a bank account, a flat-share interview, organising a farewell, a misunderstanding with a
+colleague and one with a landlord, a booking changed over a bad phone line, instructions for a
+house-sitter, a minor road accident, a disputed electricity bill. 10 `discussion` (B1 ×5,
+B2 ×5): city or village, cooking or ordering in, children's screen time, metro or scooter,
+tourism in a hill town, office or home working, living with in-laws, which English words belong
+in Hindi, leaving home for exam coaching, a government or a private job. Settings are spread over
+the Hindi belt and the big cities: Delhi, Noida, Ghaziabad, Mumbai, Pune, Jaipur, Jodhpur,
+Udaipur, Lucknow, Kanpur, Varanasi, Patna, Ranchi, Raipur, Bhopal, Indore, Chandigarh, Dehradun,
+Shimla, Manali, Nainital, Kausani and a train from Bhopal to Jabalpur. तुम is used between friends
+and flatmates, आप with elders, officials, colleagues one does not know well and strangers.
+A `cultureNote` was written only where the fact is certain (5 of the 36 new tasks); prices,
+times and people are invented.
+
+**Grammar** (ids `gram:hi:…`): `narrating-past`, `cause-and-purpose`, `jab-tak-jaise-hi`,
+`softening-requests`, `certainty`, `preferring`, `reported-requests`, `jaisa-ki-tarah` (B1);
+`concession`, `kahin-na`, `change-over-time`, `should-have`, `paired-connectors`,
+`conversational-particles` (B2). Reported speech with कि, counterfactuals, -ने लगना, -ता रहना,
+चुकना, obligation, ही / भी / तो and वाला were already covered and were not repeated; the new points
+build on them through `prerequisites`.
+
+**Set phrases:** taking and holding the floor, buying time, checking understanding, asking for a
+rephrasing, getting round a missing word (वह चीज़ जिससे…, … का उल्टा, … जैसा कुछ, एक तरह का…),
+giving and softening opinions, agreeing and disagreeing politely, reacting, telling a story,
+changing the subject, ending a conversation, repairing a mistake. यार and अरे नहीं यार are labelled
+`colloquial`, with a note on whom they may be said to.
+
+**How the new material was made and checked**
+
+- `rom` was generated with `src/lang/indic.ts` and then read word by word; every new lemma was
+  also compared with the Wiktionary-derived lexicon in `public/packs/hi`. Three more words are
+  hand-set, for the reasons given above for the original 25: ख़त्म xatm, तनख़्वाह tanxvāh,
+  पर्यटन paryaṭan. (असल is romanised asal, as it is said in Hindi; the lexicon has the Urdu-style
+  asl.)
+- Every drill was tested against the qualification exam's own scorer (`scoreCloze`): its answer
+  scores 1, the answer word occurs nowhere else in the sentence, and near forms (another gender,
+  number or tense, ज़रूर for ज़रूरी) score 0. Where a second word would also fit the bare
+  sentence, a hint excludes it. No drill and no common error turns on a spelling alternation
+  (गए / गये, इसलिए / इसलिये); the scorer accepts both spellings.
+- A `commonErrors.wrong` sentence that is wrong only for the intended meaning says so in
+  brackets — "(meaning …)" — as elsewhere in the pack; the exam leaves such pairs out.
+- Noun genders that an answer depends on were checked against the lexicon. टिकट (m/f) and
+  फ़ोटो (given as m, widely said as f) decide no answer.
+- Like the rest of the pack, this is AI-drafted and AI-checked, not read by a native-speaker
+  editor. The entries the authors are least sure of are listed in the hand-over report.
