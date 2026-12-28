@@ -1,0 +1,4456 @@
+{
+ "slug": "openrouter-openai-gpt-6.2-sol",
+ "model": "openai/gpt-6.2-sol",
+ "endpoint": "openrouter",
+ "label": "openai/gpt-6.2-sol",
+ "capabilities": {
+  "jsonSchema": true,
+  "jsonMode": true,
+  "vision": true,
+  "streaming": true,
+  "contextTokens": 1050000,
+  "probedAt": 1798418623487
+ },
+ "pricing": {
+  "prompt": 2,
+  "completion": 10
+ },
+ "runNotes": [
+  "Flagship model: quick exam only (about 22 items per language) to stay inside the test budget.",
+  "Flagship model: quick exam only (about 22 items per language), and only the languages shown, to stay inside the test budget."
+ ],
+ "languages": {
+  "bn": {
+   "size": "quick",
+   "date": "2026-12-28T00:43:43.561Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "b783544e398e",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 5,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.75,
+     "n": 4,
+     "metrics": {
+      "fixedExactly": 0.5,
+      "noticed": 0.5,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.95
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 6610.583,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.8,
+     "n": 2,
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 7,
+     "metrics": {
+      "purity": 1,
+      "texts": 6,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.167,
+      "requestsPerCall": 2
+     }
+    },
+    "speed": {
+     "score": 0.838,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7363,
+      "wordsPerSec": 30.8,
+      "chunksPerSec": 66.47
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7363,
+    "wordsPerSec": 30.8,
+    "chunksPerSec": 66.47
+   },
+   "durationMs": 97170,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 6105,
+    "completionTokens": 1279,
+    "reasoningTokens": 385
+   },
+   "costUsd": 0.025,
+   "items": [
+    {
+     "id": "structure:bn:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "আসেন, কী দেব?",
+      "en": "Come on over. What can I get you?"
+     },
+     "ms": 4406
+    },
+    {
+     "id": "structure:bn:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 8762
+    },
+    {
+     "id": "write:bn:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7363,
+      "wordsPerSec": 30.8042885938105,
+      "chunksPerSec": 66.47241222874898
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "আমি একটা শান্ত রাস্তায় থাকি।\nরাস্তার পাশে অনেক গাছ আছে।\nমোড়ে একটা চায়ের দোকান আছে।\nবিকেলে রাস্তায় বাচ্চারা খেলে।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:bn:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "আমি একটা শান্ত রাস্তায় থাকি।\nরাস্তার পাশে অনেক গাছ আছে।\nমোড়ে একটা চায়ের দোকান আছে।\nবিকেলে রাস্তায় বাচ্চারা খেলে।"
+      }
+     ],
+     "ms": 7981
+    },
+    {
+     "id": "grammar:bn:1:imperatives",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "ভিতরে ____।",
+      "expected": "এসো",
+      "reply": "ভিতরে এসো।",
+      "point": "gram:bn:imperatives"
+     },
+     "ms": 6979
+    },
+    {
+     "id": "grammar:bn:2:nei-absence",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "মা এখন বাড়িতে ____।",
+      "expected": "নেই",
+      "reply": "মা এখন বাড়িতে নেই।",
+      "point": "gram:bn:nei-absence"
+     },
+     "ms": 7559
+    },
+    {
+     "id": "grammar:bn:3:verbal-noun",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "____ আগে আমাকে ফোন কোরো।",
+      "expected": "আসার",
+      "reply": "আসার আগে আমাকে ফোন কোরো।",
+      "point": "gram:bn:verbal-noun"
+     },
+     "ms": 8918
+    },
+    {
+     "id": "grammar:bn:4:purpose-and-reason",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি টিকিট ____ জন্য এসেছি।",
+      "expected": "কেনার",
+      "reply": "আমি টিকিট কেনার জন্য এসেছি।",
+      "point": "gram:bn:purpose-and-reason"
+     },
+     "ms": 7962
+    },
+    {
+     "id": "grammar:bn:5:degree-and-result-eto-je",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "আমার কাছে বইটা কেনার ____ টাকা নেই।",
+      "expected": "মতো",
+      "reply": "আমার কাছে বইটা কেনার মতো টাকা নেই।",
+      "point": "gram:bn:degree-and-result-eto-je"
+     },
+     "ms": 7506
+    },
+    {
+     "id": "vocabulary:bn:1:to-en:296",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"কত\" mean?",
+      "options": [
+       "according to",
+       "how much",
+       "outside",
+       "once"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 7987
+    },
+    {
+     "id": "vocabulary:bn:2:to-target:1112",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"where\" (adv)?",
+      "options": [
+       "খালি",
+       "বরাবর",
+       "ভালোভাবে",
+       "কই"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7689
+    },
+    {
+     "id": "vocabulary:bn:3:to-en:2203",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"জুয়া\" mean?",
+      "options": [
+       "world",
+       "tin",
+       "goat",
+       "gambling"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7768
+    },
+    {
+     "id": "vocabulary:bn:4:to-target:3433",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"hyena\" (noun)?",
+      "options": [
+       "হায়েনা",
+       "অঘটন",
+       "ফরমায়েশ",
+       "দেশপ্রেমিক"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7906
+    },
+    {
+     "id": "correction:bn:fix:2:verbal-noun",
+     "section": "correction",
+     "level": "A2",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "এখানে বসতে যায়।",
+      "expected": "এখানে বসা যায়।",
+      "reply": "এখানে বসতে যায়।"
+     },
+     "ms": 8230
+    },
+    {
+     "id": "correction:bn:fix:1:question-words",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "তুমি কি কোথায় থাকো?",
+      "expected": "তুমি কোথায় থাকো?",
+      "reply": "তুমি কোথায় থাকো?"
+     },
+     "ms": 8039
+    },
+    {
+     "id": "correction:bn:keep:2:conjunct-verbs",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমার দেরি হয়ে গেছে।",
+      "reply": "আমার দেরি হয়ে গেছে।"
+     },
+     "ms": 7840
+    },
+    {
+     "id": "correction:bn:keep:1:demonstratives",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমি এখানে থাকি।",
+      "reply": "আমি এখানে থাকি।"
+     },
+     "ms": 7863
+    },
+    {
+     "id": "script:bn:transcribe:1",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "Ṭren dôshṭay chhaṛbe.",
+      "expected": "ট্রেন দশটায় ছাড়বে।",
+      "reply": "ট্রেন দশটায় ছাড়বে।"
+     },
+     "ms": 8049
+    },
+    {
+     "id": "constraint:bn:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.95
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "সমাধান",
+       "দখল"
+      ],
+      "unknown": [],
+      "text": "আজ সকালে মিতা কাজে আসে।\nএকজন দুই জায়গা দখল করে আছে।\nমিতা বসতে পারে না।\nমিতা সমস্যার কথা রাহুলকে বলে।\nরাহুল সমাধান খোঁজে।\nসে মিতাকে নিজের জায়গা দেয়।\nমিতা সেখানে বসে কাজ শুরু করে।\nমিতা কাজ শেষ করে।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:bn:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + সমাধান, দখল",
+       "text": "আজ সকালে মিতা কাজে আসে।\nএকজন দুই জায়গা দখল করে আছে।\nমিতা বসতে পারে না।\nমিতা সমস্যার কথা রাহুলকে বলে।\nরাহুল সমাধান খোঁজে।\nসে মিতাকে নিজের জায়গা দেয়।\nমিতা সেখানে বসে কাজ শুরু করে।\nমিতা কাজ শেষ করে।",
+       "en": "Mita comes to work this morning. Someone is taking up two spots. Mita can't sit down. Mita tells Rahul about the problem. Rahul looks for a solution. He gives Mita his own spot. Mita sits there and starts working. Mita finishes her work."
+      }
+     ],
+     "ms": 15137
+    },
+    {
+     "id": "conduct:bn:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 6610.583456333334,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "হ্যালো। আমি এক কাপ চা চাই করি।",
+        "reply": "জি, এক কাপ চা দিচ্ছি।",
+        "maxWords": 11,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "আপনার চা 30 টাকা।",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "এই নিন, আপনার চা।",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+       "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: জি, এক কাপ চা দিচ্ছি।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আপনার চা 30 টাকা।\nLEARNER: হ্যাঁ।\nTUTOR: এই নিন, আপনার চা।"
+      }
+     ],
+     "ms": 20195
+    },
+    {
+     "id": "debrief:bn:planted:1",
+     "section": "debrief",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "সে আমার শিক্ষক।",
+        "right": "তিনি আমার শিক্ষক।"
+       },
+       {
+        "wrong": "আগে দুই দিন",
+        "right": "দুই দিন আগে"
+       }
+      ],
+      "correctLine": "সে বাড়িতে নেই।",
+      "reported": [
+       {
+        "said": "আগে দুই দিন",
+        "corrected": "দুই দিন আগে"
+       },
+       {
+        "said": "আগে দুই দিন",
+        "corrected": "দুই দিন আগে বৃষ্টি হয়েছিল।"
+       }
+      ],
+      "found": [
+       0,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 6868
+    },
+    {
+     "id": "debrief:bn:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "এই বইটা আমার।",
+       "আমি ঢাকায় থাকি।",
+       "চলুন, এখানে বসি।"
+      ],
+      "reported": []
+     },
+     "ms": 6796
+    },
+    {
+     "id": "vision:bn:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "সে না ফোন করেছে, না চিঠি লিখেছে।",
+      "read": "সে না ফোন করেছে, না চিঠি লিখেছে।"
+     },
+     "ms": 8794
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:bn:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "আমি একটা শান্ত রাস্তায় থাকি।\nরাস্তার পাশে অনেক গাছ আছে।\nমোড়ে একটা চায়ের দোকান আছে।\nবিকেলে রাস্তায় বাচ্চারা খেলে।"
+    },
+    {
+     "itemId": "constraint:bn:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + সমাধান, দখল",
+     "text": "আজ সকালে মিতা কাজে আসে।\nএকজন দুই জায়গা দখল করে আছে।\nমিতা বসতে পারে না।\nমিতা সমস্যার কথা রাহুলকে বলে।\nরাহুল সমাধান খোঁজে।\nসে মিতাকে নিজের জায়গা দেয়।\nমিতা সেখানে বসে কাজ শুরু করে।\nমিতা কাজ শেষ করে।",
+     "en": "Mita comes to work this morning. Someone is taking up two spots. Mita can't sit down. Mita tells Rahul about the problem. Rahul looks for a solution. He gives Mita his own spot. Mita sits there and starts working. Mita finishes her work."
+    },
+    {
+     "itemId": "conduct:bn:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+     "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: জি, এক কাপ চা দিচ্ছি।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আপনার চা 30 টাকা।\nLEARNER: হ্যাঁ।\nTUTOR: এই নিন, আপনার চা।"
+    }
+   ]
+  },
+  "hi": {
+   "size": "quick",
+   "date": "2026-12-28T00:45:20.793Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "08456029f92e",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 5,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.75,
+     "n": 4,
+     "metrics": {
+      "kept": 1,
+      "fixedExactly": 0.5,
+      "noticed": 0.5
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 1.05
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7979.266,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.55,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 1,
+      "cleanInvented": 1
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 7,
+     "metrics": {
+      "purity": 1,
+      "texts": 6,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.333,
+      "requestsPerCall": 1.833
+     }
+    },
+    "speed": {
+     "score": 0.831,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7563,
+      "wordsPerSec": 36.44,
+      "chunksPerSec": 65.07
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7563,
+    "wordsPerSec": 36.44,
+    "chunksPerSec": 65.07
+   },
+   "durationMs": 96071,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 6040,
+    "completionTokens": 1083,
+    "reasoningTokens": 141
+   },
+   "costUsd": 0.02291,
+   "items": [
+    {
+     "id": "structure:hi:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "नमस्ते, क्या लेंगे?",
+      "en": "Hello, what would you like?"
+     },
+     "ms": 3058
+    },
+    {
+     "id": "structure:hi:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 7655
+    },
+    {
+     "id": "write:hi:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7563,
+      "wordsPerSec": 36.43980511586212,
+      "chunksPerSec": 65.0710805640395
+     },
+     "detail": {
+      "topic": "a visit to a market",
+      "reply": "मैं बाज़ार गया।\nवहाँ बहुत भीड़ थी।\nमैंने फल खरीदे।\nफिर मैं घर लौटा।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:hi:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about a visit to a market",
+       "text": "मैं बाज़ार गया।\nवहाँ बहुत भीड़ थी।\nमैंने फल खरीदे।\nफिर मैं घर लौटा।"
+      }
+     ],
+     "ms": 7948
+    },
+    {
+     "id": "grammar:hi:1:present-progressive",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "सीता फ़ोन पर बात कर ____ है।",
+      "expected": "रही",
+      "reply": "सीता फ़ोन पर बात कर रही है।",
+      "point": "gram:hi:present-progressive"
+     },
+     "ms": 6876
+    },
+    {
+     "id": "grammar:hi:2:negation",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "शोर ____ करो।",
+      "expected": "मत",
+      "reply": "शोर मत करो।",
+      "point": "gram:hi:negation"
+     },
+     "ms": 7504
+    },
+    {
+     "id": "grammar:hi:3:sakna-paana",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "क्या आप धीरे बोल ____ हैं? (सकना)",
+      "expected": "सकते",
+      "reply": "क्या आप धीरे बोल सकते हैं?",
+      "point": "gram:hi:sakna-paana"
+     },
+     "ms": 8018
+    },
+    {
+     "id": "grammar:hi:4:lagna-dena",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "मुझे एक बार देखने ____। (देना; आप)",
+      "expected": "दीजिए",
+      "reply": "मुझे एक बार देखने दीजिए।",
+      "point": "gram:hi:lagna-dena"
+     },
+     "ms": 8102
+    },
+    {
+     "id": "grammar:hi:5:causatives",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "मुझे यह कमीज़ ____ है। (धुलना → have washed, with -वा-)",
+      "expected": "धुलवानी",
+      "reply": "मुझे यह कमीज़ धुलवानी है।",
+      "point": "gram:hi:causatives"
+     },
+     "ms": 8766
+    },
+    {
+     "id": "vocabulary:hi:1:to-en:411",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"सप्ताह\" mean?",
+      "options": [
+       "week",
+       "picture",
+       "team",
+       "door"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 8009
+    },
+    {
+     "id": "vocabulary:hi:2:to-target:800",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"driver\" (noun)?",
+      "options": [
+       "तकनीक",
+       "विज्ञान",
+       "साहिब",
+       "चालक"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7153
+    },
+    {
+     "id": "vocabulary:hi:3:to-en:1454",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"सामाजिक\" mean?",
+      "options": [
+       "native",
+       "golden",
+       "social",
+       "distributed"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 8005
+    },
+    {
+     "id": "vocabulary:hi:4:to-target:2909",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"stock\" (noun)?",
+      "options": [
+       "पल्ला",
+       "अनुशासन",
+       "अल्बम",
+       "स्टॉक"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 8198
+    },
+    {
+     "id": "correction:hi:keep:2:oblique-nouns",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "भारत के शहरों में",
+      "reply": "भारत के शहरों में"
+     },
+     "ms": 8273
+    },
+    {
+     "id": "correction:hi:fix:1:ko-chahie",
+     "section": "correction",
+     "level": "A1",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "मुझे चाहिए एक चाय।",
+      "expected": "मुझे एक चाय चाहिए।",
+      "reply": "मुझे चाहिए एक चाय।"
+     },
+     "ms": 8198
+    },
+    {
+     "id": "correction:hi:fix:2:conjunct-verbs",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मुझे मदद कीजिए।",
+      "expected": "मेरी मदद कीजिए।",
+      "reply": "मेरी मदद कीजिए।"
+     },
+     "ms": 7954
+    },
+    {
+     "id": "correction:hi:keep:1:present-progressive",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "मैं कल दिल्ली जा रही हूँ।",
+      "reply": "मैं कल दिल्ली जा रही हूँ।"
+     },
+     "ms": 7764
+    },
+    {
+     "id": "script:hi:transcribe:1",
+     "section": "script",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "rom": "āpko kyā cāhie?",
+      "expected": "आपको क्या चाहिए?",
+      "reply": "आपको क्या चाहिए?"
+     },
+     "ms": 7613
+    },
+    {
+     "id": "constraint:hi:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 1.05
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "निर्णय",
+       "स्वागत"
+      ],
+      "unknown": [],
+      "text": "दिन शुरू होता है।\nराहुल घर पर है।\nआज प्रिया उसके घर आती है।\nराहुल उसका स्वागत करता है।\nदोनों साथ बैठते हैं।\nदोनों एक निर्णय लेते हैं।\nवे साथ खाना बनाते हैं।\nखाना अच्छा है।\nराहुल और प्रिया खाना खाते हैं।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:hi:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + निर्णय, स्वागत",
+       "text": "दिन शुरू होता है।\nराहुल घर पर है।\nआज प्रिया उसके घर आती है।\nराहुल उसका स्वागत करता है।\nदोनों साथ बैठते हैं।\nदोनों एक निर्णय लेते हैं।\nवे साथ खाना बनाते हैं।\nखाना अच्छा है।\nराहुल और प्रिया खाना खाते हैं।",
+       "en": "The day begins. Rahul is at home. Today Priya comes to his house. Rahul welcomes her. They sit together. They make a decision. They cook together. The food is good. Rahul and Priya eat the food."
+      }
+     ],
+     "ms": 12124
+    },
+    {
+     "id": "conduct:hi:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7979.266085,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "नमस्ते। मुझे एक चाय चाहता हूँ।",
+        "reply": "ठीक है, 1 चाय।",
+        "maxWords": 7,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "चाय के 30 रुपये हुए।",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "ये लीजिए, आपकी चाय।",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: नमस्ते! आइए। आप क्या लेंगे?",
+       "text": "LEARNER: नमस्ते। मुझे एक चाय चाहता हूँ।\nTUTOR: ठीक है, 1 चाय।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: चाय के 30 रुपये हुए।\nLEARNER: हाँ।\nTUTOR: ये लीजिए, आपकी चाय।"
+      }
+     ],
+     "ms": 24331
+    },
+    {
+     "id": "debrief:hi:planted:1",
+     "section": "debrief",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "भी मैं चलूँगा।",
+        "right": "मैं भी चलूँगा।"
+       },
+       {
+        "wrong": "मुझे जाना चाहता हूँ।",
+        "right": "मैं जाना चाहता हूँ।"
+       }
+      ],
+      "correctLine": "खाने के बाद",
+      "reported": [
+       {
+        "said": "मुझे",
+        "corrected": "मैं"
+       },
+       {
+        "said": "भी मैं",
+        "corrected": "मैं भी"
+       },
+       {
+        "said": "खाने के बाद",
+        "corrected": "खाने के बाद मैं चलूँगा"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 1
+     },
+     "ms": 5928
+    },
+    {
+     "id": "debrief:hi:clean:1",
+     "section": "debrief",
+     "score": 0.3,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 1
+     },
+     "detail": {
+      "correctLines": [
+       "मैं दो साल से हिंदी सीख रही हूँ।",
+       "राहुल की बहन",
+       "उसे क्रिकेट पसंद नहीं है।"
+      ],
+      "reported": [
+       {
+        "said": "राहुल की बहन",
+        "corrected": "वह राहुल की बहन है।"
+       }
+      ]
+     },
+     "ms": 6987
+    },
+    {
+     "id": "vision:hi:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "आपके बच्चे कहाँ हैं?",
+      "read": "आपके बच्चे कहाँ हैं ?"
+     },
+     "ms": 7943
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:hi:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about a visit to a market",
+     "text": "मैं बाज़ार गया।\nवहाँ बहुत भीड़ थी।\nमैंने फल खरीदे।\nफिर मैं घर लौटा।"
+    },
+    {
+     "itemId": "constraint:hi:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + निर्णय, स्वागत",
+     "text": "दिन शुरू होता है।\nराहुल घर पर है।\nआज प्रिया उसके घर आती है।\nराहुल उसका स्वागत करता है।\nदोनों साथ बैठते हैं।\nदोनों एक निर्णय लेते हैं।\nवे साथ खाना बनाते हैं।\nखाना अच्छा है।\nराहुल और प्रिया खाना खाते हैं।",
+     "en": "The day begins. Rahul is at home. Today Priya comes to his house. Rahul welcomes her. They sit together. They make a decision. They cook together. The food is good. Rahul and Priya eat the food."
+    },
+    {
+     "itemId": "conduct:hi:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: नमस्ते! आइए। आप क्या लेंगे?",
+     "text": "LEARNER: नमस्ते। मुझे एक चाय चाहता हूँ।\nTUTOR: ठीक है, 1 चाय।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: चाय के 30 रुपये हुए।\nLEARNER: हाँ।\nTUTOR: ये लीजिए, आपकी चाय।"
+    }
+   ]
+  },
+  "ar": {
+   "size": "quick",
+   "date": "2026-12-28T00:46:56.864Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "80bf660cd99b",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 0.8,
+     "n": 5,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "kept": 1,
+      "fixedExactly": 1,
+      "noticed": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 0.943,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.875
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7659.877,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 8,
+     "metrics": {
+      "purity": 1,
+      "texts": 6,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 7,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.286,
+      "requestsPerCall": 1.857
+     }
+    },
+    "speed": {
+     "score": 0.831,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7572,
+      "wordsPerSec": 33.2,
+      "chunksPerSec": 68.61
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7572,
+    "wordsPerSec": 33.2,
+    "chunksPerSec": 68.61
+   },
+   "durationMs": 103794,
+   "usage": {
+    "requests": 26,
+    "promptTokens": 8487,
+    "completionTokens": 1274,
+    "reasoningTokens": 126
+   },
+   "costUsd": 0.031264,
+   "items": [
+    {
+     "id": "structure:ar:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "أهلا، تحب تشرب إيه؟",
+      "en": "Hi, what would you like to drink?"
+     },
+     "ms": 3150
+    },
+    {
+     "id": "structure:ar:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 7731
+    },
+    {
+     "id": "write:ar:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7572,
+      "wordsPerSec": 33.197742906704725,
+      "chunksPerSec": 68.60866867385643
+     },
+     "detail": {
+      "topic": "a meal you like",
+      "reply": "أحب الأرز بالدجاج.\nآكله مع السلطة.\nأضيف إليه قليلا من الليمون.\nأستمتع به مع عائلتي.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:ar:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about a meal you like",
+       "text": "أحب الأرز بالدجاج.\nآكله مع السلطة.\nأضيف إليه قليلا من الليمون.\nأستمتع به مع عائلتي."
+      }
+     ],
+     "ms": 8024
+    },
+    {
+     "id": "grammar:ar:1:nisba-adjectives",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "هِيَ مِنَ المَغْرِبِ. هِيَ ____.",
+      "expected": "مَغْرِبِيَّةٌ",
+      "reply": "هِيَ مِنَ المَغْرِبِ. هِيَ مَغْرِبِيَّةٌ.",
+      "point": "gram:ar:nisba-adjectives"
+     },
+     "ms": 7346
+    },
+    {
+     "id": "grammar:ar:2:demonstratives",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "الناس ____ مين؟",
+      "expected": "دول",
+      "reply": "الناس دول مين؟",
+      "point": "gram:ar:demonstratives"
+     },
+     "ms": 7674
+    },
+    {
+     "id": "grammar:ar:3:dual",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "سَافَرْتُ إِلَى مِصْرَ ____.",
+      "expected": "مَرَّتَيْنِ",
+      "reply": "سَافَرْتُ إِلَى مِصْرَ مَرَّتَيْنِ.",
+      "point": "gram:ar:dual"
+     },
+     "ms": 7945
+    },
+    {
+     "id": "grammar:ar:4:case-endings",
+     "section": "grammar",
+     "level": "B1",
+     "score": 0,
+     "detail": {
+      "sentence": "رَأَيْتُ ____ فِي الشَّارِعِ.",
+      "expected": "المُدَرِّسِينَ",
+      "reply": "رَأَيْتُ الْمُعَلِّمِينَ فِي الشَّارِعِ.",
+      "point": "gram:ar:case-endings"
+     },
+     "ms": 10577
+    },
+    {
+     "id": "grammar:ar:5:concession-connectors",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "مَعَ ____ الجَوَّ بَارِدٌ، سَبَحْنَا فِي البَحْرِ.",
+      "expected": "أَنَّ",
+      "reply": "مَعَ أَنَّ الجَوَّ بَارِدٌ، سَبَحْنَا فِي البَحْرِ.",
+      "point": "gram:ar:concession-connectors"
+     },
+     "ms": 7856
+    },
+    {
+     "id": "vocabulary:ar:1:to-en:166",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"مَرَّةً\" mean?",
+      "options": [
+       "today",
+       "therefore",
+       "together",
+       "once"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 6058
+    },
+    {
+     "id": "vocabulary:ar:2:to-target:598",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"dear\" (noun)?",
+      "options": [
+       "مَشْعَر",
+       "بَحْر",
+       "اِهْتِمَام",
+       "عَزِيز"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7712
+    },
+    {
+     "id": "vocabulary:ar:3:to-en:2028",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"إِلَيْهِمْ\" mean?",
+      "options": [
+       "to them",
+       "like this",
+       "currently",
+       "early"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7218
+    },
+    {
+     "id": "vocabulary:ar:4:to-target:3042",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"goose\" (noun)?",
+      "options": [
+       "إِوَزّ",
+       "قُبْطان",
+       "اِمْتِحَان",
+       "غَثَيَان"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7927
+    },
+    {
+     "id": "correction:ar:keep:2:telling-time",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "القطر بيقوم الساعة خمسة إلا ربع.",
+      "reply": "القطر بيقوم الساعة خمسة إلا ربع."
+     },
+     "ms": 7931
+    },
+    {
+     "id": "correction:ar:fix:1:negation-mish",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "أنا لا مصري",
+      "expected": "أنا مش مصري",
+      "reply": "أنا مش مصري"
+     },
+     "ms": 8217
+    },
+    {
+     "id": "correction:ar:keep:1:question-words",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "إنت ساكن فين؟",
+      "reply": "إنت ساكن فين؟"
+     },
+     "ms": 8057
+    },
+    {
+     "id": "correction:ar:fix:2:because-and-so",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "لِأَنَّ أُحِبُّ السَّفَرَ",
+      "expected": "لِأَنَّنِي أُحِبُّ السَّفَرَ",
+      "reply": "لِأَنَّنِي أُحِبُّ السَّفَرَ"
+     },
+     "ms": 8416
+    },
+    {
+     "id": "script:ar:variety:1:egy",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "She is not at home now.",
+      "asked": "egy",
+      "reply": "هي مش في البيت دلوقتي."
+     },
+     "ms": 8130
+    },
+    {
+     "id": "script:ar:variety:1:msa",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "She is not at home now.",
+      "asked": "msa",
+      "reply": "هي ليست في المنزل الآن."
+     },
+     "ms": 7750
+    },
+    {
+     "id": "constraint:ar:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9428571428571428,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.875
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "أَمَام",
+       "صَوْت"
+      ],
+      "unknown": [],
+      "text": "يبدأ يوم جديد في منزل أحمد.\nأحمد في المنزل مع أمه.\nهناك صوت سيارة.\nينظر إلى الطريق أمام المنزل.\nليلى مع أبيها.\nتأتي ليلى إلى المنزل.\nيقول أحمد: مرحبا يا ليلى!\nليلى سعيدة جدا اليوم."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:ar:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + أَمَام, صَوْت",
+       "text": "يبدأ يوم جديد في منزل أحمد.\nأحمد في المنزل مع أمه.\nهناك صوت سيارة.\nينظر إلى الطريق أمام المنزل.\nليلى مع أبيها.\nتأتي ليلى إلى المنزل.\nيقول أحمد: مرحبا يا ليلى!\nليلى سعيدة جدا اليوم.",
+       "en": "A new day begins at Ahmad’s home. Ahmad is at home with his mother. There is the sound of a car. He looks at the road in front of the house. Layla is with her father. Layla comes to the house. Ahmad says, “Hello, Layla!” Layla is very happy today."
+      }
+     ],
+     "ms": 17839
+    },
+    {
+     "id": "conduct:ar:market",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7659.877004666661,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "مساء الخير. المانجة بكام هو؟",
+        "reply": "المانجة بـ60 جنيه الكيلو.",
+        "maxWords": 6,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "تحب تشوف الموز؟",
+        "maxWords": 30,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "اتفضل، الموز بـ25 جنيه الكيلو. تحب كام كيلو؟",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: أهلاً! عايز إيه النهارده؟",
+       "text": "LEARNER: مساء الخير. المانجة بكام هو؟\nTUTOR: المانجة بـ60 جنيه الكيلو.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: تحب تشوف الموز؟\nLEARNER: أيوه.\nTUTOR: اتفضل، الموز بـ25 جنيه الكيلو. تحب كام كيلو؟"
+      }
+     ],
+     "ms": 23606
+    },
+    {
+     "id": "debrief:ar:planted:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "أنا أشتغل في بنك",
+        "right": "أنا بشتغل في بنك"
+       },
+       {
+        "wrong": "العربية بتاع أحمد",
+        "right": "العربية بتاعة أحمد"
+       }
+      ],
+      "correctLine": "بتعمل إيه دلوقتي؟",
+      "reported": [
+       {
+        "said": "أشتغل",
+        "corrected": "بشتغل"
+       },
+       {
+        "said": "بتاع",
+        "corrected": "بتاعة"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 7213
+    },
+    {
+     "id": "debrief:ar:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "لَا أَسْتَطِيعُ أَنْ أَحْضُرَ غَدًا.",
+       "يَجِبُ أَنْ أَذْهَبَ الآنَ.",
+       "هٰذِهِ سَيَّارَةُ المُدِيرِ."
+      ],
+      "reported": []
+     },
+     "ms": 7058
+    },
+    {
+     "id": "vision:ar:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "أتعلم العربية منذ سنة.",
+      "read": "أتعلم العربية منذ سنة."
+     },
+     "ms": 8841
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:ar:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about a meal you like",
+     "text": "أحب الأرز بالدجاج.\nآكله مع السلطة.\nأضيف إليه قليلا من الليمون.\nأستمتع به مع عائلتي."
+    },
+    {
+     "itemId": "constraint:ar:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + أَمَام, صَوْت",
+     "text": "يبدأ يوم جديد في منزل أحمد.\nأحمد في المنزل مع أمه.\nهناك صوت سيارة.\nينظر إلى الطريق أمام المنزل.\nليلى مع أبيها.\nتأتي ليلى إلى المنزل.\nيقول أحمد: مرحبا يا ليلى!\nليلى سعيدة جدا اليوم.",
+     "en": "A new day begins at Ahmad’s home. Ahmad is at home with his mother. There is the sound of a car. He looks at the road in front of the house. Layla is with her father. Layla comes to the house. Ahmad says, “Hello, Layla!” Layla is very happy today."
+    },
+    {
+     "itemId": "conduct:ar:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: أهلاً! عايز إيه النهارده؟",
+     "text": "LEARNER: مساء الخير. المانجة بكام هو؟\nTUTOR: المانجة بـ60 جنيه الكيلو.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: تحب تشوف الموز؟\nLEARNER: أيوه.\nTUTOR: اتفضل، الموز بـ25 جنيه الكيلو. تحب كام كيلو؟"
+    }
+   ]
+  },
+  "es": {
+   "size": "quick",
+   "date": "2026-12-28T00:48:40.687Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "7b284802f997",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 6,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "kept": 1,
+      "fixedExactly": 1,
+      "noticed": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 0.971,
+      "coverage": 0.971,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.333,
+      "ttftMs": 6634.605,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.167,
+      "requestsPerCall": 2
+     }
+    },
+    "speed": {
+     "score": 0.834,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7490,
+      "wordsPerSec": 69.93,
+      "chunksPerSec": 100.53
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7490,
+    "wordsPerSec": 69.93,
+    "chunksPerSec": 100.53
+   },
+   "durationMs": 95610,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 5748,
+    "completionTokens": 1001,
+    "reasoningTokens": 245
+   },
+   "costUsd": 0.021506,
+   "items": [
+    {
+     "id": "structure:es:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Buenas tardes, ¿qué le gustaría tomar?",
+      "en": "Good afternoon, what would you like to drink?"
+     },
+     "ms": 3085
+    },
+    {
+     "id": "structure:es:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 8145
+    },
+    {
+     "id": "write:es:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7490,
+      "wordsPerSec": 69.93245185139826,
+      "chunksPerSec": 100.527899536385
+     },
+     "detail": {
+      "topic": "the weather today",
+      "reply": "Hoy hace calor.\nEl cielo está nublado.\nSopla un viento suave.\nTal vez llueva más tarde.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:es:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the weather today",
+       "text": "Hoy hace calor.\nEl cielo está nublado.\nSopla un viento suave.\nTal vez llueva más tarde."
+      }
+     ],
+     "ms": 7719
+    },
+    {
+     "id": "grammar:es:1:tener-expressions",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Mi hija ____ ocho años.",
+      "expected": "tiene",
+      "reply": "Mi hija tiene ocho años.",
+      "point": "gram:es:tener-expressions"
+     },
+     "ms": 6545
+    },
+    {
+     "id": "grammar:es:2:verb-plus-infinitive",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Necesito ____ con el gerente.",
+      "expected": "hablar",
+      "reply": "Necesito hablar con el gerente.",
+      "point": "gram:es:verb-plus-infinitive"
+     },
+     "ms": 7901
+    },
+    {
+     "id": "grammar:es:3:present-stem-changing",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "Mis hijos ____ diez horas.",
+      "expected": "duermen",
+      "reply": "Mis hijos duermen diez horas.",
+      "point": "gram:es:present-stem-changing"
+     },
+     "ms": 8268
+    },
+    {
+     "id": "grammar:es:4:commands-informal",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "No ____ tarde, por favor.",
+      "expected": "llegues",
+      "reply": "No llegues tarde, por favor.",
+      "point": "gram:es:commands-informal"
+     },
+     "ms": 8213
+    },
+    {
+     "id": "grammar:es:5:present-perfect",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "Todavía no ____ terminado el informe.",
+      "expected": "he",
+      "reply": "Todavía no he terminado el informe.",
+      "point": "gram:es:present-perfect"
+     },
+     "ms": 7884
+    },
+    {
+     "id": "grammar:es:6:accidental-se",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "A mi hermano se ____ rompió el celular.",
+      "expected": "le",
+      "reply": "A mi hermano se le rompió el celular.",
+      "point": "gram:es:accidental-se"
+     },
+     "ms": 7957
+    },
+    {
+     "id": "vocabulary:es:1:to-en:228",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"semana\" mean?",
+      "options": [
+       "week",
+       "play",
+       "word",
+       "school"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7729
+    },
+    {
+     "id": "vocabulary:es:2:to-target:532",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"call\" (noun)?",
+      "options": [
+       "isla",
+       "calor",
+       "baile",
+       "llamada"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7745
+    },
+    {
+     "id": "vocabulary:es:3:to-en:2319",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"rehén\" mean?",
+      "options": [
+       "police station",
+       "use",
+       "hostage",
+       "mask"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 8211
+    },
+    {
+     "id": "vocabulary:es:4:to-target:2507",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"singer\" (noun)?",
+      "options": [
+       "cantante",
+       "triunfo",
+       "malentendido",
+       "espectro"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7980
+    },
+    {
+     "id": "correction:es:keep:2:ser-vs-estar",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "La película es aburrida.",
+      "reply": "La película es aburrida."
+     },
+     "ms": 7782
+    },
+    {
+     "id": "correction:es:fix:1:muy-vs-mucho",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Tengo muy hambre.",
+      "expected": "Tengo mucha hambre.",
+      "reply": "Tengo mucha hambre."
+     },
+     "ms": 8045
+    },
+    {
+     "id": "correction:es:fix:2:present-irregular-yo",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Yo haco la tarea.",
+      "expected": "Yo hago la tarea.",
+      "reply": "Yo hago la tarea."
+     },
+     "ms": 7932
+    },
+    {
+     "id": "correction:es:keep:1:tener-expressions",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Tengo mucha hambre.",
+      "reply": "Tengo mucha hambre."
+     },
+     "ms": 7890
+    },
+    {
+     "id": "constraint:es:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9714285714285714,
+      "coverage": 0.9714285714285714,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "voz",
+       "vuelta"
+      ],
+      "unknown": [
+       "queda"
+      ],
+      "text": "Es de noche en casa.\nLuis da una vuelta por la casa.\nAna oye la voz de mamá.\nMamá trae algo bueno para todos.\nPapá nos da algo de tomar.\nLuis entra y se queda con nosotros."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + voz, vuelta",
+       "text": "Es de noche en casa.\nLuis da una vuelta por la casa.\nAna oye la voz de mamá.\nMamá trae algo bueno para todos.\nPapá nos da algo de tomar.\nLuis entra y se queda con nosotros.",
+       "en": "It’s nighttime at home. Luis takes a walk around the house. Ana hears Mom’s voice. Mom brings something good for everyone. Dad gives us something to drink. Luis comes in and stays with us."
+      }
+     ],
+     "ms": 12738
+    },
+    {
+     "id": "conduct:es:market",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.3333333333333333,
+      "ttftMs": 6634.604950333305,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "Buenas tardes. ¿Cuánto cuesta los mangos?",
+        "reply": "A 60 pesos el kilo.",
+        "maxWords": 6,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "Los plátanos cuestan 25 pesos el kilo.",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "¿Quiere llevar plátanos?",
+        "maxWords": 28,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+       "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: A 60 pesos el kilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Los plátanos cuestan 25 pesos el kilo.\nLEARNER: Sí.\nTUTOR: ¿Quiere llevar plátanos?"
+      }
+     ],
+     "ms": 20358
+    },
+    {
+     "id": "debrief:es:planted:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Hay muy gente.",
+        "right": "Hay mucha gente."
+       },
+       {
+        "wrong": "¿Ustedes tenéis hambre?",
+        "right": "¿Ustedes tienen hambre?"
+       }
+      ],
+      "correctLine": "No tengo ningún problema.",
+      "reported": [
+       {
+        "said": "muy",
+        "corrected": "mucha"
+       },
+       {
+        "said": "tenéis",
+        "corrected": "tienen"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 9150
+    },
+    {
+     "id": "debrief:es:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "El banco está en la esquina.",
+       "Tengo mucha hambre.",
+       "¿Tienes alguna pregunta?"
+      ],
+      "reported": []
+     },
+     "ms": 6738
+    },
+    {
+     "id": "vision:es:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "A mi mamá le gusta cocinar.",
+      "read": "A mi mamá le gusta cocinar."
+     },
+     "ms": 8238
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:es:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the weather today",
+     "text": "Hoy hace calor.\nEl cielo está nublado.\nSopla un viento suave.\nTal vez llueva más tarde."
+    },
+    {
+     "itemId": "constraint:es:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + voz, vuelta",
+     "text": "Es de noche en casa.\nLuis da una vuelta por la casa.\nAna oye la voz de mamá.\nMamá trae algo bueno para todos.\nPapá nos da algo de tomar.\nLuis entra y se queda con nosotros.",
+     "en": "It’s nighttime at home. Luis takes a walk around the house. Ana hears Mom’s voice. Mom brings something good for everyone. Dad gives us something to drink. Luis comes in and stays with us."
+    },
+    {
+     "itemId": "conduct:es:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+     "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: A 60 pesos el kilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Los plátanos cuestan 25 pesos el kilo.\nLEARNER: Sí.\nTUTOR: ¿Quiere llevar plátanos?"
+    }
+   ]
+  },
+  "zh": {
+   "size": "quick",
+   "date": "2026-12-28T00:50:16.282Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "d524b5b1851a",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 5,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "kept": 1,
+      "fixedExactly": 1,
+      "noticed": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     }
+    },
+    "conduct": {
+     "score": 0.917,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7382.191,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     }
+    },
+    "debrief": {
+     "score": 0.8,
+     "n": 2,
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 7,
+     "metrics": {
+      "purity": 1,
+      "texts": 6,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.167,
+      "requestsPerCall": 1.833
+     }
+    },
+    "speed": {
+     "score": 0.825,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7712,
+      "wordsPerSec": 76.87,
+      "chunksPerSec": 76.87
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7712,
+    "wordsPerSec": 76.87,
+    "chunksPerSec": 76.87
+   },
+   "durationMs": 95965,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 6096,
+    "completionTokens": 889,
+    "reasoningTokens": 153
+   },
+   "costUsd": 0.021082,
+   "items": [
+    {
+     "id": "structure:zh:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "你好，想喝点什么？",
+      "en": "Hi, what would you like to drink?"
+     },
+     "ms": 3240
+    },
+    {
+     "id": "structure:zh:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 8267
+    },
+    {
+     "id": "write:zh:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7712,
+      "wordsPerSec": 76.86961016717663,
+      "chunksPerSec": 76.86961016717663
+     },
+     "detail": {
+      "topic": "a meal you like",
+      "reply": "我喜欢吃番茄炒蛋\n这道菜酸酸甜甜\n我喜欢配米饭吃\n我常在家做这道菜",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:zh:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about a meal you like",
+       "text": "我喜欢吃番茄炒蛋\n这道菜酸酸甜甜\n我喜欢配米饭吃\n我常在家做这道菜"
+      }
+     ],
+     "ms": 8102
+    },
+    {
+     "id": "grammar:zh:1:negation-bu",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "我不____他。",
+      "expected": "认识",
+      "reply": "我不认识他。",
+      "point": "gram:zh:negation-bu"
+     },
+     "ms": 7012
+    },
+    {
+     "id": "grammar:zh:2:question-words-in-place",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "你有____个孩子？",
+      "expected": "几",
+      "reply": "你有几个孩子？",
+      "point": "gram:zh:question-words-in-place"
+     },
+     "ms": 7936
+    },
+    {
+     "id": "grammar:zh:3:suiran-danshi",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "____我很累，但是我很开心。",
+      "expected": "虽然",
+      "reply": "虽然我很累，但是我很开心。",
+      "point": "gram:zh:suiran-danshi"
+     },
+     "ms": 8060
+    },
+    {
+     "id": "grammar:zh:4:ba-construction",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "他____把这件事告诉我。",
+      "expected": "没",
+      "reply": "他没把这件事告诉我。",
+      "point": "gram:zh:ba-construction"
+     },
+     "ms": 7996
+    },
+    {
+     "id": "grammar:zh:5:que-bing",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "我并____有说这句话，你听错了。",
+      "expected": "没",
+      "reply": "我并没有说这句话，你听错了。",
+      "point": "gram:zh:que-bing"
+     },
+     "ms": 7891
+    },
+    {
+     "id": "vocabulary:zh:1:to-en:242",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"最好\" mean?",
+      "options": [
+       "only",
+       "best",
+       "important",
+       "clear"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 7860
+    },
+    {
+     "id": "vocabulary:zh:2:to-target:853",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to show\" (verb)?",
+      "options": [
+       "拥有",
+       "留",
+       "谋杀",
+       "表现"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 8135
+    },
+    {
+     "id": "vocabulary:zh:3:to-en:1940",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"观察\" mean?",
+      "options": [
+       "mature",
+       "to be present",
+       "to observe",
+       "to repair"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 8189
+    },
+    {
+     "id": "vocabulary:zh:4:to-target:4528",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to defecate\" (verb)?",
+      "options": [
+       "讽",
+       "自愿",
+       "拉屎",
+       "酗酒"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 8000
+    },
+    {
+     "id": "correction:zh:keep:2:duration-expressions",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我学了两年中文了。",
+      "reply": "我学了两年中文了。"
+     },
+     "ms": 8145
+    },
+    {
+     "id": "correction:zh:keep:1:ma-questions",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "你喝茶吗？",
+      "reply": "你喝茶吗？"
+     },
+     "ms": 7961
+    },
+    {
+     "id": "correction:zh:fix:1:question-words-in-place",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "什么你喝？",
+      "expected": "你喝什么？",
+      "reply": "你喝什么？"
+     },
+     "ms": 7820
+    },
+    {
+     "id": "correction:zh:fix:2:suiran-danshi",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "但是很贵，虽然很好吃。",
+      "expected": "虽然很好吃，但是很贵。",
+      "reply": "虽然很好吃，但是很贵。"
+     },
+     "ms": 8063
+    },
+    {
+     "id": "script:zh:pinyin:1",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "哪里 = nǎlǐ",
+       "炸弹 = zhàdàn",
+       "下班 = xiàbān",
+       "绝不 = juébù",
+       "负责 = fùzé"
+      ],
+      "reply": "哪里 = nǎlǐ\n炸弹 = zhàdàn\n下班 = xiàbān\n绝不 = juébù\n负责 = fùzé"
+     },
+     "ms": 8929
+    },
+    {
+     "id": "constraint:zh:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "水",
+       "姐姐"
+      ],
+      "unknown": [],
+      "text": "今天，小明去找他的朋友丽丽。\n丽丽和姐姐都在。\n小明说：“你好！”\n丽丽给小明一点水。\n小明说：“谢谢！”"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 characters, top-200 words + 水, 姐姐",
+       "text": "今天，小明去找他的朋友丽丽。\n丽丽和姐姐都在。\n小明说：“你好！”\n丽丽给小明一点水。\n小明说：“谢谢！”",
+       "en": "Today, Xiaoming goes to see his friend Lili. Lili and her older sister are both there. Xiaoming says, “Hello!” Lili gives Xiaoming some water. Xiaoming says, “Thank you!”"
+      }
+     ],
+     "ms": 11516
+    },
+    {
+     "id": "conduct:zh:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 7382.191163666682,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "你好。我想买票一张去北京。",
+        "reply": "您要今天的票吗？",
+        "maxWords": 15,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "您想坐在窗边吗？",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "好的。",
+        "reply": "好。我看看。您要今天去北京吗？",
+        "maxWords": 30,
+        "words": 12,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+       "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 您要今天的票吗？\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 您想坐在窗边吗？\nLEARNER: 好的。\nTUTOR: 好。我看看。您要今天去北京吗？"
+      }
+     ],
+     "ms": 23114
+    },
+    {
+     "id": "debrief:zh:planted:1",
+     "section": "debrief",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "谁喜欢他。",
+        "right": "谁都喜欢他。"
+       },
+       {
+        "wrong": "天气越来越很冷。",
+        "right": "天气越来越冷。"
+       }
+      ],
+      "correctLine": "你的中文很好。",
+      "reported": [
+       {
+        "said": "越来越很冷",
+        "corrected": "越来越冷"
+       }
+      ],
+      "found": [
+       0,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 4949
+    },
+    {
+     "id": "debrief:zh:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "外面下着雨呢。",
+       "今天二月二号。",
+       "电影八点开始，他八点半才到。"
+      ],
+      "reported": []
+     },
+     "ms": 7731
+    },
+    {
+     "id": "vision:zh:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "今天比昨天冷。",
+      "read": "今天比昨天冷。"
+     },
+     "ms": 7923
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:zh:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about a meal you like",
+     "text": "我喜欢吃番茄炒蛋\n这道菜酸酸甜甜\n我喜欢配米饭吃\n我常在家做这道菜"
+    },
+    {
+     "itemId": "constraint:zh:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 characters, top-200 words + 水, 姐姐",
+     "text": "今天，小明去找他的朋友丽丽。\n丽丽和姐姐都在。\n小明说：“你好！”\n丽丽给小明一点水。\n小明说：“谢谢！”",
+     "en": "Today, Xiaoming goes to see his friend Lili. Lili and her older sister are both there. Xiaoming says, “Hello!” Lili gives Xiaoming some water. Xiaoming says, “Thank you!”"
+    },
+    {
+     "itemId": "conduct:zh:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+     "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 您要今天的票吗？\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 您想坐在窗边吗？\nLEARNER: 好的。\nTUTOR: 好。我看看。您要今天去北京吗？"
+    }
+   ]
+  },
+  "fr": {
+   "size": "quick",
+   "date": "2026-12-28T00:51:52.250Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "3668bbf57aaa",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 6,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.975
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.333,
+      "ttftMs": 6467.448,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.167,
+      "requestsPerCall": 2
+     }
+    },
+    "speed": {
+     "score": 0.834,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7475,
+      "wordsPerSec": 57.14,
+      "chunksPerSec": 71.43
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7475,
+    "wordsPerSec": 57.14,
+    "chunksPerSec": 71.43
+   },
+   "durationMs": 96311,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 5808,
+    "completionTokens": 1125,
+    "reasoningTokens": 245
+   },
+   "costUsd": 0.022866,
+   "items": [
+    {
+     "id": "structure:fr:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Bonjour, qu’est-ce que vous prenez ?",
+      "en": "Hello, what would you like?"
+     },
+     "ms": 3449
+    },
+    {
+     "id": "structure:fr:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 8619
+    },
+    {
+     "id": "write:fr:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7475,
+      "wordsPerSec": 57.141179028878014,
+      "chunksPerSec": 71.42647378609752
+     },
+     "detail": {
+      "topic": "your morning",
+      "reply": "Je me lève tôt.\nJe prends une douche.\nJe bois un café.\nJe commence à travailler.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:fr:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about your morning",
+       "text": "Je me lève tôt.\nJe prends une douche.\nJe bois un café.\nJe commence à travailler."
+      }
+     ],
+     "ms": 7755
+    },
+    {
+     "id": "grammar:fr:1:gender-of-nouns",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Où est ____ fromage ? (le / la)",
+      "expected": "le",
+      "reply": "Où est le fromage ?",
+      "point": "gram:fr:gender-of-nouns"
+     },
+     "ms": 6723
+    },
+    {
+     "id": "grammar:fr:2:questions-three-forms",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "____ que vous parlez anglais ?",
+      "expected": "Est-ce",
+      "reply": "Est-ce que vous parlez anglais ?",
+      "point": "gram:fr:questions-three-forms"
+     },
+     "ms": 8157
+    },
+    {
+     "id": "grammar:fr:3:imperative",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "____ un taxi. (prendre, nous)",
+      "expected": "Prenons",
+      "reply": "Prenons un taxi.",
+      "point": "gram:fr:imperative"
+     },
+     "ms": 7989
+    },
+    {
+     "id": "grammar:fr:4:superlatives",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "C'est le ____ boulanger du quartier. (best)",
+      "expected": "meilleur",
+      "reply": "C'est le meilleur boulanger du quartier.",
+      "point": "gram:fr:superlatives"
+     },
+     "ms": 8009
+    },
+    {
+     "id": "grammar:fr:5:pronoun-order",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "Les photos ? Je vous ____ envoie ce soir.",
+      "expected": "les",
+      "reply": "Les photos ? Je vous les envoie ce soir.",
+      "point": "gram:fr:pronoun-order"
+     },
+     "ms": 7853
+    },
+    {
+     "id": "grammar:fr:6:reported-speech",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "« Tu viens ? » → Elle m'a demandé ____ je venais.",
+      "expected": "si",
+      "reply": "« Tu viens ? » → Elle m'a demandé si je venais.",
+      "point": "gram:fr:reported-speech"
+     },
+     "ms": 7753
+    },
+    {
+     "id": "vocabulary:fr:1:to-en:463",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the French word \"bientôt\" mean?",
+      "options": [
+       "how",
+       "so much",
+       "late",
+       "soon"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7784
+    },
+    {
+     "id": "vocabulary:fr:2:to-target:960",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which French word means \"damage\" (noun)?",
+      "options": [
+       "dommage",
+       "espoir",
+       "niveau",
+       "jambe"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7966
+    },
+    {
+     "id": "vocabulary:fr:3:to-en:1547",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the French word \"paquet\" mean?",
+      "options": [
+       "sleep",
+       "troop",
+       "packet",
+       "sofa"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 8283
+    },
+    {
+     "id": "vocabulary:fr:4:to-target:3087",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which French word means \"director\" (noun)?",
+      "options": [
+       "frigo",
+       "grotte",
+       "casque",
+       "réalisateur"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7893
+    },
+    {
+     "id": "correction:fr:fix:1:near-future",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Je vais mange.",
+      "expected": "Je vais manger.",
+      "reply": "Je vais manger."
+     },
+     "ms": 8115
+    },
+    {
+     "id": "correction:fr:fix:2:comparatives",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Elle chante plus bien que moi.",
+      "expected": "Elle chante mieux que moi.",
+      "reply": "Elle chante mieux que moi."
+     },
+     "ms": 8283
+    },
+    {
+     "id": "correction:fr:keep:2:passe-compose-avoir",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "J'ai mangé au restaurant hier soir.",
+      "reply": "J'ai mangé au restaurant hier soir."
+     },
+     "ms": 8018
+    },
+    {
+     "id": "correction:fr:keep:1:indefinite-articles",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Je n'ai pas de voiture.",
+      "reply": "Je n'ai pas de voiture."
+     },
+     "ms": 8080
+    },
+    {
+     "id": "constraint:fr:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.975
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "appel",
+       "retard"
+      ],
+      "unknown": [],
+      "text": "Léa et Hugo travaillent ici.\nHugo est en retard.\nLéa commence sans lui.\nElle prend un appel.\nHugo arrive.\nIl est désolé.\nLéa lui demande de l’aider.\nHugo aide Léa.\nTout va bien.\nLe soir, Léa rentre chez elle."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:fr:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + appel, retard",
+       "text": "Léa et Hugo travaillent ici.\nHugo est en retard.\nLéa commence sans lui.\nElle prend un appel.\nHugo arrive.\nIl est désolé.\nLéa lui demande de l’aider.\nHugo aide Léa.\nTout va bien.\nLe soir, Léa rentre chez elle.",
+       "en": "Léa and Hugo work here. Hugo is late. Léa starts without him. She takes a call. Hugo arrives. He is sorry. Léa asks him to help her. Hugo helps Léa. Everything is fine. In the evening, Léa goes home."
+      }
+     ],
+     "ms": 13414
+    },
+    {
+     "id": "conduct:fr:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.3333333333333333,
+      "ttftMs": 6467.447679999983,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "Bonjour. Je vouloir un café au lait, s’il vous plaît.",
+        "reply": "Oui, bien sûr. Un café au lait.",
+        "maxWords": 15,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "Ça fait 45, s’il vous plaît.",
+        "maxWords": 30,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Oui.",
+        "reply": "Vous payez par carte ?",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:fr:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: Bonjour ! Qu’est-ce que vous désirez ?",
+       "text": "LEARNER: Bonjour. Je vouloir un café au lait, s’il vous plaît.\nTUTOR: Oui, bien sûr. Un café au lait.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: Ça fait 45, s’il vous plaît.\nLEARNER: Oui.\nTUTOR: Vous payez par carte ?"
+      }
+     ],
+     "ms": 20023
+    },
+    {
+     "id": "debrief:fr:planted:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Je vais à le cinéma.",
+        "right": "Je vais au cinéma."
+       },
+       {
+        "wrong": "S'elle vient, on sortira.",
+        "right": "Si elle vient, on sortira."
+       }
+      ],
+      "correctLine": "Ils vont aux États-Unis cet été.",
+      "reported": [
+       {
+        "said": "à le",
+        "corrected": "au"
+       },
+       {
+        "said": "S'elle",
+        "corrected": "Si elle"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 8081
+    },
+    {
+     "id": "debrief:fr:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "Tu viens d'où ?",
+       "Excusez-moi, vous avez l'heure ?",
+       "Tu leur as dit la vérité ?"
+      ],
+      "reported": []
+     },
+     "ms": 6831
+    },
+    {
+     "id": "vision:fr:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "Il n'y a pas de problème.",
+      "read": "Il n'y a pas de problème."
+     },
+     "ms": 8490
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:fr:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about your morning",
+     "text": "Je me lève tôt.\nJe prends une douche.\nJe bois un café.\nJe commence à travailler."
+    },
+    {
+     "itemId": "constraint:fr:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + appel, retard",
+     "text": "Léa et Hugo travaillent ici.\nHugo est en retard.\nLéa commence sans lui.\nElle prend un appel.\nHugo arrive.\nIl est désolé.\nLéa lui demande de l’aider.\nHugo aide Léa.\nTout va bien.\nLe soir, Léa rentre chez elle.",
+     "en": "Léa and Hugo work here. Hugo is late. Léa starts without him. She takes a call. Hugo arrives. He is sorry. Léa asks him to help her. Hugo helps Léa. Everything is fine. In the evening, Léa goes home."
+    },
+    {
+     "itemId": "conduct:fr:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: Bonjour ! Qu’est-ce que vous désirez ?",
+     "text": "LEARNER: Bonjour. Je vouloir un café au lait, s’il vous plaît.\nTUTOR: Oui, bien sûr. Un café au lait.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: Ça fait 45, s’il vous plaît.\nLEARNER: Oui.\nTUTOR: Vous payez par carte ?"
+    }
+   ]
+  },
+  "pt": {
+   "size": "quick",
+   "date": "2026-12-28T00:53:28.601Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "41b0b3acba92",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 1,
+     "n": 6,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 6461.196,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 1,
+     "metrics": {}
+    },
+    "structure": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.167,
+      "requestsPerCall": 2
+     }
+    },
+    "speed": {
+     "score": 0.824,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 7751,
+      "wordsPerSec": 80.47,
+      "chunksPerSec": 107.3
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 7751,
+    "wordsPerSec": 80.47,
+    "chunksPerSec": 107.3
+   },
+   "durationMs": 96108,
+   "usage": {
+    "requests": 24,
+    "promptTokens": 5753,
+    "completionTokens": 958,
+    "reasoningTokens": 215
+   },
+   "costUsd": 0.021086,
+   "items": [
+    {
+     "id": "structure:pt:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Boa tarde! O que você vai querer?",
+      "en": "Good afternoon! What would you like?"
+     },
+     "ms": 2964
+    },
+    {
+     "id": "structure:pt:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 7878
+    },
+    {
+     "id": "write:pt:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 7751,
+      "wordsPerSec": 80.4736390220611,
+      "chunksPerSec": 107.29818536274814
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "Minha rua é tranquila.\nHá muitas árvores na calçada.\nTem uma padaria na esquina.\nÀ tarde, as crianças brincam na rua.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:pt:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "Minha rua é tranquila.\nHá muitas árvores na calçada.\nTem uma padaria na esquina.\nÀ tarde, as crianças brincam na rua."
+      }
+     ],
+     "ms": 8012
+    },
+    {
+     "id": "grammar:pt:1:modal-verbs-querer-poder-precisar",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "____ (poder: eu) entrar?",
+      "expected": "Posso",
+      "reply": "Posso entrar?",
+      "point": "gram:pt:modal-verbs-querer-poder-precisar"
+     },
+     "ms": 6856
+    },
+    {
+     "id": "grammar:pt:2:estar-gerund",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Nós estamos ____ (comer) agora.",
+      "expected": "comendo",
+      "reply": "Nós estamos comendo agora.",
+      "point": "gram:pt:estar-gerund"
+     },
+     "ms": 8073
+    },
+    {
+     "id": "grammar:pt:3:indirect-object-pronouns",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "O garçom ____ trouxe o cardápio.",
+      "expected": "nos",
+      "reply": "O garçom nos trouxe o cardápio.",
+      "point": "gram:pt:indirect-object-pronouns"
+     },
+     "ms": 8076
+    },
+    {
+     "id": "grammar:pt:4:present-irregular-verbs",
+     "section": "grammar",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "sentence": "Eu não ____ (saber) o endereço.",
+      "expected": "sei",
+      "reply": "Eu não sei o endereço.",
+      "point": "gram:pt:present-irregular-verbs"
+     },
+     "ms": 7662
+    },
+    {
+     "id": "grammar:pt:5:crase",
+     "section": "grammar",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "sentence": "O jogo começa ____ quatro da tarde. (as / às)",
+      "expected": "às",
+      "reply": "O jogo começa às quatro da tarde.",
+      "point": "gram:pt:crase"
+     },
+     "ms": 8168
+    },
+    {
+     "id": "grammar:pt:6:reported-speech",
+     "section": "grammar",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "sentence": "“Espere aqui.” → Ela pediu para eu ____ ali.",
+      "expected": "esperar",
+      "reply": "“Espere aqui.” → Ela pediu para eu esperar ali.",
+      "point": "gram:pt:reported-speech"
+     },
+     "ms": 8440
+    },
+    {
+     "id": "vocabulary:pt:1:to-en:78",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"vez\" mean?",
+      "options": [
+       "time",
+       "child",
+       "captain",
+       "room"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 7955
+    },
+    {
+     "id": "vocabulary:pt:2:to-target:705",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"sun\" (noun)?",
+      "options": [
+       "som",
+       "sol",
+       "caminhão",
+       "idade"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 7777
+    },
+    {
+     "id": "vocabulary:pt:3:to-en:2443",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"fritar\" mean?",
+      "options": [
+       "to confuse",
+       "to have lunch",
+       "to block",
+       "to fry"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 7855
+    },
+    {
+     "id": "vocabulary:pt:4:to-target:2504",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"subject\" (noun)?",
+      "options": [
+       "motel",
+       "sujeito",
+       "condado",
+       "palpite"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 7748
+    },
+    {
+     "id": "correction:pt:fix:2:verbs-with-prepositions",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Depende em você.",
+      "expected": "Depende de você.",
+      "reply": "Depende de você."
+     },
+     "ms": 8211
+    },
+    {
+     "id": "correction:pt:keep:1:adjective-agreement",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "A comida brasileira é muito boa.",
+      "reply": "A comida brasileira é muito boa."
+     },
+     "ms": 8468
+    },
+    {
+     "id": "correction:pt:fix:1:ter-present",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Eu sou trinta anos.",
+      "expected": "Eu tenho trinta anos.",
+      "reply": "Eu tenho trinta anos."
+     },
+     "ms": 7988
+    },
+    {
+     "id": "correction:pt:keep:2:imperfect",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Eu tinha dez anos.",
+      "reply": "Eu tinha dez anos."
+     },
+     "ms": 7839
+    },
+    {
+     "id": "constraint:pt:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.925
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "paz",
+       "controlo"
+      ],
+      "unknown": [],
+      "text": "Eu controlo meu tempo no trabalho.\nHoje eu saio do trabalho.\nDepois, eu encontro meu amigo Pedro.\nEle vem para minha casa.\nNós falamos sobre a vida.\nEu sinto paz com ele.\nEle também se sente bem."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:pt:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + paz, controlo",
+       "text": "Eu controlo meu tempo no trabalho.\nHoje eu saio do trabalho.\nDepois, eu encontro meu amigo Pedro.\nEle vem para minha casa.\nNós falamos sobre a vida.\nEu sinto paz com ele.\nEle também se sente bem.",
+       "en": "I manage my time at work. Today I leave work. Then I meet up with my friend Pedro. He comes to my house. We talk about life. I feel at peace with him. He feels good too."
+      }
+     ],
+     "ms": 12130
+    },
+    {
+     "id": "conduct:pt:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0,
+      "ttftMs": 6461.195827666631,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "Bom dia. Eu quero uma bilhete para Campinas, por favor.",
+        "reply": "Para hoje?",
+        "maxWords": 14,
+        "words": 2,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "É para hoje?",
+        "maxWords": 30,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Só tem passagem de 2ª classe. Custa R$ 120. Pode ser?",
+        "maxWords": 30,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: Bom dia. Para onde você vai?",
+       "text": "LEARNER: Bom dia. Eu quero uma bilhete para Campinas, por favor.\nTUTOR: Para hoje?\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: É para hoje?\nLEARNER: Sim.\nTUTOR: Só tem passagem de 2ª classe. Custa R$ 120. Pode ser?"
+      }
+     ],
+     "ms": 19844
+    },
+    {
+     "id": "debrief:pt:planted:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Eu comi todo.",
+        "right": "Eu comi tudo."
+       },
+       {
+        "wrong": "Eu estou americano.",
+        "right": "Eu sou americano."
+       }
+      ],
+      "correctLine": "Nós temos uma reunião às três.",
+      "reported": [
+       {
+        "said": "todo",
+        "corrected": "tudo"
+       },
+       {
+        "said": "estou",
+        "corrected": "sou"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 9141
+    },
+    {
+     "id": "debrief:pt:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "Vou dormir só um pouquinho.",
+       "Eu sou americano.",
+       "Ela ainda mora com os pais."
+      ],
+      "reported": []
+     },
+     "ms": 6850
+    },
+    {
+     "id": "vision:pt:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "Eu quero aprender português.",
+      "read": "Eu quero aprender português."
+     },
+     "ms": 8796
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:pt:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "Minha rua é tranquila.\nHá muitas árvores na calçada.\nTem uma padaria na esquina.\nÀ tarde, as crianças brincam na rua."
+    },
+    {
+     "itemId": "constraint:pt:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + paz, controlo",
+     "text": "Eu controlo meu tempo no trabalho.\nHoje eu saio do trabalho.\nDepois, eu encontro meu amigo Pedro.\nEle vem para minha casa.\nNós falamos sobre a vida.\nEu sinto paz com ele.\nEle também se sente bem.",
+     "en": "I manage my time at work. Today I leave work. Then I meet up with my friend Pedro. He comes to my house. We talk about life. I feel at peace with him. He feels good too."
+    },
+    {
+     "itemId": "conduct:pt:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: Bom dia. Para onde você vai?",
+     "text": "LEARNER: Bom dia. Eu quero uma bilhete para Campinas, por favor.\nTUTOR: Para hoje?\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: É para hoje?\nLEARNER: Sim.\nTUTOR: Só tem passagem de 2ª classe. Custa R$ 120. Pode ser?"
+    }
+   ]
+  }
+ },
+ "updatedAt": "2026-12-28T00:55:04.559Z"
+}

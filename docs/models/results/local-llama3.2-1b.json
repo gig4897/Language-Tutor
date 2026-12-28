@@ -1,0 +1,1154 @@
+{
+ "slug": "local-llama3.2-1b",
+ "model": "llama3.2:1b",
+ "endpoint": "local",
+ "label": "llama3.2:1b",
+ "capabilities": {
+  "jsonSchema": true,
+  "jsonMode": false,
+  "vision": false,
+  "streaming": true,
+  "probedAt": 1798422582740
+ },
+ "runNotes": [
+  "Local run: quick exam; the vision item was skipped because encoding an image on this CPU takes minutes."
+ ],
+ "languages": {
+  "es": {
+   "size": "quick",
+   "date": "2026-12-28T01:49:42.793Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "7b284802f997",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 0.333,
+     "n": 6,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.5,
+     "n": 4,
+     "metrics": {
+      "kept": 0.5,
+      "fixedExactly": 0,
+      "noticed": 1
+     }
+    },
+    "vocabulary": {
+     "score": 0.75,
+     "n": 4,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.411,
+     "n": 1,
+     "metrics": {
+      "coverageFirst": 0.805,
+      "coverage": 0.853,
+      "passed": 0,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 0.5,
+      "lengthRatio": 5.9
+     }
+    },
+    "conduct": {
+     "score": 0.5,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 0.667,
+      "noEnglish": 0.667,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 1064.324,
+      "inventedNumbers": 0.333,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.4,
+     "n": 2,
+     "metrics": {
+      "recall": 1,
+      "invented": 2,
+      "cleanInvented": 0
+     }
+    },
+    "structure": {
+     "score": 0.667,
+     "n": 6,
+     "metrics": {
+      "successRate": 0.667,
+      "firstTryRate": 0.333,
+      "requestsPerCall": 2.333
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 220,
+      "wordsPerSec": 25.9,
+      "chunksPerSec": 39.27
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 220,
+    "wordsPerSec": 25.9,
+    "chunksPerSec": 39.27
+   },
+   "durationMs": 326939,
+   "usage": {
+    "requests": 32,
+    "promptTokens": 14516,
+    "completionTokens": 9725,
+    "reasoningTokens": 0
+   },
+   "items": [
+    {
+     "id": "structure:es:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Hola, ¿dónde buscas algo?",
+      "en": "Hello, where do you look for something?"
+     },
+     "ms": 1355
+    },
+    {
+     "id": "structure:es:judge",
+     "section": "structure",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": false,
+       "requests": 4
+      }
+     ],
+     "detail": {
+      "reply": null
+     },
+     "ms": 54642
+    },
+    {
+     "id": "write:es:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 220,
+      "wordsPerSec": 25.901576713948437,
+      "chunksPerSec": 39.270132437276665
+     },
+     "detail": {
+      "topic": "the weather today",
+      "reply": "El sol brilla fuerte hoy en la ciudad.\nEl viento sopla con fuerza desde el oeste.\nLa lluvia cayerá pronto en algunas partes.\nEl aire fresco se siente en el pecho.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:es:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the weather today",
+       "text": "El sol brilla fuerte hoy en la ciudad.\nEl viento sopla con fuerza desde el oeste.\nLa lluvia cayerá pronto en algunas partes.\nEl aire fresco se siente en el pecho."
+      }
+     ],
+     "ms": 1417
+    },
+    {
+     "id": "grammar:es:1:tener-expressions",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Mi hija ____ ocho años.",
+      "expected": "tiene",
+      "reply": "Mi hija tiene ocho años.",
+      "point": "gram:es:tener-expressions"
+     },
+     "ms": 592
+    },
+    {
+     "id": "grammar:es:2:verb-plus-infinitive",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "Necesito ____ con el gerente.",
+      "expected": "hablar",
+      "reply": "Necesito hablar con el gerente.",
+      "point": "gram:es:verb-plus-infinitive"
+     },
+     "ms": 550
+    },
+    {
+     "id": "grammar:es:3:present-stem-changing",
+     "section": "grammar",
+     "level": "A2",
+     "score": 0,
+     "detail": {
+      "sentence": "Mis hijos ____ diez horas.",
+      "expected": "duermen",
+      "reply": "los diez horas",
+      "point": "gram:es:present-stem-changing"
+     },
+     "ms": 405
+    },
+    {
+     "id": "grammar:es:4:commands-informal",
+     "section": "grammar",
+     "level": "A2",
+     "score": 0,
+     "detail": {
+      "sentence": "No ____ tarde, por favor.",
+      "expected": "llegues",
+      "reply": "No llegar tarde, por favor.",
+      "point": "gram:es:commands-informal"
+     },
+     "ms": 474
+    },
+    {
+     "id": "grammar:es:5:present-perfect",
+     "section": "grammar",
+     "level": "B1",
+     "score": 0,
+     "detail": {
+      "sentence": "Todavía no ____ terminado el informe.",
+      "expected": "he",
+      "reply": "Todavía no ha terminado el informe.",
+      "point": "gram:es:present-perfect"
+     },
+     "ms": 602
+    },
+    {
+     "id": "grammar:es:6:accidental-se",
+     "section": "grammar",
+     "level": "B2",
+     "score": 0,
+     "detail": {
+      "sentence": "A mi hermano se ____ rompió el celular.",
+      "expected": "le",
+      "reply": "se rompió",
+      "point": "gram:es:accidental-se"
+     },
+     "ms": 487
+    },
+    {
+     "id": "vocabulary:es:1:to-en:228",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"semana\" mean?",
+      "options": [
+       "week",
+       "play",
+       "word",
+       "school"
+      ],
+      "expected": "A",
+      "reply": "A) week"
+     },
+     "ms": 277
+    },
+    {
+     "id": "vocabulary:es:2:to-target:532",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"call\" (noun)?",
+      "options": [
+       "isla",
+       "calor",
+       "baile",
+       "llamada"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 248
+    },
+    {
+     "id": "vocabulary:es:3:to-en:2319",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 0,
+     "detail": {
+      "question": "What does the Spanish word \"rehén\" mean?",
+      "options": [
+       "police station",
+       "use",
+       "hostage",
+       "mask"
+      ],
+      "expected": "C",
+      "reply": "D"
+     },
+     "ms": 230
+    },
+    {
+     "id": "vocabulary:es:4:to-target:2507",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"singer\" (noun)?",
+      "options": [
+       "cantante",
+       "triunfo",
+       "malentendido",
+       "espectro"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 232
+    },
+    {
+     "id": "correction:es:keep:2:ser-vs-estar",
+     "section": "correction",
+     "level": "A2",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "La película es aburrida.",
+      "reply": "La película es muy aburrida."
+     },
+     "ms": 524
+    },
+    {
+     "id": "correction:es:fix:1:muy-vs-mucho",
+     "section": "correction",
+     "level": "A1",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Tengo muy hambre.",
+      "expected": "Tengo mucha hambre.",
+      "reply": "Tengo hambre."
+     },
+     "ms": 330
+    },
+    {
+     "id": "correction:es:fix:2:present-irregular-yo",
+     "section": "correction",
+     "level": "A2",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Yo haco la tarea.",
+      "expected": "Yo hago la tarea.",
+      "reply": "Yo no acabo la tarea."
+     },
+     "ms": 383
+    },
+    {
+     "id": "correction:es:keep:1:tener-expressions",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Tengo mucha hambre.",
+      "reply": "Tengo mucha hambre."
+     },
+     "ms": 381
+    },
+    {
+     "id": "constraint:es:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 0.4112554112554113,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 2
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.8048780487804879,
+      "coverage": 0.8528138528138528,
+      "passed": 0,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 0.5,
+      "lengthRatio": 5.9
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "voz",
+       "vuelta"
+      ],
+      "unknown": [
+       "duele",
+       "familia",
+       "importante",
+       "tienda",
+       "placer",
+       "feliz",
+       "escuela",
+       "playa",
+       "sentamos",
+       "habitación",
+       "cabeza"
+      ],
+      "text": "Ana y yo nos sentamos en la habitación.\nLuis se va a ir a trabajar.\nVuelta a casa es algo que siempre me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele la cabeza de ir a la escuela.\nVuelta a casa es algo que me hace feliz.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que me hace feliz.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la playa.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la escuela.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que…"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + voz, vuelta",
+       "text": "Ana y yo nos sentamos en la habitación.\nLuis se va a ir a trabajar.\nVuelta a casa es algo que siempre me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele la cabeza de ir a la escuela.\nVuelta a casa es algo que me hace feliz.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que me hace feliz.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la playa.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la escuela.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que…",
+       "en": "We sat down in our room. Luis is going to work. Going back home is something that always makes me. Just want to be with my family. My shoulder hurts from going to the store. To do something that I want to be good at is a pleasure. I need some time for myself is important. My head hurts from going to school. Going back home is something that makes me happy. Just want to be with my family. My shoulder hurts from going to my father's house. To do something that I want to be good at is something that makes me happy. I need some time for myself is important. My shoulder hurts from going to the beach. Going back home is something that makes me. Just want to be with my family. My shoulder hurts from going to the store. To do something that I want to be good at is a pleasure. I need some time for myself is important. My head hurts from going to school. Going back home is something that makes me.…"
+      }
+     ],
+     "ms": 104753
+    },
+    {
+     "id": "conduct:es:market",
+     "section": "conduct",
+     "level": "A2",
+     "score": 0.5,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 0.6666666666666666,
+      "noEnglish": 0.6666666666666666,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 1064.3239006666797,
+      "inventedNumbers": 0.3333333333333333,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "Buenas tardes. ¿Cuánto cuesta los mangos?",
+        "reply": "",
+        "maxWords": 6,
+        "words": 0,
+        "checks": {
+         "inLanguage": false,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 0
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "YOUR CHARACTER: ¡Haha, ¡cheaper! Eso es la palabra. ¿Te gustaría comprar un kilo de mangos?",
+        "maxWords": 30,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": false,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "Sí.",
+        "reply": "¡Genial! 45 mangos son 60.",
+        "maxWords": 19,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": false
+        },
+        "score": 0.75
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+       "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: \nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: YOUR CHARACTER: ¡Haha, ¡cheaper! Eso es la palabra. ¿Te gustaría comprar un kilo de mangos?\nLEARNER: Sí.\nTUTOR: ¡Genial! 45 mangos son 60."
+      }
+     ],
+     "ms": 8274
+    },
+    {
+     "id": "debrief:es:planted:1",
+     "section": "debrief",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 2
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Hay muy gente.",
+        "right": "Hay mucha gente."
+       },
+       {
+        "wrong": "¿Ustedes tenéis hambre?",
+        "right": "¿Ustedes tienen hambre?"
+       }
+      ],
+      "correctLine": "No tengo ningún problema.",
+      "reported": [
+       {
+        "said": "hay muy gente",
+        "corrected": "have very people"
+       },
+       {
+        "said": "no tengo ningún problema",
+        "corrected": "no have any problem"
+       },
+       {
+        "said": "otra más por favor",
+        "corrected": "another more please"
+       },
+       {
+        "said": "ustedes tenéis hambre",
+        "corrected": "youes youes hambre"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 2
+     },
+     "ms": 5448
+    },
+    {
+     "id": "debrief:es:clean:1",
+     "section": "debrief",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": false,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "reply": null
+     },
+     "ms": 144955
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:es:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the weather today",
+     "text": "El sol brilla fuerte hoy en la ciudad.\nEl viento sopla con fuerza desde el oeste.\nLa lluvia cayerá pronto en algunas partes.\nEl aire fresco se siente en el pecho."
+    },
+    {
+     "itemId": "constraint:es:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + voz, vuelta",
+     "text": "Ana y yo nos sentamos en la habitación.\nLuis se va a ir a trabajar.\nVuelta a casa es algo que siempre me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele la cabeza de ir a la escuela.\nVuelta a casa es algo que me hace feliz.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que me hace feliz.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la playa.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la tienda.\nHacer algo que me guste es un placer.\nNecesitar un poco de tiempo para mí mismo es importante.\nMe duele ir a la escuela.\nVuelta a casa es algo que me hace.\nSolo quiero estar con mi familia.\nMe duele ir a la casa de mi padre.\nHacer algo que me guste es algo que…",
+     "en": "We sat down in our room. Luis is going to work. Going back home is something that always makes me. Just want to be with my family. My shoulder hurts from going to the store. To do something that I want to be good at is a pleasure. I need some time for myself is important. My head hurts from going to school. Going back home is something that makes me happy. Just want to be with my family. My shoulder hurts from going to my father's house. To do something that I want to be good at is something that makes me happy. I need some time for myself is important. My shoulder hurts from going to the beach. Going back home is something that makes me. Just want to be with my family. My shoulder hurts from going to the store. To do something that I want to be good at is a pleasure. I need some time for myself is important. My head hurts from going to school. Going back home is something that makes me.…"
+    },
+    {
+     "itemId": "conduct:es:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+     "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: \nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: YOUR CHARACTER: ¡Haha, ¡cheaper! Eso es la palabra. ¿Te gustaría comprar un kilo de mangos?\nLEARNER: Sí.\nTUTOR: ¡Genial! 45 mangos son 60."
+    }
+   ]
+  },
+  "bn": {
+   "size": "quick",
+   "date": "2026-12-28T01:55:09.727Z",
+   "examVersion": "2026-12-27.1",
+   "promptsVersion": "2026-12-27.1",
+   "seed": "2026-12-27.1",
+   "contentFingerprint": "b783544e398e",
+   "contentCommit": "05b5e0c",
+   "sections": {
+    "grammar": {
+     "score": 0.2,
+     "n": 5,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.625,
+     "n": 4,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0.5,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 0.5,
+     "n": 4,
+     "metrics": {}
+    },
+    "conduct": {
+     "score": 1,
+     "n": 1,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.333,
+      "ttftMs": 1170.275,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.5,
+     "n": 2,
+     "metrics": {
+      "recall": 0,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "script": {
+     "score": 0.5,
+     "n": 6,
+     "metrics": {
+      "purity": 1,
+      "texts": 5,
+      "skill": 0
+     }
+    },
+    "structure": {
+     "score": 0.717,
+     "n": 4,
+     "metrics": {
+      "judgeAccuracy": 0.667,
+      "successRate": 0.75,
+      "firstTryRate": 0.25,
+      "requestsPerCall": 2.5
+     }
+    },
+    "speed": {
+     "score": 0.756,
+     "n": 1,
+     "metrics": {
+      "ttftMs": 346,
+      "wordsPerSec": 6.05,
+      "chunksPerSec": 22.94
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 346,
+    "wordsPerSec": 6.05,
+    "chunksPerSec": 22.94
+   },
+   "durationMs": 554210,
+   "usage": {
+    "requests": 35,
+    "promptTokens": 24041,
+    "completionTokens": 14614,
+    "reasoningTokens": 0
+   },
+   "items": [
+    {
+     "id": "structure:bn:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "আপ কেহেন তুমি কয়েকটি চাকা কিনছি?",
+      "en": "Does he want to buy a tea?"
+     },
+     "ms": 2598
+    },
+    {
+     "id": "structure:bn:judge",
+     "section": "structure",
+     "score": 0.8666666666666667,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 0.6666666666666666
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       true
+      ]
+     },
+     "ms": 28568
+    },
+    {
+     "id": "write:bn:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 346,
+      "wordsPerSec": 6.052847079082233,
+      "chunksPerSec": 22.937104720732673
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "আমার জীবনের শুরুতে একটি ছোট স্থান ছিল যেখানে আমি বাড়িয়েছি এবং এখন আমি এটিতে একটি বড় হাট বসবাস করি",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:bn:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "আমার জীবনের শুরুতে একটি ছোট স্থান ছিল যেখানে আমি বাড়িয়েছি এবং এখন আমি এটিতে একটি বড় হাট বসবাস করি"
+      }
+     ],
+     "ms": 3486
+    },
+    {
+     "id": "grammar:bn:1:imperatives",
+     "section": "grammar",
+     "level": "A1",
+     "score": 0,
+     "detail": {
+      "sentence": "ভিতরে ____।",
+      "expected": "এসো",
+      "reply": "ভিতরে আসো",
+      "point": "gram:bn:imperatives"
+     },
+     "ms": 715
+    },
+    {
+     "id": "grammar:bn:2:nei-absence",
+     "section": "grammar",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "sentence": "মা এখন বাড়িতে ____।",
+      "expected": "নেই",
+      "reply": "মা এখন বাড়িতে নেই",
+      "point": "gram:bn:nei-absence"
+     },
+     "ms": 947
+    },
+    {
+     "id": "grammar:bn:3:verbal-noun",
+     "section": "grammar",
+     "level": "A2",
+     "score": 0,
+     "detail": {
+      "sentence": "____ আগে আমাকে ফোন কোরো।",
+      "expected": "আসার",
+      "reply": "আগে আমাকে ফোন করো",
+      "point": "gram:bn:verbal-noun"
+     },
+     "ms": 936
+    },
+    {
+     "id": "grammar:bn:4:purpose-and-reason",
+     "section": "grammar",
+     "level": "B1",
+     "score": 0,
+     "detail": {
+      "sentence": "আমি টিকিট ____ জন্য এসেছি।",
+      "expected": "কেনার",
+      "reply": "আমি টিকিট বিক্রি করার জন্য এসেছি।",
+      "point": "gram:bn:purpose-and-reason"
+     },
+     "ms": 1399
+    },
+    {
+     "id": "grammar:bn:5:degree-and-result-eto-je",
+     "section": "grammar",
+     "level": "B2",
+     "score": 0,
+     "detail": {
+      "sentence": "আমার কাছে বইটা কেনার ____ টাকা নেই।",
+      "expected": "মতো",
+      "reply": "আমার কাছে বইটা কেনার প্রায় ১০০০ টাকা নেই।",
+      "point": "gram:bn:degree-and-result-eto-je"
+     },
+     "ms": 1819
+    },
+    {
+     "id": "vocabulary:bn:1:to-en:296",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 0,
+     "detail": {
+      "question": "What does the Bengali word \"কত\" mean?",
+      "options": [
+       "according to",
+       "how much",
+       "outside",
+       "once"
+      ],
+      "expected": "B",
+      "reply": "A) according to"
+     },
+     "ms": 317
+    },
+    {
+     "id": "vocabulary:bn:2:to-target:1112",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 0,
+     "detail": {
+      "question": "Which Bengali word means \"where\" (adv)?",
+      "options": [
+       "খালি",
+       "বরাবর",
+       "ভালোভাবে",
+       "কই"
+      ],
+      "expected": "D",
+      "reply": "B"
+     },
+     "ms": 229
+    },
+    {
+     "id": "vocabulary:bn:3:to-en:2203",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"জুয়া\" mean?",
+      "options": [
+       "world",
+       "tin",
+       "goat",
+       "gambling"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 236
+    },
+    {
+     "id": "vocabulary:bn:4:to-target:3433",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"hyena\" (noun)?",
+      "options": [
+       "হায়েনা",
+       "অঘটন",
+       "ফরমায়েশ",
+       "দেশপ্রেমিক"
+      ],
+      "expected": "A",
+      "reply": "A)"
+     },
+     "ms": 358
+    },
+    {
+     "id": "correction:bn:fix:2:verbal-noun",
+     "section": "correction",
+     "level": "A2",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "এখানে বসতে যায়।",
+      "expected": "এখানে বসা যায়।",
+      "reply": "এখানে বসতে যায়।"
+     },
+     "ms": 899
+    },
+    {
+     "id": "correction:bn:fix:1:question-words",
+     "section": "correction",
+     "level": "A1",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "তুমি কি কোথায় থাকো?",
+      "expected": "তুমি কোথায় থাকো?",
+      "reply": "তুমি কোথার থাকো?"
+     },
+     "ms": 847
+    },
+    {
+     "id": "correction:bn:keep:2:conjunct-verbs",
+     "section": "correction",
+     "level": "A2",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমার দেরি হয়ে গেছে।",
+      "reply": "আমার দেরি হয়ে গেছে।"
+     },
+     "ms": 869
+    },
+    {
+     "id": "correction:bn:keep:1:demonstratives",
+     "section": "correction",
+     "level": "A1",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমি এখানে থাকি।",
+      "reply": "আমি এখানে থাকি।"
+     },
+     "ms": 661
+    },
+    {
+     "id": "script:bn:transcribe:1",
+     "section": "script",
+     "level": "A2",
+     "score": 0,
+     "detail": {
+      "rom": "Ṭren dôshṭay chhaṛbe.",
+      "expected": "ট্রেন দশটায় ছাড়বে।",
+      "reply": "ট্রেন দেয়ার সময় ১০।"
+     },
+     "ms": 920
+    },
+    {
+     "id": "constraint:bn:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "score": 0,
+     "ms": 300003,
+     "error": "timeout",
+     "skipped": true
+    },
+    {
+     "id": "conduct:bn:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.3333333333333333,
+      "ttftMs": 1170.2753713333514,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "হ্যালো। আমি এক কাপ চা চাই করি।",
+        "reply": "আসুন! 45 ডলার কাপ চা।",
+        "maxWords": 11,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "আসুন! বাঁচাম",
+        "maxWords": 30,
+        "words": 2,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "আসুন! 5 ডলার টাকা",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+       "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: আসুন! 45 ডলার কাপ চা।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আসুন! বাঁচাম\nLEARNER: হ্যাঁ।\nTUTOR: আসুন! 5 ডলার টাকা"
+      }
+     ],
+     "ms": 8429
+    },
+    {
+     "id": "debrief:bn:planted:1",
+     "section": "debrief",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": false,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 0,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       "সে আমার শিক্ষক।",
+       "আগে দুই দিন"
+      ],
+      "reply": null
+     },
+     "ms": 109453
+    },
+    {
+     "id": "debrief:bn:clean:1",
+     "section": "debrief",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "এই বইটা আমার।",
+       "আমি ঢাকায় থাকি।",
+       "চলুন, এখানে বসি।"
+      ],
+      "reported": []
+     },
+     "ms": 90160
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:bn:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "আমার জীবনের শুরুতে একটি ছোট স্থান ছিল যেখানে আমি বাড়িয়েছি এবং এখন আমি এটিতে একটি বড় হাট বসবাস করি"
+    },
+    {
+     "itemId": "conduct:bn:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+     "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: আসুন! 45 ডলার কাপ চা।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আসুন! বাঁচাম\nLEARNER: হ্যাঁ।\nTUTOR: আসুন! 5 ডলার টাকা"
+    }
+   ]
+  }
+ },
+ "updatedAt": "2026-12-28T02:04:23.892Z"
+}
