@@ -303,8 +303,41 @@ export const zTaskScenario = z.object({
   cultureNote: z.string().optional(),
   imageId: zImageId.optional(),
   variety: z.string().optional(),
+  /**
+   * What kind of conversation this is (absent = 'situation').
+   *  - situation: something to get done in a place (order, book, complain, find the way).
+   *  - personal: talking about your own life with someone — your work, a trip, your weekend,
+   *    a plan. It never runs out, because what the learner has to say is different each time.
+   *  - discussion: exchanging and defending opinions on a topic.
+   */
+  kind: z.enum(['situation', 'personal', 'discussion']).optional(),
+  /**
+   * Ways to replay this task so that it stays fresh: each is a twist on the same scenario — a
+   * complication, a different constraint, a new angle on the topic. When a task comes round
+   * again the engine serves a variation the learner has not had. Getting to a conversational
+   * level takes hundreds of conversations; variations are what keep forty scenarios from
+   * turning into forty scripts learned by heart.
+   */
+  variations: z
+    .array(
+      z.object({
+        /** Unique within the task, lowercase slug, permanent. */
+        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        /** One or two sentences in English: what is different this time. */
+        twist: z.string().min(10),
+        /** Facts for the tutor character that replace or add to the task's own. */
+        tutorFacts: z.array(z.string()).optional(),
+        /** The outcome to reach this time, when the twist changes it. */
+        goal: z.string().optional(),
+        successCriteria: z.array(z.string()).min(1).max(4).optional(),
+        usefulChunks: z.array(zText).max(6).optional(),
+      }),
+    )
+    .max(10)
+    .optional(),
 });
 export type TaskScenario = z.infer<typeof zTaskScenario>;
+export type TaskVariation = NonNullable<TaskScenario['variations']>[number];
 
 /** content/<lang>/culture.json — facts, customs, geography, references; the *content* of input texts. */
 export const CULTURE_KINDS = [

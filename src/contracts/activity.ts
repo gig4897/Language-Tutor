@@ -74,6 +74,8 @@ export interface ActivityPlan {
   /** Content seeds chosen by the engine from the packs (ids). */
   seed: {
     taskId?: string;
+    /** Which variation of the task to play (TaskScenario.variations[].id); absent = the base scenario. */
+    variationId?: string;
     cultureId?: string;
     slangId?: string;
     grammarIds?: string[];
@@ -230,7 +232,12 @@ export interface PerceptionContent {
 
 export interface TaskContent {
   kind: 'task';
+  /** The scenario as it is played this time: a variation's twist, facts and goal are merged in. */
   scenario: TaskScenario;
+  /** The variation being played, if any — recorded so the engine does not serve it again soon. */
+  variationId?: string;
+  /** The twist in plain English, for the briefing ("This time: …"). */
+  twist?: string;
   image?: ImageAsset;
   /** Tutor's opening line, in character. */
   opening: Sentence;

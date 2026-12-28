@@ -81,6 +81,11 @@ for (const lang of langs) {
     if (!scope.has(t.setting.country)) err(`${lang}/tasks.json`, `${t.id}: country ${t.setting.country} is out of scope for ${lang}`);
     checkImage(`${lang}/tasks.json`, t.id, t.imageId, t.setting.country);
     for (const g of t.targetGrammar) if (!grammarIds.has(g)) err(`${lang}/tasks.json`, `${t.id} → unknown grammar ${g}`);
+    const seenVariation = new Set<string>();
+    for (const v of t.variations ?? []) {
+      if (seenVariation.has(v.id)) err(`${lang}/tasks.json`, `${t.id}: duplicate variation id ${v.id}`);
+      seenVariation.add(v.id);
+    }
   }
   for (const c of data.culture ?? []) {
     if (!scope.has(c.region.country)) err(`${lang}/culture.json`, `${c.id}: country ${c.region.country} is out of scope for ${lang}`);

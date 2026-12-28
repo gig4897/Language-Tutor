@@ -201,6 +201,8 @@ export interface ActivityCompletedEvent extends EventBase {
   /** Coverage actually achieved for input texts (0..1). */
   coverage?: number;
   taskId?: string;
+  /** The variation of the task that was played, if any. */
+  variationId?: string;
   cultureId?: string;
   /** Whether a task's goal was achieved. */
   goalMet?: boolean;
@@ -372,6 +374,8 @@ export interface LearnerState {
   errors: LearnerError[];
   /** Task / culture ids already used, with when — to avoid repeats and enable task repetition. */
   seenTasks: Record<string, number>;
+  /** Task variations already played, keyed `<taskId>#<variationId>` (base scenario: `<taskId>#`), with when. */
+  seenVariations?: Record<string, number>;
   seenCulture: Record<string, number>;
   /** Study ms at the last checkpoint; a new one is due ~5 study hours later. */
   lastCheckpointAtStudyMs: number;
