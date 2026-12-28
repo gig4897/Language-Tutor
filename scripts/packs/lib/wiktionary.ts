@@ -62,6 +62,12 @@ export interface Pointer {
   prior: number;
   /** Alternative spelling rather than an inflected form. */
   alt: boolean;
+  /**
+   * The standard spelling of the taught variety, filed under another variety's page
+   * ("controle: Brazilian Portuguese standard form of controlo"): the lemma is shown as this word.
+   */
+  standard?: boolean;
+  ipa?: string;
   rom?: string;
   variety?: string;
 }
@@ -96,6 +102,23 @@ const SKIP_POINTER_TAGS = new Set([
   'eye-dialect', 'text-messaging', 'rare', 'uncommon', 'dialectal', 'humorous', 'error-misspelling', 'Leet', 'historical',
   'superseded', 'pre-reform', 'poetic',
 ]);
+
+const NOT_A_FORM = /^(?:no|not|none|comparable|uncomparable|not comparable|more|most|usually|rarely)$/i;
+
+/**
+ * A definition that only names an inflection but was not tagged as one — Bengali গিয়েছিল is
+ * "চলিত past perfect second/third-person polite of যাওয়া". Captures the base word (non-Latin
+ * scripts only: in Latin-script languages such definitions are tagged reliably).
+ */
+const UNTAGGED_INFLECTION =
+  /\b(?:person|tense|participle|plural|singular|imperative|infinitive|perfect|past|present|future|conditional|habitual|continuous|progressive|genitive|objective|locative|oblique|vocative|feminine|masculine)\b[^;:.]*\bof\s+([^\s\p{Script=Latin}()]+)/iu;
+
+/**
+ * Spelling variants whose definition was not tagged as one: "Brazilian Portuguese standard spelling
+ * of demónio", "pre-reform spelling (…) of ideia", "Rarh form of হিসাব". Captures the base word.
+ */
+const UNTAGGED_SPELLING =
+  /^(?:(?<standard>Brazilian Portuguese standard)|European Portuguese standard|(?:pre|post)-(?:reform|\d{4})|[Aa]ccented|[Uu]mlauted|[A-Z]\w+) (?:form|spelling)(?: \([^)]*\))? of ([^\s;,.()]+)(?=$|[;,.]| \()/u;
 
 const MARKED_POINTER = /^(?:obsolete|archaic|dated|nonstandard|rare|uncommon|pronunciation|eye dialect|misspelling|internet|text messaging|superseded|former|deliberate)\b/i;
 
@@ -260,6 +283,7 @@ export function parseEntry(entry: KaikkiEntry, order: number, opts: ParseOptions
   const pointerTargets: string[] = [];
   let pointerPrior = 0;
   let pointerAlt = true;
+  let pointerStandard = false;
 
   for (const s of entry.senses ?? []) {
     const tags = s.tags ?? [];
@@ -315,9 +339,24 @@ export function parseEntry(entry: KaikkiEntry, order: number, opts: ParseOptions
       for (const t of targets) if (!pointerTargets.includes(t)) pointerTargets.push(t);
       pointerPrior += isForm ? cellPrior(pos, tags) : headPrior(pos) * 0.5;
       if (isForm) pointerAlt = false;
+      if (isAlt && tags.includes('standard') && tags.some((t) => opts.preferRegions?.includes(t))) pointerStandard = true;
       continue;
     }
     if (tags.includes('letter') || (pos === 'noun' && LETTER_GLOSS.test(raw))) continue;
+    const untagged = lang === 'es' || lang === 'fr' || lang === 'pt' ? null : UNTAGGED_INFLECTION.exec(raw);
+    if (untagged?.[1]) {
+      if (!pointerTargets.includes(untagged[1])) pointerTargets.push(untagged[1]);
+      pointerPrior += 0.05;
+      pointerAlt = false;
+      continue;
+    }
+    const variant = UNTAGGED_SPELLING.exec(raw);
+    if (variant?.[2]) {
+      if (!pointerTargets.includes(variant[2])) pointerTargets.push(variant[2]);
+      pointerPrior += headPrior(pos) * 0.5;
+      if (variant.groups?.standard && opts.preferRegions?.includes('Brazil')) pointerStandard = true;
+      continue;
+    }
     if (/\bfemale equivalent of\b/i.test(raw)) femaleEquivalent = true;
     senses.push({ gloss: raw, tags, topics: s.topics });
   }
@@ -329,6 +368,7 @@ export function parseEntry(entry: KaikkiEntry, order: number, opts: ParseOptions
           word, key, pos, order, targets: pointerTargets, prior: Math.min(0.6, pointerPrior), alt: pointerAlt,
           rom: lang === 'hi' || lang === 'bn' || lang === 'ar' ? romanOf(entry) : undefined,
           variety: opts.variety,
+          ...(pointerStandard && pointerTargets.length === 1 ? { standard: true, ipa: pickIpa(entry, opts.preferRegions ?? []) } : {}),
         };
   if (senses.length === 0) return pointer ? { pointer } : {};
 
@@ -344,6 +384,8 @@ export function parseEntry(entry: KaikkiEntry, order: number, opts: ParseOptions
   for (const f of entry.forms ?? []) {
     const tags = f.tags ?? [];
     if (!f.form || f.form === '-' || tags.some((t) => SKIP_FORM_TAGS.has(t))) continue;
+    // "(no comparative)", "not comparable": notes from the headword line, not forms.
+    if (NOT_A_FORM.test(f.form.trim()) && tags.some((t) => t === 'comparative' || t === 'superlative' || t === 'sometimes' || t === 'usually')) continue;
     // Feminine / masculine counterparts of nouns are separate words (niña, hermana), not forms.
     if (pos === 'noun' && (tags.includes('feminine') || tags.includes('masculine')) && !tags.includes('plural') && tags.length <= 2) continue;
     // Bengali tables carry notes inside the cell ("বইকে / boike (semantically definite)").
@@ -392,9 +434,29 @@ export function parseEntry(entry: KaikkiEntry, order: number, opts: ParseOptions
   return { lemma, pointer };
 }
 
-function romanOf(entry: KaikkiEntry): string | undefined {
-  const r = entry.forms?.find((f) => f.tags?.includes('romanization') && f.form)?.form?.trim();
-  return r && ROMAN_OK.test(r) ? r.normalize('NFC') : undefined;
+/**
+ * Words wiktextract sometimes files as a "romanization" although they are labels from the
+ * headword line ("دَجَاج or (basilectal) دِجَاج"): never a transliteration.
+ */
+const LABEL_WORDS = new Set(
+  (
+    'basilectal acrolectal mesolectal colloquial informal formal dialectal vernacular standard nonstandard classical modern literary poetic ' +
+    'archaic obsolete dated rare uncommon common vulgar slang humorous derogatory offensive plural singular dual feminine masculine neuter ' +
+    'collective singulative construct definite indefinite also or and usually often sometimes chiefly especially rarely written spoken ' +
+    'egyptian levantine gulf hijazi najdi maghrebi moroccan iraqi sudanese yemeni tunisian algerian libyan lebanese syrian palestinian ' +
+    'jordanian urdu hindi bengali regional proscribed alternative'
+  ).split(' '),
+);
+
+/** The entry's transliteration: the first form tagged as one that is not a stray label. */
+export function romanOf(entry: KaikkiEntry): string | undefined {
+  for (const f of entry.forms ?? []) {
+    if (!f.tags?.includes('romanization') || !f.form) continue;
+    const r = f.form.trim();
+    if (!ROMAN_OK.test(r) || LABEL_WORDS.has(r.toLowerCase())) continue;
+    return r.normalize('NFC');
+  }
+  return undefined;
 }
 
 /** Merge a second etymology of the same (lemma, part of speech) into the first. */

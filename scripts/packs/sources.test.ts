@@ -6,6 +6,7 @@ import { candidateStems, stripAffixes } from './lib/affix';
 import { cleanCedictGlosses, parseCedictLine, pinyinWord, syllableToMarks, transcriptionToPinyin } from './lib/cedict';
 import { rangeHeader } from './lib/download';
 import { buildEmojiTable, emojiFor } from './lib/emoji';
+import { glossStems, looseStems } from './lib/evidence';
 import { romanizeByWords, segmentChinese, selectExamples, tokenize } from './lib/examples';
 import { countText, parseWordList, splitCompound } from './lib/freq';
 import { isCoreName } from './lib/names';
@@ -87,6 +88,8 @@ describe('CC-CEDICT', () => {
 
   it('turns a Tatoeba transcription into a sentence', () => {
     expect(transcriptionToPinyin('ta1men5 hen3 kuai4 jiu4 liao2 qi3lai2 le5 .')).toBe('Tāmen hěn kuài jiù liáo qǐlái le.');
+    expect(transcriptionToPinyin('yi1 ge5 yue4 1500 .')).toBe('Yī ge yuè 1500.');
+    expect(transcriptionToPinyin('O2! 2012 nian2')).toBe('Ó! 2012 nián');
   });
 
   it('chooses part of speech and the everyday reading', () => {
@@ -125,6 +128,21 @@ describe('examples', () => {
     );
     expect(chosen.get(lemma.get('gato')!)![0]!.id).toBe(2); // no word rarer than "gato"
     expect(chosen.get(lemma.get('pescado')!)![0]!.id).toBe(1);
+  });
+
+  it('attaches an ambiguous form only to the reading the translation supports', () => {
+    const suivre = glossStems(['to follow']);
+    const etre = glossStems(['to be']);
+    const chosen = selectExamples(
+      [{ id: 1, text: 'Suis le chien !', en: 'Follow the dog.' }, { id: 2, text: 'Je suis ici.', en: "I'm here." }],
+      {
+        lang: 'fr', known: () => true, lemmaOf: (k) => (k === 'suis' ? 0 : 2), rankOf: (l) => l + 1,
+        attach: (key, en) =>
+          key === 'suis' ? [etre, suivre].flatMap((g, lemma) => ([...g].some((s) => looseStems(en).has(s)) ? [{ lemma, via: 'translation' as const }] : [])) : [],
+      },
+    );
+    expect(chosen.get(0)!.map((x) => x.id)).toEqual([2]); // être
+    expect(chosen.get(1)!.map((x) => x.id)).toEqual([1]); // suivre
   });
 
   it('romanises word by word only when every word is known', () => {

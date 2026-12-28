@@ -10,7 +10,7 @@
  * Evidence is only used when it is strong (lift over the word's base rate), and never against a
  * lemma whose main gloss is a function word — those cannot be tested this way.
  */
-const STOP = new Set(
+export const STOP = new Set(
   (
     'a an the of in on at for with by from or and be is are was were been being am it one someone somebody something sb sth that this ' +
     'these those as not no do does did have has had will would shall i you he she we they me him her us ' +
@@ -59,6 +59,57 @@ export function englishStems(text: string): Set<string> {
   return out;
 }
 
+const AUXILIARY: Record<string, string> = {
+  am: 'be', is: 'be', are: 'be', was: 'be', were: 'be', been: 'be', being: 'be', has: 'have', had: 'have', having: 'have',
+  does: 'do', did: 'do', done: 'do', doing: 'do',
+};
+const LOOSE_SKIP = new Set('to a an the of or and sb sth someone something somebody one oneself etc e g'.split(' '));
+
+/**
+ * Stems of an English text INCLUDING function words ("be", "have", "that", "him"), with the
+ * forms of be / have / do folded together and contractions opened ("I'm" → I, be). Used to
+ * decide whether a translation supports one reading of an ambiguous form ("Suis-le !" =
+ * "Follow him." supports suivre, not être).
+ */
+export function looseStems(text: string): Set<string> {
+  const out = new Set<string>();
+  const add = (w: string) => {
+    if (!w || LOOSE_SKIP.has(w)) return;
+    out.add(AUXILIARY[w] ?? stemEnglish(w));
+  };
+  for (const m of text.toLowerCase().replace(/’/g, "'").matchAll(/[a-z]+(?:'[a-z]+)?/g)) {
+    const [head, tail] = m[0].split("'");
+    if (m[0].endsWith("n't")) {
+      add(head!.slice(0, -1) === 'ca' ? 'can' : head!.slice(0, -1) === 'wo' ? 'will' : head!.slice(0, -1));
+      out.add('not');
+      continue;
+    }
+    add(head!);
+    if (tail === 'm' || tail === 're') out.add('be');
+    else if (tail === 've') out.add('have');
+    else if (tail === 'll') out.add('will');
+    else if (tail === 's' && /^(?:it|he|she|that|there|here|what|who|where|how|let)$/.test(head!)) out.add('be');
+  }
+  return out;
+}
+
+/**
+ * The words by which a gloss can be recognised in a translation. "be", "have" and "do" only
+ * count when they ARE the gloss ("to be"): in "to be dying" or "to have lunch" they would match
+ * every sentence with an auxiliary.
+ */
+export function glossStems(glosses: readonly string[]): Set<string> {
+  const out = new Set<string>();
+  for (const gloss of glosses) {
+    for (const piece of gloss.split(/\s*[,;]\s*/)) {
+      const stems = looseStems(piece);
+      if (stems.size > 1) for (const aux of ['be', 'have', 'do']) stems.delete(aux);
+      for (const stem of stems) out.add(stem);
+    }
+  }
+  return out;
+}
+
 export interface EvidencePart<T> {
   cands: readonly T[];
   /** Fraction of the surface form's count this group of candidates receives. */
@@ -73,7 +124,7 @@ export interface TranslationEvidence {
    * rest); candidates the translations contradict are left out; candidates whose glosses are
    * function words cannot be tested and share the remainder.
    */
-  plan<T extends { lemma: number }>(key: string, cands: readonly T[]): Array<EvidencePart<T>> | undefined;
+  plan<T extends { lemma: number; head?: boolean }>(key: string, cands: readonly T[]): Array<EvidencePart<T>> | undefined;
   /** For the debug trace: "hits/occurrences lift". */
   describe(key: string, lemma: number): string;
 }
@@ -89,11 +140,21 @@ export interface EvidenceInput {
    * out: translators do not render "indeed" or "towards" word for word.
    */
   contentWord: (lemma: number) => boolean;
+  /**
+   * Whether the lemma is a function word that keeps its own spelling (not a rare one). When a
+   * form is such a headword, support for its OTHER readings only counts if the function word is
+   * confirmed too (Spanish tarde is "late" and "afternoon" in the translations, so both get their
+   * share) or if most translations show it (French or: "gold"). Otherwise the rules decide: "bad"
+   * in some translations cannot tell Spanish mal the adverb from mal the noun.
+   */
+  functionHeadword?: (lemma: number) => boolean;
 }
 
 const MIN_OCCURRENCES = 5;
 const MAX_EVIDENCE_SHARE = 0.95;
 const REFUTE_OCCURRENCES = 40;
+/** Above this confirmation rate, a translation WITHOUT the gloss counts as evidence for another reading. */
+const RELIABLE_RATE = 0.5;
 
 export function collectTranslationEvidence(input: EvidenceInput): TranslationEvidence {
   const glossStems = new Map<number, { all: Set<string>; testable: boolean }>();
@@ -124,19 +185,21 @@ export function collectTranslationEvidence(input: EvidenceInput): TranslationEvi
       const cands = input.candidates(key);
       if (!cands || cands.length < 2) continue;
       occ.set(key, (occ.get(key) ?? 0) + 1);
+      // Which candidates does this translation fit, and through which word?
+      const matched: Array<{ lemma: number; stems: string[] }> = [];
       for (const c of cands) {
-        let hit = false;
-        for (const stem of stemsOf(c.lemma).all) {
-          if (en.has(stem)) {
-            hit = true;
-            break;
-          }
-        }
-        if (!hit) continue;
-        let m = hits.get(key);
-        if (!m) hits.set(key, (m = new Map()));
-        m.set(c.lemma, (m.get(c.lemma) ?? 0) + 1);
+        const stems = [...stemsOf(c.lemma).all].filter((stem) => en.has(stem));
+        if (stems.length) matched.push({ lemma: c.lemma, stems });
       }
+      if (matched.length === 0) continue;
+      // "Go away!" fits aller through "go" and a rare verb glossed "to get away" through "away":
+      // a sentence that fits two candidates through DIFFERENT words confirms neither. Candidates
+      // that fit through the same word ("help" the noun and "to help") are confirmed together.
+      const common = matched[0]!.stems.filter((stem) => matched.every((x) => x.stems.includes(stem)));
+      if (matched.length > 1 && common.length === 0) continue;
+      let m = hits.get(key);
+      if (!m) hits.set(key, (m = new Map()));
+      for (const x of matched) m.set(x.lemma, (m.get(x.lemma) ?? 0) + 1);
     }
   }
 
@@ -157,7 +220,9 @@ export function collectTranslationEvidence(input: EvidenceInput): TranslationEvi
     plan(key, cands) {
       if (cands.length < 2 || (occ.get(key) ?? 0) < MIN_OCCURRENCES) return undefined;
       const all = cands.map((c) => ({ c, ...stats(key, c.lemma) }));
-      const supported = all.filter((x) => stemsOf(x.c.lemma).all.size > 0 && x.h >= 3 && x.rate >= 0.2 && x.lift >= 2.5);
+      let supported = all.filter((x) => stemsOf(x.c.lemma).all.size > 0 && x.h >= 3 && x.rate >= 0.2 && x.lift >= 2.5);
+      const functionWords = all.filter((x) => x.c.head && input.functionHeadword?.(x.c.lemma));
+      if (functionWords.length > 0 && !functionWords.some((x) => supported.includes(x))) supported = supported.filter((x) => x.rate >= RELIABLE_RATE);
       if (supported.length === 0) {
         // Nothing is confirmed (the likely lemma has a function-word gloss), but a lemma whose
         // gloss never turns up in forty or more translations is still ruled out: Arabic تفعل
@@ -166,7 +231,7 @@ export function collectTranslationEvidence(input: EvidenceInput): TranslationEvi
         if (refuted.length === 0 || refuted.length === all.length) return undefined;
         return [{ cands: all.filter((x) => !refuted.includes(x)).map((x) => x.c), share: 1 }];
       }
-      const rest = all.filter((x) => !supported.includes(x) && !(x.testable && x.rate <= 0.04));
+      const open = all.filter((x) => supported.includes(x) || !(x.testable && x.rate <= 0.04));
       // Candidates that share a gloss word ("help" the noun, "to help" the verb) are confirmed by
       // the same sentences: they form one group, which the ordinary rules then divide.
       const groups: Array<{ members: typeof supported; rate: number }> = [];
@@ -179,12 +244,22 @@ export function collectTranslationEvidence(input: EvidenceInput): TranslationEvi
         } else groups.push({ members: [x], rate: x.rate });
       }
       const sum = groups.reduce((a, g) => a + g.rate, 0);
-      const confirmed = rest.length === 0 ? 1 : Math.min(MAX_EVIDENCE_SHARE, sum);
+      const confirmed = open.length === supported.length ? 1 : Math.min(MAX_EVIDENCE_SHARE, sum);
       const parts: Array<EvidencePart<(typeof cands)[number]>> = groups.map((g) => ({
         cands: g.members.map((m) => m.c),
         share: (confirmed * g.rate) / sum,
       }));
-      if (rest.length) parts.push({ cands: rest.map((x) => x.c), share: 1 - confirmed });
+      // What the translations do not account for is left to the rules. When the confirmed gloss
+      // turns up in most translations, a sentence without it shows another reading, so the rest
+      // goes to the others (sé: 90% "know", the rest is ser). When it turns up in only some, the
+      // rest is mostly free translation of the same word, which therefore competes for it too.
+      if (confirmed < 1) {
+        const others = open.filter((x) => !supported.includes(x));
+        // (A function word is translated freely however often it is confirmed: French mais is not an
+        // interjection whenever "but" is missing.)
+        const reliable = confirmed >= RELIABLE_RATE && !functionWords.some((x) => supported.includes(x));
+        parts.push({ cands: (reliable ? others : open).map((x) => x.c), share: 1 - confirmed });
+      }
       return parts;
     },
     describe(key, lemma) {

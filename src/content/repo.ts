@@ -7,10 +7,11 @@
  * packs are validated at build time (`pnpm validate:content`, scripts/packs).
  */
 import type { AuthoredFileName, ContentRepo, DictEntry, LexEntry, PackManifest } from '@/contracts/content';
-import { dictKey, PACK_PATHS, shardOf } from '@/contracts/dict-key';
+import { dictKey, englishKey, PACK_PATHS, shardOf } from '@/contracts/dict-key';
 import type { LangCode } from '@/contracts/languages';
 import { createRepo, shareReadings, type PackSource } from './core';
 import { ContentError } from './errors';
+import { setPackReadings } from './lex-index';
 
 export interface ContentRepoOptions {
   /** Where the site is served from, if not the origin root (e.g. "/app"). Default: "". */
@@ -87,6 +88,7 @@ export function createContentRepo(opts: ContentRepoOptions = {}): PackContentRep
       if (probe && (typeof probe.id !== 'string' || typeof probe.lemma !== 'string' || !Array.isArray(probe.glosses))) {
         throw new ContentError('invalid', lang, 'lexicon');
       }
+      if (!Array.isArray(data)) setPackReadings(entries as LexEntry[], (data as { readings?: unknown }).readings);
       return entries as LexEntry[];
     });
 
@@ -98,8 +100,11 @@ export function createContentRepo(opts: ContentRepoOptions = {}): PackContentRep
 
   /** Shards live in their own least-recently-used cache: a language has many and each is big. */
   const shards = new Map<string, Promise<Shard>>();
-  function shard(lang: LangCode, n: number): Promise<Shard> {
-    const id = `${lang}:${n}`;
+  function shard(lang: LangCode, n: number, kind: 'dict' | 'en' = 'dict'): Promise<Shard> {
+    const id = `${kind}:${lang}:${n}`;
+    const path = kind === 'en' ? PACK_PATHS.enIndexShard(lang, n) : PACK_PATHS.dictShard(lang, n);
+    // Key by the shared key function whatever the pipeline wrote, so both sides agree by construction.
+    const keyOf = kind === 'en' ? englishKey : (headword: string) => dictKey(lang, headword);
     const cached = shards.get(id);
     if (cached) {
       shards.delete(id);
@@ -107,13 +112,12 @@ export function createContentRepo(opts: ContentRepoOptions = {}): PackContentRep
       return cached;
     }
     const started = (async (): Promise<Shard> => {
-      const data = await getJson(lang, `dict/${n}`, PACK_PATHS.dictShard(lang, n));
+      const data = await getJson(lang, `${kind}/${n}`, path);
       const out: Shard = new Map();
       if (data === MISSING || !data || typeof data !== 'object' || Array.isArray(data)) return out;
-      // Key by dictKey whatever the pipeline wrote, so both sides agree by construction.
       for (const [headword, entries] of Object.entries(data as Record<string, unknown>)) {
         if (!Array.isArray(entries)) continue;
-        const key = dictKey(lang, headword);
+        const key = keyOf(headword);
         const existing = out.get(key);
         if (existing) existing.push(...(entries as DictEntry[]));
         else out.set(key, entries as DictEntry[]);
@@ -136,6 +140,11 @@ export function createContentRepo(opts: ContentRepoOptions = {}): PackContentRep
       const count = info?.dict?.shards;
       if (typeof count !== 'number' || !Number.isInteger(count) || count <= 0) return [];
       return (await shard(lang, shardOf(key, count))).get(key) ?? [];
+    },
+    async english(lang, key) {
+      const count = (await manifest(lang))?.enIndex?.shards;
+      if (typeof count !== 'number' || !Number.isInteger(count) || count <= 0) return [];
+      return (await shard(lang, shardOf(key, count), 'en')).get(key) ?? [];
     },
   };
 

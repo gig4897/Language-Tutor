@@ -10,10 +10,11 @@ import type {
   AuthoredFileName, CheckpointPack, Chunk, ContentRepo, CultureNote, DictEntry, GrammarPoint, ImageAsset, LexEntry, PackManifest, Pos,
   ScriptUnit, SlangEntry, SoundContrast, TaskScenario,
 } from '@/contracts/content';
-import { dictKey } from '@/contracts/dict-key';
+import { dictKey, englishKey } from '@/contracts/dict-key';
 import { rankToB } from '@/contracts/difficulty';
 import type { LangCode } from '@/contracts/languages';
 import { createRepo, shareReadings, type PackSource } from './core';
+import { setPackReadings } from './lex-index';
 
 export interface MemoryPack {
   lexicon?: LexEntry[];
@@ -22,6 +23,10 @@ export interface MemoryPack {
    * normalised), or simply a flat list of entries.
    */
   dict?: Record<string, DictEntry[]> | DictEntry[];
+  /** The English → target reverse index: English word → entries, best first. */
+  english?: Record<string, DictEntry[]>;
+  /** The lexicon pack's `readings`: ambiguous form → lexicon ids, most frequent first. */
+  readings?: Record<string, string[]>;
   grammar?: GrammarPoint[];
   script?: ScriptUnit[];
   sounds?: SoundContrast[];
@@ -69,6 +74,7 @@ export function createMemoryContentRepo(data: MemoryContent = {}, opts: { now?: 
       let entries = lexicons.get(lang);
       if (!entries) {
         entries = data[lang]?.lexicon ?? [];
+        setPackReadings(entries, data[lang]?.readings);
         lexicons.set(lang, entries);
       }
       return entries;
@@ -78,6 +84,10 @@ export function createMemoryContentRepo(data: MemoryContent = {}, opts: { now?: 
     },
     async dict(lang, key) {
       return dictFor(lang).get(key) ?? [];
+    },
+    async english(lang, key) {
+      const index = data[lang]?.english ?? {};
+      return Object.entries(index).find(([word]) => englishKey(word) === key)?.[1] ?? [];
     },
   };
   const repo = createRepo(source, opts.now);

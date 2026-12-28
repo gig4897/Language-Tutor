@@ -123,6 +123,11 @@ export interface ExampleChoice {
   text: string;
   en: string;
   cost: number;
+  /**
+   * Why the sentence may illustrate the lemma: the matched form has one reading ('unsupported' when
+   * the translation does not show its gloss), or the translation confirms it.
+   */
+  via: 'unambiguous' | 'unsupported' | 'translation';
 }
 
 export interface SelectOptions {
@@ -136,6 +141,12 @@ export interface SelectOptions {
   maxTokens?: number;
   /** Sentences containing any of these characters are skipped (Traditional Chinese filter). */
   reject?: (text: string) => boolean;
+  /**
+   * The lemmas a sentence may illustrate through the form `key`, given its English translation.
+   * An ambiguous form ("suis": être or suivre) may only illustrate a reading the translation
+   * supports; when in doubt, none. Default: the form's main lemma, taken as unambiguous.
+   */
+  attach?: (key: string, en: string, tokens: readonly string[], at: number) => Array<{ lemma: number; via: ExampleChoice['via'] }>;
 }
 
 const UNKNOWN_RANK = 30000;
@@ -157,20 +168,25 @@ export function selectExamples(pairs: readonly SentencePair[], opts: SelectOptio
     const lengthCost = 0.12 * Math.abs(tokens.length - 6);
     const done = new Set<number>();
     for (let i = 0; i < tokens.length; i++) {
-      const lemma = lemmas[i];
-      if (lemma === undefined || done.has(lemma) || opts.rankOf(lemma) === undefined) continue;
-      done.add(lemma);
-      // Only words rarer than the target make the sentence harder than the word it illustrates.
-      let harder = 0;
-      for (let j = 0; j < tokens.length; j++) if (lemmas[j] !== lemma) harder += Math.max(0, logs[j]! - logs[i]!);
-      const cost = harder / tokens.length + lengthCost;
-      const list = best.get(lemma) ?? [];
-      if (list.length < perLemma || cost < list[list.length - 1]!.cost) {
-        if (list.some((x) => x.en === pair.en)) continue;
-        list.push({ id: pair.id, text: pair.text, en: pair.en, cost });
-        list.sort((a, b) => a.cost - b.cost);
-        if (list.length > perLemma) list.pop();
-        best.set(lemma, list);
+      const targets = opts.attach ? opts.attach(tokens[i]!, pair.en, tokens, i) : lemmas[i] === undefined ? [] : [{ lemma: lemmas[i]!, via: 'unambiguous' as const }];
+      for (const { lemma, via } of targets) {
+        const rank = opts.rankOf(lemma);
+        if (done.has(lemma) || rank === undefined) continue;
+        done.add(lemma);
+        // Only words rarer than the target make the sentence harder than the word it illustrates.
+        const own = Math.log2(rank + 1);
+        let harder = 0;
+        for (let j = 0; j < tokens.length; j++) if (j !== i && tokens[j] !== tokens[i]) harder += Math.max(0, logs[j]! - own);
+        // A sentence whose form has only one reading is preferred to one the translation had to settle.
+        const cost = harder / tokens.length + lengthCost + (via === 'translation' ? 0.4 : via === 'unsupported' ? 1 : 0);
+        const list = best.get(lemma) ?? [];
+        if (list.length < perLemma || cost < list[list.length - 1]!.cost) {
+          if (list.some((x) => x.en === pair.en)) continue;
+          list.push({ id: pair.id, text: pair.text, en: pair.en, cost, via });
+          list.sort((a, b) => a.cost - b.cost);
+          if (list.length > perLemma) list.pop();
+          best.set(lemma, list);
+        }
       }
     }
   }

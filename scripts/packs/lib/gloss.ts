@@ -127,6 +127,25 @@ const SENTENCE = /^[A-Z][a-z]+(?:s|ed)\s+\S+\s+\S+/;
 /** "a female given name", "a French surname": never a learner's gloss. */
 const NAME_GLOSS = /\b(?:given name|surname|transliteration of|patronymic)\b/i;
 
+/**
+ * Meta-descriptions that tell a learner nothing: "any of several objects", "a kind of" (with the
+ * thing cut off), "used in certain expressions", "various plants". Never shown as a gloss.
+ */
+const META = new RegExp(
+  '^(?:(?:any|one|each|some) of (?:several|various|many|numerous|a number of|the (?:various|several|many))\\b' +
+    '|(?:various|several|certain|numerous|different|other) (?:\\S+ )?(?:kinds?|types?|sorts?|species|plants?|objects?|things?|tools?|devices?|animals?|birds?|fish|trees?|games?|expressions?|phrases?|senses?|genera|members?)\\b' +
+    '|(?:a|an|the)?\\s*(?:kind|type|sort|variety|form|species|genus|class|part|piece|member|name) of(?: (?:a|an|the))?$' +
+    '|used (?:in|only in|chiefly in|mainly in|especially in)\\b' +
+    '|(?:something|anything|someone|anyone|things?|objects?|persons?|people) (?:that|which|who|of|in|with|for)\\b' +
+    '|(?:figurative|literal|other|various) senses?\\b|(?:audio|idiom)$' +
+    '|(?:for non-idiomatic|used other than|only rarely|referring to|found in|designating)\\b' +
+    '|etc\\b|and so on\\b)',
+  'i',
+);
+/** "In reduplication", "In compounds": a note on usage (capitalised), not a meaning. */
+const USAGE_NOTE = /^In [a-z]+$/;
+export const isMetaGloss = (piece: string): boolean => META.test(piece.trim()) || USAGE_NOTE.test(piece.trim());
+
 /** An entry whose every gloss is explicit or abusive is left out of the learner's lexicon. */
 export const isExplicitOnly = (glosses: readonly string[]): boolean => glosses.length > 0 && glosses.every((g) => NSFW.test(g));
 
@@ -136,6 +155,8 @@ export function isDescriptive(piece: string): boolean {
 }
 
 const MAX_PIECE = 34;
+/** How many senses after the first plain one may still contribute a gloss to the lexicon. */
+const SENSE_WINDOW = 3;
 const MAX_ALTERNATIVES = 2;
 
 /**
@@ -144,7 +165,10 @@ const MAX_ALTERNATIVES = 2;
  */
 export function shorten(piece: string, max = MAX_PIECE): string {
   // "favor/favour" → "favor": one spelling is enough.
-  const single = piece.replace(/\b([A-Za-z]{3,})\/[A-Za-z]{3,}\b/g, '$1');
+  const single = piece
+    .replace(/\b([A-Za-z]{3,})\/[A-Za-z]{3,}\b/g, '$1')
+    // "girl, female equivalent of niño" → "girl"; "bird, especially a perching bird" → "bird"
+    .replace(/,\s*(?:(?:fe)?male equivalent of|especially|particularly|typically|such as|for example)\b.*$/i, '');
   const all = single.split(/,\s*/).filter(Boolean);
   // "to mark on a surface, to write, to inscribe" → "to write, to inscribe": when a definition
   // mixes a long paraphrase with one-word equivalents, the equivalents are the gloss.
@@ -164,7 +188,7 @@ export function shorten(piece: string, max = MAX_PIECE): string {
 }
 
 const TRAILING_STOPWORD =
-  /\s+(?:of|the|a|an|to|in|on|or|and|for|with|as|by|at|from|that|which|is|be|not|when|it|if|its|their|his|her|this|these|those|such|being|have|has|been|are|was|were|will|can|may|more|most|than|then|so|but|into|onto|about|between|through|during|before|after|sb|sth|one's|who|whose|where|while|e\.g|i\.e|etc)$/i;
+  /\s+(?:of|without|within|whom|the|a|an|to|in|on|or|and|for|with|as|by|at|from|that|which|is|be|not|when|it|if|its|their|his|her|this|these|those|such|being|have|has|been|are|was|were|will|can|may|more|most|than|then|so|but|into|onto|about|between|through|during|before|after|sb|sth|one's|who|whose|where|while|e\.g|i\.e|etc)$/i;
 
 /**
  * Split one cleaned definition into candidate glosses. "who; that" → ["who", "that"];
@@ -189,6 +213,7 @@ const POINTER = new RegExp(
   '^(?:(?:alternative|obsolete|archaic|dated|nonstandard|informal|rare|uncommon|standard|superseded|apocopic|nuqtaless|syncopic|elided|aphetic|variant|short|clipped|combining|emphatic|contracted|reduced|unstressed|stressed)' +
     '(?: (?:letter-case|typography))? (?:form|spelling|variant) of' +
     '|(?:misspelling|pronunciation spelling|eye dialect spelling|synonym|clipping|abbreviation|initialism|acronym|ellipsis|contraction|romanization|diminutive|augmentative|female equivalent|male equivalent|feminine equivalent|feminine|masculine|plural|singular|inflection|former name|alternative term|alternative name) of' +
+    '|(?:(?:brazilian|european) portuguese )?standard (?:form|spelling) of|(?:pre|post)-(?:reform|\\d{4}) spelling\\b|(?:accented|umlauted) form of|(?:dialectal|colloquial) equivalent of|\\w+ variant of|alternative of|anglicization of' +
     '|short for|only used in|used only in|alternative term for)\\b',
   'i',
 );
@@ -224,7 +249,7 @@ export function pickGlosses(senses: RawSense[], opts: PickOptions = {}): PickedG
   const scored = senses
     .map((s, i) => {
       const clean = cleanGlossText(s.gloss) || cleanGlossText(unwrapParenthetical(s.gloss));
-      const pieces = clean && (opts.keepPointers || !isPointerGloss(clean)) ? splitPieces(clean) : [];
+      const pieces = clean && (opts.keepPointers || !isPointerGloss(clean)) ? splitPieces(clean).filter((p) => !isMetaGloss(p) && (opts.keepPointers || !isPointerGloss(p))) : [];
       let score = senseDemotion(s, opts.preferRegions, i === 0);
       // A sense that only describes ("a term of affection for a woman") goes behind real translations.
       if (score < 2 && pieces.length > 0 && pieces.every(isDescriptive)) score += 1;
@@ -236,14 +261,19 @@ export function pickGlosses(senses: RawSense[], opts: PickOptions = {}): PickedG
 
   const out: string[] = [];
   const seen = new Set<string>();
+  const said = new Set<string>();
   let bestScore = 9;
   let primaryTags: string[] = [];
   let sensesUsed = 0;
   let marked = 0;
   const hasPlain = scored.some((x) => x.score === 0);
-  for (const { s, score, pieces } of scored) {
+  // Everyday senses sit at the top of an entry: a learner's gloss list stops three senses after
+  // the first plain one (pomme: "apple", not also the head, a ninny and a potato further down).
+  const firstPlain = scored.find((x) => x.score === 0)?.i;
+  for (const { s, i, score, pieces } of scored) {
     if (out.length >= max) break;
     if (!opts.wide) {
+      if (firstPlain !== undefined && out.length >= 1 && i > firstPlain + SENSE_WINDOW) continue;
       // Rare, regional or slang senses: only when there is nothing else.
       if (score >= 2 && out.length >= 1) break;
       // Marked senses (colloquial, figurative, subject-specific): at most two beside a plain one.
@@ -258,6 +288,10 @@ export function pickGlosses(senses: RawSense[], opts: PickOptions = {}): PickedG
       const short = shorten(piece);
       const key = short.toLowerCase();
       if (!short || seen.has(key)) continue;
+      // "to marry" adds nothing after "to marry, to wed".
+      const wordings = key.split(/,\s*/).map((w) => w.replace(/^(?:to|a|an|the)\s+/, ''));
+      if (wordings.every((w) => said.has(w))) continue;
+      for (const w of wordings) said.add(w);
       seen.add(key);
       out.push(short);
       took++;

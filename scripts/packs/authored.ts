@@ -97,7 +97,7 @@ export function publishAuthored(lang: LangCode, opts: PublishOptions = {}): Auth
   }
   manifest.authored = authored;
   mkdirSync(packDir, { recursive: true });
-  writeFileSync(manifestPath, JSON.stringify({ ...PACK_LICENSE, ...zPackManifest.parse(manifest) }));
+  writeFileSync(manifestPath, JSON.stringify(zPackManifest.parse({ ...PACK_LICENSE, ...manifest })));
   return result;
 }
 

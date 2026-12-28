@@ -4,8 +4,9 @@ Turns openly licensed data into the static packs the app loads from `public/pack
 
 | File | What |
 | --- | --- |
-| `lexicon.json` | The ~5,000 most frequent lemmas, in rank order (`zLexiconPack`). |
+| `lexicon.json` | The ~5,000 most frequent lemmas, in rank order (`zLexiconPack`), plus `readings`: ambiguous surface form (`dictKey`) → lexicon ids, most frequent first. `readings` is not in the contract schema (zod ignores it); `src/content` reads it. |
 | `dict/<n>.json` | The wider lookup dictionary, sharded by `shardOf(dictKey(lang, form), shards)` (`zDictShard`). Every reading of a surface form is listed, the most frequent first; inflected forms point at their lemma with `formOf`. |
+| `en/<n>.json` | English → target reverse index: `englishKey` word → at most 12 lemmas, most frequent first, sharded by `shardOf(key, shards)` (`zDictShard`). Keyed by the content words of each lemma's first two glosses; capped at 2.9 MB, so the rarest lemmas are left out. |
 | `manifest.json` | What exists, the shard count, every source with licence and retrieval date (`zPackManifest`). |
 | `authored/<name>.json` | Validated copies of `content/<lang>/<name>.json`. |
 
@@ -53,7 +54,8 @@ needs the `bzip2` command.
 5. **Romanisation** (`lib/romanize.ts`): converted to the scheme of the authored content
    (`content/<lang>/README.md`); a word the authored content romanises keeps that rendering.
 6. **Examples** (`lib/examples.ts`): Tatoeba sentences of at most 12 tokens whose other words are
-   no rarer than the word illustrated; Wiktionary usage examples for Hindi, Bengali and Arabic.
+   no rarer than the word illustrated. A form with several readings (*suis*: être, suivre) only
+   illustrates a reading whose gloss shows up in the translation; otherwise no example is attached; Wiktionary usage examples for Hindi, Bengali and Arabic.
 7. **Emoji** (`lib/emoji.ts`): only for nouns whose primary gloss is exactly an emoji's CLDR name
    (or a reviewed synonym) in a concrete group.
 8. **Names** (`lib/names.ts`): proper nouns are left out, except countries, languages, major
@@ -63,8 +65,8 @@ needs the `bzip2` command.
 
 ## Adding or correcting things
 
-- A wrong lemma for a frequent form → `SURFACE_OVERRIDES`; a misleading gloss on a function word
-  → `GLOSS_OVERRIDES`; an artefact in the lexicon → `LEXICON_BLOCKLIST` (all in `lib/overrides.ts`).
+- A wrong lemma for a frequent form → `SURFACE_OVERRIDES`; a misleading gloss or a vague one
+  → `GLOSS_OVERRIDES`; a rare lemma that steals an everyday word's forms → `RARE_LEMMAS`; a bad example → `EXAMPLE_BLOCKLIST`; an artefact in the lexicon → `LEXICON_BLOCKLIST` (all in `lib/overrides.ts`).
   Say why in a comment.
 - A new source → `lib/config.ts`, with its licence. Only data that is free for commercial use
   with attribution; `wordfreq` and the Leipzig corpora are deliberately not used (see the file).

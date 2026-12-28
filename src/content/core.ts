@@ -8,7 +8,7 @@ import type {
   AuthoredFileName, CheckpointPack, Chunk, ContentRepo, CultureNote, DictEntry, GrammarPoint, ImageAsset, LexEntry,
   ScriptUnit, SlangEntry, SoundContrast, TaskScenario,
 } from '@/contracts/content';
-import { dictKey } from '@/contracts/dict-key';
+import { dictKey, englishKey } from '@/contracts/dict-key';
 import type { LangCode } from '@/contracts/languages';
 import { hasHan, hasTargetScript, isLatinLang } from '@/lang/fold';
 import { resolveForm, tokenizeSync } from '@/lang/tokenize';
@@ -22,6 +22,8 @@ export interface PackSource {
   authored(lang: LangCode, name: AuthoredFileName): Promise<unknown>;
   /** Wider-dictionary entries stored under exactly this `dictKey` (no lemmatising). */
   dict(lang: LangCode, key: string): Promise<DictEntry[]>;
+  /** Dictionary entries (best first) whose glosses contain this `englishKey` word, if the pack has a reverse index. */
+  english?(lang: LangCode, key: string): Promise<DictEntry[]>;
 }
 
 const NO_ENTRIES: LexEntry[] = [];
@@ -42,6 +44,12 @@ function isCheckpointPack(data: unknown): data is CheckpointPack {
   if (!data || typeof data !== 'object') return false;
   const pack = data as Record<string, unknown>;
   return Array.isArray(pack.pseudowords) && Array.isArray(pack.imitation) && Array.isArray(pack.prompts);
+}
+
+/** The one English word a query asks about ("eat", "to eat", "the dog"), or undefined. */
+function englishWord(query: string): string | undefined {
+  const key = englishKey(query).replace(/^(?:to|a|an|the)\s+(?=\S)/, '');
+  return /^[a-z][a-z']+$/.test(key) ? key : undefined;
 }
 
 /** A headword as written, for telling words apart (case and encoding aside). */
@@ -231,6 +239,12 @@ export function createRepo(source: PackSource, now: () => number = Date.now): Co
     const worthAsking = (isLatinLang(lang) || hasTargetScript(lang, q)) && length >= minLength && !/\s/.test(q);
     if (worthAsking && !found.strong && out.items.length < max) {
       for (const entry of await lookup(lang, q)) out.add(entry);
+    }
+    // English → target beyond the core lexicon, after everything the lexicon found.
+    const english = source.english && out.items.length < max ? englishWord(q) : undefined;
+    if (english) {
+      const hits = await source.english!(lang, english).catch(() => [] as DictEntry[]);
+      for (const entry of hits) out.add(entry);
     }
     return out.items.slice(0, max);
   }

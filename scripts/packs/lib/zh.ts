@@ -19,12 +19,13 @@ import { parseCedictLine, transcriptionToPinyin, type CedictEntry } from './cedi
 import { CEDICT, LANG_CONFIG, type Download } from './config';
 import { cachePath } from './download';
 import { emojiFor } from './emoji';
+import { glossStems, looseStems } from './evidence';
 import { loadTatoebaPairs, segmentChinese, selectExamples } from './examples';
 import { loadFreqSource } from './freq';
 import { cleanGlossText, isExplicitOnly, NSFW, splitPieces } from './gloss';
-import { GLOSS_OVERRIDES } from './overrides';
+import { GLOSS_OVERRIDES, LEXICON_BLOCKLIST } from './overrides';
 import { readLines } from './io';
-import { compactDictEntry, DICT_MAX_BYTES, dictEntryBytes } from './pack';
+import { buildEnglishIndex, compactDictEntry, DICT_MAX_BYTES, dictEntryBytes } from './pack';
 import { isCoreName } from './names';
 import { mapPos } from './wiktionary';
 
@@ -190,6 +191,7 @@ export async function buildChinese(opts: BuildOptions): Promise<BuildResult> {
   };
 
   /* rank words */
+  const blocked = new Set(LEXICON_BLOCKLIST.zh ?? []);
   const reviewed = new Map(Object.entries(GLOSS_OVERRIDES.zh ?? {}));
   interface Word {
     word: string;
@@ -227,7 +229,7 @@ export async function buildChinese(opts: BuildOptions): Promise<BuildResult> {
   const minCount = (cfg.minPerMillion * freq.total) / 1e6;
   // Personal and most place names are left out; countries, languages and big cities stay (日本, 北京).
   const lex = words
-    .filter((w) => !w.explicit && (w.pos !== 'name' || isCoreName(w.glosses[0])) && w.count >= minCount && !/[A-Za-z\d]/.test(w.word))
+    .filter((w) => !w.explicit && !blocked.has(`${w.word}|${w.pos}`) && (w.pos !== 'name' || isCoreName(w.glosses[0])) && w.count >= minCount && !/[A-Za-z\d]/.test(w.word))
     .slice(0, lexiconSize);
   const lexRank = new Map<string, number>();
   for (const [r, w] of lex.entries()) lexRank.set(w.word, r + 1);
@@ -239,11 +241,26 @@ export async function buildChinese(opts: BuildOptions): Promise<BuildResult> {
   const wordIndex = new Map<string, number>();
   for (const [i, w] of words.entries()) wordIndex.set(w.word, i);
   const known = (k: string) => cedict.has(k);
+  const glossCache = new Map<number, Set<string>>();
+  let lastEn = '';
+  let lastStems = new Set<string>();
   const chosen = selectExamples(pairs, {
     lang: 'zh',
     known,
     lemmaOf: (k) => wordIndex.get(k),
     rankOf: (i) => lexRank.get(words[i]!.word),
+    // Every word is its own lemma, but 别 is "don't" and "to part": prefer sentences whose translation shows the gloss.
+    attach: (key, en) => {
+      const i = wordIndex.get(key);
+      if (i === undefined) return [];
+      if (en !== lastEn) {
+        lastEn = en;
+        lastStems = looseStems(en);
+      }
+      let g = glossCache.get(i);
+      if (!g) glossCache.set(i, (g = glossStems(words[i]!.glosses.slice(0, 3))));
+      return [{ lemma: i, via: [...g].some((stem) => lastStems.has(stem)) ? 'unambiguous' : 'unsupported' }];
+    },
     reject: (text) => [...text].some((ch) => tradOnly.has(ch)),
   });
   const wantedIds = new Set<number>();
@@ -332,5 +349,19 @@ export async function buildChinese(opts: BuildOptions): Promise<BuildResult> {
   }
   notes.push(`${tradAdded} Traditional spellings point at their Simplified headword.`);
 
-  return { entries, dict, notes };
+  /* English → target reverse index, most frequent word first; one entry per word (its everyday reading) */
+  const english = buildEnglishIndex(
+    (function* () {
+      for (const w of words) {
+        if (w.explicit) continue;
+        yield compactDictEntry({ headword: w.word, pos: w.pos, glosses: w.glosses, rom: w.primary.pinyin, rank: lexRank.get(w.word) ?? overall.get(w.word) });
+      }
+    })(),
+  );
+  const none = entries.slice(0, 300).filter((e) => !e.examples?.length).length;
+  notes.push(`examples, top 300: every word is its own lemma, so each example contains the word itself; ${none} entries have none.`);
+  const lexIds = new Set(lex.map((w) => `${w.word}|${w.pos}`));
+  for (const id of reviewed.keys()) if (!lexIds.has(id)) notes.push(`gloss override ${id}: lemma is not in the lexicon`);
+
+  return { entries, dict, english, notes };
 }

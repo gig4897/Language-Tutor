@@ -8,15 +8,21 @@ import { join } from 'node:path';
 import {
   zDictShard, zLexiconPack, zPackManifest, type DictEntry, type LexEntry, type PackManifest, type PackSource,
 } from '../../../src/contracts/content';
-import { dictKey, shardOf } from '../../../src/contracts/dict-key';
+import { dictKey, englishKey, shardOf } from '../../../src/contracts/dict-key';
 import type { LangCode } from '../../../src/contracts/languages';
 import { OUT_DIR } from './config';
+import { STOP } from './evidence';
 
 /** Licence of the generated packs (the dataset), as distinct from the application code (AGPL-3.0). */
 export const PACK_LICENSE = { license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', attribution: '/packs/ATTRIBUTION.md' } as const;
 
 export const LEXICON_MAX_BYTES = 2_500_000;
 export const DICT_MAX_BYTES = 8_000_000;
+/** The English → target reverse index of one language ("~3 MB"). */
+export const EN_INDEX_MAX_BYTES = 2_900_000;
+export const EN_INDEX_PER_KEY = 12;
+/** The ambiguous-form reading index inside lexicon.json. */
+export const READINGS_MAX_BYTES = 450_000;
 export const SHARD_TARGET_BYTES = 44 * 1024;
 export const SHARD_MAX_BYTES = 62 * 1024;
 
@@ -49,6 +55,46 @@ export function buildShards(byKey: ReadonlyMap<string, DictEntry[]>, target = SH
     }
     count = Math.ceil(count * 1.08) + 1;
   }
+}
+
+/** The single content words of an entry's first two glosses — what the English index is keyed by. */
+export function englishWords(glosses: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const gloss of glosses.slice(0, 2)) {
+    for (const m of gloss.toLowerCase().matchAll(/[a-z]+(?:'[a-z]+)?/g)) {
+      const word = englishKey(m[0]);
+      if (word.length < 2 || STOP.has(word) || word === 'to' || out.includes(word)) continue;
+      out.push(word);
+    }
+  }
+  return out;
+}
+
+/**
+ * English → target reverse index: every content word of a lemma's first two glosses points at
+ * the lemma. `entries` must come most frequent first; each word keeps at most `perKey` lemmas
+ * (so the best by frequency), each with the gloss that contains the word first. Stops adding
+ * when the byte budget is reached, so the rarest lemmas are the ones left out.
+ */
+export function buildEnglishIndex(entries: Iterable<DictEntry>, maxBytes = EN_INDEX_MAX_BYTES, perKey = EN_INDEX_PER_KEY): Map<string, DictEntry[]> {
+  const index = new Map<string, DictEntry[]>();
+  let total = 2;
+  for (const entry of entries) {
+    for (const word of englishWords(entry.glosses)) {
+      const list = index.get(word);
+      if (list && list.length >= perKey) continue;
+      const hit = new RegExp(`(^|[^a-z'])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z'])`, 'i');
+      const first = entry.glosses.findIndex((g) => hit.test(g));
+      const glosses = first > 0 ? [entry.glosses[first]!, ...entry.glosses.filter((_, i) => i !== first)] : entry.glosses;
+      const variant = compactDictEntry({ ...entry, glosses: glosses.slice(0, 3) });
+      const size = bytes(variant) + 1 + (list ? 0 : bytes(word) + 3);
+      if (total + size > maxBytes) return index;
+      total += size;
+      if (list) list.push(variant);
+      else index.set(word, [variant]);
+    }
+  }
+  return index;
 }
 
 /** Order the keys of a dictionary entry so files are stable and compact (no undefined fields). */
@@ -99,6 +145,11 @@ export interface PackStats {
   dictBytes: number;
   maxShardBytes: number;
   formCap: number;
+  /** Ambiguous surface forms in the lexicon's `readings` index. */
+  readings: number;
+  enKeys: number;
+  enShards: number;
+  enBytes: number;
 }
 
 export interface WritePackInput {
@@ -108,6 +159,13 @@ export interface WritePackInput {
   sources: PackSource[];
   generatedAt: string;
   outDir?: string;
+  /**
+   * Ordered readings of ambiguous surface forms: dictKey → lexicon ids, most frequent first
+   * (only keys with two or more lexicon lemmas). Written as top-level `readings` in lexicon.json.
+   */
+  readings?: Record<string, string[]>;
+  /** English → target reverse index (see buildEnglishIndex); written to en/<n>.json. */
+  english?: ReadonlyMap<string, DictEntry[]>;
 }
 
 function assertValid<T>(what: string, result: { success: true; data: T } | { success: false; error: { issues: Array<{ path: PropertyKey[]; message: string }> } }): T {
@@ -122,11 +180,16 @@ export function writePack(input: WritePackInput): PackStats {
   mkdirSync(dir, { recursive: true });
 
   /* lexicon */
-  const fitted = fitLexicon(input.entries);
-  const ids = new Set<string>();
+  const readings = input.readings ?? {};
+  const readingKeys = Object.keys(readings).length;
+  const fitted = fitLexicon(input.entries, LEXICON_MAX_BYTES, 2048 + (readingKeys ? bytes(readings) : 0));
+  for (const [key, ids] of Object.entries(readings)) {
+    if (ids.length < 2) throw new Error(`readings[${key}] has fewer than two lemmas`);
+  }
+  const lexIds = new Set<string>();
   for (const e of fitted.entries) {
-    if (ids.has(e.id)) throw new Error(`duplicate lexicon id ${e.id}`);
-    ids.add(e.id);
+    if (lexIds.has(e.id)) throw new Error(`duplicate lexicon id ${e.id}`);
+    lexIds.add(e.id);
   }
 
   /* dictionary shards */
@@ -144,10 +207,11 @@ export function writePack(input: WritePackInput): PackStats {
 
   const lexicon = assertValid(
     `${lang}/lexicon.json`,
-    zLexiconPack.safeParse({ lang, version, generatedAt, sources, entries: fitted.entries }),
+    zLexiconPack.safeParse({ ...PACK_LICENSE, lang, version, generatedAt, sources, entries: fitted.entries }),
   );
-  // The licence fields are not in the contract schema (yet); readers that parse with it drop them.
-  const lexiconText = JSON.stringify({ ...PACK_LICENSE, ...lexicon });
+  for (const ids of Object.values(readings)) for (const id of ids) if (!lexIds.has(id)) throw new Error(`readings names ${id}, which is not in the lexicon`);
+  // `readings` is not in the contract schema yet (zod drops unknown keys): see the pipeline README.
+  const lexiconText = JSON.stringify(readingKeys ? { ...lexicon, readings } : lexicon);
   if (Buffer.byteLength(lexiconText) > LEXICON_MAX_BYTES) throw new Error(`${lang} lexicon is over its size budget`);
   writeFileSync(join(dir, 'lexicon.json'), lexiconText);
 
@@ -155,6 +219,22 @@ export function writePack(input: WritePackInput): PackStats {
   if (existsSync(dictDir)) for (const f of readdirSync(dictDir)) if (/^\d+\.json$/.test(f)) rmSync(join(dictDir, f));
   mkdirSync(dictDir, { recursive: true });
   for (const [i, shard] of set.shards.entries()) writeFileSync(join(dictDir, `${i}.json`), JSON.stringify(shard));
+
+  /* English reverse index */
+  const enDir = join(dir, 'en');
+  if (existsSync(enDir)) for (const f of readdirSync(enDir)) if (/^\d+\.json$/.test(f)) rmSync(join(enDir, f));
+  let en: ShardSet | undefined;
+  if (input.english && input.english.size > 0) {
+    for (const [key, list] of input.english) {
+      if (englishKey(key) !== key || list.length === 0 || list.length > EN_INDEX_PER_KEY) throw new Error(`bad English index key ${key}`);
+      if (list.some((e) => e.formOf)) throw new Error(`English index for ${key} holds an inflected form`);
+    }
+    en = buildShards(input.english);
+    if (en.totalBytes > EN_INDEX_MAX_BYTES + 100_000) throw new Error(`${lang} English index is ${en.totalBytes} bytes, over budget`);
+    for (const [i, shard] of en.shards.entries()) assertValid(`${lang}/en/${i}.json`, zDictShard.safeParse(shard));
+    mkdirSync(enDir, { recursive: true });
+    for (const [i, shard] of en.shards.entries()) writeFileSync(join(enDir, `${i}.json`), JSON.stringify(shard));
+  }
 
   /* manifest — keep whatever `pnpm packs:authored` recorded earlier */
   const manifestPath = join(dir, 'manifest.json');
@@ -176,11 +256,13 @@ export function writePack(input: WritePackInput): PackStats {
       generatedAt,
       lexicon: { file: 'lexicon.json', entries: fitted.entries.length },
       dict: { shards: set.shards.length, dir: 'dict', entries: dictEntries },
+      ...(en ? { enIndex: { shards: en.shards.length, dir: 'en', keys: input.english!.size } } : {}),
       authored,
       sources,
+      ...PACK_LICENSE,
     }),
   );
-  writeFileSync(manifestPath, JSON.stringify({ ...PACK_LICENSE, ...manifest }));
+  writeFileSync(manifestPath, JSON.stringify(manifest));
 
   return {
     lang,
@@ -196,14 +278,18 @@ export function writePack(input: WritePackInput): PackStats {
     dictBytes: set.totalBytes,
     maxShardBytes: set.maxBytes,
     formCap: fitted.formCap,
+    readings: readingKeys,
+    enKeys: input.english?.size ?? 0,
+    enShards: en?.shards.length ?? 0,
+    enBytes: en?.totalBytes ?? 0,
   };
 }
 
 export function formatStats(rows: PackStats[]): string {
-  const head = ['lang', 'lexicon', 'examples', 'rom', 'ipa', 'emoji', 'lex bytes', 'dict heads', 'dict entries', 'shards', 'dict bytes', 'max shard'];
+  const head = ['lang', 'lexicon', 'examples', 'rom', 'ipa', 'emoji', 'readings', 'lex bytes', 'dict heads', 'dict entries', 'shards', 'dict bytes', 'max shard', 'en keys', 'en bytes'];
   const body = rows.map((r) => [
-    r.lang, r.entries, r.withExamples, r.withRom, r.withIpa, r.withEmoji, r.lexiconBytes, r.dictHeadwords, r.dictEntries, r.dictShards,
-    r.dictBytes, r.maxShardBytes,
+    r.lang, r.entries, r.withExamples, r.withRom, r.withIpa, r.withEmoji, r.readings, r.lexiconBytes, r.dictHeadwords, r.dictEntries, r.dictShards,
+    r.dictBytes, r.maxShardBytes, r.enKeys, r.enBytes,
   ]);
   const table = [head, ...body.map((row) => row.map(String))];
   const widths = head.map((_, i) => Math.max(...table.map((row) => row[i]!.length)));

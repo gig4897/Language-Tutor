@@ -13,7 +13,7 @@ import { stripAffixes } from './affix';
 import { CONTENT_DIR, LANG_CONFIG } from './config';
 import { cachePath } from './download';
 import { emojiFor, type EmojiTable } from './emoji';
-import { collectTranslationEvidence } from './evidence';
+import { collectTranslationEvidence, glossStems, looseStems } from './evidence';
 import { loadTatoebaPairs, romanizeByWords, selectExamples, tokenize } from './examples';
 import { loadFreqSource, splitCompound, type FreqTable } from './freq';
 import { cleanGlossText, isCognate, isExplicitOnly, pickGlosses, senseDemotion, type PickedGlosses } from './gloss';
@@ -21,8 +21,8 @@ import { readLines } from './io';
 import { allocate, blendMasses, rankLemmas, type Candidate, type LemmaInfo } from './lemmatize';
 import { makeRomanizer } from './romanize';
 import { isCoreName } from './names';
-import { GLOSS_OVERRIDES, IGNORED_SURFACES, LEMMA_ALIASES, LEXICON_BLOCKLIST, SURFACE_OVERRIDES } from './overrides';
-import { compactDictEntry, DICT_MAX_BYTES, dictEntryBytes } from './pack';
+import { EXAMPLE_BLOCKLIST, GLOSS_OVERRIDES, IGNORED_SURFACES, LEMMA_ALIASES, LEXICON_BLOCKLIST, RARE_LEMMAS, SURFACE_OVERRIDES } from './overrides';
+import { buildEnglishIndex, compactDictEntry, DICT_MAX_BYTES, dictEntryBytes, READINGS_MAX_BYTES } from './pack';
 import { headPrior, mergeLemma, parseEntry, type KaikkiEntry, type Lemma, type Pointer } from './wiktionary';
 
 /** Hindi spelling without nuqta, and with anusvara for candrabindu. */
@@ -40,12 +40,18 @@ export interface BuildOptions {
 export interface BuildResult {
   entries: LexEntry[];
   dict: Map<string, DictEntry[]>;
+  /** Ordered readings of ambiguous surface forms (dictKey → lexicon ids, most frequent first). */
+  readings?: Record<string, string[]>;
+  /** English → target reverse index. */
+  english?: Map<string, DictEntry[]>;
   notes: string[];
 }
 
 const REGISTER_TAGS = ['colloquial', 'informal', 'formal', 'slang', 'vulgar', 'literary'];
 const ABBREV_TAGS = ['abbreviation', 'initialism', 'acronym', 'clipping', 'ellipsis'];
 const VULGAR_TAGS = ['vulgar', 'offensive', 'slur'];
+/** How many times more frequent the taught variety's spelling must be before a lemma is shown in it. */
+const RESPELL_RATIO = 1.5;
 const DICT_BUDGET = DICT_MAX_BYTES - 500_000;
 
 export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOptions): Promise<BuildResult> {
@@ -106,6 +112,35 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
   }
   log(`  Wiktionary: ${lemmas.length} lemma entries, ${pointers.length} form-of entries`);
 
+  /* 2a ─ show a lemma in the taught variety's standard spelling (Brazilian controle, fato — not controlo, facto) */
+  for (const p of pointers) {
+    if (!p.standard) continue;
+    const oldId = `${p.targets[0]}|${p.pos}`;
+    const at = byId.get(oldId);
+    if (at === undefined || p.targets[0] === p.word) continue;
+    const l = lemmas[at]!;
+    // Only a spelling the corpus clearly prefers: metro (also "metre") is not renamed to metrô.
+    if (!tables.some((t) => (t.counts.get(p.key) ?? 0) >= RESPELL_RATIO * Math.max(1, t.counts.get(l.key) ?? 0))) continue;
+    const newId = `${p.word}|${p.pos}`;
+    const oldKey = l.key;
+    const homograph = byId.get(newId);
+    if (homograph !== undefined) {
+      // fato "fact" and fato "suit" become one entry, the respelled word's senses first.
+      const other = lemmas[homograph]!;
+      mergeLemma(l, other);
+      other.senses = [];
+      other.forms.clear();
+    }
+    l.word = p.word;
+    l.lemma = p.word;
+    l.key = p.key;
+    l.ipa = p.ipa ?? l.ipa;
+    l.forms.delete(p.key);
+    if (isToken(oldKey)) l.forms.set(oldKey, headPrior(l.pos) * 0.5);
+    byId.set(newId, at);
+    aliasKeys.push([oldKey, newId]);
+  }
+
   /* 2b ─ one romanisation scheme per language: the authored content's (see romanize.ts) */
   if (lang === 'ar' || lang === 'bn' || lang === 'hi') {
     const romanizer = makeRomanizer(lang, opts.contentDir ?? CONTENT_DIR);
@@ -149,16 +184,18 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
   const picked: PickedGlosses[] = lemmas.map((l) => {
     const p = pick(l);
     const reviewed = glossOverrides.get(`${l.lemma}|${l.pos}`);
-    return reviewed && p.glosses.length ? { ...p, glosses: reviewed } : p;
+    return reviewed ? { ...p, glosses: reviewed, bestScore: Math.min(p.bestScore, 1) } : p;
   });
   const hasGloss = (i: number) => picked[i]!.glosses.length > 0;
 
   const sharesKeyWithCommonWord = (l: Lemma, test: (other: Lemma) => boolean) =>
     (byKey.get(l.key) ?? []).some((j) => lemmas[j] !== l && hasGloss(j) && test(lemmas[j]!));
+  const rare = new Set(RARE_LEMMAS[lang] ?? []);
   const info: LemmaInfo[] = lemmas.map((l, i) => ({
     pos: l.pos,
     closed: l.closed,
     weak:
+      rare.has(`${l.lemma}|${l.pos}`) ||
       picked[i]!.bestScore >= 2 ||
       // "Padre" (God the Father), "Estado": a capitalised variant never outranks the common word.
       (latin && l.word !== l.word.toLowerCase() && sharesKeyWithCommonWord(l, (o) => o.word === o.word.toLowerCase())) ||
@@ -278,6 +315,7 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
   log(`  Tatoeba: ${pairs.length} sentence pairs`);
   const known = (k: string) => !!candidatesOf(k);
   let nounShare: ((key: string, against: 'verb' | 'adj') => number | undefined) | undefined;
+  let inNounSlot: ((tokens: readonly string[], i: number) => boolean) | undefined;
   if (cfg.nounContext) {
     // A "noun context" is a preceding determiner, preposition or preposition+article contraction
     // (el, la, mi, este, de, en, del…). Articles double as object pronouns ("la ayuda" can be
@@ -308,6 +346,12 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
       }
       return v;
     };
+    // "un pequeño problema": a word between a determiner and a noun is an adjective, not a noun.
+    const slotAt = (tokens: readonly string[], i: number): boolean =>
+      cfg.nounContext === 'after'
+        ? i + 1 < tokens.length && isPostposition(tokens[i + 1]!)
+        : i > 0 && isDet(tokens[i - 1]!) && !(i + 1 < tokens.length && mayBeNoun(tokens[i + 1]!));
+    inNounSlot = slotAt;
     const occ = new Map<string, number>();
     const afterDet = new Map<string, number>();
     for (const pair of pairs) {
@@ -315,11 +359,7 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
       for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i]!;
         occ.set(t, (occ.get(t) ?? 0) + 1);
-        // "un pequeño problema": a word between a determiner and a noun is an adjective, not a noun.
-        const nounSlot =
-          cfg.nounContext === 'after'
-            ? i + 1 < tokens.length && isPostposition(tokens[i + 1]!)
-            : i > 0 && isDet(tokens[i - 1]!) && !(i + 1 < tokens.length && mayBeNoun(tokens[i + 1]!));
+        const nounSlot = slotAt(tokens, i);
         if (nounSlot) afterDet.set(t, (afterDet.get(t) ?? 0) + 1);
       }
     }
@@ -361,6 +401,7 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
     candidates: candidatesOf,
     glosses: (i) => picked[i]!.glosses,
     contentWord: (i) => ['noun', 'verb', 'adj', 'name'].includes(lemmas[i]!.pos),
+    functionHeadword: (i) => info[i]!.closed && !info[i]!.weak && !info[i]!.marked,
   });
 
   /* 7 ─ allocate each source, then blend the per-million lemma masses */
@@ -431,7 +472,7 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
     const l = lemmas[i]!;
     return (
       hasGloss(i) && (l.pos !== 'name' || isCoreName(picked[i]!.glosses[0])) && l.pos !== 'phrase' && !l.multiword && isToken(l.key) &&
-      !isAbbreviation(l) && !isVulgarOnly(l) && !isExplicitOnly(pick(l, 6, true).glosses) &&
+      (glossOverrides.has(`${l.lemma}|${l.pos}`) || (!isAbbreviation(l) && !isVulgarOnly(l))) && !isExplicitOnly(pick(l, 6, true).glosses) &&
       !(latin && l.pos === 'verb' && l.key.includes('-')) && // "a-t-il": an inverted verb form, not a verb
       !blocked.has(`${l.lemma}|${l.pos}`)
     );
@@ -475,12 +516,52 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
   }
   const lemmaOfSurface = (key: string): number | undefined => primaryLemma.get(key) ?? candidatesOf(key)?.[0]?.lemma;
 
-  /* 10 ─ example sentences */
+  /* 10 ─ example sentences: only through a form with one reading, or a reading the translation confirms */
+  const incompleteTables = lang === 'hi' || lang === 'bn' || lang === 'ar';
+  const looseGloss = new Map<number, Set<string>>();
+  const glossStemsOf = (i: number) => {
+    let g = looseGloss.get(i);
+    if (!g) looseGloss.set(i, (g = glossStems(picked[i]!.glosses.slice(0, 3))));
+    return g;
+  };
+  let lastEn = '';
+  let lastStems = new Set<string>();
   const chosen = selectExamples(pairs, {
     lang,
     known,
     lemmaOf: lemmaOfSurface,
     rankOf: (l) => lexRank.get(l),
+    reject: (text) => !!EXAMPLE_BLOCKLIST[lang]?.includes(text),
+    attach: (key, en, tokens, at) => {
+      const cands = candidatesOf(key) ?? [];
+      if (en !== lastEn) {
+        lastEn = en;
+        lastStems = looseStems(en);
+      }
+      const supports = (i: number) => [...glossStemsOf(i)].some((stem) => lastStems.has(stem));
+      if (cands.length === 1) {
+        const i = cands[0]!.lemma;
+        if (supports(i)) return [{ lemma: i, via: 'unambiguous' }];
+        // Wiktionary's Hindi, Bengali and Arabic tables are incomplete, so "one reading" is weaker
+        // evidence there: দিন is "day" but also "please give". A content word must be confirmed.
+        return incompleteTables && !lemmas[i]!.closed ? [] : [{ lemma: i, via: 'unsupported' }];
+      }
+      // An ambiguous form illustrates a reading only if (1) the translation fits its gloss,
+      // (2) the corpus credits that reading with a real share of the form, and (3) where the
+      // language has a noun slot, the word stands in one exactly when the reading is a noun.
+      const shares = sharePm.get(key);
+      let total = 0;
+      for (const v of shares?.values() ?? []) total += v;
+      const mixed = inNounSlot && cands.some((c) => lemmas[c.lemma]!.pos === 'noun') && cands.some((c) => lemmas[c.lemma]!.pos !== 'noun');
+      const slot = mixed ? inNounSlot!(tokens, at) : undefined;
+      const out: Array<{ lemma: number; via: 'translation' }> = [];
+      for (const c of cands) {
+        if (!lexRank.has(c.lemma) || (shares?.get(c.lemma) ?? 0) < 0.2 * total) continue;
+        if (slot !== undefined && (lemmas[c.lemma]!.pos === 'noun') !== slot) continue;
+        if (supports(c.lemma)) out.push({ lemma: c.lemma, via: 'translation' });
+      }
+      return out;
+    },
   });
   const wantsRom = lang === 'hi' || lang === 'bn';
   const wikFirst = lang === 'hi' || lang === 'bn' || lang === 'ar';
@@ -576,7 +657,8 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
   // Every reading of a surface form, the one the corpus favours first.
   const entriesForSurface = (key: string): DictEntry[] => {
     const shares = sharePm.get(key);
-    const heads = (byKey.get(key) ?? []).filter(hasGloss);
+    // (an aliased or respelled lemma is also filed under its old key, where it is a form)
+    const heads = (byKey.get(key) ?? []).filter((i) => hasGloss(i) && lemmas[i]!.key === key);
     const all = new Map<number, { head: boolean; score: number }>();
     for (const i of heads) all.set(i, { head: true, score: shares?.get(i) ?? 0 });
     for (const c of candidatesOf(key) ?? []) if (!all.has(c.lemma)) all.set(c.lemma, { head: false, score: shares?.get(c.lemma) ?? 0 });
@@ -641,7 +723,67 @@ export async function buildLanguage(lang: Exclude<LangCode, 'zh'>, opts: BuildOp
     put(l.key, entriesForSurface(l.key));
   }
 
-  return { entries, dict, notes };
+  /* 13 ─ ordered readings of ambiguous forms (so the app needs no dictionary read for them) */
+  const idOf = (i: number) => `lex:${lang}:${lemmas[i]!.lemma}|${lemmas[i]!.pos}`;
+  const ambiguous: Array<[string, number, string[]]> = [];
+  for (const [key, cands] of index) {
+    const inLexicon = cands.filter((c) => lexRank.has(c.lemma));
+    if (inLexicon.length < 2) continue;
+    const freq = surfaceFrequency(key);
+    if (freq <= 0) continue;
+    const shares = sharePm.get(key);
+    const ordered = [...inLexicon].sort(
+      (a, b) => (shares?.get(b.lemma) ?? 0) - (shares?.get(a.lemma) ?? 0) || Number(b.head) - Number(a.head) || mass[b.lemma]! - mass[a.lemma]!,
+    );
+    ambiguous.push([key, freq, ordered.map((c) => idOf(c.lemma))]);
+  }
+  ambiguous.sort((a, b) => b[1] - a[1]);
+  const readings: Record<string, string[]> = {};
+  let readingBytes = 2;
+  let readingsLeftOut = 0;
+  for (const [key, , ids] of ambiguous) {
+    const size = Buffer.byteLength(JSON.stringify(key)) + Buffer.byteLength(JSON.stringify(ids)) + 2;
+    if (readingBytes + size > READINGS_MAX_BYTES) {
+      readingsLeftOut++;
+      continue;
+    }
+    readingBytes += size;
+    readings[key] = ids;
+  }
+  if (readingsLeftOut) notes.push(`readings: ${readingsLeftOut} of ${ambiguous.length} ambiguous forms (the rarest) left out to keep the lexicon within its size budget.`);
+
+  /* 14 ─ English → target reverse index over every lemma, most frequent first */
+  const english = buildEnglishIndex(
+    (function* () {
+      const seen = new Set<number>();
+      const entry = (i: number) =>
+        compactDictEntry({ headword: lemmas[i]!.lemma, pos: lemmas[i]!.pos, glosses: picked[i]!.glosses, rom: lemmas[i]!.rom, rank: lexRank.get(i) ?? overallRank.get(i) });
+      for (const i of rankedAll) {
+        seen.add(i);
+        if (!isAbbreviation(lemmas[i]!)) yield entry(i);
+      }
+      for (let i = 0; i < lemmas.length; i++) if (!seen.has(i) && hasGloss(i) && !isAbbreviation(lemmas[i]!)) yield entry(i);
+    })(),
+  );
+
+  /* audits reported with the build */
+  const top = lexIdx.slice(0, 300);
+  const audit = { unambiguous: 0, unsupported: 0, translation: 0, wiktionary: 0, none: 0 };
+  for (const [r, i] of top.entries()) {
+    const shown = entries[r]!.examples ?? [];
+    if (shown.length === 0) audit.none++;
+    for (const ex of shown) {
+      if (ex.source === 'wiktionary') audit.wiktionary++;
+      else audit[(chosen.get(i) ?? []).find((c) => c.text === ex.text)?.via ?? 'unambiguous']++;
+    }
+  }
+  notes.push(
+    `examples, top 300: ${audit.unambiguous} through a form with one reading (${audit.unsupported} more where the translation does not show the gloss), ${audit.translation} confirmed by the translation, ${audit.wiktionary} from the Wiktionary entry itself; ${audit.none} entries have none.`,
+  );
+  for (const id of glossOverrides.keys()) if (!byId.has(id)) notes.push(`gloss override ${id}: no such lemma`);
+  for (const id of glossOverrides.keys()) if (byId.has(id) && !lexRank.has(byId.get(id)!)) notes.push(`gloss override ${id}: lemma is not in the lexicon`);
+
+  return { entries, dict, readings, english, notes };
 }
 
 /** Which contract part of speech a lemma has, for tests. */

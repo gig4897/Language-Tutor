@@ -156,3 +156,34 @@ describe('priors and merging', () => {
     expect(a.ipa).toBe('/ˈeɾa/');
   });
 });
+
+describe('parseEntry: definitions that name another word without being tagged', () => {
+  const bn: ParseOptions = { lang: 'bn', isToken: () => true };
+
+  it('files an inflected Bengali form or a regional spelling under its base word', () => {
+    const past = parse({ word: 'গিয়েছিল', pos: 'verb', senses: [{ glosses: ['চলিত past perfect second/third-person polite of যাওয়া'] }] }, bn);
+    expect(past.lemma).toBeUndefined();
+    expect(past.pointer).toMatchObject({ targets: ['যাওয়া'.normalize('NFC')], alt: false });
+    const rarh = parse({ word: 'হিসেব', pos: 'noun', senses: [{ glosses: ['Rarh form of হিসাব (hiśab)'] }] }, bn);
+    expect(rarh.lemma).toBeUndefined();
+    expect(rarh.pointer).toMatchObject({ targets: ['হিসাব'], alt: true });
+    // a word defined by a grammatical relation that is NOT a spelling label stays a lemma
+    expect(parse({ word: 'na', pos: 'pron', senses: [{ glosses: ['feminine form of address'] }] }).lemma).toBeDefined();
+  });
+
+  it('marks the Brazilian standard spelling, tagged or not', () => {
+    const br: ParseOptions = { ...latin, lang: 'pt', preferRegions: ['Brazil'] };
+    const tagged = parse({ word: 'controle', pos: 'noun', senses: [{ glosses: ['Brazilian Portuguese standard form of controlo'], tags: ['Brazil', 'alt-of', 'standard'], alt_of: [{ word: 'controlo' }] }] }, br);
+    const untagged = parse({ word: 'demônio', pos: 'noun', senses: [{ glosses: ['Brazilian Portuguese standard spelling of demónio'], tags: ['masculine'] }] }, br);
+    expect(tagged.pointer).toMatchObject({ targets: ['controlo'], standard: true });
+    expect(untagged.pointer).toMatchObject({ targets: ['demónio'], standard: true });
+  });
+
+  it('never takes a headword-line label for a romanisation', () => {
+    const { lemma } = parse(
+      { word: 'دجاج', pos: 'noun', senses: [{ glosses: ['chicken'] }], forms: [{ form: 'basilectal', tags: ['romanization'] }, { form: 'dajāj', tags: ['romanization'] }] },
+      { lang: 'ar', isToken: () => true },
+    );
+    expect(lemma!.rom).toBe('dajāj');
+  });
+});

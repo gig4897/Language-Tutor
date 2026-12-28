@@ -34,7 +34,9 @@ export function syllableToMarks(syllable: string): string {
   const tone = m[2];
   if (!tone || tone === '5') return base;
   if (!/[aeiouüAEIOUÜ]/.test(base)) return base; // "m2", "ng4": leave the letters, drop the digit
-  return convert(`${base.replace(/ü/g, 'v').replace(/Ü/g, 'V')}${tone}`).replace(/V/g, 'Ü');
+  const marked = convert(`${base.replace(/ü/g, 'v').replace(/Ü/g, 'V')}${tone}`).replace(/V/g, 'Ü');
+  // The converter leaves a bare capital vowel alone ("O2").
+  return /\d$/.test(marked) ? convert(`${base.toLowerCase()}${tone}`).toUpperCase() : marked;
 }
 
 /** Join numbered syllables into one tone-marked word. */
@@ -131,8 +133,8 @@ export function transcriptionToPinyin(numbered: string): string {
     .trim()
     .split(/\s+/)
     .map((w) => {
-      if (!/[1-5]/.test(w)) return w;
-      const syllables = w.match(/[A-Za-zü:]+?[1-5]|[^A-Za-zü:1-5]+|[A-Za-zü:]+/g) ?? [w];
+      if (!/[A-Za-zü:][1-5]/.test(w)) return w; // "1500": a number, not tones
+      const syllables = w.match(/[A-Za-zü:]+?[1-5]|[^A-Za-zü:]+|[A-Za-zü:]+/g) ?? [w];
       return pinyinWord(syllables.join(' '));
     });
   let s = words.join(' ');

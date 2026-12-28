@@ -53,10 +53,10 @@ const codesOf = (slot: Slot | undefined): number[] => (slot === undefined ? [] :
  * frequent first, so a verb's commonest forms still beat a rarer noun spelled the same way,
  * while a rare plural does not beat a headword (سوق is a market before it is "legs").
  *
- * This is an estimate. The pack's own order of the readings of a form is in the dictionary
- * shards (the lexicon does not carry it); measured against that, the first candidate here is
- * the pack's first for about five ambiguous forms in six. Callers that have the dictionary's
- * answer should reorder with it (the language tools do).
+ * This is an estimate: the first candidate is the pack's first for about five ambiguous forms in
+ * six. Where the pack ships its own order (`readings` in lexicon.json, see `setPackReadings`),
+ * `hits` uses that instead; the rarest forms are not in it, so callers that have the dictionary
+ * shard's answer should still reorder with it (the language tools do).
  */
 const formPenalty = (position: number): number => position + 1;
 
@@ -99,12 +99,14 @@ export class LexIndex {
   readonly romSpaced: boolean;
 
   private readonly forms = new Map<string, Slot>();
+  private readonly order: LexReadings | undefined;
   private loose: Map<string, Slot> | undefined;
   private searchData: SearchData | undefined;
 
   constructor(lang: LangCode, entries: readonly LexEntry[]) {
     this.lang = lang;
     this.entries = entries;
+    this.order = packReadings.get(entries);
     let longest = 1;
     let spaced = 0;
     let unspaced = 0;
@@ -161,7 +163,15 @@ export class LexIndex {
 
   /** Entries for an exact `dictKey`, best first. */
   hits(key: string): LexHit[] {
-    return this.decode(codesOf(this.forms.get(key)));
+    const found = this.decode(codesOf(this.forms.get(key)));
+    const ids = found.length > 1 && this.order && Object.hasOwn(this.order, key) ? this.order[key] : undefined;
+    if (!ids) return found;
+    // The pack's own order (counted, not estimated) first; whatever it leaves out keeps its place after.
+    const place = (hit: LexHit) => {
+      const at = ids.indexOf(hit.entry.id);
+      return at < 0 ? ids.length : at;
+    };
+    return found.sort((a, b) => place(a) - place(b));
   }
 
   /**
@@ -357,6 +367,17 @@ export class LexIndex {
       strong: ranked.length > 0 && (ranked[0] as [number, number])[1] < 3 * TIER,
     };
   }
+}
+
+/** `readings` of a lexicon pack: ambiguous form (`dictKey`) → lexicon ids, most frequent first. */
+export type LexReadings = Readonly<Record<string, readonly string[]>>;
+
+const packReadings = new WeakMap<readonly LexEntry[], LexReadings>();
+
+/** Record a pack's reading order for its entries array. Call before the array is first indexed. */
+export function setPackReadings(entries: readonly LexEntry[], readings: unknown): void {
+  if (!readings || typeof readings !== 'object' || Array.isArray(readings)) return;
+  if (Object.values(readings).every((ids) => Array.isArray(ids))) packReadings.set(entries, readings as LexReadings);
 }
 
 const indexes = new WeakMap<readonly LexEntry[], LexIndex>();

@@ -134,6 +134,11 @@ export const zLexiconPack = z.object({
   generatedAt: z.string(),
   sources: z.array(zPackSource),
   entries: z.array(zLexEntry),
+  /**
+   * For surface forms that belong to more than one lexicon entry: `dictKey(form)` → entry ids,
+   * most frequent reading first (es "sé" → saber, ser).
+   */
+  readings: z.record(z.string(), z.array(zLexId)).optional(),
   ...packLicence,
 });
 export type LexiconPack = z.infer<typeof zLexiconPack>;

@@ -430,7 +430,8 @@ describe('createContentRepo: search', () => {
     const repo = createContentRepo({ fetch: h.fetch });
     expect(head(await repo.search('es', 'comer'))).toEqual(['comer|verb']);
     expect(head(await repo.search('es', 'eat'))).toEqual(['comer|verb']);
-    expect(h.requests).toEqual(['/packs/es/lexicon.json']);
+    // An English query may read the manifest (does the pack have a reverse index?), never a dictionary shard.
+    expect(h.requests).toEqual(['/packs/es/lexicon.json', '/packs/es/manifest.json']);
   });
 
   it('adds an exact dictionary match for a full word the lexicon lacks', async () => {
@@ -438,6 +439,20 @@ describe('createContentRepo: search', () => {
     const repo = createContentRepo({ fetch: h.fetch });
     expect(head(await repo.search('es', 'zarzuela'))).toEqual(['zarzuela|noun']);
     expect(head(await repo.search('es', 'cantaré'))).toEqual(['cantar|verb', 'cantaré|verb→cantar']);
+  });
+
+  it('reads one reverse-index shard for an English query, only when the manifest has an index', async () => {
+    const shards = 2;
+    const url = PACK_PATHS.enIndexShard('es', shardOf('swan', shards));
+    const files = { [url]: { swan: [{ headword: 'cisne', pos: 'noun', glosses: ['swan'] }] } };
+    const without = esHost(files);
+    expect(await createContentRepo({ fetch: without.fetch }).search('es', 'swan')).toEqual([]);
+    expect(without.count(url)).toBe(0);
+    const h = esHost({ ...files, [PACK_PATHS.manifest('es')]: { ...manifestEs, enIndex: { shards, dir: 'en', keys: 1 } } });
+    const repo = createContentRepo({ fetch: h.fetch });
+    expect((await repo.search('es', 'swan')).map((e) => e.headword)).toEqual(['cisne']);
+    await repo.search('es', 'swan');
+    expect(h.count(url)).toBe(1);
   });
 
   it('respects the limit and ignores empty queries', async () => {

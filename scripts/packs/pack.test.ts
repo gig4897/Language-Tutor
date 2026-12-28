@@ -6,7 +6,7 @@ import { zDictShard, zLexiconPack, zPackManifest, type DictEntry, type LexEntry 
 import { dictKey, shardOf } from '../../src/contracts/dict-key';
 import { rankToB } from '../../src/contracts/difficulty';
 import { publishAuthored } from './authored';
-import { buildShards, compactDictEntry, compactLexEntry, fitLexicon, formatStats, writePack } from './lib/pack';
+import { buildEnglishIndex, buildShards, compactDictEntry, compactLexEntry, fitLexicon, englishWords, formatStats, writePack } from './lib/pack';
 
 const lex = (rank: number, lemma: string, extra: Partial<LexEntry> = {}): LexEntry => ({
   id: `lex:es:${lemma}|noun`, lemma, pos: 'noun', rank, b: rankToB(rank), glosses: ['thing'], ...extra,
@@ -30,6 +30,20 @@ describe('shards', () => {
 
   it('uses one shard for a tiny dictionary', () => {
     expect(buildShards(new Map([['a', [dictEntry('a')]]])).shards).toHaveLength(1);
+  });
+});
+
+describe('English reverse index', () => {
+  it('is keyed by the content words of the first two glosses', () => {
+    expect(englishWords(['to give up', 'the big dog', 'cat'])).toEqual(['give', 'big', 'dog']);
+  });
+
+  it('keeps the most frequent lemmas per word, the matching gloss first, within the byte budget', () => {
+    const entries = Array.from({ length: 20 }, (_, i) => dictEntry(`p${i}`, { glosses: ['animal', 'dog'], rank: i + 1 }));
+    const index = buildEnglishIndex(entries);
+    expect(index.get('dog')!.map((e) => e.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(index.get('dog')![0]!.glosses).toEqual(['dog', 'animal']);
+    expect(Buffer.byteLength(JSON.stringify(Object.fromEntries(buildEnglishIndex(entries, 600))))).toBeLessThanOrEqual(600);
   });
 });
 
@@ -69,6 +83,20 @@ describe('writePack and publishAuthored', () => {
     expect(manifest.license).toBe('CC BY-SA 4.0');
     expect(readdirSync(join(out, 'es', 'dict'))).toEqual(['0.json']);
     expect(formatStats([stats])).toContain('es');
+  });
+
+  it('writes the ordered readings and the reverse index', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'packs-en-'));
+    const readings = { casa: ['lex:es:casa|noun', 'lex:es:perro|noun'] };
+    const english = new Map([['dog', [dictEntry('perro', { glosses: ['dog'] })]]]);
+    const write = (extra: object) => writePack({ lang: 'es', entries, dict, sources, generatedAt: '2026-12-27T00:00:00.000Z', outDir: dir, ...extra });
+    write({ readings, english });
+    expect(JSON.parse(readFileSync(join(dir, 'es', 'lexicon.json'), 'utf8')).readings).toEqual(readings);
+    expect(zPackManifest.parse(JSON.parse(readFileSync(join(dir, 'es', 'manifest.json'), 'utf8'))).enIndex).toEqual({ shards: 1, dir: 'en', keys: 1 });
+    expect(zDictShard.parse(JSON.parse(readFileSync(join(dir, 'es', 'en', '0.json'), 'utf8'))).dog![0]!.headword).toBe('perro');
+    expect(() => write({ readings: { casa: ['lex:es:casa|noun'] } })).toThrow(/fewer than two/);
+    expect(() => write({ readings: { casa: ['lex:es:casa|noun', 'lex:es:nada|noun'] } })).toThrow(/not in the lexicon/);
+    expect(() => write({ english: new Map([['dog', [dictEntry('perros', { formOf: 'perro' })]]]) })).toThrow(/inflected/);
   });
 
   it('rejects a dictionary key that does not match its headword, and duplicate ids', () => {

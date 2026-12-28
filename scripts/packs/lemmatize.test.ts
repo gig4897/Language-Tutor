@@ -162,4 +162,26 @@ describe('translation evidence', () => {
     expect(plan[1]!.cands).toEqual([{ lemma: 0 }]);
     expect(evidence.plan('otra', [{ lemma: 0 }, { lemma: 1 }])).toBeUndefined();
   });
+
+  it('believes a function-word spelling is something else only on strong evidence', () => {
+    const glosses = [['late'], ['afternoon'], ['badly'], ['evil'], ['yet'], ['gold']];
+    const rep = (n: number, token: string, en: string) => Array.from({ length: n }, () => ({ tokens: [token], en }));
+    const byKey: Record<string, number[]> = { tarde: [0, 1], mal: [2, 3], or: [4, 5] };
+    const evidence = collectTranslationEvidence({
+      pairs: [
+        ...rep(6, 'tarde', 'It is late.'), ...rep(4, 'tarde', 'In the afternoon.'),
+        ...rep(3, 'mal', 'An evil deed.'), ...rep(7, 'mal', 'It went wrong.'),
+        ...rep(8, 'or', 'A gold ring.'), ...rep(2, 'or', 'Now, he left.'),
+        ...rep(200, 'perro', 'The dog sleeps.'),
+      ],
+      candidates: (key) => byKey[key]?.map((lemma) => ({ lemma })),
+      glosses: (i) => glosses[i]!,
+      contentWord: (i) => i % 2 === 1,
+      functionHeadword: (i) => i % 2 === 0,
+    });
+    const shares = (key: string) => evidence.plan(key, byKey[key]!.map((lemma) => ({ lemma, head: true })))?.map((p) => [p.cands.map((c) => c.lemma), Number(p.share.toFixed(2))]);
+    expect(shares('tarde')).toEqual([[[0], 0.6], [[1], 0.4]]); // both readings confirmed
+    expect(shares('mal')).toBeUndefined(); // the noun alone in 30% proves nothing: left to the rules
+    expect(shares('or')).toEqual([[[5], 0.8], [[4], 0.2]]); // "gold" in most translations does
+  });
 });

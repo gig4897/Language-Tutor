@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cleanGlossText, contractionGloss, extractTailGloss, isCognate, isDescriptive, isPointerGloss, pickGlosses, senseDemotion, shorten,
+  cleanGlossText, contractionGloss, extractTailGloss, isCognate, isDescriptive, isMetaGloss, isPointerGloss, pickGlosses, senseDemotion, shorten,
   splitPieces, unwrapParenthetical,
 } from './lib/gloss';
 
@@ -119,5 +119,28 @@ describe('isCognate', () => {
     expect(isCognate('familia', ['family'])).toBe(true);
     expect(isCognate('casa', ['house'])).toBe(false);
     expect(isCognate('pan', ['pan'])).toBe(false); // too short to be sure
+  });
+});
+
+describe('glosses that teach nothing', () => {
+  const pick = (...glosses: string[]) => pickGlosses(glosses.map((gloss) => ({ gloss, tags: [] }))).glosses;
+
+  it('drops meta-descriptions and keeps concrete senses', () => {
+    expect(pick('any of several objects that resemble an apple', 'apple')).toEqual(['apple']);
+    for (const g of ['a kind of', 'used in certain expressions', 'various plants', 'Figurative senses', 'In reduplication']) expect(isMetaGloss(g)).toBe(true);
+    for (const g of ['various, diverse', 'other', 'other people', 'a kind of bread', 'in custody', 'part of a book']) expect(isMetaGloss(g)).toBe(false);
+  });
+
+  it('treats spelling variants as pointers', () => {
+    expect(isPointerGloss('Brazilian Portuguese standard spelling of demónio')).toBe(true);
+    expect(isPointerGloss('pre-reform spelling of ideia')).toBe(true);
+    expect(isPointerGloss('alternative form of cuan')).toBe(true);
+    expect(isPointerGloss('standard, model')).toBe(false);
+  });
+
+  it('cuts cross-references and asides, and does not repeat a wording', () => {
+    expect(shorten('girl, female equivalent of niño')).toBe('girl');
+    expect(shorten('bird, especially a perching bird')).toBe('bird');
+    expect(pick('to marry, to wed', 'to marry', 'to match')).toEqual(['to marry, to wed', 'to match']);
   });
 });

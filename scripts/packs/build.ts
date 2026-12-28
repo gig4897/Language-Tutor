@@ -129,7 +129,10 @@ async function main(): Promise<void> {
     const t0 = Date.now();
     log(`\n▸ ${lang} — ${LANGUAGES[lang].name}`);
     const result = lang === 'zh' ? await buildChinese({ emoji, log }) : await buildLanguage(lang, { emoji, log });
-    const s = writePack({ lang, entries: result.entries, dict: result.dict, sources: LANG_CONFIG[lang].sources, generatedAt });
+    const s = writePack({
+      lang, entries: result.entries, dict: result.dict, readings: result.readings, english: result.english,
+      sources: LANG_CONFIG[lang].sources, generatedAt,
+    });
     stats.push(s);
     notes.push([lang, result.notes]);
     log(`  wrote ${s.entries} lexicon entries, ${s.dictHeadwords} dictionary headwords in ${s.dictShards} shards (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
@@ -142,7 +145,7 @@ async function main(): Promise<void> {
   writeAttribution();
   console.log(`\n${formatStats(stats)}`);
   for (const [lang, list] of notes) for (const n of list) if (n) console.log(`  ${lang}: ${n}`);
-  console.log(`\ndone in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  console.log(`\ndone in ${((Date.now() - started) / 1000).toFixed(1)} s · peak memory ${Math.round(process.resourceUsage().maxRSS / 1024)} MB`);
 }
 
 main().catch((e) => {

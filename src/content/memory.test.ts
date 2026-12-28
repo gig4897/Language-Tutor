@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zLexEntry, zPackManifest } from '@/contracts/content';
+import { zLexEntry, zPackManifest, type DictEntry } from '@/contracts/content';
 import { readingsOf } from './core';
 import { isContentError } from './errors';
 import { createMemoryContentRepo, makeLexEntry } from './memory';
@@ -94,5 +94,42 @@ describe('makeLexEntry', () => {
     expect(entry.b).toBeGreaterThan(2);
     expect(zLexEntry.safeParse(entry).success).toBe(true);
     expect(zLexEntry.safeParse(makeLexEntry('es', 'ser', 'verb', 3, ['to be', 'to exist'], { forms: ['es'] })).success).toBe(true);
+  });
+});
+
+describe('createMemoryContentRepo: English search beyond the lexicon', () => {
+  const swan: DictEntry = { headword: 'cisne', pos: 'noun', glosses: ['swan'], gender: 'm', rank: 9000 };
+  const repo = createMemoryContentRepo({
+    es: {
+      lexicon: [
+        makeLexEntry('es', 'pájaro', 'noun', 1300, 'bird'),
+        makeLexEntry('es', 'ser', 'verb', 3, 'to be', { forms: ['sé'] }),
+        makeLexEntry('es', 'saber', 'verb', 28, 'to know', { forms: ['saben', 'sabe', 'sé'] }),
+      ],
+      english: {
+        swan: [swan],
+        bird: [
+          { headword: 'pájaro', pos: 'noun', glosses: ['bird'], rank: 1300 },
+          { headword: 'ave', pos: 'noun', glosses: ['bird'], rank: 5200 },
+        ],
+      },
+      readings: { sé: ['lex:es:saber|verb', 'lex:es:ser|verb'] },
+    },
+  });
+  const words = async (q: string, limit?: number) => (await repo.search('es', q, limit)).map((e) => e.headword);
+
+  it('finds a word only the reverse index has, with or without "to" / "a"', async () => {
+    expect(await words('swan')).toEqual(['cisne']);
+    expect(await words('a Swan')).toEqual(['cisne']);
+    expect(await words('swans and geese')).toEqual([]);
+  });
+
+  it('lists lexicon matches first, then index matches, without repeats and within the limit', async () => {
+    expect(await words('bird')).toEqual(['pájaro', 'ave']);
+    expect(await words('bird', 1)).toEqual(['pájaro']);
+  });
+
+  it("orders the readings of a form by the pack's own order", async () => {
+    expect((await repo.lookup('es', 'sé')).map((e) => e.headword)).toEqual(['saber', 'ser']);
   });
 });
