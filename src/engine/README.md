@@ -49,12 +49,18 @@ await store.append(
 
 `engine.reduce` returns an `EngineState`, a superset of the contract's `LearnerState`:
 
-- each item also carries `memAt`, `lastRating`, `reviews`, `successes`, `credits`, `doubt`,
-  `failedLast`, `everKnown`, `explicit`, `deferUntil`, `lookupAt`;
+- each item also carries `memAt`, `freshAt`, `lastRating`, `reviews`, `successes`, `credits`,
+  `doubt`, `failedLast`, `everKnown`, `explicit`, `deferUntil`, `lookupAt`;
 - each error also carries `skill` and `activityId`;
 - `state.engine` holds `retention` (0.90 or 0.85), `recent` activities, `kindMs` / `windowMs`
   for the trailing week, `kindCount`, the strand `targets` and `languageCap` in force,
-  `bootstrap`, `startedLevel`, `checkpoints`, `timeZone`, `asOf`.
+  `bootstrap`, `startedLevel`, `checkpoints`, `timeZone`, `asOf`, and three things worth showing:
+  - `evidenced` — the four abilities as the evidence supports them, memory fully refreshed
+    (`state.abilities` is this minus what time away has taken);
+  - `memory` — `{ tracked, expected, slipping, untracked, deficit }`: words recalled so far, how
+    many the learner can be expected to recall now, how much of them is overdue, the vocabulary
+    credited outside our records, and the lexical level forgetting has cost;
+  - `vocabulary` — the level of that outside vocabulary (see pKnown).
 
 The optional contract fields are filled in too: `strands.target` (the targets in force) and
 `canDo` (tasks whose goal was met, with the first date).
@@ -68,6 +74,7 @@ All of it is plain data. Every function also accepts a bare `LearnerState` and f
 | `params.ts`                                                                                    | All tunables.                                                                  |
 | `reduce.ts`                                                                                    | Replay: order, de-duplicate, fold events into state.                           |
 | `memory.ts`                                                                                    | FSRS-6 (via `ts-fsrs/models/fsrs-6`): stability, retrievability, intervals.    |
+| `vocabulary.ts`                                                                                | Vocabulary ↔ level, word knowledge against frequency rank, the away loss.      |
 | `ability.ts`                                                                                   | The Elo/IRT ability model, production grades, headline, cross-skill reporting. |
 | `fluency.ts`                                                                                   | Daily history, smoothing, band, peak, vocabulary estimate, hours-to-next.      |
 | `known.ts`                                                                                     | `pKnown`, `isKnown`, `coverage`.                                               |
@@ -88,7 +95,8 @@ retention in force: 0.90, or 0.85 when reviews took more than 25 % of the traili
 time. A failed review comes back after 10 minutes.
 
 - `item.encounter` without a lookup counts as a meeting and postpones the next review to at
-  least a quarter of the interval later. It never changes stability.
+  least a quarter of the interval later. It never changes stability, but it does count as a
+  successful recognition: retrievability is counted from it (`freshAt`).
 - `item.encounter` with a lookup is implicit testing: the item becomes due at once and is not
   counted as known until the next unassisted success. Stability is untouched — the review decides.
 - A word met in passing and never looked up is not tracked at all.
@@ -99,12 +107,42 @@ a known item. A meeting earns credit only if ≥ 8 h after the last credited one
 unassisted recall earns 2. Recognition prompts are not recall for words (they are for script and
 sound items).
 
-**pKnown.** With a memory record: FSRS retrievability, capped at 0.5 after a failure or lookup
-and at 0.8 until there has been one unassisted success. Without one: a logistic of receptive
-ability versus difficulty, flattened by the uncertainty of the estimate; capped at 0.8 for items
-introduced as new and 0.3 for items the learner looked up or captured. `isKnown` is `≥ 0.85`.
-A learner placed at B1 is taken to know roughly the 500–900 most frequent words — the ones a
-level below them — and not the ones at their own level, of which they know about half.
+**pKnown.** With a memory record: FSRS retrievability since the item was last met successfully,
+capped at 0.5 after a failure or lookup and at 0.8 until there has been one unassisted success.
+`isKnown` is `≥ 0.85`.
+
+Without one, a **word** is judged in frequency-rank space. The engine keeps an estimate of the
+vocabulary the learner has _outside our records_ (`state.engine.vocabulary`, a level λ with an
+uncertainty): `P(knows word of rank r) = 1 / (1 + (r / N)^2.5)`, where `N` is the vocabulary
+that level stands for (the shared mapping from A1 up; a straight line from 0 words to 500 below
+it), evaluated half a σ below the estimate. λ is set by placement and corrected by:
+
+- a **lookup or capture** of an untracked word (it was not known) — which never costs score;
+- the hardest few untracked words of a text **read without lookups and understood** (every
+  comprehension answer right; needs `lexicon` passed to `record.storyFinished`);
+- **checkpoint** yes/no answers on words the learner has not studied here.
+
+It is not a skill and never enters the score. Any other item without a memory record (grammar,
+chunk, script …) is judged by receptive ability against its CEFR-tagged difficulty. Both are
+capped at 0.8 for items introduced as new and 0.3 for items the learner looked up or captured.
+
+Why rank space: the 500 commonest words all have difficulties between 0.2 and 1.0, so "ability
+minus difficulty" credited a learner placed at A2 with 1 of them. Words credited to a freshly
+placed learner (top 100 / 500 / 1,000 / 2,500 of the frequency list):
+
+| Self-report | before                | now                   | now, with a probe that agrees |
+| ----------- | --------------------- | --------------------- | ----------------------------- |
+| new         | 0 / 0 / 0 / 0         | 0 / 0 / 0 / 0         | 0 / 0 / 0 / 0                 |
+| A1          | 0 / 0 / 0 / 0         | 100 / 162 / 162 / 162 | 100 / 173 / 173 / 173         |
+| A2          | 1 / 1 / 1 / 1         | 100 / 429 / 429 / 429 | 100 / 453 / 453 / 453         |
+| B1          | 100 / 500 / 580 / 580 | 100 / 500 / 911 / 911 | 100 / 500 / 935 / 935         |
+
+That is about a third of each level's nominal vocabulary: the words the learner is at least 85 %
+likely to know. A learner who started from nothing is never credited with untracked words.
+
+**Placement.** A self-report stands for the level _achieved_ ("A2" = 2.0); the anchors stop
+about 7 % short of it. Productive skills are placed 0.3 lower. The vocabulary probe
+(`nextProbeRank`) is a staircase over the frequency list and moves each skill by its share.
 
 **Abilities.** Four skills on the CEFR scale (1.0 = A1 achieved), each `(θ, σ, n)`.
 
@@ -118,8 +156,9 @@ level below them — and not the ones at their own level, of which they know abo
 | **Scheduled reviews**             | origin `review`                           | **ignored** — see below                                                                                                |
 
 The step is `P = logistic(1.7 (θ − b))`, `θ += K(σ) · w · (score − P)` with `K = 1.7 σ'²` and
-`1/σ'² = 1/σ² + w · 1.7² · P(1 − P)`. Time without evidence adds variance (σ widens) and never
-moves θ. A skill with far less evidence than its sibling (listening ↔ reading, speaking ↔ writing)
+`1/σ'² = 1/σ² + w · 1.7² · P(1 − P)`. Time without evidence adds variance (σ widens). Evidence is
+read against what we expect of the learner _today_ — the estimate minus the away loss below —
+so being rusty is not counted twice. A skill with far less evidence than its sibling (listening ↔ reading, speaking ↔ writing)
 is _reported_ as borrowing from it, 0.2 lower and less sure, so learners without a microphone or
 audio still get a meaningful score; evidence itself is never shared.
 
@@ -129,35 +168,58 @@ the score drifted to the difficulty of the words under review (writing 3.2 for a
 learner whose true ability was 1.5). `record.review` therefore emits no evidence and the reducer
 ignores `origin: 'review'`.
 
-**Fluency.** Headline = `100 × (0.30 L + 0.30 S + 0.20 R + 0.20 W)`, 0–600. The daily history
-holds an exponentially smoothed value (14-day constant) that advances only on days with new
-evidence; the band is ± 1.28 standard errors from the four σ; `peak` is the highest smoothed
-value. Consequences, all tested: inactivity leaves the score where it was and widens the band;
-lapses and memory decay never touch it; time on the app never touches it; evidence of lower
-ability lowers it.
+**Fluency.** Headline = `100 × (0.30 L + 0.30 S + 0.20 R + 0.20 W)`, 0–600. `history` has a
+point for **every calendar day** from the first day to today, days away included, each with
+that day's `studyMs`. The estimate has two parts:
+
+1. **What the evidence says** — the headline of the evidenced abilities, as an exponential
+   average over the learner's study days (7-day constant). It stands still on days away.
+2. **What time away has taken** — never smoothed:
+   - `expected` = Σ FSRS retrievability over the words the learner has recalled;
+   - `slipping` = Σ max(0, 0.90 − retrievability): what is overdue. The scheduler never lets a
+     word fall below 0.90, so this is exactly zero for a learner who keeps up;
+   - `deficit` = level(untracked + expected + slipping) − level(untracked + expected), through
+     the vocabulary → level mapping;
+   - each skill is lowered by `deficit × factor`: 1.0 for speaking and writing (retrievability
+     is the probability of _recall_), 0.6 for listening and reading (recognition outlasts
+     recall). Half of each lowering is added to that skill's σ.
+
+`score` is today's estimate; `awayLoss` is part 2 in points; `lastStudiedAt` / `atLastStudy`
+say when the learner last studied and the estimate then; `peak` is the highest estimate so far.
+The band is ± 1.28 standard errors.
+
+What follows, all tested: the estimate declines smoothly and monotonically during time away and
+flattens (FSRS forgetting is a power law; stable memories barely move); it never reaches zero;
+a beginner with fragile memories loses proportionally more than an established learner (3.3 %
+against 0.3 % over 60 days in the test scenarios); reviewing what is overdue — or reading it
+without needing a lookup — wins the loss back, and never more than the loss; lapses on a study
+day do not jolt it; time on the app never touches it; evidence of lower ability lowers it.
+
+Vocabulary credited at placement is not decayed: there is no memory data on it. Its
+uncertainty widens instead.
 
 ## `record` — one helper per outcome
 
 Each returns `NewEvent[]` for `EventStore.append`. `now` is optional; when given, the events are
 stamped `now, now+1, …` so they replay in the order listed.
 
-| Helper                                                                                                                        | Emits                                                                                                                                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `grade({ correct, close?, assisted?, effortless? })`                                                                          | an FSRS `Rating` (not events): wrong 1 · near miss or helped 2 · correct 3 · effortless 4                                                                                                                                                                                                           |
-| `review({ state, itemId, prompt, skill, rating, ms, assisted, activityId?, source?, snapshot?, now? })`                       | `item.introduced` if untracked, `item.review`                                                                                                                                                                                                                                                       |
-| `scriptTrial({ state, unitId, prompt, correct, ms, assisted?, activityId?, now? })`                                           | as `review`, skill taken from the prompt                                                                                                                                                                                                                                                            |
-| `perceptionFinished({ plan, state, trials, ms, completed, now? })`                                                            | `item.introduced` if new, ONE `item.review` for the whole block (≥ 85 % good, ≥ 70 % hard, else again), `activity.completed`                                                                                                                                                                        |
-| `storyFinished({ plan, state, sentences, lookedUp?, answers?, mode, ms, completed, coverage?, now? })`                        | `item.introduced` for the plan's new items, grammar and slang; `item.encounter` per tracked item (once per text, with `lookedUp`); `item.introduced` source `lookup` for tapped untracked words; `ability.evidence` per answer; `activity.completed`. Use it for `story`, `culture` and `speedread` |
-| `fluencyFinished({ plan, state, sentences, lookedUp?, mode?, ms, completed, coverage?, now? })`                               | encounters, `activity.completed` (for `retell` and `shadow`)                                                                                                                                                                                                                                        |
-| `taskFinished({ plan, state, task, debrief?, skill, measures?, tutorTokens, learnerTokens, ms, completed, now? })`            | per error (≤ 3): `item.introduced` source `error` if new, `error.logged`; `production.scored`; two `ability.evidence` origin `task` if completed; `activity.completed`                                                                                                                              |
-| `feedbackRetry({ state, error, move, correct, close?, ms, assisted?, skill?, activityId?, now? })`                            | `item.review` on the error's item; `move: 'model'` is assisted                                                                                                                                                                                                                                      |
-| `activityFinished({ plan, ms, completed, now? })`                                                                             | `activity.completed` — closes `review`, `script`, `feedback`                                                                                                                                                                                                                                        |
-| `checkpointFinished({ plan, state, vocab, imitation?, production?, ms, completed, now? })`                                    | `ability.evidence` origin `checkpoint` per real word and per imitation sentence (listening + speaking), `production.scored`, `activity.completed`, `checkpoint.completed` (needs ≥ 12 answers)                                                                                                      |
-| `scoreVocabTest(vocab)`                                                                                                       | the yes/no summary on its own: `vocabEstimate`, `falseAlarmRate`, `yesCredit`, `reliability`                                                                                                                                                                                                        |
-| `dictionaryLookup({ state, itemId, snapshot?, now? })`                                                                        | `item.introduced` source `lookup`, or `item.encounter` with `lookedUp: true` if tracked                                                                                                                                                                                                             |
-| `lensCapture({ state, mode, items, now? })`                                                                                   | per item `item.introduced` source `lens-text` / `lens-object` with its snapshot (or a plain encounter if tracked), then `lens.captured`                                                                                                                                                             |
-| `introduce({ lang, itemId, source, snapshot?, now? })`                                                                        | `item.introduced`                                                                                                                                                                                                                                                                                   |
-| `setActiveLang`, `setReason`, `setInterests`, `setWeeklyGoalDays`, `setA11y(current, change)`, `setStartedLevel(lang, level)` | `profile.set`                                                                                                                                                                                                                                                                                       |
+| Helper                                                                                                                        | Emits                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grade({ correct, close?, assisted?, effortless? })`                                                                          | an FSRS `Rating` (not events): wrong 1 · near miss or helped 2 · correct 3 · effortless 4                                                                                                                                                                                                                                                                                                                                         |
+| `review({ state, itemId, prompt, skill, rating, ms, assisted, activityId?, source?, snapshot?, now? })`                       | `item.introduced` if untracked, `item.review`                                                                                                                                                                                                                                                                                                                                                                                     |
+| `scriptTrial({ state, unitId, prompt, correct, ms, assisted?, activityId?, now? })`                                           | as `review`, skill taken from the prompt                                                                                                                                                                                                                                                                                                                                                                                          |
+| `perceptionFinished({ plan, state, trials, ms, completed, now? })`                                                            | `item.introduced` if new, ONE `item.review` for the whole block (≥ 85 % good, ≥ 70 % hard, else again), `activity.completed`                                                                                                                                                                                                                                                                                                      |
+| `storyFinished({ plan, state, sentences, lookedUp?, answers?, mode, ms, completed, coverage?, lexicon?, now? })`              | `item.introduced` for the plan's new items, grammar and slang; `item.encounter` per tracked item (once per text, with `lookedUp`); `item.introduced` source `lookup` for tapped untracked words; `ability.evidence` per answer; with `lexicon`, an `item.encounter` for the hardest five untracked words read without a lookup in a text that was understood; `activity.completed`. Use it for `story`, `culture` and `speedread` |
+| `fluencyFinished({ plan, state, sentences, lookedUp?, mode?, ms, completed, coverage?, now? })`                               | encounters, `activity.completed` (for `retell` and `shadow`)                                                                                                                                                                                                                                                                                                                                                                      |
+| `taskFinished({ plan, state, task, debrief?, skill, measures?, tutorTokens, learnerTokens, ms, completed, now? })`            | per error (≤ 3): `item.introduced` source `error` if new, `error.logged`; `production.scored`; two `ability.evidence` origin `task` if completed; `activity.completed`                                                                                                                                                                                                                                                            |
+| `feedbackRetry({ state, error, move, correct, close?, ms, assisted?, skill?, activityId?, now? })`                            | `item.review` on the error's item; `move: 'model'` is assisted                                                                                                                                                                                                                                                                                                                                                                    |
+| `activityFinished({ plan, ms, completed, now? })`                                                                             | `activity.completed` — closes `review`, `script`, `feedback`                                                                                                                                                                                                                                                                                                                                                                      |
+| `checkpointFinished({ plan, state, vocab, imitation?, production?, ms, completed, now? })`                                    | `ability.evidence` origin `checkpoint` per real word and per imitation sentence (listening + speaking), `production.scored`, `activity.completed`, `checkpoint.completed` (needs ≥ 12 answers)                                                                                                                                                                                                                                    |
+| `scoreVocabTest(vocab)`                                                                                                       | the yes/no summary on its own: `vocabEstimate`, `falseAlarmRate`, `yesCredit`, `reliability`                                                                                                                                                                                                                                                                                                                                      |
+| `dictionaryLookup({ state, itemId, snapshot?, now? })`                                                                        | `item.introduced` source `lookup`, or `item.encounter` with `lookedUp: true` if tracked                                                                                                                                                                                                                                                                                                                                           |
+| `lensCapture({ state, mode, items, now? })`                                                                                   | per item `item.introduced` source `lens-text` / `lens-object` with its snapshot (or a plain encounter if tracked), then `lens.captured`                                                                                                                                                                                                                                                                                           |
+| `introduce({ lang, itemId, source, snapshot?, now? })`                                                                        | `item.introduced`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `setActiveLang`, `setReason`, `setInterests`, `setWeeklyGoalDays`, `setA11y(current, change)`, `setStartedLevel(lang, level)` | `profile.set`                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 Things to know when calling them:
 
@@ -171,6 +233,11 @@ Things to know when calling them:
   evidence: the material is known by design.
 - Checkpoints have no strand. The contract requires one on `activity.completed`, so `'language'`
   is written and the reducer leaves checkpoints out of the strand balance.
+- Pass `lexicon` to `storyFinished`, and `itemId` with each real word to `checkpointFinished`
+  (a placeholder id naming the rank is written if it is missing): both feed the estimate of the
+  vocabulary the learner has outside our records.
+- Looking a word up never costs score. It marks that word unknown, queues it for practice and,
+  if we had assumed it known, lowers what we assume about its neighbours.
 
 ## `nextActivity`
 
@@ -227,3 +294,15 @@ as outcomes. `testkit.ts` has the fake content and the simulated learner.
   half the pseudowords claimed is given a fifth of its weight and no vocabulary estimate.
 - A "first exposure pre-test" (the learner already knows a word the first time it is shown)
   is not used as evidence.
+- The away loss uses FSRS-6's default weights, not weights fitted to the learner. Its
+  forgetting curve has a long tail, so predicted losses over long breaks are gentle (about 6 %
+  after three months for a two-month learner, under 1 % for an established one); the band
+  widens far faster, and the first evidence after a return corrects the estimate quickly.
+- Only vocabulary the learner has recalled here can decay. Skills of a learner who placed high
+  and tracks few words barely decline; their band widens.
+- An established learner's words fall due over months, so their decline starts slowly: nothing
+  is counted as lost until it is overdue.
+- A word read without a lookup is taken as recognised. A learner who never taps unknown words
+  will look fresher than they are until the next review or comprehension question says otherwise.
+- The sub-A1 part of the vocabulary → level mapping (a straight line from 0 words to 500) is
+  the engine's own; the shared mapping has no anchor there.

@@ -11,6 +11,7 @@
  * See README.md in this directory for one worked example per helper.
  */
 import type { ActivityPlan, Sentence } from '@/contracts/activity';
+import type { LexEntry } from '@/contracts/content';
 import { cefrToB, rankToB } from '@/contracts/difficulty';
 import type { LangCode } from '@/contracts/languages';
 import type {
@@ -28,10 +29,12 @@ import type {
   Strand,
 } from '@/contracts/learner';
 import { errorItemId, itemKindOf } from './ids';
+import { lexIndex } from './reduce';
 import {
   CHECKPOINT_MAX_FALSE_ALARMS,
   CHECKPOINT_MIN_VOCAB_ITEMS,
   PRODUCTION_MIN_TOKENS,
+  READ_EVIDENCE_WORDS,
   W_CHECKPOINT_IMITATION,
   W_CHECKPOINT_VOCAB,
   W_COMPREHENSION,
@@ -283,12 +286,19 @@ export interface TextOutcome {
   completed: boolean;
   /** Coverage the checker verified for this text. */
   coverage?: number;
+  /**
+   * The language's lexicon. Optional, but with it a text read without lookups and understood
+   * (every comprehension answer right) raises our confidence in the words we had only assumed
+   * the learner knew — which is how a placement that was too cautious gets corrected.
+   */
+  lexicon?: LexEntry[];
   now?: number;
 }
 
 function textEvents(
   input: TextOutcome,
   introduceNew: boolean,
+  understood = false,
 ): { events: NewEvent[]; introduced: Set<string> } {
   const { plan, state, sentences, mode } = input;
   const lang = plan.lang;
@@ -298,7 +308,7 @@ function textEvents(
   // Everything that appeared, by primary item id, with the token that carried it.
   const appeared = new Map<
     string,
-    { surface: string; rom?: string; gloss?: string; tapped: boolean }
+    { surface: string; rom?: string; gloss?: string; tapped: boolean; known: boolean }
   >();
   const anyId = new Set<string>();
   for (const sentence of sentences) {
@@ -309,14 +319,18 @@ function textEvents(
       if (!primary) continue;
       const tapped = token.itemIds.some((id) => lookedUp.has(id));
       const seen = appeared.get(primary);
-      if (seen) seen.tapped = seen.tapped || tapped;
-      else
+      if (seen) {
+        seen.tapped = seen.tapped || tapped;
+        seen.known = seen.known || token.known;
+      } else {
         appeared.set(primary, {
           surface: token.surface,
           rom: token.rom,
           gloss: token.gloss,
           tapped,
+          known: token.known,
         });
+      }
     }
   }
 
@@ -387,6 +401,29 @@ function textEvents(
       });
     else events.push({ type: 'item.introduced', lang, itemId: id, source: 'lookup' });
   }
+
+  // Words we do not track, shown as known, read without a lookup in a text that was understood:
+  // the hardest few are recorded, as evidence that the assumption held.
+  if (understood && input.lexicon) {
+    const ranks = lexIndex(input.lexicon);
+    const held: Array<{ id: string; rank: number }> = [];
+    for (const [id, token] of appeared) {
+      if (token.tapped || !token.known || state.items.has(id) || introduced.has(id)) continue;
+      const entry = ranks.get(id);
+      if (entry && itemKindOf(id) === 'lex') held.push({ id, rank: entry.rank });
+    }
+    held.sort((a, b) => b.rank - a.rank || (a.id < b.id ? -1 : 1));
+    for (const { id } of held.slice(0, READ_EVIDENCE_WORDS)) {
+      events.push({
+        type: 'item.encounter',
+        lang,
+        itemId: id,
+        mode,
+        lookedUp: false,
+        activityId: plan.id,
+      });
+    }
+  }
   return { events, introduced };
 }
 
@@ -405,9 +442,12 @@ export function storyFinished(
 ): NewEvent[] {
   const { plan } = input;
   const isInput = plan.kind === 'story' || plan.kind === 'culture';
-  const { events } = textEvents(input, isInput);
+  const answers = input.answers ?? [];
+  const understood =
+    isInput && input.completed && answers.length > 0 && answers.every((a) => a.correct);
+  const { events } = textEvents(input, isInput, understood);
   if (isInput) {
-    for (const answer of input.answers ?? []) {
+    for (const answer of answers) {
       if (!Number.isFinite(answer.b)) continue;
       events.push({
         type: 'ability.evidence',
@@ -640,8 +680,8 @@ export function feedbackRetry(input: {
 export interface CheckpointOutcome {
   plan: ActivityPlan;
   state: LearnerState;
-  /** Yes/no answers: real words (with their frequency rank) and pseudowords. */
-  vocab: Array<{ real: boolean; yes: boolean; rank?: number }>;
+  /** Yes/no answers: real words (with their frequency rank, and item id if they have one) and pseudowords. */
+  vocab: Array<{ real: boolean; yes: boolean; rank?: number; itemId?: string }>;
   /** Elicited imitation: difficulty of each sentence and the share of it repeated correctly. */
   imitation?: Array<{ b: number; score: number }>;
   /** The timed speaking (or typed) prompt, rubric-graded. */
@@ -714,6 +754,9 @@ export function checkpointFinished(input: CheckpointOutcome): NewEvent[] {
         score: word.yes ? Math.round(test.yesCredit * 1000) / 1000 : 0,
         weight: Math.round(W_CHECKPOINT_VOCAB * test.reliability * 1000) / 1000,
         origin: 'checkpoint',
+        // Marks the observation as word-level. A word without an id gets a placeholder that
+        // names its rank; it never becomes an item.
+        itemId: word.itemId ?? `lex:${lang}:~rank${Math.round(word.rank)}|other`,
         activityId: plan.id,
       });
     }

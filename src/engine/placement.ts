@@ -8,16 +8,20 @@
  * result does not depend on the order in which they are replayed. The pull stops a little
  * short of b (≈ 7 %), which is a deliberate discount on self-assessment, and the uncertainty
  * is left wide so that real evidence corrects the placement quickly.
+ *
+ * A self-report stands for the level ACHIEVED: "A2" places the learner at 2.0 (before the
+ * discount). The reading placement also sets the vocabulary the learner is credited with
+ * outside our records, which is what decides the words `isKnown` treats as known.
  */
-import { bToRank, cefrToB, rankToB } from '@/contracts/difficulty';
 import type { LangCode } from '@/contracts/languages';
 import { SKILLS, type AbilityEstimate, type NewEvent, type Skill } from '@/contracts/learner';
-import { applyEvidence } from './ability';
 import {
   PLACEMENT_ANCHOR_EVENTS,
   PLACEMENT_ANCHOR_WEIGHT,
+  PLACEMENT_LEVEL,
   PLACEMENT_PROBE_FIRST_STEP,
   PLACEMENT_PROBE_ITEMS,
+  PLACEMENT_PROBE_MAX_STEP,
   PLACEMENT_PROBE_MIN_STEP,
   PLACEMENT_PROBE_SKILL_SHARE,
   PLACEMENT_PRODUCTIVE_LAG,
@@ -26,6 +30,7 @@ import {
   W_PLACEMENT_PROBE,
 } from './params';
 import { isStartedLevel } from './profile';
+import { applyWordEvidence, vocabularyAt } from './vocabulary';
 
 export interface ProbeAnswer {
   rank: number;
@@ -36,29 +41,41 @@ function clamp(value: number, lo: number, hi: number): number {
   return value < lo ? lo : value > hi ? hi : value;
 }
 
-/** The ability a self-report stands for: 0 for a new learner, else the midpoint of working towards that level. */
-function selfReportTheta(selfReport: string): number {
-  return isStartedLevel(selfReport) && selfReport !== 'new' ? cefrToB(selfReport) : 0;
+/** The ability a self-report stands for: 0 for a new learner, else that level achieved ("A2" = 2.0). */
+function selfReportLevel(selfReport: string): number {
+  return isStartedLevel(selfReport) && selfReport !== 'new'
+    ? (PLACEMENT_LEVEL[selfReport] ?? 0)
+    : 0;
 }
+
+/** Where the probe starts for someone who says they are new: well inside the first 500 words. */
+const PROBE_START_NEW = 200;
+const PROBE_MIN_RANK = 10;
+const PROBE_MAX_RANK = 30000;
 
 /**
  * The frequency rank to ask about next in the vocabulary probe, or null when it is finished.
- * A simple staircase in difficulty: harder after "I know it", easier after "I don't", with the
- * step halving at each reversal. The caller shows a real word at (or near) the returned rank.
+ * A staircase over the frequency list: further down it after "I know it", back up after "I
+ * don't", in steps that are ratios of rank and shrink at each reversal. It starts at the
+ * vocabulary the self-report stands for. The caller shows a real word at (or near) that rank.
  */
 export function nextProbeRank(selfReport: string, answers: ProbeAnswer[]): number | null {
   if (answers.length >= PLACEMENT_PROBE_ITEMS) return null;
-  let b = clamp(selfReportTheta(selfReport) || 1, 0.4, THETA_MAX);
+  let position = Math.log(vocabularyAt(selfReportLevel(selfReport)) || PROBE_START_NEW);
   let step = PLACEMENT_PROBE_FIRST_STEP;
   let lastDirection = 0;
   for (const answer of answers) {
     const direction = answer.known ? 1 : -1;
     if (lastDirection !== 0 && direction !== lastDirection)
       step = Math.max(PLACEMENT_PROBE_MIN_STEP, step / 2);
-    b = clamp(b + direction * step, 0.25, THETA_MAX + 0.5);
+    position = clamp(
+      position + direction * step,
+      Math.log(PROBE_MIN_RANK),
+      Math.log(PROBE_MAX_RANK),
+    );
     lastDirection = direction;
   }
-  let rank = bToRank(b);
+  let rank = Math.round(Math.exp(position));
   const asked = new Set(answers.map((a) => a.rank));
   while (asked.has(rank)) rank += 7;
   return rank;
@@ -66,7 +83,7 @@ export function nextProbeRank(selfReport: string, answers: ProbeAnswer[]): numbe
 
 /** The per-skill abilities a placement stands for (before the small discount applied on replay). */
 export function placementTargets(selfReport: string, probe?: ProbeAnswer[]): Record<Skill, number> {
-  const base = selfReportTheta(selfReport);
+  const base = selfReportLevel(selfReport);
   const targets = {} as Record<Skill, number>;
   for (const skill of SKILLS) {
     const productive = skill === 'speaking' || skill === 'writing';
@@ -74,18 +91,15 @@ export function placementTargets(selfReport: string, probe?: ProbeAnswer[]): Rec
   }
   const answers = (probe ?? []).filter((a) => a && Number.isFinite(a.rank) && a.rank >= 1);
   if (answers.length > 0) {
-    // Refine the self-report with the probe, then move each skill by its share of the correction.
+    // Refine the self-report with the probe (word knowledge against frequency rank), then move
+    // each skill by its share of the correction.
     let est: AbilityEstimate = { theta: base, sigma: SIGMA_INITIAL, n: 0, updatedAt: 0 };
     for (const answer of answers) {
-      est = applyEvidence(
+      est = applyWordEvidence(
         est,
-        {
-          b: rankToB(answer.rank),
-          score: answer.known ? 1 : 0,
-          weight: W_PLACEMENT_PROBE,
-          origin: 'placement',
-        },
+        { rank: answer.rank, score: answer.known ? 1 : 0, weight: W_PLACEMENT_PROBE },
         0,
+        PLACEMENT_PROBE_MAX_STEP,
       );
     }
     const correction = est.theta - base;

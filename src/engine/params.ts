@@ -42,6 +42,13 @@ export const MAX_INTERVAL_DAYS = 365;
  * an encounter is weak evidence, a review is the real test.
  */
 export const ENCOUNTER_DEFER_FRACTION = 0.25;
+/**
+ * [design] Such a meeting also counts as a successful (recognition-level) retrieval for the
+ * question "could they recall this now?": retrievability is counted from the meeting. Stability
+ * only ever grows through a real review. This is what lets reading win back, after time away,
+ * the words the learner turns out still to know.
+ */
+export const ENCOUNTER_REFRESHES_RETRIEVABILITY = true;
 
 /* ─────────────────────────────────── stages ────────────────────────────────── */
 
@@ -80,7 +87,7 @@ export const SIGMA_INITIAL = 1.0;
 export const SIGMA_MIN = 0.12;
 /** [design] σ never widens beyond this. */
 export const SIGMA_MAX = 1.0;
-/** [design] Variance added to σ² per day without evidence (inactivity widens the band, never moves θ). */
+/** [design] Variance added to σ² per day without evidence: time away widens the band. (The decline of the mean comes from memory, below.) */
 export const SIGMA_DRIFT_PER_DAY = 0.0006;
 /** [design] Largest move of θ from a single observation. */
 export const MAX_THETA_STEP = 0.4;
@@ -134,12 +141,19 @@ export const PLACEMENT_ANCHOR_EVENTS = 8;
 export const PLACEMENT_ANCHOR_WEIGHT = 1;
 /** [design] Self-report cannot make us surer than this (people over- and under-rate themselves). */
 export const PLACEMENT_SIGMA_FLOOR = 0.5;
+/**
+ * [design] What a self-report stands for: the level ACHIEVED ("I am A2" = 2.0), not the midpoint
+ * of working towards it. The anchors stop about 7 % short of it, which is the discount.
+ */
+export const PLACEMENT_LEVEL: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
 /** [design] Productive skills usually trail receptive ones; a self-reported level is discounted by this for speaking/writing. */
 export const PLACEMENT_PRODUCTIVE_LAG = 0.3;
-/** [design] Vocabulary probe: number of words and staircase step sizes (in difficulty units). */
+/** [design] Vocabulary probe: number of words, and staircase steps as ratios of rank (natural-log units: 0.8 ≈ ×2.2, 0.2 ≈ ×1.2). */
 export const PLACEMENT_PROBE_ITEMS = 12;
 export const PLACEMENT_PROBE_FIRST_STEP = 0.8;
 export const PLACEMENT_PROBE_MIN_STEP = 0.2;
+/** [design] A probe answer may move the placement by up to a whole level (in-flow evidence: MAX_THETA_STEP). */
+export const PLACEMENT_PROBE_MAX_STEP = 1;
 
 /** [design] Rubric-scored production: SD of a single two-pass rubric grade with full agreement. */
 export const PRODUCTION_NOISE_SD = 0.8;
@@ -169,8 +183,57 @@ export const HEADLINE_WEIGHTS: Record<Skill, number> = {
   reading: 0.2,
   writing: 0.2,
 };
-/** [brief] PLAN §4: 14-day smoothing. Implemented as an exponential average that only advances on days with new evidence. */
-export const SMOOTHING_DAYS = 14;
+/**
+ * [design] Smoothing of the EVIDENCE part of the score: an exponential average over the
+ * learner's study days, with a week's constant rather than the plan's original fortnight so
+ * that it lags little. It stands still on days away, and the part of the score lost to time
+ * away is never smoothed — so a decline and a recovery show exactly as they are.
+ */
+export const SMOOTHING_DAYS = 7;
+
+/* ───────────────────────── time away: memory-driven decline ───────────────── */
+
+/**
+ * [brief] Owner decision: fluency slips without practice and the history must show it.
+ * The slip is read off the learner's own memory. Over the words they have recalled:
+ *   expected = Σ FSRS retrievability            (how many they could recall now)
+ *   slipping = Σ max(0, 0.90 − retrievability)  (how much is overdue; 0 if they keep up)
+ *   deficit  = level(expected + slipping) − level(expected)
+ * through the vocabulary → level mapping (vocabulary.ts). Each skill is lowered by the deficit
+ * times its factor below. The 0.90 is DESIRED_RETENTION: the scheduler's own floor.
+ *
+ * [design] FSRS retrievability is the probability of RECALL, so the deficit is a productive
+ * one and applies in full to speaking and writing. Recognition outlasts recall (the direction
+ * the attrition literature agrees on), so the receptive skills take a smaller share.
+ */
+export const DECLINE_SKILL_FACTOR: Record<Skill, number> = {
+  listening: 0.6,
+  reading: 0.6,
+  speaking: 1,
+  writing: 1,
+};
+/** [design] The predicted slip is itself uncertain: this share of it is added to each skill's σ, so the band widens with the decline. */
+export const DECLINE_UNCERTAINTY = 0.5;
+
+/* ───────────────────── vocabulary the learner brought with them ───────────── */
+
+/**
+ * [design] Steepness of word knowledge against frequency: a learner whose vocabulary is N words
+ * knows the word of rank r with probability 1 / (1 + (r / N)^γ). γ = 2.5 puts the top tenth of
+ * their range above 99 %, the word at rank N/2 at 85 % and the word at rank N at 50 %.
+ */
+export const LEXICAL_GAMMA = 2.5;
+/** [design] Caution: untracked words are judged at this many σ below the vocabulary estimate. */
+export const LEXICAL_CAUTION_Z = 0.5;
+/** [design] Bounds on how sharply one word-level observation discriminates (per level). */
+export const LEXICAL_SLOPE_MIN = 1;
+export const LEXICAL_SLOPE_MAX = 4;
+/** [design] A lookup (or capture) of a word we had assumed known: weight of that correction. */
+export const W_LOOKUP_WORD = 0.4;
+/** [design] A hard word read without a lookup in a text whose questions were all answered correctly. */
+export const W_READ_WORD = 0.2;
+/** [design] How many of a text's hardest assumed-known words are recorded as read without a lookup. */
+export const READ_EVIDENCE_WORDS = 5;
 /** [design] Width of the confidence band in standard errors (1.28 ≈ an 80 % band). */
 export const BAND_Z = 1.28;
 /** [design] hours-to-next-level: minimum study hours and minimum progress rate (points / hour) before we say anything. */

@@ -83,3 +83,56 @@ export function dueAfterReview(
   if (lastRating === 1) return reviewedAt + RELEARN_DELAY_MS;
   return reviewedAt + Math.round(intervalDays(stability, retention) * DAY_MS);
 }
+
+/**
+ * The memory states of the words a learner has recalled, held in flat arrays so that "how many
+ * of these could they recall on day d?" is one tight loop. It is asked once per calendar day of
+ * the history, so it has to be cheap.
+ */
+export class MemoryPool {
+  private readonly index = new Map<string, number>();
+  private at = new Float64Array(256);
+  private rate = new Float64Array(256);
+  private count = 0;
+
+  get size(): number {
+    return this.count;
+  }
+
+  /** Add a word, or update it after a review. */
+  put(itemId: string, reviewedAt: number, stability: number): void {
+    let i = this.index.get(itemId);
+    if (i === undefined) {
+      i = this.count++;
+      this.index.set(itemId, i);
+      if (i >= this.at.length) {
+        const at = new Float64Array(this.at.length * 2);
+        const rate = new Float64Array(this.rate.length * 2);
+        at.set(this.at);
+        rate.set(this.rate);
+        this.at = at;
+        this.rate = rate;
+      }
+    }
+    this.at[i] = reviewedAt;
+    this.rate[i] = stability > 0 ? FACTOR / (stability * DAY_MS) : Number.POSITIVE_INFINITY;
+  }
+
+  /**
+   * At `time`: `held` = Σ retrievability (how many of these words the learner could be expected
+   * to recall), and `slipping` = Σ max(0, floor − retrievability) (how much of them has fallen
+   * below `floor`, the retrievability the scheduler lets an item reach before reviewing it).
+   */
+  picture(time: number, floor: number): { held: number; slipping: number } {
+    const { at, rate, count } = this;
+    let held = 0;
+    let slipping = 0;
+    for (let i = 0; i < count; i++) {
+      const elapsed = time - at[i]!;
+      const r = elapsed <= 0 ? 1 : Math.pow(1 + rate[i]! * elapsed, DECAY);
+      held += r;
+      if (r < floor) slipping += floor - r;
+    }
+    return { held, slipping };
+  }
+}

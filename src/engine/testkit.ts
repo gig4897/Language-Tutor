@@ -16,11 +16,13 @@ import type {
   SoundContrast,
   TaskScenario,
 } from '@/contracts/content';
-import { bToRank, cefrToB, rankToB } from '@/contracts/difficulty';
+import { cefrToB, rankToB } from '@/contracts/difficulty';
 import { LANGUAGES, type Cefr, type LangCode } from '@/contracts/languages';
 import type { ItemSource, LearnEvent, NewEvent, Profile, Skill } from '@/contracts/learner';
 import { logistic } from './ability';
 import type { LearningEngine } from './engine';
+import { isKnown } from './known';
+import { intervalDays, retrievability, reviewMemory, type MemoryState } from './memory';
 import { ABILITY_SLOPE, DAY_MS, HOUR_MS, MINUTE_MS } from './params';
 import { emptyProfile } from './profile';
 import * as record from './record';
@@ -273,10 +275,20 @@ export interface SimOptions {
   session?: [number, number];
   /** Probability of skipping a day (never the first). */
   skip?: number;
-  /** The learner's true ability, used to decide how they answer. */
-  trueTheta?: number;
+  /** The learner's true ability, used to decide how they answer: fixed, or a function of study hours so far. */
+  trueTheta?: number | ((studyHours: number) => number);
   /** Probability of getting a scheduled review right. */
   recall?: number;
+  /**
+   * If true, a review succeeds with the probability FSRS itself predicts for that item at that
+   * moment — so a learner coming back from a break fails what they have forgotten.
+   */
+  recallFromMemory?: boolean;
+  /**
+   * How many of the most frequent words the learner knew before they started (0 for a true
+   * beginner). They say "yes" to those in a checkpoint and never need to look them up.
+   */
+  outsideWords?: number;
   profile?: Profile;
   log?: Log;
   start?: number;
@@ -314,6 +326,8 @@ export function sentencesFor(
   plan: ActivityPlan,
   state: EngineState,
   rng: () => number,
+  packs?: FakePacks,
+  at = 0,
 ): Sentence[] {
   const tokens: TextToken[] = [];
   for (const id of plan.newItemIds)
@@ -322,6 +336,14 @@ export function sentencesFor(
   const tracked = [...state.items.values()].filter((item) => item.kind === 'lex');
   for (let i = 0; i < 12 && tracked.length > 0; i++)
     tokens.push(token(tracked[Math.floor(rng() * tracked.length)]!.itemId, { known: true }));
+  // Words the learner model assumes known without tracking them (a placed learner's vocabulary).
+  if (packs) {
+    const assumed = packs.lexicon.filter(
+      (entry) => !state.items.has(entry.id) && isKnown(state, entry.id, entry.b, at),
+    );
+    for (let i = 0; i < 8 && assumed.length > 0; i++)
+      tokens.push(token(assumed[Math.floor(rng() * assumed.length)]!.id, { known: true }));
+  }
   return [{ text: tokens.map((t) => t.surface).join(' '), en: 'A sentence.', tokens }];
 }
 
@@ -333,7 +355,14 @@ export function playPlan(
   rng: () => number,
   at: number,
   ms: number,
-  learner: { theta: number; recall: number; canSpeak: boolean; canListen: boolean },
+  learner: {
+    theta: number;
+    recall: number;
+    canSpeak: boolean;
+    canListen: boolean;
+    recallFromMemory?: boolean;
+    outsideWords?: number;
+  },
 ): NewEvent[] {
   const events: NewEvent[] = [];
   const begin = at - ms;
@@ -361,7 +390,13 @@ export function playPlan(
       let i = 0;
       for (const itemId of [...plan.reviewItemIds, ...plan.newItemIds]) {
         const isNew = plan.newItemIds.includes(itemId);
-        const correct = rng() < (isNew ? 0.6 : learner.recall);
+        const held = state.items.get(itemId);
+        const chance = isNew
+          ? 0.6
+          : learner.recallFromMemory && held && held.stability > 0
+            ? retrievability(held.stability, (at - Math.max(held.memAt, held.freshAt)) / DAY_MS)
+            : learner.recall;
+        const correct = rng() < chance;
         const { prompt, skill } = prompts[i++ % prompts.length]!;
         events.push(
           ...record.review({
@@ -408,8 +443,24 @@ export function playPlan(
     }
     case 'story':
     case 'culture': {
-      const sentences = sentencesFor(plan, state, rng);
-      const lookedUp = plan.reviewItemIds.filter(() => rng() < 0.08);
+      const sentences = sentencesFor(plan, state, rng, packs, at);
+      // Recycled words: tapped at random, or — for a learner answering from memory — when forgotten.
+      const lookedUp = plan.reviewItemIds.filter((id) => {
+        const held = state.items.get(id);
+        if (!learner.recallFromMemory || !held || !(held.stability > 0)) return rng() < 0.08;
+        const elapsed = (at - Math.max(held.memAt, held.freshAt)) / DAY_MS;
+        return rng() > retrievability(held.stability, elapsed);
+      });
+      // An assumed-known word the learner in fact never learned gets tapped.
+      const outside = learner.outsideWords ?? 0;
+      for (const sentence of sentences) {
+        for (const t of sentence.tokens) {
+          const id = t.itemIds[0]!;
+          if (state.items.has(id) || t.isNew || lookedUp.includes(id)) continue;
+          const entry = packs.lexicon.find((e) => e.id === id);
+          if (entry && entry.rank > outside) lookedUp.push(id);
+        }
+      }
       const answers = [0, 1, 2].map((i) => {
         const b = Math.max(0.2, plan.level + (i - 1) * 0.4);
         const skill: 'listening' | 'reading' =
@@ -427,6 +478,7 @@ export function playPlan(
           ms,
           completed: true,
           coverage: 0.96,
+          lexicon: packs.lexicon,
           now: at,
         }),
       );
@@ -518,17 +570,25 @@ export function playPlan(
       break;
     }
     case 'checkpoint': {
-      const size = bToRank(Math.max(0.21, learner.theta));
-      const ranks = [
-        20, 60, 120, 200, 300, 450, 600, 800, 1000, 1250, 1500, 1800, 2200, 2600, 3000, 3500, 4000,
-        4500, 5000, 6000,
-      ];
+      // Real words from across the frequency list. The learner says yes to what they hold in
+      // memory, and to what they knew before they started; a few pseudowords slip through.
+      const outside = learner.outsideWords ?? 0;
+      const step = Math.max(1, Math.floor(packs.lexicon.length / 20));
+      const sample = packs.lexicon.filter((_, i) => i % step === Math.floor(step / 3)).slice(0, 20);
       const vocab = [
-        ...ranks.map((rank) => ({
-          real: true,
-          rank,
-          yes: rng() < logistic(ABILITY_SLOPE * 2 * (rankToB(size) - rankToB(rank))),
-        })),
+        ...sample.map((entry) => {
+          const held = state.items.get(entry.id);
+          const remembered =
+            !!held &&
+            held.stability > 0 &&
+            retrievability(held.stability, (at - held.memAt) / DAY_MS) > 0.5;
+          return {
+            real: true,
+            rank: entry.rank,
+            itemId: entry.id,
+            yes: remembered || entry.rank <= outside,
+          };
+        }),
         ...Array.from({ length: 10 }, () => ({ real: false, yes: rng() < 0.05 })),
       ];
       const imitation = [0.5, 1.5, 2.5, 3.5].map((b) => ({
@@ -565,10 +625,12 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
   const canSpeak = options.canSpeak ?? true;
   const [minMinutes, maxMinutes] = options.session ?? [25, 45];
   const learner = {
-    theta: options.trueTheta ?? 0.8,
+    theta: typeof options.trueTheta === 'number' ? options.trueTheta : 0.8,
     recall: options.recall ?? 0.9,
     canSpeak,
     canListen,
+    recallFromMemory: options.recallFromMemory ?? false,
+    outsideWords: options.outsideWords ?? 0,
   };
   const start = options.start ?? T0;
   const dayStart = Math.floor(start / DAY_MS) * DAY_MS;
@@ -588,6 +650,8 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
       const session: ActivityPlan[] = [];
       while (used < budget - 0.5) {
         const state = engine.reduce(lang, log.events, packs.lexicon, now);
+        if (typeof options.trueTheta === 'function')
+          learner.theta = options.trueTheta(state.fluency.studyMs / HOUR_MS);
         const plan = await engine.nextActivity({
           state,
           profile,
@@ -715,4 +779,35 @@ const KIND_STRANDS = {
 /** A stable serialisation of a state, for equality checks that also compare Map order. */
 export function serialise(state: EngineState): string {
   return JSON.stringify({ ...state, items: [...state.items.entries()] });
+}
+
+/**
+ * A learner who met `words` frequency-ordered words at an even pace between `from` and `until`
+ * and has reviewed each one on time, successfully, ever since — the memory states a diligent
+ * learner would have at `until`. Returns the item ids.
+ */
+export function learnOnSchedule(
+  log: Log,
+  lang: LangCode,
+  options: { words: number; firstRank?: number; from: number; until: number },
+): string[] {
+  const ids: string[] = [];
+  const first = options.firstRank ?? 1;
+  const span = Math.max(DAY_MS, options.until - options.from - DAY_MS);
+  for (let i = 0; i < options.words; i++) {
+    const id = `lex:${lang}:w${first + i}|noun`;
+    ids.push(id);
+    const met = options.from + Math.floor((span * i) / options.words);
+    log.append([make.intro(lang, id, 'story')], met);
+    let at = met + 10 * MINUTE_MS;
+    let memory: MemoryState | null = null;
+    let last = at;
+    while (at <= options.until) {
+      log.append([make.review(lang, id, 3)], at);
+      memory = reviewMemory(memory, at - last, 3);
+      last = at;
+      at = last + Math.round(intervalDays(memory.stability, 0.9) * DAY_MS);
+    }
+  }
+  return ids;
 }

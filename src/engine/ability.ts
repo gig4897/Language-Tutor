@@ -70,7 +70,7 @@ export function widenedSigma(sigma: number, days: number): number {
   return Math.max(sigma, Math.min(SIGMA_MAX, widened));
 }
 
-function sigmaAt(est: AbilityEstimate, ts: number): number {
+export function sigmaAt(est: AbilityEstimate, ts: number): number {
   return est.updatedAt > 0 ? widenedSigma(est.sigma, (ts - est.updatedAt) / DAY_MS) : est.sigma;
 }
 
@@ -96,11 +96,20 @@ export interface Evidence {
   origin: AbilityEvidenceEvent['origin'];
 }
 
-/** One Elo/IRT step. Returns a new estimate; malformed evidence returns the input unchanged. */
+/**
+ * One Elo/IRT step. Returns a new estimate; malformed evidence returns the input unchanged.
+ *
+ * `away` is how far this skill currently sits below its estimate because of forgetting (see
+ * vocabulary.ts). The evidence is read against the lowered value — what we actually expect of
+ * the learner today — and the surprise is credited to the estimate itself. So doing as well as
+ * a rusty learner is expected to do changes nothing, and the estimate comes back by itself once
+ * reviews have restored the memory.
+ */
 export function applyEvidence(
   est: AbilityEstimate,
   evidence: Evidence,
   ts: number,
+  away = 0,
 ): AbilityEstimate {
   const { b, origin } = evidence;
   // Scheduled reviews are not ability evidence (see REVIEWS_MOVE_ABILITY in params).
@@ -114,7 +123,8 @@ export function applyEvidence(
 
   const sigma = sigmaAt(est, ts);
   const variance = sigma * sigma;
-  const p = clamp(guess + (1 - guess) * logistic(ABILITY_SLOPE * (est.theta - b)), 1e-6, 1 - 1e-6);
+  const expected = est.theta - Math.max(0, away);
+  const p = clamp(guess + (1 - guess) * logistic(ABILITY_SLOPE * (expected - b)), 1e-6, 1 - 1e-6);
   // Gradient and Fisher information of the (3PL when guess > 0, else 2PL) response model.
   const slopeFactor = (p - guess) / (p * (1 - guess));
   const gradient = ABILITY_SLOPE * (score - p) * slopeFactor;
@@ -166,6 +176,7 @@ export function applyProduction(
   est: AbilityEstimate,
   sample: { level: number; confidence: number; measures: ProductionMeasures },
   ts: number,
+  away = 0,
 ): AbilityEstimate {
   const { level, confidence, measures } = sample;
   if (
@@ -184,7 +195,9 @@ export function applyProduction(
   const variance = sigma * sigma;
   const noise = (PRODUCTION_NOISE_SD * PRODUCTION_NOISE_SD) / quality;
   const gain = variance / (variance + noise);
-  const step = clamp(gain * (observed - est.theta), -MAX_THETA_STEP, MAX_THETA_STEP);
+  // Read against what we expect of the learner today (see `away` in applyEvidence).
+  const expected = est.theta - Math.max(0, away);
+  const step = clamp(gain * (observed - expected), -MAX_THETA_STEP, MAX_THETA_STEP);
 
   return {
     theta: clamp(est.theta + step, THETA_MIN, THETA_MAX),

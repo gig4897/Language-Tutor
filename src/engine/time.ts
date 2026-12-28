@@ -10,6 +10,8 @@ export interface DayClock {
   readonly timeZone: string;
   /** Local calendar day of a timestamp, as YYYY-MM-DD. */
   day(ts: number): string;
+  /** The instant (ms) at which the local day containing `ts` began. */
+  startOf(ts: number): number;
   /** Whole-day number of a day key (days since 1970-01-01 as a calendar date). */
   index(day: string): number;
   /** Inverse of `index`. */
@@ -109,5 +111,10 @@ export function createDayClock(timeZone?: string): DayClock {
     return cached;
   }
 
-  return { timeZone: zone, day, index: dayIndex, keyOf: dayKeyOf, weekday: weekdayOf };
+  function startOf(ts: number): number {
+    day(ts); // fills the cache: `lo` is the start of the local day containing ts
+    return lo;
+  }
+
+  return { timeZone: zone, day, startOf, index: dayIndex, keyOf: dayKeyOf, weekday: weekdayOf };
 }

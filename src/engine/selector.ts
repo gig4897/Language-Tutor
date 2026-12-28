@@ -30,6 +30,7 @@ import { overallLevel } from './ability';
 import { byRank } from './context';
 import { hash01, isReviewKind } from './ids';
 import { isKnown } from './known';
+import { retrievability } from './memory';
 import {
   BACKLOG_LIMIT,
   BOOTSTRAP_MAX_LENGTH,
@@ -41,6 +42,7 @@ import {
   COVERAGE_INPUT,
   COVERAGE_OTHER,
   CULTURE_EVERY,
+  DAY_MS,
   DEFAULT_B,
   DESIRED_RETENTION,
   DUE_HARD_LIMIT,
@@ -276,11 +278,23 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
       if (item.kind === 'lex' && isKnown(state, item.itemId, item.b, now)) knownCount++;
     }
   }
+  /** Rule 13: something the learner collected themselves and has not yet got right. */
+  const fresh = (item: EngineItem): boolean => isOwnSource(item.source) && item.successes === 0;
+  /** How likely the item is to be recalled now; never-reviewed items count as not at all. */
+  const hold = (item: EngineItem): number =>
+    item.stability > 0
+      ? retrievability(item.stability, (now - Math.max(item.memAt, item.freshAt)) / DAY_MS)
+      : 0;
   const byUrgency = (a: EngineItem, b: EngineItem): number => {
-    // Rule 13: the learner's own captures, lookups and errors come first; then the most overdue.
-    const own = Number(isOwnSource(b.source)) - Number(isOwnSource(a.source));
+    // The learner's own fresh captures, lookups and errors first; then whatever is slipping most.
+    // After time away that order wins back the most with each review.
+    const own = Number(fresh(b)) - Number(fresh(a));
     if (own !== 0) return own;
-    return a.dueAt - b.dueAt || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0);
+    return (
+      hold(a) - hold(b) ||
+      a.dueAt - b.dueAt ||
+      (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0)
+    );
   };
   dueReview.sort(byUrgency);
   dueScript.sort(byUrgency);

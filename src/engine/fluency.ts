@@ -1,14 +1,26 @@
 /**
- * The fluency score (PLAN §4): daily history with a smoothed value, a confidence band and a
- * peak marker, plus the secondary numbers (vocabulary estimate, hours to the next level).
+ * The fluency score (PLAN §4): one estimate for EVERY calendar day from the first day to
+ * today — days away included — with a confidence band and a peak marker, plus the secondary
+ * numbers (vocabulary estimate, hours to the next level).
+ *
+ * The estimate has two parts.
+ *
+ *  1. What the evidence says: the four abilities from comprehension, tasks, graded production,
+ *     checkpoints and placement, lightly smoothed over the learner's study days. It stands
+ *     still while they are away.
+ *  2. What time away has taken: the learner's own predicted forgetting (FSRS retrievability of
+ *     the words they have recalled), turned into a loss of lexical level and applied to each
+ *     skill. See vocabulary.ts. This part is never smoothed.
  *
  * Honesty rules encoded here:
- *  - the score is a function of ability evidence only — never of time on the app;
- *  - the smoothed value advances only on days with new evidence, so a break leaves the mean
- *    where it was and widens the band instead;
+ *  - the score never depends on time on the app;
+ *  - fluency slips without practice, and the history shows it: the estimate declines during
+ *    time away, flattens as only stable memories remain, and recovers as reviews restore them;
+ *  - reviews never raise the estimate above what the evidence supports — they can only win
+ *    back what time away took;
  *  - nothing ratchets: evidence of lower ability lowers the score.
  */
-import { bToRank, scoreToCefr } from '@/contracts/difficulty';
+import { scoreToCefr } from '@/contracts/difficulty';
 import type { FluencyPoint, FluencySummary, Skill } from '@/contracts/learner';
 import { SKILLS } from '@/contracts/learner';
 import {
@@ -22,6 +34,7 @@ import {
 import {
   BAND_Z,
   CHECKPOINT_MAX_FALSE_ALARMS,
+  DAY_MS,
   HOUR_MS,
   RATE_MAX_HOURS,
   RATE_MIN_HOURS,
@@ -34,8 +47,12 @@ import {
   VOCAB_MODEL_MAX_SIGMA,
 } from './params';
 import { dayKeyOf } from './time';
+import { EMPTY_MEMORY, vocabularyAt, withAwayLoss, type MemoryPicture } from './vocabulary';
 
 const round1 = (x: number): number => Math.round(x * 10) / 10;
+
+/** Share of the gap between the smoothed evidence and the evidence that is closed on each study day. */
+const ALPHA = 2 / (SMOOTHING_DAYS + 1);
 
 interface DaySnapshot {
   idx: number;
@@ -49,15 +66,38 @@ export interface CheckpointRecord {
   atStudyMs: number;
 }
 
-/** Builds the day-by-day fluency history while the event log is folded in order. */
+export interface FluencyOutcome {
+  history: FluencyPoint[];
+  hoursToNext: FluencySummary['hoursToNext'];
+  /** Memory as of the last point (today). */
+  memory: MemoryPicture;
+  /** Score points currently lost to time away. */
+  awayLoss: number;
+  lastStudiedAt: number;
+  atLastStudy: number;
+}
+
+/**
+ * Builds the day-by-day fluency history while the event log is folded in order. `memoryAt`
+ * answers "what does the learner's memory hold at this instant?" from the memory states as
+ * they are when it is called; it is asked once per calendar day.
+ */
 export class FluencyTracker {
   private readonly points: FluencyPoint[] = [];
   private readonly snaps: DaySnapshot[] = [];
   private smoothed: number | null = null;
-  private lastEvidenceIdx = 0;
   private curIdx: number | null = null;
-  private dirty = false;
+  private curStart = 0;
+  private evidenceEver = false;
   private firstEvidenceSnap = -1;
+  /** The learner did something today that tells us about them: evidence or reviews. */
+  private activeToday = false;
+  private studiedToday = false;
+  private studyToday = 0;
+  private lastStudyScore = 0;
+  private lastStudiedAt = 0;
+  private loss = 0;
+  private memory: MemoryPicture = EMPTY_MEMORY;
   private readonly skillIdx: Record<Skill, number | null> = {
     listening: null,
     speaking: null,
@@ -65,70 +105,133 @@ export class FluencyTracker {
     writing: null,
   };
 
-  /** Move to the day an event falls on, closing every day before it with the state as it was. */
-  advance(dayIdx: number, abilities: Abilities, studyMs: number): void {
+  constructor(private readonly memoryAt: (at: number) => MemoryPicture) {}
+
+  /**
+   * Lexical deficit as of the end of yesterday. Today's evidence is read against abilities
+   * lowered by it: that is what we expect of the learner when they sit down.
+   */
+  get deficit(): number {
+    return this.memory.deficit;
+  }
+
+  /**
+   * Move to the day an event falls on (`dayStart` = the instant that local day began), closing
+   * every day before it — studied or not — with the state as it was.
+   */
+  advance(dayIdx: number, dayStart: number, abilities: Abilities, studyMs: number): void {
     if (this.curIdx === null) {
       this.curIdx = dayIdx;
+      this.curStart = dayStart;
       return;
     }
     while (this.curIdx < dayIdx) {
-      this.close(this.curIdx, abilities, studyMs);
+      this.close(this.curIdx, this.curStart + DAY_MS, abilities, studyMs);
       this.curIdx++;
+      this.curStart += DAY_MS;
     }
+    if (this.curIdx === dayIdx) this.curStart = dayStart;
   }
 
-  /** Note that a skill received evidence on the current day. */
+  /** A skill received ability evidence today. */
   markEvidence(skill: Skill): void {
-    this.dirty = true;
+    this.evidenceEver = true;
+    this.activeToday = true;
     this.skillIdx[skill] = this.curIdx;
   }
 
-  private close(idx: number, abilities: Abilities, studyMs: number): void {
+  /** The learner reviewed something today (memory was refreshed). */
+  markReview(ts: number): void {
+    this.activeToday = true;
+    this.studiedToday = true;
+    if (ts > this.lastStudiedAt) this.lastStudiedAt = ts;
+  }
+
+  /** Active study time recorded today. Time alone never moves the estimate. */
+  addStudy(ts: number, ms: number): void {
+    if (!(ms > 0)) return;
+    this.studyToday += ms;
+    this.studiedToday = true;
+    if (ts > this.lastStudiedAt) this.lastStudiedAt = ts;
+  }
+
+  private close(idx: number, at: number, abilities: Abilities, studyMs: number): void {
     // Each skill's σ as of this day (widened by the days since its last evidence), then the reported blend.
     const widened = {} as Abilities;
     for (const skill of SKILLS) {
-      const at = this.skillIdx[skill];
+      const since = this.skillIdx[skill];
       const est = abilities[skill];
-      widened[skill] = at === null ? est : { ...est, sigma: widenedSigma(est.sigma, idx - at) };
+      widened[skill] =
+        since === null ? est : { ...est, sigma: widenedSigma(est.sigma, idx - since) };
     }
-    const reported = reportAbilities(widened);
-    if (this.dirty) {
-      const raw = headline(reported);
-      if (this.smoothed === null) {
-        this.smoothed = raw;
-      } else {
-        const gap = Math.max(1, idx - this.lastEvidenceIdx);
-        const alpha = 1 - Math.pow(1 - 2 / (SMOOTHING_DAYS + 1), gap);
-        this.smoothed += alpha * (raw - this.smoothed);
+    const evidenced = reportAbilities(widened);
+    const evidence = headline(evidenced);
+
+    // Part 1: the evidence, smoothed over study days. On a day away it stands still, so the
+    // only thing that moves the estimate then is part 2.
+    if (this.smoothed === null) {
+      if (this.evidenceEver) {
+        this.smoothed = evidence;
+        this.firstEvidenceSnap = this.snaps.length;
       }
-      this.lastEvidenceIdx = idx;
-      this.dirty = false;
-      if (this.firstEvidenceSnap < 0) this.firstEvidenceSnap = this.snaps.length;
+    } else if (this.activeToday) {
+      this.smoothed += ALPHA * (evidence - this.smoothed);
     }
-    const score = this.smoothed ?? 0;
+
+    // Part 2: what forgetting has taken as of this instant. Never smoothed.
+    const memory = this.memoryAt(at);
+    const today = withAwayLoss(evidenced, memory.deficit);
+    const loss = Math.max(0, evidence - headline(today));
+    const score = Math.max(0, (this.smoothed ?? 0) - loss);
+
     const sigmas = {} as Record<Skill, number>;
-    for (const skill of SKILLS) sigmas[skill] = reported[skill].sigma;
+    for (const skill of SKILLS) sigmas[skill] = today[skill].sigma;
     const half = BAND_Z * headlineError(sigmas);
-    this.points.push({
+    const point: FluencyPoint = {
       day: dayKeyOf(idx),
       score: round1(score),
       lo: round1(Math.max(0, score - half)),
       hi: round1(Math.min(600, score + half)),
-    });
+      studyMs: this.studyToday,
+    };
+    this.points.push(point);
     this.snaps.push({ idx, studyMs, score });
+    if (this.studiedToday) this.lastStudyScore = point.score;
+
+    this.memory = memory;
+    this.loss = loss;
+    this.activeToday = false;
+    this.studiedToday = false;
+    this.studyToday = 0;
   }
 
-  /** Close the history through today and return it with the derived rate estimate. */
-  finish(
-    todayIdx: number,
-    abilities: Abilities,
-    studyMs: number,
-  ): { history: FluencyPoint[]; hoursToNext: FluencySummary['hoursToNext'] } {
-    if (this.curIdx === null) return { history: [], hoursToNext: null };
+  /** Close the history through today (evaluated at `at`, normally now) and return it. */
+  finish(todayIdx: number, at: number, abilities: Abilities, studyMs: number): FluencyOutcome {
+    if (this.curIdx === null) {
+      return {
+        history: [],
+        hoursToNext: null,
+        memory: this.memoryAt(at),
+        awayLoss: 0,
+        lastStudiedAt: 0,
+        atLastStudy: 0,
+      };
+    }
     const last = Math.max(this.curIdx, todayIdx);
-    this.advance(last, abilities, studyMs);
-    this.close(last, abilities, studyMs);
-    return { history: this.points, hoursToNext: this.hoursToNext() };
+    while (this.curIdx < last) {
+      this.close(this.curIdx, this.curStart + DAY_MS, abilities, studyMs);
+      this.curIdx++;
+      this.curStart += DAY_MS;
+    }
+    this.close(last, Math.max(at, this.curStart), abilities, studyMs);
+    return {
+      history: this.points,
+      hoursToNext: this.hoursToNext(),
+      memory: this.memory,
+      awayLoss: round1(this.loss),
+      lastStudiedAt: this.lastStudiedAt,
+      atLastStudy: this.lastStudyScore,
+    };
   }
 
   /**
@@ -175,22 +278,17 @@ function roundVocab(n: number): number {
   return Math.round(n / 50) * 50;
 }
 
-function rankAt(theta: number): number {
-  // bToRank bottoms out at rank 1 for b ≤ 0.2; below that the model says "no words yet".
-  return theta <= 0.2 ? 0 : bToRank(theta);
-}
-
 /**
- * Estimated vocabulary size with a range: the ability model's estimate (how far down the
- * frequency list the receptive ability reaches), blended with the latest checkpoint's yes/no
- * estimate (which fades as more study accumulates after it), and never below the number of
- * words with solid evidence. Null while there is nothing to go on.
+ * Estimated vocabulary size with a range: the vocabulary the receptive ability stands for,
+ * blended with the latest checkpoint's yes/no estimate (which fades as more study accumulates
+ * after it), and never below the number of words the learner's memory is expected to hold
+ * right now. Null while there is nothing to go on.
  */
 export function vocabEstimate(
   abilities: Abilities,
   checkpoints: CheckpointRecord[],
   studyMs: number,
-  wordsKnown: number,
+  held: number,
 ): FluencySummary['vocabEstimate'] {
   const receptiveEvidence = abilities.reading.n + abilities.listening.n;
   // A yes/no test with too many false alarms says nothing about vocabulary size.
@@ -199,15 +297,16 @@ export function vocabEstimate(
     if (checkpoint.falseAlarmRate <= CHECKPOINT_MAX_FALSE_ALARMS) latest = checkpoint;
   const { theta, sigma } = receptiveAbility(abilities);
   const modelReady = receptiveEvidence >= 1 && sigma <= VOCAB_MODEL_MAX_SIGMA;
+  const floor = Math.max(0, Math.round(held));
   if (!latest && !modelReady) {
-    return wordsKnown > 0
-      ? { value: roundVocab(wordsKnown), lo: roundVocab(wordsKnown), hi: roundVocab(wordsKnown) }
+    return floor > 0
+      ? { value: roundVocab(floor), lo: roundVocab(floor), hi: roundVocab(floor) }
       : null;
   }
 
-  let value = rankAt(theta);
-  let lo = rankAt(theta - sigma);
-  let hi = rankAt(theta + sigma);
+  let value = vocabularyAt(theta);
+  let lo = vocabularyAt(theta - sigma);
+  let hi = vocabularyAt(theta + sigma);
 
   if (latest && Number.isFinite(latest.vocabEstimate) && latest.vocabEstimate >= 0) {
     const fade = Math.exp(-Math.max(0, studyMs - latest.atStudyMs) / VOCAB_CHECKPOINT_FADE_MS);
@@ -217,22 +316,22 @@ export function vocabEstimate(
     hi = fade * latest.vocabEstimate * (1 + rel) + (1 - fade) * hi;
   }
 
-  value = Math.max(value, wordsKnown);
-  lo = Math.min(value, Math.max(lo, wordsKnown));
+  value = Math.max(value, floor);
+  lo = Math.min(value, Math.max(lo, floor));
   hi = Math.max(hi, value);
   return { value: roundVocab(value), lo: roundVocab(lo), hi: roundVocab(hi) };
 }
 
-/** Assemble the summary from the folded pieces. */
+/** Assemble the summary from the folded pieces. `abilities` are today's (away loss applied). */
 export function summarise(input: {
   abilities: Abilities;
-  history: FluencyPoint[];
-  hoursToNext: FluencySummary['hoursToNext'];
+  outcome: FluencyOutcome;
   wordsKnown: number;
   studyMs: number;
   checkpoints: CheckpointRecord[];
 }): FluencySummary {
-  const { abilities, history } = input;
+  const { abilities, outcome } = input;
+  const { history } = outcome;
   const last = history.length > 0 ? history[history.length - 1]! : null;
   const score = last ? last.score : 0;
   let peak = 0;
@@ -246,18 +345,29 @@ export function summarise(input: {
     hi = round1(Math.min(600, BAND_Z * headlineError(sigmas)));
     lo = 0;
   }
-  return {
+  const summary: FluencySummary = {
     score,
     lo,
     hi,
     peak,
+    awayLoss: outcome.awayLoss,
     cefr,
     levelProgress: Math.round(progress * 1000) / 1000,
     bySkill: abilities,
     history,
     wordsKnown: input.wordsKnown,
-    vocabEstimate: vocabEstimate(abilities, input.checkpoints, input.studyMs, input.wordsKnown),
+    vocabEstimate: vocabEstimate(
+      abilities,
+      input.checkpoints,
+      input.studyMs,
+      outcome.memory.expected,
+    ),
     studyMs: input.studyMs,
-    hoursToNext: input.hoursToNext,
+    hoursToNext: outcome.hoursToNext,
   };
+  if (outcome.lastStudiedAt > 0) {
+    summary.lastStudiedAt = outcome.lastStudiedAt;
+    summary.atLastStudy = outcome.atLastStudy;
+  }
+  return summary;
 }

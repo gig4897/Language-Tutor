@@ -151,15 +151,17 @@ describe('record.review', () => {
     }
   });
 
-  it('a whole day of reviews, good or bad, leaves the abilities exactly where they were', () => {
-    const now = T0 + 30 * DAY_MS;
+  it('a whole day of reviews, good or bad, leaves what the evidence says exactly where it was', () => {
     const log = new Log();
     log.append(engine.placementEvents({ lang: 'es', selfReport: 'A2' }), T0);
     for (let rank = 1; rank <= 40; rank++) {
       log.append([make.intro('es', `lex:es:w${rank}|noun`)], T0 + rank);
       log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + HOUR_MS + rank);
     }
+    // The next day, before anything has gone overdue: half the reviews fail, half pass.
+    const now = T0 + DAY_MS;
     const before = engine.reduce('es', log.events, [], now);
+    expect(before.fluency.awayLoss).toBe(0);
     for (let rank = 1; rank <= 40; rank++) {
       log.append(
         record.review({
@@ -173,9 +175,42 @@ describe('record.review', () => {
       );
     }
     const after = engine.reduce('es', log.events, [], now);
+    expect(after.engine.evidenced).toEqual(before.engine.evidenced);
     expect(after.abilities).toEqual(before.abilities);
     expect(after.fluency.score).toBe(before.fluency.score);
     expect([...after.items.values()].filter((i) => i.lapses > 0)).toHaveLength(20); // memory did register them
+  });
+
+  it('after time away, reviews can win back what was lost — and never more than that', () => {
+    const log = new Log();
+    log.append(engine.placementEvents({ lang: 'es', selfReport: 'A2' }), T0);
+    for (let rank = 1; rank <= 40; rank++) {
+      log.append([make.intro('es', `lex:es:w${rank}|noun`)], T0 + rank);
+      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + HOUR_MS + rank);
+    }
+    const fresh = engine.reduce('es', log.events, [], T0 + 2 * HOUR_MS);
+    const now = T0 + 40 * DAY_MS;
+    const away = engine.reduce('es', log.events, [], now);
+    expect(away.fluency.awayLoss).toBeGreaterThan(0);
+    expect(away.fluency.score).toBeLessThan(fresh.fluency.score);
+    for (let rank = 1; rank <= 40; rank++) {
+      log.append(
+        record.review({
+          ...base,
+          itemId: `lex:es:w${rank}|noun`,
+          rating: 3,
+          state: away,
+          now: now + rank * 1000,
+        }),
+        now,
+      );
+    }
+    const back = engine.reduce('es', log.events, [], now + HOUR_MS);
+    expect(back.fluency.awayLoss).toBe(0);
+    expect(back.fluency.score).toBe(fresh.fluency.score); // all of it, and not a point more
+    for (const skill of ['listening', 'speaking', 'reading', 'writing'] as const) {
+      expect(back.engine.evidenced[skill].theta).toBe(fresh.engine.evidenced[skill].theta);
+    }
   });
 
   it('even explicit evidence events with origin "review" are ignored by the reducer', () => {

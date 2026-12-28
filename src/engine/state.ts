@@ -3,9 +3,19 @@
  * every extra field is plain data, so the state survives structured cloning, and every reader
  * falls back gracefully when handed a bare LearnerState built elsewhere.
  */
-import type { Strand, ItemState, LearnerError, LearnerState, Rating } from '@/contracts/learner';
+import type {
+  AbilityEstimate,
+  ItemState,
+  LearnerError,
+  LearnerState,
+  Rating,
+  Skill,
+  Strand,
+} from '@/contracts/learner';
 import { STRANDS } from '@/contracts/learner';
 import { LANGUAGES } from '@/contracts/languages';
+import { receptiveAbility } from './ability';
+import { EMPTY_MEMORY, type MemoryPicture } from './vocabulary';
 import {
   BOOTSTRAP_MS,
   BOOTSTRAP_TAPER_MS,
@@ -21,6 +31,11 @@ import type { LangCode } from '@/contracts/languages';
 export interface EngineItem extends ItemState {
   /** When the FSRS memory state was last updated (the last review); 0 if never reviewed. */
   memAt: number;
+  /**
+   * When the item was last met successfully: reviewed, or read / heard in input without a
+   * lookup. Retrievability is counted from here. Only a review changes stability or `memAt`.
+   */
+  freshAt: number;
   /** Rating of the last review; 0 if never reviewed. */
   lastRating: Rating | 0;
   /** Number of reviews so far. */
@@ -81,6 +96,20 @@ export interface EngineExtras {
   timeZone: string;
   /** The `now` the state was computed for. */
   asOf: number;
+  /**
+   * The abilities the evidence supports with memory fully refreshed. `state.abilities` is this
+   * minus what forgetting has taken (see `memory.deficit`); the two are equal for a learner who
+   * keeps up with reviews.
+   */
+  evidenced: Record<Skill, AbilityEstimate>;
+  /**
+   * Level of the vocabulary the learner has outside our records — set by placement, corrected by
+   * checkpoint answers on untracked words and by lookups. It decides which untracked words
+   * `isKnown` credits. It is not a skill and never enters the score.
+   */
+  vocabulary: AbilityEstimate;
+  /** What the learner's memory holds right now, and the lexical level forgetting has cost. */
+  memory: MemoryPicture;
 }
 
 export interface EngineState extends LearnerState {
@@ -113,9 +142,19 @@ export function strandTargets(
 }
 
 /** The engine extras of a state, rebuilt from the contract fields if the state was not made by this engine. */
+const fallbackExtras = new WeakMap<LearnerState, EngineExtras>();
+
 export function extrasOf(state: LearnerState): EngineExtras {
   const own = (state as Partial<EngineState>).engine;
-  if (own && typeof own === 'object' && Array.isArray(own.recent)) return own;
+  if (own && typeof own === 'object' && Array.isArray(own.recent) && own.vocabulary) return own;
+  const cached = fallbackExtras.get(state);
+  if (cached) return cached;
+  const built = buildExtras(state);
+  fallbackExtras.set(state, built);
+  return built;
+}
+
+function buildExtras(state: LearnerState): EngineExtras {
   const { targets, cap, bootstrap } = strandTargets(state.lang, state.fluency.studyMs);
   let windowMs = 0;
   for (const strand of STRANDS) windowMs += state.strands.ms[strand] ?? 0;
@@ -134,6 +173,10 @@ export function extrasOf(state: LearnerState): EngineExtras {
     checkpoints: state.lastCheckpointAtStudyMs > 0 ? 1 : 0,
     timeZone: 'UTC',
     asOf,
+    evidenced: state.abilities,
+    // Without a vocabulary estimate of its own, fall back on receptive ability.
+    vocabulary: { ...receptiveAbility(state.abilities), n: 0, updatedAt: 0 },
+    memory: EMPTY_MEMORY,
   };
 }
 
@@ -145,6 +188,7 @@ export function engineItem(item: ItemState): EngineItem {
   return {
     ...item,
     memAt: hasMemory ? item.lastSeenAt : 0,
+    freshAt: hasMemory ? item.lastSeenAt : 0,
     lastRating: hasMemory ? 3 : 0,
     reviews: hasMemory ? Math.max(1, item.recalls + item.lapses) : 0,
     successes: item.recalls,
