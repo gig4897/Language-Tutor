@@ -172,3 +172,172 @@ Also opened and confirmed without change: `hindi-official-language`, `devanagari
   ये/यी but not medial ones or other accepted variants, so a model answering जायेंगे for जाएँगे,
   पीओगे for पियोगे or खाके for खाकर is marked wrong; and `public/packs/hi/authored/` is now stale
   until `pnpm packs:authored hi` is run.
+
+# Conversational-track expansion — cross-check (2026-12-28)
+
+Reviewer: a second, independent AI reviewer (not the team that wrote the expansion, and not a
+native-speaker editor). Scope: only what the expansion added (`git diff fbb2572 -- content/hi/`).
+`pnpm validate:content hi` → 0 errors, 0 warnings. No `imageId` and no entry older than the
+expansion was touched (checked against `fbb2572`: the 60 old grammar points, 100 old chunks and
+the base fields of the 40 old tasks are byte-identical). Files were changed by scripts that
+re-read the file, asserted the old text and wrote the new one.
+
+## What was checked
+
+| File | Checked | Changed |
+| --- | --- | --- |
+| `grammar.json` | the 14 new points: 87 examples, 81 drills, 51 common errors, every explanation and summary | 11 points: 14 error pairs, 18 drills, 4 explanations (1 title, 1 summary, 2 examples with them) |
+| `chunks.json` | the 60 new phrases, notes and registers; duplicates against the 100 old ones (none) | 3 |
+| `tasks.json` | the 36 new tasks (216 phrases, goals, criteria, facts, 5 culture notes) and all 247 variations on the 76 tasks | 5 culture notes, 1 phrase, 1 learner role, 8 variations |
+
+- Every drill was tried for a second answer, including answers of two or three words (the exam
+  tells the model that a gap may hold more than one word), and re-run through `scoreCloze`.
+- Every error pair was read as the exam uses it: is `wrong` wrong as written, and is `right` the
+  smallest repair? 45 of the 51 new pairs now enter the exam bank.
+- Romanisation: all 471 new text/`rom` pairs were re-run against `src/lang/indic.ts` and read by
+  eye. They agree everywhere except hand-set words that are right: the three new ones (ख़त्म xatm,
+  तनख़्वाह tanxvāh, पर्यटन paryaṭan — all three as in English Wiktionary and the generated
+  dictionary) and words hand-set before the expansion (इंतज़ार, इंतज़ाम, बैंक, दोपहर, एग्रीमेंट).
+- Spelling: the whole pack was scanned again for nukta, nasal and ये / यी drift; clean.
+- Agreement, case, ergative ने, को constructions and तुम / आप forms: no error found in any
+  example, drill answer or phrase.
+
+## Substantive changes
+
+### grammar.json
+
+- `gram:hi:preferring` — taught की बजाय first. **के बजाय** is the form English Wiktionary
+  lemmatises (की बजाय has no entry) and is about 4.6 times as frequent on Hindi Wikipedia (2,792
+  pages against 604, phrase search, 2026-12-28); both are in use and accepted. The title, summary,
+  explanation, two examples, error notes and the drill now use के बजाय and say that की बजाय is also
+  heard. Error "मैं चाय बजाय कॉफ़ी लूँगा" can be repaired with के or की, so its `right` now names
+  both (which keeps it out of the exam). Error "मुझे चाय ज़्यादा कॉफ़ी पसंद है" could be repaired
+  either way round (से after चाय means the opposite) — now मुझे चाय ज़्यादा से कॉफ़ी पसंद है, the
+  English word order. Drill "टैक्सी लेने की ____" → "… के ____ (begins with ब, ends in य)": with के
+  the gap would also take बदले, and बजाए is a spelling the checker does not fold.
+- `gram:hi:kahin-na` — two "errors" were correct sentences with another meaning. कहीं बारिश हो जाए
+  → छाता ले लो, कहीं बारिश हो जाए (with the precaution in front, the missing न is a plain fault).
+  मुझे डर है कि बारिश नहीं होगी (a correct sentence) → replaced by a real one, मैं डर हूँ कि… →
+  मुझे डर है कि…; what it taught is kept in the note of the pair before it. Drills: कहीं घर पर ____
+  नहीं रह गई also took ही — hint added; ऐसा and हो drills marked "one word" (कहीं ऐसा, हो जाए).
+- `gram:hi:change-over-time` — three "errors" were correct sentences with another meaning (दाम
+  बढ़ाते जा रहे हैं = "they keep raising prices"; बदला गया है is a passive). Now: यहाँ गर्मी हर साल
+  बढ़ाती जा रही है → बढ़ती; अब यहाँ ट्रैफ़िक पहले ज़्यादा है → पहले से ज़्यादा; यहाँ ज़मीन की क़ीमतें बढ़ता
+  जा रही हैं → बढ़ती. Drill होती ____ रही है also took आ (होती आ रही है) — hint "(जाना)"; drill
+  पहले ____ कम also took की तुलना में — "one word".
+- `gram:hi:narrating-past` — last drill: the hint was the answer (मैं). The two drills now form a
+  pair with the hint "(I)": one needs मैंने, the other मैं. Two "(meaning …)" errors were correct
+  sentences; now wrong as written: दो घंटे से बारिश हुई थी → हो रही थी; मैंने उसे पहले से जाना →
+  मैं उसे पहले से जानता था.
+- `gram:hi:certainty` — the two "(ज़रूर or ज़रूरी?)" hints printed the answer; now "(necessary;
+  begins with ज़)" and "(certainly; begins with ज़)", so the learner still has to choose. "शायद,
+  usually with the subjunctive" → "often …; the future is common too" (the first review had already
+  found शायद … होगी equally right).
+- `gram:hi:softening-requests` — the ज़रा drill: hint now adds "begins with ज़". "ज़रा or थोड़ा before
+  the verb" contradicted its own example (ज़रा खिड़की खोल दीजिए) — now "usually at the start of the
+  request". Error तुम कल फ़ोन कर दीजिएगा could be repaired by changing the pronoun instead — now
+  यार, तुम कल फ़ोन कर दीजिएगा → … कर देना.
+- `gram:hi:conversational-particles` — the थोड़े ही drill: with the hint "hardly" the gap also took
+  शायद (शायद ही = "hardly") and the colloquial थोड़ी; hint now "emphatic denial, 'as if he
+  would!'; begins with थ, ends in ◌े". Drill सुनो तो ____ also took ज़रा — hint added. Register:
+  "relaxed conversation" suggested that these cannot be said to आप; they can (सुनिए तो सही, आप
+  आएँगे न?) — now "conversational, with आप as much as with तुम".
+- `gram:hi:concession` — error फिर for फिर भी was a correct sentence ("then I ate") — now inside a
+  हालाँकि sentence, where फिर alone is wrong. Three hints tightened ("one word": भले ही, हो जाए and
+  बाद भी also fitted).
+- `gram:hi:jab-tak-jaise-hi` — error कभी मैं दिल्ली जाता हूँ … was not wrong as written — now कब भी
+  मैं … → जब भी मैं ….
+- `gram:hi:should-have` — error मुझे पहले बताना चाहिए was a correct sentence — now मुझे पिछले हफ़्ते
+  ही बता देना चाहिए → … चाहिए था.
+- `gram:hi:reported-requests` — drill पढ़ने ____ कहा also took के लिए — "one word".
+
+Five pairs keep the pack's "(meaning …)" mark and stay out of the exam, because the sentence is
+odd as written but has more than one repair: `cause-and-purpose` (इसलिए for क्योंकि),
+`jab-tak-jaise-hi` (जब तक without the negative), `reported-requests` (नहीं जाने से मना),
+`conversational-particles` (न at the front; थोड़ा ही).
+
+### chunks.json
+
+- `chunk:hi:sabko-namaste-kahiega` — मेरा नमस्ते: English Wiktionary gives नमस्ते as "f or m" and
+  declines it as a feminine, so मेरी नमस्ते is at least as defensible as मेरा नमस्ते. The phrase now
+  avoids the question: घर में सबको मेरी तरफ़ से नमस्ते कहिएगा।
+- `chunk:hi:sunkar-dukh-hua` — दुख → **दुःख** (duḥkh), the spelling of the lexicon and of
+  `script.json`; the note says that it is said "dukh" and often written दुख. The pack now has one
+  spelling in its Hindi text.
+- `chunk:hi:khair` — "From Urdu" → "A Perso-Arabic word shared with Urdu".
+- `chunk:hi:asal-mein` — **kept** as *asal*. English Wiktionary gives "asl or asal" and, for
+  Standard Hindi, the pronunciation /ə.səl/ (/əsl/ is marked formal); the word is spelt असल, not
+  अस्ल, and *asal* is what the README's schwa rule gives. The lexicon's *asl* is the other reading.
+
+### tasks.json
+
+- `find-your-way-on-the-metro` / `to-hauz-khas` — **verified, kept**: counting from Rajiv Chowk
+  towards Millennium City Centre, Hauz Khas is the ninth stop (Patel Chowk, Central Secretariat,
+  Seva Teerth, Lok Kalyan Marg, Jor Bagh, Dilli Haat–INA, AIIMS, Green Park, Hauz Khas — Wikipedia,
+  Yellow Line). `wrong-direction` checks out against the same list. `ticket-machine` — which notes
+  the machines take and a ₹50 card deposit could not be verified — now scenario facts (this
+  machine is rejecting worn notes; UPI works; the counter sells a travel card).
+- `buy-a-ticket-for-the-taj-mahal` / `student` — **verified, kept**: the official price list has
+  no student rate, and children under 15 enter free (tajmahal.gov.in).
+- `deal-with-a-cancelled-train` / `counter-ticket` — **verified**: a counter ticket for a
+  cancelled train is refunded in full if surrendered within three days (Ministry of Railways; Refund
+  Rules 2015). Wording made exact ("of the train's scheduled departure"); "the queue is shortest
+  before 8 am" (an invented opening hour) → "first thing in the morning".
+- `book-a-train-ticket` / `change-the-date` — "₹180 is deducted" was the flat charge of the old
+  rules. Since 1 April 2026 a confirmed ticket cancelled 24 to 8 hours before departure loses 50%
+  (72 to 24 hours: 25%; under 8 hours: no refund — PIB's New India Samachar, 16–30 April 2026).
+  Now: a ticket for tomorrow cannot be re-dated, and half the fare (₹340 of ₹680) is deducted.
+- `describe-your-home-town` — Jabalpur on the Narmada, Bhedaghat about 20 km away with the marble
+  rocks and the waterfall, shared autos: confirmed. "Shared autos leave from near the bus stand"
+  could not be confirmed → "run there from the city".
+- `talk-about-your-weekend` — Upper Lake and its Boat Club, the Tribal Museum, Pachmarhi about
+  five hours from Bhopal: all correct; unchanged.
+- Culture notes. *Noise*: true; "relatives rehearse" → "often rehearse". *Faulty goods*: "in
+  practice a faulty item is usually exchanged" could not be supported — replaced by a fact that
+  can: under the Consumer Protection Act, 2019, refusing to take back defective goods is an unfair
+  trade practice. *Bad line*: "every number" → "almost every number" (Wikipedia: "nearly every
+  number 1–99 is irregular"); "people often confirm …" → "the safe way to confirm … is". *English
+  words*: "the ordinary style of spoken Hindi in the cities" and "Urdu-derived" were too sweeping
+  — now "common in everyday speech, above all in the cities", "words shared with Urdu", "tend to".
+  *Government job*: "Government posts" → "Most government posts".
+- `change-a-booking-on-a-bad-line` — phrase चौदह, यानी एक और चार: एक और चार also means "another
+  four" — now चौदह, यानी एक, चार (digits, as the culture note advises).
+- `deal-with-a-missed-bus` / `must-arrive-by-morning` — the 11:15 pm bus "takes about ten hours"
+  and yet "arrives before 9 am" — the trek now leaves at 10. `your-own-mistake` — "read 21:00 as 9
+  in the morning and turned up twelve hours late" does not add up (that would be twelve hours
+  early), and "tomorrow's 9 pm coach" made no sense at 9 am — now the ticket was for yesterday's
+  coach; the phrase is मैंने तारीख़ ग़लत पढ़ ली.
+- `get-medicine-at-a-chemist` / `allergy` — "if it is aspirin or ibuprofen, paracetamol is still
+  safe" stated a medical rule as fact — now what the pharmacist does (asks, offers paracetamol only
+  if it has been taken before without trouble, otherwise sends the customer to the clinic).
+- `joint-family-or-own-home` — the learner's role ("from a country where couples usually live on
+  their own") and the `your-country` variation ("where you come from, old parents often live
+  alone") stated customs of a country the pack cannot know — both now ask instead of telling.
+
+Read and left as they were, on the reviewer's own knowledge rather than a fresh web check: the
+other settings and local facts in the 36 new tasks (real neighbourhoods in the right cities; litti
+chokha and thekua; Panchayat; the Blue Line to Noida; the Sector 43 terminal for Manali buses; a
+declaration in place of PAN; eleven-month agreements; Nashik, Ajmer, Mashobra, Tallital and Kausani
+distances). Every `targetGrammar` id exists and every `kind` fits its task.
+
+## What remains uncertain
+
+- **No native-speaker review**, as before. Everything was checked against dictionaries, grammars,
+  the web and the reviewer's own knowledge of Hindi.
+- **के बजाय / की बजाय**: both are standard enough to be heard from educated speakers; the pack now
+  leads with के. A native editor may prefer to show both in the examples.
+- **थोड़े ही**: थोड़ी ही is also written in informal Hindi. The drill's hint excludes it; the
+  explanation still says "(or थोड़ी)".
+- **कहीं बारिश हो जाए** after a request, and **कब भी**, are judged wrong on the reviewer's own
+  authority; no reference grammar lists them as errors.
+- **Railway rules** were read from news reports and a government magazine, not from the Railway
+  Board's notification; the free online change of date announced for 2026 could not be confirmed as
+  in force, and the variation does not depend on it.
+- **Bhedaghat boat fare, bus platforms, metro fares** are approximate or invented, as the brief
+  allows.
+- **Exam fairness**: for a few pairs a second repair is also good Hindi (क्योंकि बारिश, … →
+  बारिश के कारण …; चाय नहीं, लेकिन कॉफ़ी → drop लेकिन). The exam gives partial credit for these by
+  design.
+- **Outside this directory** (for the owners): `public/packs/hi/authored/` does not yet contain the
+  expansion and needs `pnpm packs:authored hi`; the answer checker does not fold बजाय / बजाए or
+  दुःख / दुख.

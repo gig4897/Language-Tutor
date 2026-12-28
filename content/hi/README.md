@@ -150,3 +150,7 @@ changing the subject, ending a conversation, repairing a mistake. यार and 
   फ़ोटो (given as m, widely said as f) decide no answer.
 - Like the rest of the pack, this is AI-drafted and AI-checked, not read by a native-speaker
   editor. The entries the authors are least sure of are listed in the hand-over report.
+- An independent cross-check of the expansion was made on 2026-12-28; what it checked and changed
+  is in the last section of `REVIEW.md`. Since then के बजाय is the form taught first (की बजाय is
+  given as the accepted variant), दुःख is spelt with its visarga, and 45 of the 51 new error pairs
+  are wrong as written; six keep a bracketed note and stay out of the exam.
