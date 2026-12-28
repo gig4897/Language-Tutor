@@ -168,6 +168,11 @@ export interface ReviewPrompt {
   cue?: string;
   hint?: string;
   item: Pick<ItemState, 'itemId' | 'kind' | 'stage'>;
+  /**
+   * Present on a FIRST MEETING (rule 3: context first): show the word with its gloss and
+   * image or emoji before asking for the easy recall that follows.
+   */
+  intro?: { text: Text; entry: LexEntry | null; emoji?: string; image?: ImageAsset };
 }
 
 export interface StoryContent {
