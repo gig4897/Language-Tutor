@@ -15,6 +15,17 @@ export const CHARACTER_NAMES: Record<LangCode, string[]> = {
   pt: ['Ana', 'João', 'Beatriz', 'Pedro'],
 };
 
+/** What the character says when its line had to be dropped and nothing else is left: "One moment, please." */
+export const STALL: Record<LangCode, string> = {
+  zh: '请等一下。',
+  hi: 'एक मिनट।',
+  es: 'Un momento, por favor.',
+  ar: 'لحظة من فضلك.',
+  fr: 'Un instant, s’il vous plaît.',
+  bn: 'এক মিনিট।',
+  pt: 'Um momento, por favor.',
+};
+
 type Key = 'shadow' | 'retell' | 'repeatTask' | 'speedread' | 'reading';
 
 const INSTRUCTIONS: Record<Key, { en: string } & Record<LangCode, string>> = {

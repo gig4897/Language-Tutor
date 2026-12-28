@@ -6,7 +6,7 @@
 import type { ChatMessage, LangCode } from '@/contracts';
 
 /** Bump when any prompt's wording or schema changes (shown in debug output, useful in bug reports). */
-export const PROMPTS_VERSION = '2026-12-27.1';
+export const PROMPTS_VERSION = '2026-12-28.1';
 
 const NAMES: Record<LangCode, string> = {
   zh: 'Mandarin Chinese (Simplified characters)',
@@ -79,9 +79,17 @@ export function scriptRule(lang: LangCode, vowelling?: 'full' | 'partial' | 'non
   }
 }
 
-/** Languages where we also ask for a romanised copy of each line (local romanisation can be unavailable). */
-export function wantsRom(lang: LangCode, romanization: 'shown' | 'on-tap' | 'off'): boolean {
-  return (lang === 'hi' || lang === 'bn' || lang === 'ar') && romanization !== 'off';
+/**
+ * Languages where we also ask for a romanised copy of each line, as a fallback for when local
+ * transliteration is unavailable: Hindi and Bengali. Not Arabic — a model's reading of
+ * unvowelled Arabic is a guess, so there the language tools are the only source and a sentence
+ * they cannot romanise simply has no romanisation.
+ */
+export function wantsRom(
+  lang: LangCode,
+  romanization: 'shown' | 'on-tap' | 'off' = 'shown',
+): boolean {
+  return (lang === 'hi' || lang === 'bn') && romanization !== 'off';
 }
 
 /** How the learner's vocabulary and grammar are described to the model. */

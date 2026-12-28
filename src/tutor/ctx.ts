@@ -31,8 +31,76 @@ export interface Ctx {
   now: () => number;
   /** Content realised earlier in this session, by plan id — retell and repeat build on it. */
   realised: Map<string, ActivityContent>;
+  limits: Limits;
   /** Goal steps met so far in the live task(s) of this session, so progress never goes backwards. */
-  taskProgress: Map<string, { met: boolean[]; learnerTurns: number }>;
+  taskProgress: Map<string, TaskProgress>;
+}
+
+/** What the tutor remembers about a live task between turns (this session only). */
+export interface TaskProgress {
+  /** Steps shown to have happened by a line of the conversation (sticky). */
+  met: boolean[];
+  learnerTurns: number;
+  /** The last goal check could not finish in time: check again on the next turn. */
+  judgeOwed?: boolean;
+  /** How many goal checks have timed out in this task; after two we stop asking. */
+  judgeTimeouts?: number;
+}
+
+/**
+ * Time limits. The learner must never sit waiting on bookkeeping: a slow model loses the
+ * goal check or part of the debrief, not the reply.
+ */
+export interface Limits {
+  /** The state block behind a finished reply: past this the stream is dropped. */
+  stateMs: number;
+  /** Goal check after a turn whose state block was missing or unverified. */
+  judgeMs: number;
+  /** One cheap repair of a reply that contradicts a scenario fact. */
+  factRepairMs: number;
+  /** Everything the debrief asks of the model, in total. */
+  debriefMs: number;
+  /** Both grading passes of `gradeProduction`, in total. */
+  gradeMs: number;
+}
+
+export const DEFAULT_LIMITS: Limits = {
+  stateMs: 6000,
+  judgeMs: 4000,
+  factRepairMs: 6000,
+  debriefMs: 60000,
+  gradeMs: 30000,
+};
+
+/**
+ * Run model work under a deadline. Resolves to undefined — and aborts the request, so a local
+ * server is freed — when the time is up, the call fails, or the caller's own signal aborts
+ * (callers that must propagate a user abort check their signal afterwards).
+ */
+export async function within<T>(
+  ms: number,
+  run: (signal: AbortSignal) => Promise<T>,
+  outer?: AbortSignal,
+): Promise<T | undefined> {
+  if (outer?.aborted) return undefined;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stop: () => void = () => undefined;
+  // Settles by itself on time-out or abort, so a model that ignores its signal cannot hold us.
+  const stopped = new Promise<undefined>((resolve) => {
+    stop = () => {
+      controller.abort();
+      resolve(undefined);
+    };
+    timer = setTimeout(stop, ms);
+  });
+  outer?.addEventListener('abort', stop, { once: true });
+  try {
+    return await Promise.race([run(controller.signal).catch(() => undefined), stopped]);
+  } finally {
+    if (timer) clearTimeout(timer);
+    outer?.removeEventListener('abort', stop);
+  }
 }
 
 /** Above this many known words we describe the vocabulary by frequency band instead of listing it. */

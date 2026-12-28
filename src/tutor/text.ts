@@ -28,8 +28,16 @@ export interface GlossTerm {
 
 export interface AnnotateOptions {
   en?: string;
-  /** Model-supplied romanisation, used only when local romanisation is unavailable. */
+  /**
+   * A romanisation that came with the text, used only when the language tools return none:
+   * the pack's authored one, or (for hi/bn) the model's. See `romIsGuess`.
+   */
   rom?: string;
+  /**
+   * True when `rom` was written by a model rather than authored in a pack. A model's reading of
+   * unvowelled Arabic is a guess, so for Arabic it is never used: the sentence then has no `rom`.
+   */
+  romIsGuess?: boolean;
   speaker?: string;
   /** The plan's new items: flagged `isNew`, pre-glossed and excluded from coverage. */
   newItemIds?: ReadonlySet<string>;
@@ -393,14 +401,12 @@ export class Annotator {
       const entry = itemIds.map((id) => lex.byId.get(id)).find((e): e is LexEntry => !!e);
       const item = state.items.get(itemIds[0] as string);
       gloss = glossOf(entry) ?? item?.snapshot?.en;
-      rom ??= entry && normKey(lang, entry.lemma) === key ? entry.rom : undefined;
       isNew = !!options.newItemIds && itemIds.some((id) => options.newItemIds?.has(id));
       known = itemIds.slice(0, 3).some((id) => this.isKnownItem(state, id, lex));
     } else {
       const found = (await this.packs.lookup(lang, raw.surface))[0];
       if (found) {
         gloss = found.glosses[0];
-        rom ??= found.rom;
         if (found.pos === 'name') known = true;
         else {
           const id = lexId(lang, found.formOf ?? found.headword, found.pos);
@@ -416,11 +422,16 @@ export class Annotator {
       }
     }
 
+    // The language tools are the single source of a token's romanisation: a homograph's lemma
+    // or a dictionary sense would be a guess (unvowelled الكتب is not "kataba"). None → undefined.
     if (!rom && !latin) rom = await this.romanize(lang, raw.surface);
     return { surface: raw.surface, isWord: true, itemIds, rom, gloss, known, isNew };
   }
 
-  /** A full Sentence: tokens plus sentence-level romanisation (local first, model's as fallback). */
+  /**
+   * A full Sentence: tokens plus sentence-level romanisation — the language tools' own first,
+   * then one that came with the text (never a model's for Arabic), otherwise none at all.
+   */
   async sentence(
     lang: LangCode,
     text: string,
@@ -429,7 +440,8 @@ export class Annotator {
   ): Promise<Sentence> {
     const clean = text.normalize('NFC').trim();
     const tokens = await this.tokens(lang, clean, state, options);
-    const rom = (await this.romanize(lang, clean)) ?? (options.rom?.trim() || undefined);
+    const supplied = options.romIsGuess && lang === 'ar' ? undefined : options.rom?.trim();
+    const rom = (await this.romanize(lang, clean)) ?? (supplied || undefined);
     const sentence: Sentence = { text: clean, en: options.en?.trim() ?? '', tokens };
     if (rom) sentence.rom = rom;
     if (options.speaker?.trim()) sentence.speaker = options.speaker.trim();

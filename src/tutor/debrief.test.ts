@@ -311,7 +311,8 @@ describe('errors worth working on', () => {
     // The ser/estar error (a target of this task, already met, vetted) leads; the spelling slip does not make the cut.
     expect(d.errors[0]!.itemId).toBe('gram:es:ser-vs-estar');
     expect(d.errors.filter((e) => e.itemId === 'gram:es:ser-vs-estar')).toHaveLength(1);
-    expect(d.errors.some((e) => e.category === 'spelling')).toBe(false);
+    // All three ser/estar slips are recognised as one rule, so a different slip gets the last place.
+    expect(d.errors.map((e) => e.category)).toEqual(['grammar', 'vocabulary', 'spelling']);
     const vocab = d.errors.find((e) => e.category === 'vocabulary')!;
     expect(vocab.itemId).toBe('lex:es:jarra|noun'); // mapped to the word they needed, so it can be scheduled
     expect(vocab.note).toBe('A "ventana" is a window. You wanted "jarra".');

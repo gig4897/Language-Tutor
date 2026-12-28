@@ -10,7 +10,7 @@ import type { Ctx } from './ctx';
 import { bOfDict, lexId } from './packs';
 import type { LexIndex } from './packs';
 import { lensObjectPrompt, lensTextPrompt } from './prompts/lens';
-import { varietyOf } from './prompts/shared';
+import { varietyOf, wantsRom } from './prompts/shared';
 import { normKey } from './text';
 import { clamp, cleanLine, uniqBy } from './util';
 
@@ -25,6 +25,8 @@ export interface LensInput {
   imageDataUrl: string;
   lang: LangCode;
   state: LearnerState;
+  /** Cancels the request: the model call is aborted and the promise rejects with code 'aborted'. */
+  signal?: AbortSignal;
 }
 
 type Candidate = LensResult['candidates'][number];
@@ -39,9 +41,13 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
     );
   if (!model.capabilities.vision)
     throw new ModelError('unsupported', `${model.label} cannot read images.`, VISION_HINT);
-  const { lang, state } = input;
+  const { lang, state, signal } = input;
+  const cancelled = () => {
+    if (signal?.aborted) throw new ModelError('aborted', 'The camera request was cancelled.');
+  };
+  cancelled();
   const lex = await ctx.packs.lexicon(lang);
-  const rom = lang === 'hi' || lang === 'bn' || lang === 'ar';
+  const rom = wantsRom(lang);
 
   if (input.mode === 'text') {
     const out = await ask(model, {
@@ -50,13 +56,22 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
       schema: lensTextPrompt.schema(rom),
       temperature: 0,
       maxTokens: 1200,
+      signal,
     });
+    cancelled();
     const lines: Sentence[] = [];
     for (const line of out.lines.slice(0, MAX_LENS_LINES)) {
       const text = cleanLine(line.text ?? '');
       if (text)
-        lines.push(await ctx.annotator.sentence(lang, text, state, { en: line.en, rom: line.rom }));
+        lines.push(
+          await ctx.annotator.sentence(lang, text, state, {
+            en: line.en,
+            rom: line.rom,
+            romIsGuess: true,
+          }),
+        );
     }
+    cancelled();
     return {
       mode: 'text',
       lines,
@@ -73,7 +88,9 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
     schema: lensObjectPrompt.schema(rom),
     temperature: 0,
     maxTokens: 500,
+    signal,
   });
+  cancelled();
   const name = cleanLine(out.name ?? '');
   if (!name)
     throw new ModelError(
@@ -87,10 +104,10 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
     text: name,
     en: resolved.entry?.glosses[0] ?? (out.en?.trim() || resolved.gloss || name),
   };
+  // The language tools first; then the lexicon's authored reading; a model's only for hi/bn.
   const labelRom =
-    resolved.entry?.rom ??
     (await ctx.annotator.romanize(lang, name)) ??
-    (out.rom?.trim() || undefined);
+    (lang === 'ar' ? undefined : (resolved.entry?.rom ?? (out.rom?.trim() || undefined)));
   if (labelRom) label.rom = labelRom;
   if (variety) label.variety = variety;
 
@@ -119,6 +136,7 @@ export async function lens(ctx: Ctx, input: LensInput): Promise<LensResult> {
   };
   const withArticle = articleForm(lang, name, cleanLine(out.with_article ?? ''), resolved.entry);
   if (withArticle) object.withArticle = withArticle;
+  cancelled();
 
   const candidate: Candidate = {
     itemId: resolved.itemId,

@@ -28,12 +28,10 @@ export async function realiseFluency(
   plan: ActivityPlan,
   state: LearnerState,
   context: LearnerContext,
+  previous?: ActivityContent,
 ): Promise<FluencyContent> {
   const lang = plan.lang;
   const kind = plan.kind as 'retell' | 'shadow';
-  const previous = plan.seed.previousActivityId
-    ? ctx.realised.get(plan.seed.previousActivityId)
-    : undefined;
   const min = Math.max(plan.constraints.coverage[0], kind === 'shadow' ? FLUENCY_MIN_COVERAGE : 0);
   const budget = Math.max(12, plan.constraints.lengthTokens);
 
@@ -71,7 +69,7 @@ export async function realiseFluency(
   }
   if (!sentences.length) {
     throw new TutorError(
-      'missing-content',
+      'not-enough-material',
       'There is no fully known material to practise fluency on yet.',
       'Read or review a little more first — fluency practice only uses language you already know.',
     );

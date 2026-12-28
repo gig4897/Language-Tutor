@@ -33,6 +33,7 @@ const content = await tutor.realise(plan, state, context);
 | `script`, `perception`, `checkpoint`, `feedback`, `shadow`, `retell` | never call the model                                 | same                                                                                            |
 | `task`, `taskTurn`                                                   | required                                             | `TutorError('needs-model')`                                                                     |
 | `debrief`                                                            | errors, two grading passes, goal check               | measures only, confidence 0                                                                     |
+| `gradeProduction`                                                    | two grading passes over one text                     | measures only, confidence 0                                                                     |
 | `lens`                                                               | needs vision                                         | `ModelError('unsupported')` with a hint                                                         |
 | `explain`                                                            | applies the retrieved grammar note                   | the note's summary; "no vetted note" when nothing matches                                       |
 
@@ -50,7 +51,8 @@ tutor tokens` over the task (floor 4, cap 30); whole sentences are released only
 - **Feedback (rule 7).** No correction in flow; one recast only when the model reports it could
   not understand. Post-task: ≤ 3 errors, each checked to be the learner's real words.
 - **Guardrails (rules 11, 14).** Grammar notes and clues are quoted from the grammar pack; a clue
-  for self-repair is rejected if it contains the answer. Culture texts are fact-checked for
+  for self-repair is rejected if it contains the answer. A point is attached to an error only if
+  the error is grammatical and the point's cues cover a corrected word (`grammar.ts`). Culture texts are fact-checked for
   numbers and proper names that are not in the note. Images must match the content's country.
 
 ## Live task protocol
@@ -67,8 +69,19 @@ meant: <only if understood is no>
 ```
 
 Only the line reaches `onDelta`. The parser accepts a missing `###`, decorated labels, JSON, and
-reasoning blocks. If `done` is missing — or claims the whole goal — a small `task-judge` call
+reasoning blocks, and drops leading English commentary, `---` rules and anything from the
+learner's label on. If `done` is missing — or claims the whole goal — a small `task-judge` call
 decides, and a step counts only if the judge quotes a line that really is in the transcript.
+
+A sentence whose price or time contradicts `tutorFacts` is never released: one short repair call,
+else it is dropped (`facts.ts`). Bookkeeping is time-limited (`Limits` in `ctx.ts`): a state block
+or judge that runs out of time leaves progress as it was and is made up on the next turn; the
+debrief returns whatever finished.
+
+## New items in a review
+
+`plan.newItemIds` are met first (a `recognize` prompt carrying `intro`: word, meaning, emoji or
+image; see `isFirstMeeting`) and recalled once a few prompts later.
 
 ## Prompts
 
@@ -91,5 +104,7 @@ a small Spanish pack. Neither is shipped content.
 
 - `debrief` also returns `errorCount` and `passes`, and accepts `spoken` and `timing`.
 - Story content carries `verification`; perception trials carry `voice` (0–3).
-- `TutorError` (`needs-model` · `missing-content` · `unverifiable`) for failures that are not the
-  model's.
+- `TutorError` (`needs-model` · `missing-content` · `not-enough-material` · `unverifiable`) for
+  failures that are not the model's. It carries the plan's `kind`; `avoid` is true when retrying
+  that kind now would fail the same way.
+- `createTutor(deps, { limits })` overrides the time limits.

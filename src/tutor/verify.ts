@@ -144,6 +144,7 @@ export async function verifyText(annotator: Annotator, request: VerifyRequest): 
           ...request.annotate,
           en: line.en,
           rom: line.rom,
+          romIsGuess: true,
           speaker: line.speaker,
         }),
       );

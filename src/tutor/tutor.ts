@@ -15,9 +15,11 @@ import type {
   TutorDeps,
 } from '@/contracts';
 import { romanizationFor } from '@/engine';
-import type { Ctx } from './ctx';
-import { debrief } from './debrief';
+import { DEFAULT_LIMITS } from './ctx';
+import type { Ctx, Limits } from './ctx';
+import { debrief, gradeProduction } from './debrief';
 import type { DebriefInput, DebriefResult } from './debrief';
+import { TutorError } from './errors';
 import { explain } from './explain';
 import { lens } from './lens';
 import { Packs } from './packs';
@@ -41,6 +43,8 @@ export interface TutorOptions {
    * text built outside a plan (annotate, live task replies, lens).
    */
   romanizationFor?: RomanizationFor;
+  /** Time limits, ms. Defaults are in `DEFAULT_LIMITS`; tests shorten them. */
+  limits?: Partial<Limits>;
 }
 
 /** The Tutor contract, with the richer debrief result this implementation returns. */
@@ -70,6 +74,7 @@ export function createTutor(deps: TutorDeps, options: TutorOptions = {}): TutorB
       options.romanizationFor ?? ((lang, item) => romanizationFor(lang, item)),
     ),
     now,
+    limits: { ...DEFAULT_LIMITS, ...options.limits },
     realised: new Map(),
     taskProgress: new Map(),
   };
@@ -85,6 +90,7 @@ export function createTutor(deps: TutorDeps, options: TutorOptions = {}): TutorB
     plan: ActivityPlan,
     state: LearnerState,
     context: LearnerContext,
+    previous: ActivityContent | undefined,
   ): Promise<ActivityContent> => {
     switch (plan.kind) {
       case 'story':
@@ -100,23 +106,36 @@ export function createTutor(deps: TutorDeps, options: TutorOptions = {}): TutorB
       case 'task':
         return realiseTask(ctx, plan, state, context);
       case 'feedback':
-        return realiseFeedback(ctx, plan, state, context);
+        return realiseFeedback(ctx, plan, state, context, previous);
       case 'retell':
       case 'shadow':
-        return realiseFluency(ctx, plan, state, context);
+        return realiseFluency(ctx, plan, state, context, previous);
       case 'checkpoint':
         return realiseCheckpoint(ctx, plan);
     }
   };
 
   return {
-    async realise(plan, state, context) {
-      const content = await build(plan, state, context);
-      remember(plan, content);
-      return content;
+    async realise(plan, state, context, previous) {
+      try {
+        // The caller's copy of the earlier activity wins (it survives a page reload); this
+        // session's own memory of it is the fallback.
+        const earlier =
+          previous ??
+          (plan.seed.previousActivityId
+            ? ctx.realised.get(plan.seed.previousActivityId)
+            : undefined);
+        const content = await build(plan, state, context, earlier);
+        remember(plan, content);
+        return content;
+      } catch (error) {
+        if (error instanceof TutorError) error.kind ??= plan.kind;
+        throw error;
+      }
     },
     taskTurn: (input) => taskTurn(ctx, input),
     debrief: (input) => debrief(ctx, input),
+    gradeProduction: (input) => gradeProduction(ctx, input),
     lens: (input) => lens(ctx, input),
     annotate: (lang: LangCode, text: string, state: LearnerState, en?: string): Promise<Sentence> =>
       ctx.annotator.sentence(lang, text, state, { en }),

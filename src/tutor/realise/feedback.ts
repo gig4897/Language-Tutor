@@ -10,6 +10,7 @@
  * Built without a model: clues come from the grammar pack or a fixed set of elicitations.
  */
 import type {
+  ActivityContent,
   ActivityPlan,
   FeedbackContent,
   GrammarPoint,
@@ -24,9 +25,9 @@ import type {
 import { styleOf } from '../ctx';
 import type { Ctx } from '../ctx';
 import { TutorError } from '../errors';
-import { matchGrammar } from '../grammar';
+import { changedRanges, pointForError } from '../grammar';
 import { mergeSpan, normKey } from '../text';
-import { firstSentences, kindOfId, uniqBy } from '../util';
+import { addedIndexes, firstSentences, kindOfId, uniqBy } from '../util';
 
 export const MAX_FEEDBACK_ITEMS = 3;
 
@@ -47,8 +48,11 @@ export async function realiseFeedback(
   plan: ActivityPlan,
   state: LearnerState,
   context: LearnerContext,
+  previous?: ActivityContent,
 ): Promise<FeedbackContent> {
   const lang = plan.lang;
+  // The task this feedback follows, when the caller still has it: its variety labels the corrected lines.
+  const task = previous?.kind === 'task' ? previous.scenario : undefined;
   const known = new Map([...context.recentErrors, ...state.errors].map((e) => [e.id, e]));
   let errors = (plan.seed.errorIds ?? [])
     .map((id) => known.get(id))
@@ -63,14 +67,17 @@ export async function realiseFeedback(
   const grammar = await ctx.packs.grammar(lang);
   const items: FeedbackContent['items'] = [];
   for (const error of errors) {
-    const point = pointFor(lang, grammar, error);
+    // A grammar point is attached only if it is about the words that changed (see pointForError).
+    const ranges = await changedRanges(lang, ctx.tools, error.said, error.corrected);
+    const filedUnder = error.itemId && kindOfId(error.itemId) === 'gram' ? error.itemId : undefined;
+    const point = pointForError(lang, grammar, error, ranges, filedUnder);
     const move = seenBefore(state, context, error, point) ? 'prompt' : 'model';
     // The learner's errors come from conversation, so the corrected line carries the conversational variety.
     const sentence = await ctx.annotator.sentence(
       lang,
       error.corrected,
       state,
-      styleOf(plan, 'conversation'),
+      styleOf(plan, 'conversation', task?.variety),
     );
     const said = await ctx.tools.tokenize(lang, error.said);
     const changed = changedTokens(
@@ -89,25 +96,6 @@ export async function realiseFeedback(
     items.push(item);
   }
   return { kind: 'feedback', items };
-}
-
-/** The vetted grammar point this error belongs to, if any. */
-function pointFor(
-  lang: LangCode,
-  grammar: readonly GrammarPoint[],
-  error: LearnerError,
-): GrammarPoint | undefined {
-  if (error.itemId && kindOfId(error.itemId) === 'gram')
-    return grammar.find((g) => g.id === error.itemId);
-  if (
-    error.category === 'vocabulary' ||
-    error.category === 'spelling' ||
-    error.category === 'pronunciation'
-  )
-    return undefined;
-  const best = matchGrammar(lang, grammar, error.corrected, { wrong: error.said })[0];
-  // Cues alone are weak evidence; require a listed common error or more than one cue.
-  return best && best.score >= 2 ? best.point : undefined;
 }
 
 /** Has the learner met this form before? Then they can be asked to repair it themselves. */
@@ -142,32 +130,8 @@ function changedTokens(lang: LangCode, said: string[], corrected: Sentence): Cha
   const a = said.map((w) => normKey(lang, w));
   const wordIndexes = corrected.tokens.map((t, i) => (t.isWord ? i : -1)).filter((i) => i >= 0);
   const b = wordIndexes.map((i) => normKey(lang, corrected.tokens[i]?.surface ?? ''));
-  const table: number[][] = Array.from({ length: a.length + 1 }, () =>
-    new Array<number>(b.length + 1).fill(0),
-  );
-  for (let i = a.length - 1; i >= 0; i--) {
-    for (let j = b.length - 1; j >= 0; j--) {
-      const row = table[i] as number[];
-      row[j] =
-        a[i] === b[j]
-          ? ((table[i + 1] as number[])[j + 1] as number) + 1
-          : Math.max((table[i + 1] as number[])[j] as number, row[j + 1] as number);
-    }
-  }
-  const kept = new Set<number>();
-  let i = 0;
-  let j = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      kept.add(j);
-      i++;
-      j++;
-    } else if (
-      ((table[i + 1] as number[])[j] as number) >= ((table[i] as number[])[j + 1] as number)
-    )
-      i++;
-    else j++;
-  }
+  const kept = new Set(b.map((_, k) => k));
+  for (const k of addedIndexes(a, b)) kept.delete(k);
   const changed = wordIndexes.filter((_, k) => !kept.has(k));
   const words = changed.map((index) => corrected.tokens[index]?.surface ?? '');
   if (!changed.length || changed.length === wordIndexes.length) return { words };

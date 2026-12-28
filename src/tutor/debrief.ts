@@ -19,16 +19,24 @@ import type {
   ProductionMeasures,
   TaskContent,
   TaskDebrief,
+  TutorModel,
 } from '@/contracts';
-import { ask, attempt } from './ctx';
+import { ModelError } from '@/contracts';
+import { ask, within } from './ctx';
 import type { Ctx } from './ctx';
-import { matchGrammar } from './grammar';
+import { changedRanges, GRAMMATICAL, pointForError } from './grammar';
 import { measureProduction } from './measure';
 import type { ProductionInput } from './measure';
-import { analysisPrompt, ERROR_CATEGORIES, gradeAPrompt, gradeBPrompt } from './prompts/debrief';
+import {
+  analysisPrompt,
+  ERROR_CATEGORIES,
+  gradeAPrompt,
+  gradeBPrompt,
+  gradeTextPrompt,
+} from './prompts/debrief';
 import type { DebriefBrief } from './prompts/debrief';
 import { varietyOf } from './prompts/shared';
-import { judgeTask, quoted, toTranscript } from './task-turn';
+import { judgeTask, quoted, taskKey, toTranscript } from './task-turn';
 import { countTokens } from './text';
 import { clamp, firstSentences, round } from './util';
 
@@ -57,8 +65,9 @@ export interface DebriefInput {
   history: ChatMessage[];
   state: LearnerState;
   context: LearnerContext;
-  /** Not in the contract yet: whether the learner spoke (enables timing measures and a spoken-language rubric note). */
+  /** True if the learner spoke (rather than typed) their turns. */
   spoken?: boolean;
+  /** Speaking time and pauses across the learner's turns, when spoken. */
   timing?: ProductionInput['timing'];
 }
 
@@ -96,38 +105,56 @@ export async function debrief(ctx: Ctx, input: DebriefInput): Promise<DebriefRes
     transcript,
     spoken: !!input.spoken,
   };
+  const steps = scenario.successCriteria.length;
+  // A goal confirmed during the task stays confirmed, and saves a call; otherwise the whole transcript is judged now.
+  const progress = ctx.taskProgress.get(taskKey(task));
+  const confirmed =
+    steps > 0 &&
+    !progress?.judgeOwed &&
+    progress?.met.length === steps &&
+    progress.met.every(Boolean);
+
+  // All model work runs concurrently under ONE deadline. Whatever has not answered by then is
+  // cancelled and the debrief is returned without it: measures and partial results beat a hang.
+  // Order matters on servers that queue: errors first (they feed the next activity), then the grades.
   const model = ctx.model;
-  const [analysis, judged, gradeA, gradeB] = model
+  const limit = ctx.limits.debriefMs;
+  const [analysis, gradeA, gradeB, judged] = model
     ? await Promise.all([
-        attempt(() =>
+        within(limit, (signal) =>
           ask(model, {
             id: analysisPrompt.id,
             messages: analysisPrompt.build(brief),
             schema: analysisPrompt.schema,
             temperature: 0.2,
             maxTokens: 900,
+            signal,
           }),
         ),
-        judgeTask(model, lang, scenario, transcript),
         // Two framings, two temperatures, no shared context: the passes are independent.
-        attempt(() =>
+        within(limit, (signal) =>
           ask(model, {
             id: gradeAPrompt.id,
             messages: gradeAPrompt.build(brief),
             schema: gradeAPrompt.schema,
             temperature: 0,
             maxTokens: 120,
+            signal,
           }),
         ),
-        attempt(() =>
+        within(limit, (signal) =>
           ask(model, {
             id: gradeBPrompt.id,
             messages: gradeBPrompt.build(brief),
             schema: gradeBPrompt.schema,
             temperature: 0.3,
             maxTokens: 120,
+            signal,
           }),
         ),
+        confirmed
+          ? Promise.resolve(undefined)
+          : within(limit, (signal) => judgeTask(model, lang, scenario, transcript, signal)),
       ])
     : [undefined, undefined, undefined, undefined];
 
@@ -154,33 +181,20 @@ export async function debrief(ctx: Ctx, input: DebriefInput): Promise<DebriefRes
   const errors = chooseErrors(candidates);
 
   /* grade */
-  const rawA = gradeA ? analyticLevel(gradeA) : null;
-  const rawB = gradeB ? holisticLevel(gradeB) : null;
   const learnerTokens = learnerLines.reduce((n, line) => n + countTokens(lang, line), 0);
-  const sample = clamp(learnerTokens / FULL_SAMPLE_TOKENS, 0.2, 1);
-  // A rubric level cannot exceed what the sample can show: a few short phrases are not evidence of B1.
-  const ceiling = evidenceCeiling(learnerTokens);
-  const a = rawA === null ? null : Math.min(rawA, ceiling);
-  const b = rawB === null ? null : Math.min(rawB, ceiling);
-  let level = context.level;
-  let confidence = 0;
-  if (a !== null && b !== null) {
-    level = (a + b) / 2;
-    confidence = (1 - Math.min(1, Math.abs(a - b) / FULL_DISAGREEMENT)) * sample;
-  } else if (a !== null || b !== null) {
-    level = (a ?? b) as number;
-    confidence = SINGLE_PASS_CONFIDENCE * sample;
-  }
+  const grade = combineGrades(
+    gradeA ? analyticLevel(gradeA) : null,
+    gradeB ? holisticLevel(gradeB) : null,
+    learnerTokens,
+    context.level,
+  );
 
   /* goal + went well */
-  const steps = scenario.successCriteria.length;
-  // A goal confirmed during the task stays confirmed; otherwise the whole transcript is judged now.
-  const during = ctx.taskProgress.get(`${task.systemPrompt}\n${task.opening.text}`)?.met;
   const goalMet =
-    steps > 0 &&
-    ((during?.length === steps && during.every(Boolean)) ||
-      (!!judged &&
-        Array.from({ length: steps }, (_, i) => judged.done.includes(i + 1)).every(Boolean)));
+    confirmed ||
+    (steps > 0 &&
+      !!judged &&
+      Array.from({ length: steps }, (_, i) => judged.done.includes(i + 1)).every(Boolean));
   const measures = await measure(candidates.length);
   const praise =
     analysis &&
@@ -191,11 +205,142 @@ export async function debrief(ctx: Ctx, input: DebriefInput): Promise<DebriefRes
   return {
     goalMet,
     errors,
-    level: round(clamp(level, 0, 6), 1),
-    confidence: round(clamp(confidence, 0, 1), 2),
+    level: grade.level,
+    confidence: grade.confidence,
     wentWell: praise || fallbackPraise(goalMet, scenario.goal, learnerLines, lang),
     measures,
     errorCount: candidates.length,
+    passes: grade.passes,
+  };
+}
+
+/* ───────────────────────────── one piece of free production ───────────────────────────── */
+
+export interface GradeProductionInput {
+  lang: LangCode;
+  text: string;
+  /** What the learner was asked to do, in English. */
+  prompt?: string;
+  skill: 'speaking' | 'writing';
+  state: LearnerState;
+  context: LearnerContext;
+  timing?: ProductionInput['timing'];
+  signal?: AbortSignal;
+}
+
+export interface ProductionGrade {
+  level: number;
+  confidence: number;
+  measures: ProductionMeasures;
+  /** Level from each grading pass, null where a pass failed or no model is connected. */
+  passes: [number | null, number | null];
+}
+
+/**
+ * Grade one piece of free production (a checkpoint's open answer, a retell): two independent
+ * rubric passes — two model calls, run together under one time limit — plus deterministic
+ * measures. Without a model, or if neither pass answers, the measures stand alone with
+ * confidence 0 and the level is the learner's current one, which the engine then ignores.
+ */
+export async function gradeProduction(
+  ctx: Ctx,
+  input: GradeProductionInput,
+): Promise<ProductionGrade> {
+  const { lang, context, signal } = input;
+  const text = input.text.trim();
+  const lex = await ctx.packs.lexicon(lang);
+  const tokens = countTokens(lang, text);
+  const model = ctx.model;
+  let gradeA: Awaited<ReturnType<typeof gradeText>> | undefined;
+  let gradeB: { level: string; end: string } | undefined;
+  if (model && tokens > 0) {
+    const brief: DebriefBrief = {
+      lang,
+      variety: varietyOf(lang, 'conversation'),
+      cefr: context.cefrLabel,
+      goal: input.prompt?.trim() || 'Say something about yourself.',
+      transcript: [{ who: 'learner', text }],
+      spoken: input.skill === 'speaking',
+      monologue: true,
+    };
+    [gradeA, gradeB] = await Promise.all([
+      within(ctx.limits.gradeMs, (s) => gradeText(model, brief, s), signal),
+      within(
+        ctx.limits.gradeMs,
+        (s) =>
+          ask(model, {
+            id: gradeBPrompt.id,
+            messages: gradeBPrompt.build(brief),
+            schema: gradeBPrompt.schema,
+            temperature: 0.3,
+            maxTokens: 120,
+            signal: s,
+          }),
+        signal,
+      ),
+    ]);
+  }
+  if (signal?.aborted) throw new ModelError('aborted', 'Grading was cancelled.');
+
+  const errors =
+    gradeA && Number.isFinite(gradeA.errors) ? clamp(Math.round(gradeA.errors), 0, tokens) : 0;
+  const measures = await measureProduction(
+    { lang, texts: [text], errorCount: errors, timing: input.timing },
+    { tools: ctx.tools, lexicon: lex.byId },
+  );
+  const grade = combineGrades(
+    gradeA
+      ? analyticLevel({
+          range: gradeA.range,
+          accuracy: gradeA.accuracy,
+          interaction: gradeA.coherence,
+        })
+      : null,
+    gradeB ? holisticLevel(gradeB) : null,
+    tokens,
+    context.level,
+  );
+  return { level: grade.level, confidence: grade.confidence, measures, passes: grade.passes };
+}
+
+function gradeText(model: TutorModel, brief: DebriefBrief, signal: AbortSignal) {
+  return ask(model, {
+    id: gradeTextPrompt.id,
+    messages: gradeTextPrompt.build(brief),
+    schema: gradeTextPrompt.schema,
+    temperature: 0,
+    maxTokens: 160,
+    signal,
+  });
+}
+
+/**
+ * Two pass levels → one grade. Each pass is first capped at what a sample of this size can
+ * show; the level is their mean and the confidence their agreement, scaled down for short
+ * samples. One pass alone carries reduced confidence; none carries zero and the prior level.
+ */
+export function combineGrades(
+  rawA: number | null,
+  rawB: number | null,
+  learnerTokens: number,
+  prior: number,
+): { level: number; confidence: number; passes: [number | null, number | null] } {
+  const sample = clamp(learnerTokens / FULL_SAMPLE_TOKENS, 0.2, 1);
+  const ceiling = evidenceCeiling(learnerTokens);
+  const a = rawA === null ? null : Math.min(rawA, ceiling);
+  const b = rawB === null ? null : Math.min(rawB, ceiling);
+  let level = prior;
+  let confidence = 0;
+  if (a !== null && b !== null) {
+    level = (a + b) / 2;
+    confidence = (1 - Math.min(1, Math.abs(a - b) / FULL_DISAGREEMENT)) * sample;
+  } else if (a !== null || b !== null) {
+    level = (a ?? b) as number;
+    confidence = SINGLE_PASS_CONFIDENCE * sample;
+  }
+  return {
+    level: round(clamp(level, 0, 6), 1),
+    confidence: round(clamp(confidence, 0, 1), 2),
     passes: [a === null ? null : round(a, 2), b === null ? null : round(b, 2)],
   };
 }
@@ -237,12 +382,10 @@ async function buildError(
     note: calm(firstSentences(raw.note, 2)),
     skill: raw.spoken ? 'speaking' : 'writing',
   };
-  const structural =
-    raw.category === 'grammar' || raw.category === 'agreement' || raw.category === 'word-order';
-
-  if (structural) {
-    const best = matchGrammar(lang, grammar, raw.corrected, { wrong: raw.said })[0];
-    const point = best && best.score >= 2 ? best.point : undefined;
+  if (GRAMMATICAL.has(raw.category)) {
+    // A point is attached only if it is about the words that changed (see pointForError).
+    const ranges = await changedRanges(lang, ctx.tools, raw.said, raw.corrected);
+    const point = pointForError(lang, grammar, raw, ranges);
     if (point) {
       // Grammar notes are quoted from the vetted pack, not written by the model (rule 11).
       const listed = point.commonErrors.find((e) =>

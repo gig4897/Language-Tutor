@@ -5,6 +5,9 @@
  *                    "went_well": string, "quote": string }
  * grade A   SCHEMA { "range": string, "accuracy": string, "interaction": string }   — analytic, levels ascending
  * grade B   SCHEMA { "level": string, "end": string }                               — holistic, levels descending
+ * grade T   SCHEMA { "range": string, "accuracy": string, "coherence": string, "errors": number }
+ *           — the analytic pass for ONE piece of free production (gradeProduction); it also
+ *             counts language errors, the only source of errors-per-100 outside a task debrief.
  *
  * The two grading passes use different framings and never see each other, so their agreement
  * says something. Labels are free strings parsed leniently in code ("A2", "a2+", "below A1").
@@ -48,6 +51,8 @@ export interface DebriefBrief {
   /** Whole conversation, oldest first. */
   transcript: Array<{ who: 'tutor' | 'learner'; text: string }>;
   spoken: boolean;
+  /** True when this is one piece of free production (a checkpoint answer, a retell), not a conversation. */
+  monologue?: boolean;
 }
 
 function conversation(brief: DebriefBrief): string {
@@ -176,9 +181,50 @@ export const gradeBPrompt = {
     return [
       system(GRADER),
       user(
-        `Here is everything a learner ${brief.spoken ? 'said' : 'wrote'} in ${shortName(brief.lang)} during a role-play (goal: ${brief.goal}):\n\n${learnerOnly}\n\n` +
+        `Here is everything a learner ${brief.spoken ? 'said' : 'wrote'} in ${shortName(brief.lang)} ${brief.monologue ? `when asked: "${brief.goal}"` : `during a role-play (goal: ${brief.goal})`}:\n\n${learnerOnly}\n\n` +
           `Which ONE description fits this production best?\n${levels}\n\n` +
           `Then say whether it sits at the low, middle or high end of that level.\n\n${JSON_ONLY} Format:\n{"level":"<level>","end":"<low|middle|high>"}`,
+      ),
+    ];
+  },
+};
+
+export interface GradeTextOut {
+  range: string;
+  accuracy: string;
+  coherence: string;
+  errors: number;
+}
+export const gradeTextSchema: z.ZodType<GradeTextOut> = z.object({
+  range: z.string(),
+  accuracy: z.string(),
+  coherence: z.string(),
+  errors: z.number(),
+});
+
+export const gradeTextPrompt = {
+  id: 'grade-text-analytic',
+  version: 1,
+  schema: gradeTextSchema,
+
+  build(brief: DebriefBrief): ChatMessage[] {
+    const levels = RUBRIC.map((r) => `${r.label}: ${r.text}`).join('\n');
+    const text = brief.transcript
+      .filter((t) => t.who === 'learner')
+      .map((t) => t.text.trim())
+      .join('\n');
+    return [
+      system(GRADER),
+      user(
+        `A learner was asked: "${brief.goal}"\nThis is what they ${brief.spoken ? 'said' : 'wrote'} in ${shortName(brief.lang)}:\n\n${text}\n\nLEVELS\n${levels}\n\n` +
+          `Give one level for each of:\n` +
+          bullets([
+            'range — how wide the vocabulary and sentence patterns are',
+            'accuracy — how correct the language is',
+            'coherence — how well the ideas hang together and answer what was asked',
+          ]) +
+          `\nAlso count the language errors${brief.spoken ? ' (ignore anything that looks like a speech-recognition slip)' : ''}: "errors" is that number.` +
+          `\n\n${JSON_ONLY} Use only these labels: ${RUBRIC.map((r) => r.label).join(', ')}. Format:\n{"range":"<level>","accuracy":"<level>","coherence":"<level>","errors":<number>}`,
       ),
     ];
   },

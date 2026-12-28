@@ -4,7 +4,7 @@
  * text    SCHEMA { "lines": [ { "text": string, "en": string, "rom"?: string } ] }
  * object  SCHEMA { "name": string, "with_article": string, "en": string, "example": string,
  *                  "example_en": string, "confidence": number, "others": [ { "name": string, "en": string } ] }
- *         (+ "rom" for hi/bn/ar)
+ *         (+ "rom" for hi/bn)
  *
  * The model only reads and names. Lemmas, glosses, article/measure word where the lexicon has
  * them, and "do I already know this?" are resolved locally afterwards.

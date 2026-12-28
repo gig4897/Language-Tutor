@@ -3,8 +3,9 @@
  * error by their surface cues and listed common errors — locally, with no model involved —
  * so that anything the tutor says about grammar can quote a vetted point (rule 11).
  */
-import type { GrammarPoint, LangCode } from '@/contracts';
-import { findSpans, normKey } from './text';
+import type { GrammarPoint, LangCode, LanguageTools, LearnerError } from '@/contracts';
+import { findSpans, normKey, tokenOffsets } from './text';
+import { addedIndexes } from './util';
 
 export interface GrammarMatch {
   point: GrammarPoint;
@@ -82,4 +83,82 @@ export function matchGrammar(
     if (score > 0) matches.push({ point, score });
   }
   return matches.sort((a, b) => b.score - a.score);
+}
+
+/** Error categories for which a grammar point can be the explanation at all. */
+export const GRAMMATICAL: ReadonlySet<LearnerError['category']> = new Set([
+  'grammar',
+  'agreement',
+  'word-order',
+]);
+
+/** A word of the corrected sentence that the learner did not say (character range). */
+export interface ChangedRange {
+  start: number;
+  end: number;
+}
+
+export async function changedRanges(
+  lang: LangCode,
+  tools: LanguageTools,
+  said: string,
+  corrected: string,
+): Promise<ChangedRange[]> {
+  const key = (surface: string) => normKey(lang, surface);
+  const before = (await tools.tokenize(lang, said))
+    .filter((t) => t.isWord)
+    .map((t) => key(t.surface));
+  const tokens = await tools.tokenize(lang, corrected);
+  const offsets = tokenOffsets(corrected, tokens);
+  const words = tokens.map((t, i) => ({ t, i })).filter(({ t }) => t.isWord);
+  const added = addedIndexes(
+    before,
+    words.map(({ t }) => key(t.surface)),
+  );
+  return words
+    .filter((_, k) => added.includes(k))
+    .map(({ t, i }) => ({
+      start: offsets[i] as number,
+      end: (offsets[i] as number) + t.surface.length,
+    }));
+}
+
+/**
+ * The vetted grammar point that explains a learner's error — or none.
+ *
+ * A point is attached only when the error is grammatical AND the point is about the words that
+ * actually changed: one of its cues covers a corrected word, or one of its listed common
+ * errors is exactly this slip. A cue that merely occurs elsewhere in the sentence is not
+ * evidence ("Je veux un café" → "Je voudrais un café" is not about the article "un").
+ * `only` restricts the search to one point (the item the error was already filed under).
+ */
+export function pointForError(
+  lang: LangCode,
+  points: readonly GrammarPoint[],
+  error: Pick<LearnerError, 'said' | 'corrected' | 'category'>,
+  changed: readonly ChangedRange[],
+  only?: string,
+): GrammarPoint | undefined {
+  if (!GRAMMATICAL.has(error.category)) return undefined;
+  const inSpan = (needle: string) =>
+    findSpans(lang, error.corrected, [needle]).some((s) =>
+      changed.some((c) => s.start < c.end && s.end > c.start),
+    );
+  let best: GrammarMatch | undefined;
+  for (const point of points) {
+    if (only && point.id !== only) continue;
+    let score = 0;
+    for (const listed of point.commonErrors) {
+      if (
+        has(lang, error.said, listed.wrong) &&
+        has(lang, error.corrected, listed.right) &&
+        (!changed.length || inSpan(listed.right))
+      )
+        score += 3;
+    }
+    for (const cue of point.cues)
+      if (inSpan(cue)) score += 1 + 0.5 * (cue.trim().split(/\s+/).length - 1);
+    if (score > 0 && (!best || score > best.score)) best = { point, score };
+  }
+  return best?.point;
 }

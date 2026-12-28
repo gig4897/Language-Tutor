@@ -493,7 +493,7 @@ describe('fluency: shadow and retell (no model, nothing new)', () => {
     });
     await expect(
       tutor.realise(makePlan('es', 'shadow'), makeState('es'), context),
-    ).rejects.toMatchObject({ code: 'missing-content' });
+    ).rejects.toMatchObject({ code: 'not-enough-material' });
   });
 });
 

@@ -9,20 +9,29 @@
  * read-aloud, trace). Recognition prompts (recognize, listen) are used for an item's first two
  * exposures and for a little listening practice, never beyond 30% of the set. There are no
  * word banks: ReviewPrompt carries no options at all.
+ *
+ * New items (`plan.newItemIds`, the engine's no-model "first words" plan) are not tested cold.
+ * Each is first MET — its sentence with the word glossed, and its emoji or image — and a few
+ * prompts later recalled once, with a hint on offer (rule 3: context first). A meeting is a
+ * presentation, so it is not counted in the recall share; it carries `intro` to tell it apart.
  */
 import { LANGUAGES } from '@/contracts';
 import type {
   ActivityPlan,
+  ImageAsset,
   ItemKind,
   ItemState,
   LangCode,
   LearnerContext,
   LearnerState,
+  LexEntry,
   PromptKind,
   ReviewContent,
   ReviewPrompt,
   Sentence,
   Skill,
+  Text,
+  TextToken,
 } from '@/contracts';
 import { ask, attempt, buildPitch, entryVariety, styleOf } from '../ctx';
 import type { Ctx } from '../ctx';
@@ -44,6 +53,25 @@ export const RECALL_KINDS: ReadonlySet<PromptKind> = new Set([
 export const MAX_RECOGNITION_SHARE = 0.3;
 /** The gap marker in authored grammar drills. */
 const GAP = '____';
+/** How many other prompts should come between meeting a new item and recalling it. */
+const MEET_TO_RECALL_GAP = 2;
+
+/**
+ * The first meeting with a new item: a `recognize` prompt whose sentence shows the word glossed,
+ * plus what to present with it. (`intro` is beyond the ReviewPrompt contract.)
+ */
+export type FirstMeetingPrompt = ReviewPrompt & {
+  intro: { text: Text; entry: LexEntry | null; emoji?: string; image?: ImageAsset };
+};
+
+export function isFirstMeeting(prompt: ReviewPrompt): prompt is FirstMeetingPrompt {
+  return 'intro' in prompt && !!(prompt as FirstMeetingPrompt).intro;
+}
+
+/** Annotation options for this plan: its style, and its new items flagged wherever they appear. */
+function style(plan: ActivityPlan, use: 'reading' | 'conversation', explicit?: string) {
+  return { ...styleOf(plan, use, explicit), newItemIds: new Set(plan.newItemIds) };
+}
 
 /** Everything needed to turn one due item into a prompt, before the prompt kind is chosen. */
 export interface Carrier {
@@ -75,10 +103,41 @@ export async function realiseReview(
 ): Promise<ReviewContent> {
   const lang = plan.lang;
   const lex = await ctx.packs.lexicon(lang);
-  const ids = uniq(plan.reviewItemIds);
-  const carriers: Carrier[] = [];
-  const bare: Array<{ id: string; lemma: string; en: string; rom?: string }> = [];
+  // New means never met: an item listed as both new and due is met first, unless it already has been.
+  const newIds = uniq(plan.newItemIds).filter((id) => !state.items.get(id)?.encounters);
+  const ids = uniq([
+    ...plan.reviewItemIds,
+    ...plan.newItemIds.filter((id) => state.items.get(id)?.encounters),
+  ]).filter((id) => !newIds.includes(id));
+  const carriers = await carriersFor(ctx, plan, state, context, lex, ids);
+  const fresh = await carriersFor(ctx, plan, state, context, lex, newIds);
 
+  if (!carriers.length && !fresh.length)
+    throw new TutorError(
+      'missing-content',
+      "None of the items in this review could be found in the packs or the learner's own items.",
+    );
+  const regular = carriers.length ? assignPrompts(plan, state, carriers) : [];
+  if (!fresh.length) return { kind: 'review', prompts: regular };
+
+  const firsts: Array<{ meet: ReviewPrompt; recall: ReviewPrompt }> = [];
+  for (const carrier of fresh) {
+    firsts.push(await firstMeeting(ctx, plan, state, lex, carrier));
+  }
+  return { kind: 'review', prompts: weave(firsts, regular) };
+}
+
+/** A carrier for each id that can be found, in order; ids that exist nowhere are skipped. */
+async function carriersFor(
+  ctx: Ctx,
+  plan: ActivityPlan,
+  state: LearnerState,
+  context: LearnerContext,
+  lex: LexIndex,
+  ids: readonly string[],
+): Promise<Carrier[]> {
+  const found = new Map<string, Carrier>();
+  const bare: Array<{ id: string; lemma: string; en: string; rom?: string }> = [];
   for (const id of ids) {
     const built = await carrierFor(ctx, plan, state, lex, id);
     if (built === 'bare') {
@@ -87,23 +146,100 @@ export async function realiseReview(
       const lemma = entry?.lemma ?? snapshot?.text;
       const en = glossOf(entry) ?? snapshot?.en;
       if (lemma && en) bare.push({ id, lemma, en, rom: entry?.rom ?? snapshot?.rom });
-    } else if (built) carriers.push(built);
+    } else if (built) found.set(id, built);
     else {
       // Not in the packs: an error the engine turned into an item, or something the learner captured.
       const fromSnapshot = await snapshotCarrier(ctx, plan, state, id);
-      if (fromSnapshot) carriers.push(fromSnapshot);
+      if (fromSnapshot) found.set(id, fromSnapshot);
     }
   }
+  if (bare.length) {
+    for (const carrier of await carriersFromModel(ctx, plan, state, context, lex, bare))
+      found.set(carrier.itemId, carrier);
+  }
+  return ids.map((id) => found.get(id)).filter((c): c is Carrier => !!c);
+}
 
-  if (bare.length)
-    carriers.push(...(await carriersFromModel(ctx, plan, state, context, lex, bare)));
+/* ───────────────────────────── new items: meet, then recall ───────────────────────────── */
 
-  if (!carriers.length)
-    throw new TutorError(
-      'missing-content',
-      "None of the items in this review could be found in the packs or the learner's own items.",
-    );
-  return { kind: 'review', prompts: assignPrompts(plan, state, carriers) };
+async function firstMeeting(
+  ctx: Ctx,
+  plan: ActivityPlan,
+  state: LearnerState,
+  lex: LexIndex,
+  carrier: Carrier,
+): Promise<{ meet: ReviewPrompt; recall: ReviewPrompt }> {
+  const lang = plan.lang;
+  const item = state.items.get(carrier.itemId);
+  const entry = lex.byId.get(carrier.itemId) ?? null;
+  const shown =
+    carrier.gapIndex === undefined ? undefined : carrier.sentence.tokens[carrier.gapIndex];
+
+  const text: Text = entry
+    ? { text: entry.lemma, en: entry.glosses.slice(0, 2).join(', ') }
+    : {
+        text: carrier.answers[0] ?? carrier.sentence.text,
+        en: carrier.meanings[0] ?? carrier.cue ?? '',
+      };
+  const rom = entry?.rom ?? carrier.hintRom;
+  if (rom) text.rom = rom;
+  const intro: FirstMeetingPrompt['intro'] = { text, entry };
+  if (entry?.emoji) intro.emoji = entry.emoji;
+  const image = await ctx.packs.image(lang, entry?.imageId, null);
+  if (image) intro.image = image;
+
+  // Meeting: the sentence is read (and heard), the word is glossed — nothing is hidden.
+  if (shown && !shown.gloss && text.en) shown.gloss = text.en;
+  const meet: FirstMeetingPrompt = {
+    ...buildPrompt(
+      lang,
+      { ...carrier, meanings: carrier.meanings.length ? carrier.meanings : [text.en] },
+      'recognize',
+      item,
+      true,
+    ),
+    intro,
+  };
+
+  // Recall: once, a little later, in another sentence if the packs have one, with a hint on offer.
+  const again = await carrierFor(ctx, plan, state, lex, carrier.itemId, carrier.sentence.text);
+  const other = again && again !== 'bare' ? again : carrier;
+  const canSpeak = plan.skills.length === 0 || plan.skills.includes('speaking');
+  const canWrite = plan.skills.length === 0 || plan.skills.includes('writing');
+  const easy: PromptKind[] =
+    canWrite || !canSpeak
+      ? ['cloze', 'produce', 'trace', 'speak', 'read-aloud']
+      : ['speak', 'read-aloud', 'cloze', 'produce'];
+  // Items taught for understanding only (rude slang, sound contrasts) are recognised again, never produced.
+  const allowed = other.receptiveOnly
+    ? []
+    : other.recall.filter((k) => (k === 'speak' || k === 'read-aloud' ? canSpeak : true));
+  const kind =
+    easy.find((k) => allowed.includes(k)) ??
+    (other.recognition.includes('listen') ? 'listen' : 'recognize');
+  return { meet, recall: buildPrompt(lang, other, kind, item, true) };
+}
+
+/** Meetings first, each recall a few prompts after its meeting, due reviews in between. */
+function weave(
+  firsts: Array<{ meet: ReviewPrompt; recall: ReviewPrompt }>,
+  regular: ReviewPrompt[],
+): ReviewPrompt[] {
+  const out: ReviewPrompt[] = [];
+  const pending: Array<{ prompt: ReviewPrompt; readyAt: number }> = [];
+  let m = 0;
+  let r = 0;
+  while (m < firsts.length || r < regular.length || pending.length) {
+    const ready = pending.findIndex((p) => out.length >= p.readyAt);
+    if (ready >= 0) out.push((pending.splice(ready, 1)[0] as { prompt: ReviewPrompt }).prompt);
+    else if (m < firsts.length && pending.length < 3) {
+      const first = firsts[m++] as { meet: ReviewPrompt; recall: ReviewPrompt };
+      out.push(first.meet);
+      pending.push({ prompt: first.recall, readyAt: out.length + MEET_TO_RECALL_GAP });
+    } else if (r < regular.length) out.push(regular[r++] as ReviewPrompt);
+    else out.push((pending.shift() as { prompt: ReviewPrompt }).prompt);
+  }
+  return out;
 }
 
 /* ───────────────────────────── carriers ───────────────────────────── */
@@ -114,10 +250,15 @@ async function carrierFor(
   state: LearnerState,
   lex: LexIndex,
   id: string,
+  /** A sentence already used for this item in this set: pick another if there is one. */
+  avoidText?: string,
 ): Promise<Carrier | 'bare' | null> {
   const lang = plan.lang;
   const kind = kindOfId(id);
-  const variation = (state.items.get(id)?.encounters ?? 0) + (state.items.get(id)?.lapses ?? 0);
+  const variation =
+    (state.items.get(id)?.encounters ?? 0) +
+    (state.items.get(id)?.lapses ?? 0) +
+    (avoidText ? 1 : 0);
 
   if (kind === 'lex') {
     const entry = lex.byId.get(id);
@@ -130,12 +271,14 @@ async function carrierFor(
       const sentence = await ctx.annotator.sentence(lang, ex.text, state, {
         en: ex.en,
         rom: ex.rom,
-        ...styleOf(plan, 'reading', entryVariety(entry)),
+        ...style(plan, 'reading', entryVariety(entry)),
       });
       const gap = findItemToken(lang, sentence, id, [entry.lemma, ...(entry.forms ?? [])]);
       if (gap < 0) continue;
       const others = sentence.tokens.filter((t, k) => t.isWord && k !== gap);
-      const score = others.length ? others.filter((t) => t.known).length / others.length : 1;
+      const fresh = avoidText && sentence.text === avoidText ? -1 : 0;
+      const score =
+        (others.length ? others.filter((t) => t.known).length / others.length : 1) + fresh;
       if (!best || score > best.score + 1e-9) best = { sentence, gap, score };
     }
     if (!best) return 'bare';
@@ -147,7 +290,7 @@ async function carrierFor(
       gapIndex: best.gap,
       answers: uniq([surface, entry.lemma]),
       meanings: entry.glosses,
-      hintRom: best.sentence.tokens[best.gap]?.rom ?? entry.rom,
+      hintRom: hintRomFor(lang, best.sentence.tokens[best.gap], entry),
       recall: ['cloze', 'produce', 'speak'],
       recognition: ['recognize', 'listen'],
       receptiveOnly: false,
@@ -161,16 +304,10 @@ async function carrierFor(
     if (drill && drill.text.includes(GAP)) {
       // The drill is used exactly as authored: no-break spaces stay, and an elided answer stays
       // attached to the next word ("____amie" + "l'" → "l'amie", with only "l'" hidden).
-      const text = drill.text.normalize('NFC').trim();
-      const answer = drill.answer.normalize('NFC');
-      const at = text.indexOf(GAP);
-      const sentence = await ctx.annotator.sentence(lang, text.replace(GAP, answer), state, {
-        en: drill.en,
-        rom: drill.rom?.replace(GAP, '…'),
-        ...styleOf(plan, 'reading', point.variety),
-      });
-      const gap = gapAt(sentence, at, answer.length, id);
-      if (gap >= 0) {
+      const built = await drillSentence(ctx, plan, state, drill, id, point.variety);
+      const sentence = built?.sentence;
+      const gap = built?.gap ?? -1;
+      if (sentence && gap >= 0) {
         return {
           itemId: id,
           kind: 'gram',
@@ -189,7 +326,7 @@ async function carrierFor(
     const sentence = await ctx.annotator.sentence(lang, ex.text, state, {
       en: ex.en,
       rom: ex.rom,
-      ...styleOf(plan, 'reading', ex.variety ?? point.variety),
+      ...style(plan, 'reading', ex.variety ?? point.variety),
     });
     return {
       itemId: id,
@@ -210,7 +347,7 @@ async function carrierFor(
     const sentence = await ctx.annotator.sentence(lang, chunk.text, state, {
       en: chunk.en,
       rom: chunk.rom,
-      ...styleOf(plan, 'conversation', chunk.variety),
+      ...style(plan, 'conversation', chunk.variety),
     });
     return {
       itemId: id,
@@ -232,7 +369,7 @@ async function carrierFor(
       en: entry.example.en,
       rom: entry.example.rom,
       terms: [{ text: entry.term, en: entry.meaning, rom: entry.rom, itemId: id }],
-      ...styleOf(plan, 'conversation', entry.example.variety),
+      ...style(plan, 'conversation', entry.example.variety),
     });
     const gap = sentence.tokens.findIndex((t) => t.itemIds.includes(id));
     // Rude or offensive slang is taught for understanding only, never productively.
@@ -268,7 +405,7 @@ async function carrierFor(
     const sentence = await ctx.annotator.sentence(lang, shown.text, state, {
       en: shown.en,
       rom: shown.rom,
-      ...styleOf(plan, 'reading'),
+      ...style(plan, 'reading'),
     });
     if (shown.rom) sentence.rom = shown.rom;
     return {
@@ -291,7 +428,7 @@ async function carrierFor(
     const sentence = await ctx.annotator.sentence(lang, side.text, state, {
       en: side.en,
       rom: side.rom,
-      ...styleOf(plan, 'reading', side.variety),
+      ...style(plan, 'reading', side.variety),
     });
     return {
       itemId: id,
@@ -309,6 +446,18 @@ async function carrierFor(
   return null;
 }
 
+/**
+ * Romanisation to offer as a hint for a word as used. The lemma's own reading stands in when the
+ * tools give none — except in Arabic, where the form in the sentence may well be read differently.
+ */
+function hintRomFor(
+  lang: LangCode,
+  token: TextToken | undefined,
+  word: { lemma: string; rom?: string },
+): string | undefined {
+  return token?.rom ?? (lang !== 'ar' || token?.surface === word.lemma ? word.rom : undefined);
+}
+
 /** Index of the token that carries `itemId` (by resolved id first, then by surface form). */
 function findItemToken(
   lang: LangCode,
@@ -320,6 +469,65 @@ function findItemToken(
   if (byId >= 0) return byId;
   const keys = new Set(forms.map((f) => normKey(lang, f)));
   return sentence.tokens.findIndex((t) => t.isWord && keys.has(normKey(lang, t.surface)));
+}
+
+/**
+ * A grammar drill as a sentence with its answer in place and that answer as exactly one token.
+ *
+ * The drill is tokenised AS AUTHORED, gap included: the language tools keep a gap apart from a
+ * word glued to it ("____amie" → gap + "amie"), so the neighbours are lemmatised as themselves
+ * and the answer ("l'") simply takes the gap's place. No-break spaces and elisions are untouched.
+ * If a tokeniser swallows the gap, the answer is cut out of the filled-in sentence instead.
+ */
+async function drillSentence(
+  ctx: Ctx,
+  plan: ActivityPlan,
+  state: LearnerState,
+  drill: { text: string; rom?: string; answer: string; en: string },
+  itemId: string,
+  variety?: string,
+): Promise<{ sentence: Sentence; gap: number } | null> {
+  const lang = plan.lang;
+  const text = drill.text.normalize('NFC').trim();
+  const answer = drill.answer.normalize('NFC');
+  const full = text.replace(GAP, answer);
+  const options = style(plan, 'reading', variety);
+
+  const gapped = await ctx.annotator.tokens(lang, text, state, options);
+  const at = gapped.findIndex((t) => /^_{2,}$/.test(t.surface));
+  if (at >= 0 && gapped.map((t) => t.surface).join('') === text) {
+    const parts = (await ctx.annotator.tokens(lang, answer, state, options)).filter(
+      (t) => t.isWord,
+    );
+    const answerRom = (await ctx.annotator.romanize(lang, answer)) ?? undefined;
+    const token: TextToken = {
+      surface: answer,
+      isWord: true,
+      itemIds: uniq([itemId, ...parts.flatMap((t) => t.itemIds)]),
+      gloss: parts.length === 1 ? parts[0]?.gloss : undefined,
+      known: parts.length > 0 && parts.every((t) => t.known),
+      isNew: false,
+    };
+    if (answerRom) token.rom = answerRom;
+    const sentence: Sentence = {
+      text: full,
+      en: drill.en.trim(),
+      tokens: [...gapped.slice(0, at), token, ...gapped.slice(at + 1)],
+    };
+    const rom =
+      (await ctx.annotator.romanize(lang, full)) ?? drill.rom?.replace(/_{2,}/, answerRom ?? '…');
+    if (rom) sentence.rom = rom;
+    if (options.variety) sentence.variety = options.variety;
+    return { sentence, gap: at };
+  }
+
+  const sentence = await ctx.annotator.sentence(lang, full, state, {
+    en: drill.en,
+    rom: drill.rom?.replace(/_{2,}/, '…'),
+    ...options,
+  });
+  const gap = gapAt(sentence, text.indexOf(GAP), answer.length, itemId);
+  return gap >= 0 ? { sentence, gap } : null;
 }
 
 /**
@@ -398,7 +606,7 @@ async function snapshotCarrier(
   const sentence = await ctx.annotator.sentence(lang, text, state, {
     en: meaning,
     rom: snapshot.rom,
-    ...styleOf(plan, fromError ? 'conversation' : 'reading'),
+    ...style(plan, fromError ? 'conversation' : 'reading'),
   });
   const cue = error
     ? `Say it again, corrected: “${error.said}”`
@@ -459,7 +667,8 @@ async function carriersFromModel(
       const sentence = await ctx.annotator.sentence(lang, row.text, state, {
         en: row.en,
         rom: row.rom,
-        ...styleOf(plan, 'reading'),
+        romIsGuess: true,
+        ...style(plan, 'reading'),
       });
       const entry = lex.byId.get(word.id);
       const gap = findItemToken(lang, sentence, word.id, [word.lemma, ...(entry?.forms ?? [])]);
@@ -472,7 +681,7 @@ async function carriersFromModel(
         gapIndex: gap,
         answers: uniq([sentence.tokens[gap]?.surface ?? word.lemma, word.lemma]),
         meanings: entry?.glosses ?? [word.en],
-        hintRom: sentence.tokens[gap]?.rom ?? word.rom,
+        hintRom: hintRomFor(lang, sentence.tokens[gap], word),
         recall: ['cloze', 'produce', 'speak'],
         recognition: ['recognize', 'listen'],
         receptiveOnly: false,
@@ -490,7 +699,7 @@ async function carriersFromModel(
     const sentence = await ctx.annotator.sentence(lang, word.lemma, state, {
       en: word.en,
       rom: word.rom,
-      ...styleOf(plan, 'reading'),
+      ...style(plan, 'reading'),
     });
     out.push({
       itemId: word.id,

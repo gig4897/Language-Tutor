@@ -138,3 +138,50 @@ export async function mapSeries<T, R>(
   for (let i = 0; i < items.length; i++) out.push(await fn(items[i] as T, i));
   return out;
 }
+
+/**
+ * Indexes of the entries of `b` that are NOT part of a longest common subsequence with `a` —
+ * i.e. what was added or changed going from `a` to `b`.
+ */
+export function addedIndexes(a: readonly string[], b: readonly string[]): number[] {
+  const table: number[][] = Array.from({ length: a.length + 1 }, () =>
+    new Array<number>(b.length + 1).fill(0),
+  );
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      const row = table[i] as number[];
+      row[j] =
+        a[i] === b[j]
+          ? ((table[i + 1] as number[])[j + 1] as number) + 1
+          : Math.max((table[i + 1] as number[])[j] as number, row[j + 1] as number);
+    }
+  }
+  const kept = new Set<number>();
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      kept.add(j);
+      i++;
+      j++;
+    } else if (
+      ((table[i + 1] as number[])[j] as number) >= ((table[i] as number[])[j + 1] as number)
+    )
+      i++;
+    else j++;
+  }
+  return b.map((_, k) => k).filter((k) => !kept.has(k));
+}
+
+/** A Unicode decimal digit's value (ASCII, Arabic-Indic, Devanagari, Bengali, full-width). */
+export function digitValue(digit: string): number {
+  const cp = digit.codePointAt(0) ?? 48;
+  for (const zero of [0x30, 0x660, 0x6f0, 0x966, 0x9e6, 0xff10])
+    if (cp >= zero && cp <= zero + 9) return cp - zero;
+  return 0;
+}
+
+/** Text with every decimal digit written in ASCII, so numbers can be compared across scripts. */
+export function asciiDigits(text: string): string {
+  return text.replace(/\p{Nd}/gu, (d) => String(digitValue(d)));
+}

@@ -4,7 +4,7 @@
  * SCHEMA (the same for all of them — target-language lines with their English meaning):
  *   { "title": string, "title_en": string,
  *     "lines": [ { "text": string, "en": string, "rom"?: string, "speaker"?: string } ] }
- *   `rom` is requested only for hi/bn/ar; `speaker` only for dialogues.
+ *   `rom` is requested only for hi/bn; `speaker` only for dialogues.
  *
  * Tokens, glosses, pinyin, known/new flags and coverage are computed locally afterwards.
  */

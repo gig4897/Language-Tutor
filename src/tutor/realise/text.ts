@@ -84,6 +84,12 @@ export async function realiseText(
 
   const fallback = await fromPacks(ctx, plan, state, context, lex, base);
   if (fallback) return fallback;
+  if (kind === 'speedread')
+    throw new TutorError(
+      'not-enough-material',
+      'There are too few sentences this learner fully knows to build a speed read yet.',
+      'Read or review a little more first — fluency practice only uses language you already know.',
+    );
   if (!ctx.model)
     throw new TutorError(
       'needs-model',

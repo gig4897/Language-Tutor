@@ -203,6 +203,18 @@ export const turnPrompt = {
     ];
   },
 
+  /** When a sentence contradicted one of the character's fixed facts: that sentence alone, again. */
+  fixFact(brief: TurnBrief, wrong: string, facts: readonly string[]): ChatMessage[] {
+    return [
+      system(
+        `You fix one line of a role-play in ${languageName(brief.lang, brief.variety)}. You write only the fixed line.`,
+      ),
+      user(
+        `FACTS\n${bullets([...facts])}\n\nThe character was about to say: "${wrong}"\nA price or time in it does not agree with the facts. Write the same sentence in ${shortName(brief.lang)} with the right numbers, as digits. Nothing else.`,
+      ),
+    ];
+  },
+
   /** When the first sentence alone blew the talk budget. */
   shorten(brief: TurnBrief, tooLong: string): ChatMessage[] {
     return [
