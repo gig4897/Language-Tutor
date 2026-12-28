@@ -109,3 +109,67 @@ drafting; forms were cross-checked against the English Wiktionary data instead):
 - Brustad, Al-Batal and Al-Tonsi, *Al-Kitaab fii Taʿallum al-ʿArabiyya* (the integrated approach).
 - English Wiktionary (Arabic and Egyptian Arabic entries), used to cross-check vowelling and
   Egyptian pronunciation.
+
+## Conversational-track expansion (2026-12-28)
+
+Added to take a learner from A2 towards a conversational B1–B2. Nothing that existed before was
+changed, reordered or removed; the only change to the original forty tasks is the new `variations`
+field. AI-drafted and self-checked; an independent review is still to come.
+
+**Totals now:** 76 tasks (A1 12 · A2 16 · B1 28 · B2 20), 73 grammar points (A1 17 · A2 24 ·
+B1 23 · B2 9), 164 set phrases (A1 59 · A2 29 · B1 60 · B2 16). The figures given under "File
+notes" above describe the first round.
+
+### `tasks.json` — 36 new tasks, and `variations` on all 76
+
+- **12 `personal`** (A2 ×4, B1 ×5, B2 ×3): a seat-mate on the Cairo–Alexandria train, weekend news
+  with a colleague, where you live and grew up, food you cook and miss; explaining your job, a
+  trip, a problem and how it was solved, a childhood memory, plans and hopes; life now and five
+  years ago, the music you love, and a radio interview about learning Arabic (MSA, Amman).
+- **14 `situation`** (B1 ×8, B2 ×6): a double booking, a wrong delivery, a noisy neighbour, a
+  missed connection, a doctor's visit, opening a bank account, planning a party, talking someone
+  through a task; a call on a bad line, a refund refused, a misunderstanding with a colleague, a
+  flat-share interview, a cancelled flight, a teaching-job interview.
+- **10 `discussion`** (B1 ×5, B2 ×5): city or countryside, cooking or eating out, car or metro,
+  which Arabic to learn first, phones in schools (MSA, Rabat); screen time for children, remote
+  work, tourism, big or small weddings, machine translation (MSA, Muscat).
+- 33 of the new tasks are Egyptian, set in Cairo, Giza, Alexandria, the Delta (Tanta, Mansoura),
+  Port Said, Fayoum, Luxor, Aswan, the North Coast and Sinai; 3 are MSA, in settings where MSA is
+  really spoken. The existing tasks, which have no `kind`, count as `situation`.
+- **Variations:** 229 in all, three or four per task. Each is playable from its own text plus the
+  base task: something is sold out or goes wrong, a budget or an allergy, a misunderstanding, an
+  order to change; for personal tasks a different angle (five years ago, back home, the other
+  person prefers the opposite); for discussions `switch-sides` and an added constraint. Variation
+  ids are permanent slugs, unique within their task.
+- As before, prices, times, fees and people in `tutorFacts` are scenario values, not a record of
+  real ones. Metro lines, districts, streets and sights named in the tasks are real. `cultureNote`
+  was left out wherever the point could not be stated with confidence.
+
+### `grammar.json` — 13 new points (B1 ×9, B2 ×4)
+
+`narrating-past-sequence`, `reported-questions-requests`, `advice-should`, `certainty-degrees`,
+`egy-baa-change`, `comparing-preferring`, `egy-bare-imperfect`, `softening-requests`,
+`indefinites-nobody-nothing` (B1); `regrets-wishes`, `even-if-no-matter`, `purpose-result`,
+`emphasis-focus` (B2). They build on, and do not repeat, the existing points on reported speech,
+كان + present, conditionals, concession, modals, لسه, عشان and comparatives. Each shows the
+Egyptian form with its Standard counterpart where the two differ. Drills follow the first round's
+convention: where a second word could fill the gap, the English line narrows it down (the verb or
+root, the number of letters, the first letter).
+
+### `chunks.json` — 64 new set phrases (B1 ×49, B2 ×15; 58 Egyptian, 6 MSA)
+
+Conversational glue: taking and holding the floor, buying time, getting round a missing word
+(اسمه إيه ده…, البتاع ده, حاجة بنستعملها عشان…, عكس…), checking and rephrasing, giving and
+softening opinions, polite disagreement, reacting, telling a story, changing topic, ending a
+conversation, repairing a mistake, and terms of address (يا فندم, يا باشا, يا أستاذ, يا حاج,
+يا جماعة) with notes on who says them to whom.
+
+### Conventions used in the new material
+
+- Romanisation follows the scheme above. A hyphen separates s, k or g from a following h where the
+  two would otherwise read as one sound (bas-har, wig-hit, il-as-hal). Written كم is romanised as
+  it is said (ʿanduku, maʿāku), and جنب as gamb, as in the first round.
+- First-person negatives of bare verbs, which unvowelled spelling cannot tell apart from other
+  forms (مشربش), were avoided in examples and drills.
+- Sentences needing a number from three to ten before أيام or آلاف (where speech inserts a
+  linking t) were reworded, so that no romanisation depends on that rule.
