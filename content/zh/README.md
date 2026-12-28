@@ -68,3 +68,61 @@ Hanyu Pinyin with tone marks, on every target-language string.
   reports cited in `slang.json` and `culture.json`.
 - UNESCO World Heritage and Intangible Cultural Heritage listings; English Wikipedia articles as
   cited per note.
+
+## Conversational-track expansion (2026-12-28)
+
+Added to take a learner from A2 to a conversational B1–B2. Everything was appended; no existing
+entry, id or text was changed, and the only edit to the 40 original tasks is the new `variations`
+field. AI-drafted and self-reviewed, not yet seen by a second reviewer or a human native speaker.
+The table above gives the counts before this expansion.
+
+| File | Added | Now |
+| --- | --- | --- |
+| `tasks.json` | 36 tasks: 12 `personal` (A2 ×4, B1 ×5, B2 ×3), 14 `situation` (B1 ×8, B2 ×6), 10 `discussion` (B1 ×5, B2 ×5) | 76 tasks: A1 ×12, A2 ×16, B1 ×28, B2 ×20 |
+| `tasks.json` | `variations` on every task, old and new: 242 in all (3 or 4 per task), each with its own goal, tutor facts and at least one phrase (341 phrases) | — |
+| `grammar.json` | 15 points (B1 ×11, B2 ×4), with 90 examples, 47 common errors and 67 drills | 81 points: A1 ×20, A2 ×26, B1 ×25, B2 ×10 |
+| `chunks.json` | 60 set phrases (B1 ×49, B2 ×11) | 160: A1 ×52, A2 ×44, B1 ×53, B2 ×11 |
+
+**New tasks by place.** Mainland China ×21 (Kunming, Harbin, Suzhou, Changsha, Qingdao, Chengdu,
+Zhengzhou, Wuhan, Nanjing, Beijing, Chongqing, Yangshuo, Jinan, Xi’an, Ningbo, Hefei, Guangzhou,
+Dali, Xiamen, and a Chengdu–Xi’an train), Taiwan ×5 (Taichung, Hualien, Kaohsiung, Hsinchu,
+Tainan), Singapore ×4, Hong Kong ×3, Malaysia ×3 (Kuala Lumpur, Malacca). Tasks outside the
+mainland carry `variety`, use no r-endings (哪里, 一点, 有点), and label regional words on the
+phrase itself (机车, 公车, 计程车, 健保卡, 加值, 取货, 捷运, 安全帽, 冷气, 煮饭, 包房, 小贩, 巴士).
+
+**New grammar points.** `reported-speech`, `yibian-yibian`, `yiwei-renwei`, `dui-laishuo`,
+`budebu-zhihao`, `haoburongyi-chadianr`, `zaishuo-lingwai`, `kending-keneng-yexu`,
+`zuihao-haishi-advice`, `houlai-jieguo-yuanlai`, `particles-a-ma-ne` (B1);
+`yaoshi-jiu-hao-le`, `jinguan-haishi`, `nandao-bushi-ma`, `chufei-fouze` (B2).
+Checked first against the existing 66: 连…都, 即使 / 就算, 不管 / 无论, 既然, 不但…而且 and 如果 / 要是…就
+were already covered and were not repeated. Drills follow the pack’s rule of leaving part of a
+word visible wherever a synonym would otherwise fit (认____ / ____为, 否____, 要____然). Only one drill
+has a sentence-final particle as its answer (呢 after 还以为), because 啊 / 嘛 / 吧 / 呢 are too often
+interchangeable; the particle point is drilled through 还…呢, 才…呢 and 正…着呢 instead.
+
+**New set phrases** cover taking and holding the floor, buying time, checking understanding,
+asking for a rephrasing, getting round a missing word, giving and softening opinions, agreeing
+and disagreeing, reacting, telling a story, changing topic, closing a conversation and repairing
+a mistake.
+
+**Romanisation.** As above. Conventions met for the first time in this batch:
+
+- Four-character set phrases are spaced by word, as 不见不散 already was: `hǎo bù róngyì`,
+  `cháng huà duǎn shuō`, `shuō lái huà cháng`.
+- Lexicalised forms with a neutral 不 are joined: `chàbuduō`, `guàibude`, `shěbude`,
+  `shuōbudìng`, `láibují`, `chībuxiāo`. Words in which 不 is not a potential infix keep `bù`:
+  `bùdébù`, `bùdéliǎo`, `yàobù`, `yàobùrán`, `yàobùshì`.
+- 左边 / 右边 are `zuǒbian` / `yòubian` (neutral, as in 《现代汉语词典》); 那边 is `nàbiān`.
+- 得 “must” is `děi`; 调 “transfer” is `diào`; 卡 “stuck” is `qiǎ`; 着想 is `zhuóxiǎng`;
+  过去 is `guòqù` as “the past” and `guòqu` as a directional complement.
+
+Every new `text` / `rom` pair (840) was aligned character by syllable by script, each reading was
+checked against the readings already used in the pack and against pinyin-pro, and every word that
+the pack already romanises was checked for the same spelling and spacing.
+
+**Facts.** Prices, times, names of people and the details of each scenario are invented. Stated
+as fact, and believed true: black-headed gulls winter at Green Lake in Kunming; pingtan is sung in
+Suzhou dialect to pipa and sanxian; Malacca and George Town were inscribed by UNESCO in 2008 and
+Singapore’s hawker culture in 2020; the Hualien earthquake of April 2024; 12315 is the consumer
+hotline; a standing ticket costs the same as second class; Taiwan’s riding test has a
+seven-second straight-line section. None of these was re-opened on the web in this pass.
