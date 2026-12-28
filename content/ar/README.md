@@ -1,7 +1,8 @@
 # Arabic content pack (`content/ar`)
 
 Authored 2026-12-27 for English-speaking adult learners. AI-drafted and AI-cross-checked, not yet
-reviewed by a human teacher: corrections by pull request are welcome.
+reviewed by a human teacher: corrections by pull request are welcome. The second, independent
+cross-check is recorded in `REVIEW.md`.
 
 ## Varieties: the integrated approach
 
@@ -59,7 +60,8 @@ e / o where these are shortened.
 **Egyptian conventions**
 
 - Cairo pronunciation: ج is g; ق is ʾ in everyday words and q in words taken from Standard Arabic
-  (il-qāhira, raqam, iqāma); ث is t or s, ذ is d or z, ظ is ẓ.
+  (il-qāhira, raqam, iqāma); ث is t or s, ذ is d or z, ظ is ẓ (ḍ in everyday words, which are
+  normally spelt with ض: الضهر iḍ-ḍuhr).
 - Short vowels are written a i u: Egyptian short i sounds between English *bit* and *bet*, short u
   between *put* and *pot*.
 - The article is il- (ish-shams, ir-rāgil); after a vowel its i drops (fi l-bēt). The optional
@@ -68,6 +70,8 @@ e / o where these are shortened.
   bēt but betna.
 - 'And' is wi, or w before a vowel. Prefixes bi-, li-, and the article are hyphenated.
 - Vowels are not dropped across word boundaries (da kitāb, not da ktāb), except in set phrases.
+- وسط is wisṭ as a noun ('middle, centre': wisṭ il-balad) and wasaṭ as an invariable adjective
+  ('medium, middle': ṭabaʾ wasaṭ, ḥall wasaṭ).
 
 ## File notes
 
