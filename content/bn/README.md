@@ -1,7 +1,8 @@
 # Bengali (বাংলা) content pack
 
-Authored 2026-12-27. AI-drafted and AI-cross-checked, not yet reviewed by a native-speaking
-teacher: corrections by pull request are welcome.
+Authored 2026-12-27 and cross-checked by a second, independent reviewer on the same day (see
+`REVIEW.md` for what was checked, changed and left open). AI-drafted and AI-cross-checked, not yet
+reviewed by a native-speaking teacher: corrections by pull request are welcome.
 
 ## Variety
 
@@ -67,10 +68,39 @@ Conventions worth knowing:
   "sees" / dekhe "having seen"; বলে bôle "says" / bole "having said".
 - Sentences are capitalised and punctuated like the Bengali; single words are lower-case.
 
-Known soft spot: whether an inherent vowel in a NON-initial syllable is ô or o varies between
-speakers and between reference works (সময় shômôy / shômoy, সুন্দর shundor / shundôr). The pack
-follows the pattern taught in Bengali pronunciation guides (second inherent vowel o: কলম kôlom, শিক্ষক shikkhok;
-ô kept in -অয় and in roots such as ফল, পদ, ভব: সময় shômôy, সম্ভব shômbhôb).
+### ô or o? The inherent vowel after the first syllable
+
+Spelling does not show whether an inherent vowel is open ô [ɔ] or closed o [o], and reference works
+disagree for non-initial syllables (Wiktionary's automatic IPA and the romanisation in Wikipedia's
+"Bengali grammar" often keep ô where speakers say o). The pack follows the standard (প্রমিত)
+pronunciation taught in Bangladesh and described by the Bangla Academy, in which open ô is at home
+in the FIRST syllable and a later inherent vowel is normally closed. The rules, in order:
+
+1. **First syllable:** ô, but o before i or u in the next syllable (অতিথি otithi, বলুন bolun), before
+   ক্ষ, জ্ঞ or a ya-phala (লক্ষণ lokkhon, অন্য onno), and in a first syllable written with ra-phala
+   (প্রথম prothom, ব্রহ্ম bromho).
+2. **Later syllables:** o. So কলম kôlom, গরম gôrom, শহর shôhor, **সময় shômoy**, বয়স bôyosh;
+   **শিক্ষক shikkhok**, **সুন্দর shundor**, **দিবস dibosh**, অধ্যাপক oddhapok, শ্রাবণ srabon; and always o
+   at the end of a word after a conjunct (যুদ্ধ juddho, ছাত্র chhatro).
+3. **ô is kept later in a word** in three cases: (a) in final -অয় when the syllable before it
+   has no ô: বিষয় bishôy, বিজয় bijôy, পরিচয় porichôy, নিশ্চয় nishchôy, হৃদয় hridôy (but সময় shômoy,
+   rule 2); (b) in the first syllable of a word or root that keeps its own shape inside a compound
+   or after a prefix: নববর্ষ nôbobôrsho, একমত êkmôt, একদম êkdôm, ফুটবল phuṭbôl, উৎসব utshôb, সম্ভব
+   shômbhôb, কাগজপত্র kagojpôtro, সময়মতো shômoymôto; (c) in a handful of loanwords and learned
+   words where a closed syllable keeps it: মুহাম্মদ muhammôd, সৈকত shoikôt, নিরাপত্তা nirapôtta, স্বাগতম
+   shagôtom.
+4. Verb forms follow the stem-vowel rules in `gram:bn:verb-stem-vowel-shift` (করে kôre / kore).
+
+Evidence used by the reviewer (2026-12-27): the standard pronunciations printed for exam candidates
+in Prothom Alo ("৫০টি শুদ্ধ উচ্চারণ": অধ্যাপক ওদ্‌ধাপোক্, উদাহরণ উদাহরোন্, শ্রাবণ স্রাবোন্, ব্রাহ্মণ
+ব্রাম্‌হোন্, চর্যাপদ চোর্‌জাপদ্), and Radice's rule of thumb as summarised by R. Ishida
+(r12a.github.io/scripts/beng/bn): two inherent vowels in a row are "usually ɔ…o", and the vowel is
+always o at the end of a word after a conjunct. One word is still open: মঙ্গল is written mônggol
+here, but some pronouncing dictionaries give monggol.
+
+Two deliberate simplifications: the slight nasalisation that careful speakers give a vowel after
+জ্ঞ or a silent ma-phala (পদ্মা, আত্মা, স্মরণ) is not marked, and the doubling of a consonant before
+ra-phala inside a word (ছাত্র, strictly chhattro) is not written.
 
 Note for the data pipeline: `src/lang/indic.ts` and the generated lexicon use the Wiktionary scheme
 (o / ō, ś, c / ch, ẏ), so a lexicon `rom` and an authored `rom` for the same word will look
@@ -80,13 +110,13 @@ different until one is converted.
 
 | File | Notes |
 | --- | --- |
-| `grammar.json` | 59 points, A1 to B2, each with prerequisites, typical English-speaker errors and cloze drills. |
+| `grammar.json` | 63 points, A1 to B2 (A1 21, A2 22, B1 13, B2 7), each with prerequisites, typical English-speaker errors and cloze drills. A hint in brackets after a drill's English ("(simple past)", "(doubled word)", "(everyday classifier)") is there to make the stated answer the only one that fits. |
 | `script.json` | 119 units in teaching order: vowels, vowel signs, consonants by group, ং ঃ ঁ ্, ya-/ra-/ba-/ma-phala and reph, irregular vowel joins (গু রু শু হু), 39 common conjuncts, numerals. A vowel sign's `symbol` is the bare combining sign. |
 | `sounds.json` | 7 contrasts, 7 to 9 real-word minimal pairs each. |
 | `chunks.json` | 100 formulaic phrases with register, function and usage notes. |
 | `tasks.json` | 40 tasks (A1 12, A2 12, B1 10, B2 6); 24 set in Bangladesh, 16 in India (Kolkata, West Bengal, Tripura). Prices and times in `tutorFacts` are invented for the scenario. |
-| `culture.json` | 50 notes; every `sources` URL was opened on 2026-12-27. |
-| `slang.json` | 16 entries, two sources from different sites each. |
+| `culture.json` | 50 notes; every `sources` URL was opened by the authors on 2026-12-27, and the reviewer re-opened the sources of 13 notes. |
+| `slang.json` | 13 entries, each with two sources from different sites that the reviewer could open on 2026-12-27. Three first-draft entries (অস্থির, জোস, মুরুব্বি মুরুব্বি) were removed because their sources could not be opened; see `REVIEW.md`. |
 | `checkpoint.json` | 60 pseudowords, 30 imitation sentences (4 to 18 syllables), 10 prompts. |
 
 ## Main references
