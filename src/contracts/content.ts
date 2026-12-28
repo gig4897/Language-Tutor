@@ -407,6 +407,39 @@ export const zImageAsset = z.object({
 });
 export type ImageAsset = z.infer<typeof zImageAsset>;
 
+/**
+ * public/audio/<lang>/manifest.json — pre-recorded audio for the FIXED content (sound pairs,
+ * script units and their example words, set phrases, checkpoint sentences). Stories and
+ * conversations are spoken by the device or the learner's provider; these clips guarantee
+ * that the audio-first drills work on every device and in more than one voice.
+ */
+export const zAudioManifest = z.object({
+  lang: zLang,
+  version: z.string(),
+  generatedAt: z.string(),
+  /** How the audio was made and under what terms it is distributed. */
+  source: z.object({ provider: z.string(), model: z.string(), license: z.string(), note: z.string().optional() }),
+  /** Recorded voices; a clip's file list is index-aligned with this array. */
+  voices: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      gender: z.string().optional(),
+      accent: z.string().optional(),
+      /** Variety this voice is used for, where the language has more than one (ar: msa / egy). */
+      variety: z.string().optional(),
+    }),
+  ),
+  /**
+   * `audioKey(text)` → one file name per voice (null where that voice did not record it).
+   * A clip is listed only if it passed the recorder's checks.
+   */
+  clips: z.record(z.string(), z.array(z.string().nullable())),
+  /** Counts for the report and the About screen. */
+  stats: z.object({ clips: z.number().int(), files: z.number().int(), bytes: z.number().int(), characters: z.number().int() }).optional(),
+});
+export type AudioManifest = z.infer<typeof zAudioManifest>;
+
 export const AUTHORED_FILES = {
   grammar: z.array(zGrammarPoint),
   script: z.array(zScriptUnit),

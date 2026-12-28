@@ -19,6 +19,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `content/<lang>/` | Authored JSON content | Content teams |
 | `src/ui/`, `src/app/`, `index.html`, `public/` icons | Design system, shell, screens, PWA | UI |
 | `src/qualify/`, `scripts/qualify/`, `docs/models/` | Model qualification exam, runner, published results | Model qualification |
+| `scripts/audio/`, `public/audio/` | Pre-recorded audio for fixed content, with its manifest and notice | Audio |
 | `e2e/` | Browser tests | QA |
 
 ## Rules for agents working in parallel

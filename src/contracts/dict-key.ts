@@ -46,12 +46,36 @@ export function englishKey(word: string): string {
   return word.normalize('NFC').trim().toLowerCase().replace(/[\u2019\u02BC]/g, "'");
 }
 
+/**
+ * Key of a pre-recorded audio clip: the text as written in the content, NFC, trimmed, inner
+ * whitespace collapsed (case and punctuation kept — "¿Sí?" and "sí" are different clips),
+ * hashed to a short id. The recorder (scripts/audio) and the player (src/speech) MUST both
+ * use this function.
+ */
+export function audioKey(text: string): string {
+  const t = text.normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/gu, ' ').trim();
+  // cyrb53: a 53-bit string hash (two 32-bit halves), plenty for a few thousand clips per language.
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
 /** Runtime URL layout of a language's packs (relative to the site root). */
 export const PACK_PATHS = {
   manifest: (lang: LangCode) => `/packs/${lang}/manifest.json`,
   lexicon: (lang: LangCode) => `/packs/${lang}/lexicon.json`,
   dictShard: (lang: LangCode, shard: number) => `/packs/${lang}/dict/${shard}.json`,
   authored: (lang: LangCode, name: string) => `/packs/${lang}/authored/${name}.json`,
+  /** Pre-recorded audio: the manifest, and a clip file named in it. */
+  audioManifest: (lang: LangCode) => `/audio/${lang}/manifest.json`,
+  audioClip: (lang: LangCode, file: string) => `/audio/${lang}/${file}`,
   /** English → target reverse index shard (optional; see PackManifest.enIndex). */
   enIndexShard: (lang: LangCode, shard: number) => `/packs/${lang}/en/${shard}.json`,
 } as const;
