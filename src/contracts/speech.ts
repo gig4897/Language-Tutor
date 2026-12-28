@@ -119,7 +119,22 @@ export interface SpeechStatus {
   voiceCount: number;
   /** 'poor' when only a robotic fallback voice exists; null when nothing can speak. */
   ttsQuality?: 'good' | 'poor' | null;
+  /**
+   * Listening is only possible through the browser's built-in recognition, which sends the
+   * learner's audio to the browser vendor's servers (Chrome, Edge), and the learner has not yet
+   * said yes or no. `canListen` is false until they agree; the UI asks once, at the moment the
+   * microphone is first wanted, and typing stays available either way.
+   */
+  listenNeedsConsent?: boolean;
+  /**
+   * The only voice for this language is a network voice (the text is sent to the browser
+   * vendor), and the learner has not yet said yes or no. `canSpeak` is false until they agree.
+   */
+  speakNeedsConsent?: boolean;
 }
+
+/** A speech route that sends the learner's audio or the tutor's text to the browser vendor. */
+export type VendorSpeech = 'listen' | 'speak';
 
 /** The speech front door used by the UI. Implemented in src/speech. */
 export interface SpeechHub {
@@ -129,6 +144,12 @@ export interface SpeechHub {
   listen(options: ListenOptions): Promise<ListeningSession>;
   /** Fires when what speech can do may have changed (voices loaded, connection switched). */
   subscribe(listener: () => void): () => void;
+  /**
+   * The learner's answer to "may this app use your browser's own speech service?", kept on this
+   * device. Nothing is sent to a browser vendor's speech service while the answer is not 'granted'.
+   */
+  vendorConsent?(kind: VendorSpeech): 'granted' | 'denied' | 'unset';
+  setVendorConsent?(kind: VendorSpeech, granted: boolean): void;
 }
 
 /**

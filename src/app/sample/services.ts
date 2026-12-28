@@ -475,6 +475,8 @@ function createSpeech(): SpeechHub {
       return { canSpeak: true, canListen: true, ttsProvider: 'sample', sttProvider: 'sample', voiceCount: 1 };
     },
     subscribe: () => () => {},
+    vendorConsent: () => 'granted',
+    setVendorConsent: () => {},
     speak(text, options) {
       cancel?.();
       return new Promise<void>((resolve, reject) => {
