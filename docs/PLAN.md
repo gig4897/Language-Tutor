@@ -168,4 +168,6 @@ Directory ownership is exclusive; teams meet only through `src/contracts`.
 3. **iPhone.** Built-in speech recognition is unreliable in installed web apps, so speech input records audio and sends it to the learner's provider. No background sync; we sync on open.
 4. **Self-hosted models** need an HTTPS address reachable from the device and the app's origin in the server's allowed origins.
 5. **Authored content is AI-drafted and AI-cross-checked, not reviewed by human experts.** It lives in `content/` as plain JSON so native speakers can correct it by pull request.
-6. **Licensing.** Dictionary data is CC BY-SA and ships as a separately licensed dataset with attribution. The code licence is undecided (owner's call).
+6. **Licensing.** Code is AGPL-3.0; course content and generated packs are CC BY-SA 4.0 with attribution. The pre-recorded audio is ElevenLabs output and is NOT open-licensed (`public/audio/NOTICE.md`).
+7. **Pre-recorded audio is machine-checked only.** Clips were verified by a speech-recognition round trip from the same vendor; sound pairs that failed were left out. No person has listened to them.
+8. **Not yet verified:** a real phone, real voices, the Docker image (never built), and a real learner.
