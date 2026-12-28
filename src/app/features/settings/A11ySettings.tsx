@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { A11Y_OPTIONS, Card, SegmentedControl, Switch, useA11y } from '@/ui';
 
 /** Full width on phones (so four options fit at 150 % text), compact beside the label from 640 px. */
-const SEGMENTS = 'sm:w-auto [&>button]:px-1.5 sm:[&>button]:px-3.5';
+const SEGMENTS = 'sm:w-auto [&>button]:px-0 sm:[&>button]:px-3.5';
 
 export function A11ySettings() {
   const { prefs, set } = useA11y();
@@ -28,7 +28,7 @@ export function A11ySettings() {
       <SettingRow label="Appearance">
         <SegmentedControl
           fullWidth
-          className={SEGMENTS}
+          className={`${SEGMENTS} max-sm:[&_svg]:hidden`}
           label="Appearance"
           value={prefs.theme}
           onChange={(value) => set('theme', value)}

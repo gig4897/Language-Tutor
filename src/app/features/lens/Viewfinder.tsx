@@ -32,7 +32,7 @@ const VF_BUTTON = {
 } as const;
 
 const VF_BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold whitespace-nowrap transition-[background-color,transform] duration-150 ease-soft active:scale-[0.98] forced-colors:border';
+  'inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-5 py-1 text-center text-base leading-snug font-semibold transition-[background-color,transform] duration-150 ease-soft active:scale-[0.98] forced-colors:border';
 
 export interface VfButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof VF_BUTTON;
@@ -94,7 +94,7 @@ export function VfIconButton({ label, icon, badge, className, ...rest }: { label
 /** A centred message on the frame: an icon, a title, a sentence or two, and its actions. */
 export function VfMessage({ icon, title, children, actions, footnote }: { icon?: ReactNode; title: string; children?: ReactNode; actions?: ReactNode; footnote?: ReactNode }) {
   return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center overflow-y-auto px-7 py-12 text-center">
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center-safe overflow-y-auto px-5 py-12 text-center">
       {icon ? (
         <span aria-hidden="true" className="mb-3 inline-flex opacity-80">
           {icon}

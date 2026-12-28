@@ -1,17 +1,20 @@
-import { ChevronDown, Languages } from 'lucide-react';
+import { ChevronDown, Languages, Settings } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Avatar, Banner, cn, langAttrs, Spinner, Tag, ThreadMark } from '@/ui';
 import { BRAND } from '../brand';
 import { USING_SAMPLE_SERVICES } from '../composition';
 import { useAccount, useActiveLang, useOnline } from '../hooks';
+import { useServer } from '../services';
 import { InstallCoach } from '../pwa/InstallCoach';
 import { LanguageSheet } from './LanguageSheet';
 import { NAV_ITEMS } from './nav';
 
 /**
  * The frame around the four destinations: a bottom tab bar on phones, a side rail from 900 px.
- * Account and settings live behind the avatar. Everything else is the screen itself.
+ * Settings live behind one quiet entry: a gear when the app keeps everything on this device
+ * (the public, app-only site has no accounts), the learner's avatar when it is served by their
+ * own server and so has household accounts. Everything else is the screen itself.
  */
 export function AppShell() {
   const location = useLocation();
@@ -21,6 +24,7 @@ export function AppShell() {
   const [langOpen, setLangOpen] = useState(false);
   const { lang, info, setLang } = useActiveLang();
   const account = useAccount();
+  const server = useServer();
 
   // On navigation, start at the top and move focus to the new screen so keyboard and
   // screen-reader users are not left on the tab they pressed.
@@ -31,7 +35,20 @@ export function AppShell() {
     mainRef.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
-  const accountLabel = account ? `Account and settings — signed in as ${account.email}` : 'Account and settings';
+  // Who the settings entry is for depends on how the app is served. The public app has no
+  // accounts at all (everything is on this device); a learner's own server adds household ones.
+  const where = server.sync
+    ? account
+      ? { title: account.name ?? account.email, note: 'Account & settings', label: `Account and settings — signed in to this server as ${account.email}` }
+      : { title: 'Account & settings', note: 'Not signed in', label: 'Account and settings — not signed in to this server' }
+    : { title: 'Settings', note: 'On this device', label: 'Settings — everything is kept on this device' };
+  const settingsIcon = server.sync ? (
+    <Avatar name={account?.name} email={account?.email} />
+  ) : (
+    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-sunken text-muted">
+      <Settings className="size-5" strokeWidth={1.75} />
+    </span>
+  );
 
   const languageButton = (className?: string) => (
     <button
@@ -115,7 +132,7 @@ export function AppShell() {
           </button>
           <NavLink
             to="/settings"
-            aria-label={accountLabel}
+            aria-label={where.label}
             className={({ isActive }) =>
               cn(
                 'flex items-center gap-3 rounded-full transition-colors duration-150 wide:min-h-14 wide:py-1.5 wide:ps-1.5 wide:pe-4',
@@ -123,10 +140,10 @@ export function AppShell() {
               )
             }
           >
-            <Avatar name={account?.name} email={account?.email} />
+            {settingsIcon}
             <span className="hidden min-w-0 wide:block">
-              <span className="block truncate text-sm font-semibold text-ink">{account ? (account.name ?? account.email) : 'Account & settings'}</span>
-              <span className="block truncate text-xs text-muted">{account ? 'Account & settings' : 'Not signed in'}</span>
+              <span className="block truncate text-sm font-semibold text-ink">{where.title}</span>
+              <span className="block truncate text-xs text-muted">{where.note}</span>
             </span>
           </NavLink>
         </div>
@@ -135,13 +152,13 @@ export function AppShell() {
       {/* Top bar — phones */}
       <header className="pt-safe px-safe desk:hidden">
         <div className="flex h-15 items-center gap-3 px-(--page-gutter)">
-          <Link to="/learn" aria-label={`${BRAND.name} — home`} className="-ms-1 shrink-0 rounded-lg p-1">
+          <Link to="/learn" aria-label={`${BRAND.name} — home`} className="-ms-1.5 shrink-0 rounded-lg p-1.5">
             <ThreadMark size={2} />
           </Link>
           {languageButton('shrink-0')}
           <span className="flex-1" />
-          <NavLink to="/settings" aria-label={accountLabel} className="-me-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-sunken">
-            <Avatar name={account?.name} email={account?.email} size="sm" />
+          <NavLink to="/settings" aria-label={where.label} className="-me-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-sunken">
+            {server.sync ? <Avatar name={account?.name} email={account?.email} size="sm" /> : <Settings className="size-5.5 text-muted" strokeWidth={1.75} aria-hidden="true" />}
           </NavLink>
         </div>
       </header>

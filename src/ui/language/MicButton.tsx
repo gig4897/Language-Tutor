@@ -19,6 +19,11 @@ export interface MicButtonProps {
   unavailableReason?: string;
   /** Shown when idle. Default "Tap to speak". */
   prompt?: string;
+  /**
+   * Accessible name of the button while listening. Default "Stop" — say more only if it is
+   * true ("Stop and send" where nothing is reviewed first).
+   */
+  stopLabel?: string;
   size?: 'md' | 'lg';
   className?: string;
 }
@@ -42,6 +47,7 @@ export function MicButton({
   unavailable = false,
   unavailableReason,
   prompt,
+  stopLabel = 'Stop',
   size = 'lg',
   className,
 }: MicButtonProps) {
@@ -57,7 +63,7 @@ export function MicButton({
           ) : null}
           <button
             type="button"
-            aria-label={state === 'listening' ? 'Stop and send' : state === 'processing' ? 'Working' : 'Start speaking'}
+            aria-label={state === 'listening' ? stopLabel : state === 'processing' ? 'Working' : 'Start speaking'}
             aria-pressed={state === 'listening'}
             aria-disabled={state === 'processing' || undefined}
             data-state={state}

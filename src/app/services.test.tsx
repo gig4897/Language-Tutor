@@ -118,6 +118,15 @@ describe('sample services behave like the contracts say', () => {
     expect(saved.hasKey).toBe(false);
     expect(await models.list()).toHaveLength(1);
     expect(changed).toHaveBeenCalled();
+    // Once saved it is active, and it can see — so Lens results can be shown on sample data.
+    expect(await models.active()).toMatchObject({ connectionId: saved.id, label: 'Mine', capabilities: { vision: true } });
+    await models.remove(saved.id);
+    expect(await models.active()).toBeNull();
+  });
+
+  it('server: stands for a learner’s own server by default, or for app-only hosting', () => {
+    expect(createSampleServices().server).toMatchObject({ available: true, sync: true });
+    expect(createSampleServices({ ownServer: false }).server).toEqual({ available: false, sync: false, model: false, speech: false });
   });
 
   it('speech: reports word boundaries while speaking and can be stopped', async () => {

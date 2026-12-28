@@ -130,8 +130,8 @@ export function Chip({ children, selected, onClick, onRemove, removeLabel, icon,
   const toggle = selected !== undefined;
   const shell = cn(
     'inline-flex min-h-9 items-center gap-1.5 rounded-full border text-sm font-medium transition-[background-color,border-color,color] duration-150 ease-soft',
-    selected ? 'border-primary bg-primary-soft text-primary-ink' : 'border-line-strong bg-transparent text-ink',
-    disabled && 'opacity-55',
+    // Unavailable: quiet and still readable, as on Button.
+    disabled ? 'border-transparent bg-sunken text-subtle' : selected ? 'border-primary bg-primary-soft text-primary-ink' : 'border-line-strong bg-transparent text-ink',
     className,
   );
   const body = (
@@ -165,7 +165,7 @@ export function Chip({ children, selected, onClick, onRemove, removeLabel, icon,
         onClick={() => {
           if (!disabled) onClick();
         }}
-        className={cn(shell, 'tap-area px-3.5', !selected && 'hover:bg-sunken')}
+        className={cn(shell, 'tap-area px-3.5', !selected && !disabled && 'hover:bg-sunken')}
       >
         {body}
       </button>

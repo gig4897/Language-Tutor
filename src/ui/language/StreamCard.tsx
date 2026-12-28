@@ -66,11 +66,11 @@ export function StreamCard({
     return (
       <li className="stream-item" data-state="done">
         <span className="stream-node" aria-hidden="true" />
-        <div className={cn('flex min-h-11 items-center gap-2.5 py-1.5 text-sm text-muted', className)}>
-          <Check className="size-4 shrink-0 text-moss-ink" aria-hidden="true" strokeWidth={2.5} />
+        <div className={cn('flex min-h-11 items-baseline gap-2.5 py-3 text-sm text-muted', className)}>
+          <Check className="size-4 shrink-0 translate-y-0.5 text-moss-ink" aria-hidden="true" strokeWidth={2.5} />
           <span className="sr-only">Done: </span>
           {kind ? <span className="shrink-0 font-semibold text-ink">{kind}</span> : null}
-          <span className="min-w-0 flex-1 truncate">{summary ?? title}</span>
+          <span className="min-w-0 flex-1">{summary ?? title}</span>
           {minutes !== undefined ? <span className="shrink-0 tabular-nums">{minutes} min</span> : null}
         </div>
       </li>

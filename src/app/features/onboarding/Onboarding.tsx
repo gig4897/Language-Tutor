@@ -119,7 +119,6 @@ export function Onboarding() {
           <ThreadMark size={2.25} />
         )}
         <span className={cn('display text-xl text-ink', previous && 'sr-only')}>{BRAND.name}</span>
-        <span className="flex-1" />
         <StepDots current={STEP_NUMBER[step]} />
       </header>
 
@@ -206,7 +205,7 @@ export function Onboarding() {
 
 function StepDots({ current }: { current: number }) {
   return (
-    <div className="flex items-center gap-1.5" role="img" aria-label={`Step ${current} of ${STEPS}`}>
+    <div className="ms-auto flex shrink-0 items-center gap-1.5" role="img" aria-label={`Step ${current} of ${STEPS}`}>
       {Array.from({ length: STEPS }, (_, index) => (
         <span key={index} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200 ease-soft', index + 1 === current ? 'w-6 bg-thread' : index + 1 < current ? 'w-1.5 bg-thread' : 'w-1.5 bg-line-strong')} />
       ))}
@@ -292,7 +291,7 @@ function ReturningSignIn({ onArrived, hasChosen }: { onArrived: () => void; hasC
   return (
     <>
       Been here before?{' '}
-      <button type="button" onClick={() => setOpen(true)} className="font-semibold text-primary-ink underline underline-offset-4">
+      <button type="button" onClick={() => setOpen(true)} className="tap-area font-semibold text-primary-ink underline underline-offset-4">
         Sign in
       </button>
       <SignInSheet

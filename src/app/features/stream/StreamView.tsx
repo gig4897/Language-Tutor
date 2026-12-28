@@ -153,10 +153,10 @@ function SetAsideLine({ line }: { line: TraceLine }) {
   return (
     <li className="stream-item" data-state="done">
       <span className="stream-node" aria-hidden="true" />
-      <div className="flex min-h-11 items-center gap-2.5 py-1.5 text-sm text-muted">
-        <CornerDownRight className="size-4 shrink-0 text-subtle" aria-hidden="true" />
+      <div className="flex min-h-11 items-baseline gap-2.5 py-3 text-sm text-muted">
+        <CornerDownRight className="size-4 shrink-0 translate-y-0.5 text-subtle" aria-hidden="true" />
         <span className="shrink-0 font-semibold text-ink">{line.label}</span>
-        <span className="min-w-0 flex-1 truncate">{line.summary}</span>
+        <span className="min-w-0 flex-1">{line.summary}</span>
         <span className="shrink-0 tabular-nums">{line.minutes} min</span>
       </div>
     </li>

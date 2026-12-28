@@ -6,6 +6,7 @@
 import { CEFR_LEVELS } from '@/contracts/languages';
 import { SKILLS } from '@/contracts/learner';
 import type { Cefr, FluencyPoint, FluencySummary, ItemState, LearnerState, LexEntry, Skill } from '@/contracts';
+import { hasStudyInfo } from '@/ui';
 
 const DAY_MS = 86_400_000;
 
@@ -50,35 +51,11 @@ export function sliceRange(history: ReadonlyArray<FluencyPoint>, range: RangeId)
   return history.filter((point) => dayToMs(point.day) >= from);
 }
 
-/** Whether the engine reports study time per day (it may not, on older data). */
-export const hasStudyInfo = (history: ReadonlyArray<FluencyPoint>): boolean => history.some((point) => point.studyMs !== undefined);
-
 /* ───────────────────────────── stretches away ───────────────────────────── */
 
-export interface AwayStretch {
-  /** Index of the first and last day away within the history passed in. */
-  from: number;
-  to: number;
-  days: number;
-}
-
-/** Runs of consecutive days without study, at least `minDays` long. */
-export function awayStretches(history: ReadonlyArray<FluencyPoint>, minDays = 3): AwayStretch[] {
-  if (!hasStudyInfo(history)) return [];
-  const out: AwayStretch[] = [];
-  let start = -1;
-  const close = (end: number) => {
-    if (start >= 0 && end - start + 1 >= minDays) out.push({ from: start, to: end, days: end - start + 1 });
-    start = -1;
-  };
-  history.forEach((point, index) => {
-    if ((point.studyMs ?? 0) <= 0) {
-      if (start < 0) start = index;
-    } else close(index - 1);
-  });
-  close(history.length - 1);
-  return out;
-}
+// One implementation, shared with the chart that shades them (src/ui/language/FluencyChart.tsx).
+export { awayStretches, hasStudyInfo } from '@/ui';
+export type { AwayStretch } from '@/ui';
 
 /* ───────────────────────────── periods (the readable history) ───────────────────────────── */
 

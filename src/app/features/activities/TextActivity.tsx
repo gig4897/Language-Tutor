@@ -203,7 +203,7 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
     <h3 className="text-xl text-ink">{content.title.text}</h3>
   ) : (
     <h3>
-      <TargetLine text={content.title} lang={lang} size="lg" rom={showRom} as="span" />
+      <TargetLine text={content.title} lang={lang} size="lg" rom={showRom} as="span" className="w-full" />
     </h3>
   );
 
@@ -214,7 +214,8 @@ export default function TextActivity({ plan, content, state, onDone }: ActivityP
       {content.image ? <ImageFigure image={content.image} aspect="16/9" priority className="mb-5" /> : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        {/* The basis is in rem: at large text sizes the title keeps the width and Listen goes beneath it. */}
+        <div className="min-w-0 flex-1 basis-48">
           {title}
           {content.slang ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">

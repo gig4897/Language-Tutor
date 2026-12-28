@@ -107,7 +107,8 @@ describe('progress — a learner with history', () => {
   });
 
   it('falls back gracefully when the engine reports neither study per day nor a loss', async () => {
-    setup(); // sample data: no studyMs, no awayLoss
+    // Older data: no studyMs on any day (and the sample reports no awayLoss).
+    setup({ state: (base) => ({ ...base, fluency: { ...base.fluency, history: base.fluency.history.map(({ studyMs: _studyMs, ...point }) => point) } }) });
     const hero = await screen.findByRole('region', { name: 'Fluency score' });
     expect(within(hero).queryByTestId('away-overlay')).not.toBeInTheDocument();
     expect(within(hero).queryByText('days without study')).not.toBeInTheDocument();

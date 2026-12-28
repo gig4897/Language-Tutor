@@ -135,7 +135,9 @@ export function TargetLine({ text, lang, size = 'md', rom = false, align = 'star
         {text.text}
       </span>
       {rom && text.rom ? (
-        <span className={cn('block text-muted', size === 'xl' || size === 'lg' ? 'text-base' : 'text-sm')} {...romanAttrs(lang)}>
+        <span className={cn(// Never the heading font or weight, and on the same side as the line it spells out.
+            'block font-sans font-normal text-muted',
+            align === 'start' && langAttrs(lang).dir === 'rtl' && 'text-right', size === 'xl' || size === 'lg' ? 'text-base' : 'text-sm')} {...romanAttrs(lang)}>
           {text.rom}
         </span>
       ) : null}

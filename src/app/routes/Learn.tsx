@@ -81,7 +81,7 @@ function ScoreChip({ state }: { state: LearnerState | null }) {
     >
       <span className="numeral text-3xl text-ink">{score}</span>
       <LevelBadge level={fluency.cefr} size="sm" />
-      {fluency.history.length > 1 ? <FluencySpark history={fluency.history} width={96} height={30} className="ms-auto" /> : <span className="ms-auto text-sm text-muted">Fluency</span>}
+      {fluency.history.length > 1 ? <FluencySpark history={fluency.history} width={96} height={30} className="ms-auto min-w-0 !shrink" /> : <span className="ms-auto text-sm text-muted">Fluency</span>}
       <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
     </Link>
   );
@@ -112,7 +112,7 @@ function LearnAside({ state, abilities }: { state: LearnerState | null; abilitie
           {fluency.history.length > 1 ? <FluencySpark history={fluency.history} width={92} height={40} /> : null}
         </div>
         <Link to="/progress" className="tap-area mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-ink hover:underline">
-          {fluency.history.length > 1 ? 'See how it has grown' : 'How the score works'} <ArrowRight className="size-4" aria-hidden="true" />
+          {fluency.history.length > 1 ? 'See how it has moved' : 'How the score works'} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </Card>
 

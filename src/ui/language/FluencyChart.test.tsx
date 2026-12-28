@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FluencyPoint } from '@/contracts';
 import { sampleHistory } from '../sample/data';
-import { describeFluency, FluencyChart, FluencySpark, monotonePath, peakIndex } from './FluencyChart';
+import { awayStretches, describeFluency, FluencyChart, FluencySpark, monotonePath, peakIndex } from './FluencyChart';
 
 afterEach(cleanup);
 
@@ -67,6 +67,33 @@ describe('FluencyChart', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '0'); // clamps at the start
     fireEvent.keyDown(slider, { key: 'End' });
     expect(slider).toHaveAttribute('aria-valuenow', '3');
+  });
+
+  it('shades time away, says it in the summary, and marks those days in the table', () => {
+    const stretches = awayStretches(history);
+    expect(stretches).toHaveLength(1); // single days off are not time away
+    const { container } = render(<FluencyChart history={history} />);
+    const bands = container.querySelectorAll('[data-away-band]');
+    expect(bands).toHaveLength(1);
+    expect(bands[0]).toHaveAttribute('data-away-band', '21');
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('There was no study for 21 days');
+    // the estimate slipped while away, and the chart shows it
+    expect(history[stretches[0]!.to]!.score).toBeLessThan(history[stretches[0]!.from - 1]!.score - 10);
+    const table = screen.getByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'Studied' })).toBeInTheDocument();
+    expect(table.querySelectorAll('tr[data-away]')).toHaveLength(history.filter((point) => point.studyMs === 0).length);
+  });
+
+  it('shows part of the history with the table in step, and keeps the all-time high true', () => {
+    // The overall high is outside the days shown.
+    const falling: FluencyPoint[] = [...short, { day: '2026-12-11', score: 127, lo: 113, hi: 141 }, { day: '2026-12-12', score: 125, lo: 110, hi: 140 }];
+    const { container } = render(<FluencyChart history={falling} range={{ from: '2026-12-10' }} peak={131} />);
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(3 + 1);
+    expect(container.querySelector('[data-peak]')).toBeNull();
+    expect(container.querySelector('[data-peak-line]')).toHaveAttribute('data-peak-line', '131');
+    const label = screen.getByRole('img').getAttribute('aria-label')!;
+    expect(label).toContain('That is down 4 from 129 on 10 Dec 2026.');
+    expect(label).toContain('Highest so far: 131 on 3 Dec 2026.');
   });
 
   it('omits the table when asked', () => {

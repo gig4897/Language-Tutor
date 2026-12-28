@@ -401,7 +401,7 @@ describe('speaking and typing', () => {
     const { user, onDone, debrief } = mount([reply('Merci !', 3)], { speech });
     await start(user);
     await user.click(await screen.findByRole('button', { name: 'Start speaking' }));
-    await user.click(await screen.findByRole('button', { name: 'Stop and send' }));
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
     // Not sent yet: the learner sees the transcript and can fix it.
     const box = await field();
     expect(box).toHaveValue('bonjour je voudrais un cafe');

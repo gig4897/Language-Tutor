@@ -6,7 +6,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'tonal' | 'ghost' | 'cauti
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none whitespace-nowrap ' +
+  // A long label wraps (at 150 % text, on a small phone) rather than being cut off or pushed off the screen.
+  'inline-flex max-w-full items-center justify-center gap-2 rounded-full py-1 text-center leading-snug font-semibold select-none ' +
   'transition-[background-color,border-color,color,transform,box-shadow] duration-150 ease-soft ' +
   'active:scale-[0.98] aria-disabled:active:scale-100 forced-colors:border ' +
   // Unavailable: quiet and still readable, rather than a faded version of the real thing.
@@ -83,7 +84,7 @@ export function Button({
       {...rest}
     >
       {loading ? <Spinner size="sm" label="" /> : leading ? <span className="-ms-0.5 inline-flex shrink-0" aria-hidden="true">{leading}</span> : null}
-      <span className="min-w-0 truncate">{children}</span>
+      <span className="min-w-0">{children}</span>
       {trailing ? <span className="-me-0.5 inline-flex shrink-0" aria-hidden="true">{trailing}</span> : null}
       {loading ? <span className="sr-only">Working…</span> : null}
     </button>

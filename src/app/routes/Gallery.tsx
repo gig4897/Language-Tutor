@@ -720,7 +720,7 @@ export default function Gallery() {
 
         {/* ───────────────────────────── Patterns ───────────────────────────── */}
         <Group id="patterns" title="Patterns" lead="The pieces that make the product feel like one continuous process.">
-          <Demo title="FluencyChart" note="The thread, a band for how sure we are, a marker at the highest point, a guide at each level. Scrub with pointer or arrow keys." wide>
+          <Demo title="FluencyChart" note="The thread, a band for how sure we are, a marker at the highest point, a guide at each level, and shading over time away, when the estimate slips. Scrub with pointer or arrow keys." wide>
             <FluencyChart history={history} />
           </Demo>
 
@@ -739,8 +739,8 @@ export default function Gallery() {
             </div>
           </Demo>
 
-          <Demo title="StrandBalance" note="Not a pie chart and not a score. The centre mark is a quarter of the week.">
-            <StrandBalance balance={SAMPLE_STRANDS} />
+          <Demo title="StrandBalance" note="Not a pie chart and not a score. The centre mark is that strand’s aim; here focused study is allowed more, as in the first weeks.">
+            <StrandBalance balance={{ ...SAMPLE_STRANDS, target: { input: 0.2, output: 0.2, language: 0.4, fluency: 0.2 } }} />
           </Demo>
 
           <Demo title="StrandBalance — compact, and empty">

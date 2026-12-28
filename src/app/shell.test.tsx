@@ -8,12 +8,12 @@ import { useLangStore } from './hooks';
 import { routes } from './router';
 import { createSampleServices, ServicesProvider } from './services';
 
-function renderAt(path: string) {
+function renderAt(path: string, services = createSampleServices()) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <A11yProvider>
       <ToastProvider>
-        <ServicesProvider services={createSampleServices()}>
+        <ServicesProvider services={services}>
           <RouterProvider router={router} />
         </ServicesProvider>
       </ToastProvider>
@@ -43,6 +43,15 @@ describe('app shell', () => {
     }
     expect(screen.getAllByRole('link', { name: /Account and settings/ }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Skip to content' })).toBeInTheDocument();
+  });
+
+  it('on app-only hosting the settings entry says nothing about accounts, and there is no account section', async () => {
+    renderAt('/settings', createSampleServices({ ownServer: false }));
+    await screen.findByRole('heading', { level: 1, name: 'Settings' });
+    expect(screen.getAllByRole('link', { name: 'Settings — everything is kept on this device' }).length).toBeGreaterThan(0);
+    expect(screen.getByText('On this device')).toBeInTheDocument();
+    expect(screen.queryByText(/signed in/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Language', 'Model', 'Your data', 'Accessibility', 'About and privacy']);
   });
 
   it.each([
@@ -105,10 +114,11 @@ describe('app shell', () => {
     await waitFor(() => expect(document.querySelector('main p.tl')).toHaveAttribute('dir', 'rtl'));
   });
 
-  it('settings holds only language, model, account and accessibility — and the controls work', async () => {
+  it('settings holds only language, model, the learner’s data, the account, accessibility and about — and the controls work', async () => {
     renderAt('/settings');
     await screen.findByRole('heading', { level: 1, name: 'Settings' });
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Language', 'Model', 'Account', 'Accessibility']);
+    // The sample services stand for a learner's own server, so the account section is present.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Language', 'Model', 'Your data', 'Account', 'Accessibility', 'About and privacy']);
     fireEvent.click(screen.getByRole('radio', { name: '130 percent' }));
     expect(document.documentElement.style.getPropertyValue('--text-scale')).toBe('1.3');
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));

@@ -50,7 +50,7 @@ describe('MicButton', () => {
     expect(onStart).toHaveBeenCalled();
     rerender(<MicButton state="listening" level={0.5} onStart={onStart} onStop={onStop} onTypeInstead={() => {}} />);
     expect(screen.getByRole('status')).toHaveTextContent(/Listening/);
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and send' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(onStop).toHaveBeenCalled();
   });
 });
@@ -98,6 +98,12 @@ describe('LevelBadge, StrandBalance and the stream', () => {
     expect(items[0]).toHaveTextContent("32% of this week's time; the aim is about 25%");
     expect(items[1]).toHaveTextContent('next up');
     expect(items[0]).not.toHaveTextContent('next up');
+  });
+
+  it('StrandBalance takes each centre mark from that strand’s own aim', () => {
+    const { container } = render(<StrandBalance balance={{ ...SAMPLE_STRANDS, target: { input: 0.2, output: 0.2, language: 0.4, fluency: 0.2 } }} />);
+    expect(Array.from(container.querySelectorAll('[data-target]')).map((el) => el.getAttribute('data-target'))).toEqual(['20', '20', '40', '20']);
+    expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('the aim is about 40%');
   });
 
   it('StrandBalance says so when there is nothing to show yet', () => {

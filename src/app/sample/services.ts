@@ -4,6 +4,7 @@
  * modules. They are deliberately simple: no persistence, no network, canned content.
  */
 import { DEFAULT_A11Y } from '@/contracts/learner';
+import { ModelError } from '@/contracts/model';
 import { SpeechError } from '@/contracts/speech';
 import type {
   Account,
@@ -33,6 +34,7 @@ import type {
   SyncStatus,
   Transcript,
   Tutor,
+  TutorModel,
 } from '@/contracts';
 import { SAMPLE_DICT, SAMPLE_SENTENCES, SAMPLE_STRANDS, SAMPLE_WEEK, sampleFluency, sampleSentence } from '@/ui/sample/data';
 import type { Services } from '../services';
@@ -389,6 +391,26 @@ const SAMPLE_PRESETS: ProviderPreset[] = [
   },
 ];
 
+const SAMPLE_CAPABILITIES = { jsonSchema: true, jsonMode: true, vision: true, streaming: true };
+
+/**
+ * Stands in for the learner's model once a connection is saved, so screens that ask "is there
+ * a model, and can it see?" (Lens, the stream) can be shown. It makes no requests; the sample
+ * tutor supplies the results, and anything that needs a real answer is told so.
+ */
+function sampleModel(connection: ModelConnection): TutorModel {
+  // 'network' stops the model check at once, instead of scoring a model that does not exist.
+  const refuse = () => new ModelError('network', 'There is no real model behind the sample data', 'This is sample data, so there is no model to ask.');
+  return {
+    connectionId: connection.id,
+    label: connection.label,
+    capabilities: connection.capabilities ?? { ...SAMPLE_CAPABILITIES, probedAt: connection.createdAt },
+    generateText: () => Promise.reject(refuse()),
+    streamText: () => ({ [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(refuse()) }) }),
+    generateObject: () => Promise.reject(refuse()),
+  };
+}
+
 function createModels(): ModelHub {
   let connections: ModelConnection[] = [];
   let activeId: string | null = null;
@@ -399,14 +421,15 @@ function createModels(): ModelHub {
       return connections;
     },
     async active() {
-      return null;
+      const connection = connections.find((candidate) => candidate.id === activeId);
+      return connection ? sampleModel(connection) : null;
     },
     async test(): Promise<ConnectionTest> {
       await new Promise((resolve) => setTimeout(resolve, 600));
-      return { ok: true, latencyMs: 420, capabilities: { jsonSchema: true, jsonMode: true, vision: true, streaming: true, probedAt: Date.now() } };
+      return { ok: true, latencyMs: 420, capabilities: { ...SAMPLE_CAPABILITIES, probedAt: Date.now() } };
     },
     async save(draft, secret) {
-      const connection: ModelConnection = { ...draft, id: uuid(), createdAt: Date.now(), hasKey: Boolean(secret) };
+      const connection: ModelConnection = { ...draft, label: draft.label?.trim() || draft.model, id: uuid(), createdAt: Date.now(), hasKey: Boolean(secret) };
       connections = [...connections, connection];
       activeId = connection.id;
       changes.emit();
@@ -421,7 +444,7 @@ function createModels(): ModelHub {
       return next;
     },
     async probe() {
-      return { ok: true, latencyMs: 420, capabilities: { jsonSchema: true, jsonMode: true, vision: true, streaming: true, probedAt: Date.now() } };
+      return { ok: true, latencyMs: 420, capabilities: { ...SAMPLE_CAPABILITIES, probedAt: Date.now() } };
     },
     async setActive(id) {
       activeId = id;
@@ -523,7 +546,15 @@ function createSpeech(): SpeechHub {
   };
 }
 
-export function createSampleServices(): Services {
+export interface SampleOptions {
+  /**
+   * Which hosting to stand for: a learner's own server with household accounts and sync
+   * (default), or the public app-only site, where everything stays on the device.
+   */
+  ownServer?: boolean;
+}
+
+export function createSampleServices({ ownServer = true }: SampleOptions = {}): Services {
   const events = createEventStore();
   const auth = createAuth();
   const tools = createTools();
@@ -538,7 +569,9 @@ export function createSampleServices(): Services {
     auth,
     models: createModels(),
     speech: createSpeech(),
-    server: { available: true, sync: true, model: false, speech: false, version: 'sample' },
+    server: ownServer
+      ? { available: true, sync: true, model: false, speech: false, version: 'sample' }
+      : { available: false, sync: false, model: false, speech: false },
     portability: {
       exportAll: async () => new Blob([JSON.stringify({ format: 'continuo-export', version: 1, events: await events.all(null) })], { type: 'application/json' }),
       importAll: async () => ({ added: 0, total: 0 }),

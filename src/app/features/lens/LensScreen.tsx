@@ -310,11 +310,13 @@ export function LensScreen() {
   }
 
   return (
-    <Page title="Lens" hideTitle className="max-desk:!pt-2 max-desk:!pb-[calc(var(--tabbar-h)+var(--safe-bottom)+0.75rem)]">
-      <div className="mb-6 hidden desk:block" aria-hidden="true">
-        <p className="display text-4xl text-ink">Lens</p>
-        <p className="mt-2 max-w-2xl text-lg text-muted">Point the camera at a sign, a menu or a thing. What you keep joins your words.</p>
-      </div>
+    <Page
+      title="Lens"
+      hideTitleOnPhone
+      lead="Point the camera at a sign, a menu or a thing. What you keep joins your words."
+      hideLeadOnPhone
+      className="max-desk:!pt-2 max-desk:!pb-[calc(var(--tabbar-h)+var(--safe-bottom)+0.75rem)]"
+    >
       <div className="grid gap-6 desk:grid-cols-[minmax(0,1fr)_19rem] desk:gap-10 wide:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-3 desk:gap-4">
           {usable ? (
@@ -356,7 +358,7 @@ export function LensScreen() {
             {live ? (
               <>
                 {/* Inset in px, not rem: at 150 % text the hint must not be squeezed into a narrow column. */}
-                <div className="pointer-events-none absolute inset-x-[52px] top-4 z-20 flex justify-center">
+                <div className="pointer-events-none absolute inset-x-13 top-4 z-20 flex justify-center">
                   <p className="rounded-2xl bg-viewfinder/75 px-4 py-2 text-center text-sm font-medium text-on-viewfinder backdrop-blur-sm">{HINT[mode]}</p>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-viewfinder/85 via-viewfinder/60 to-transparent px-6 pt-12 pb-6">

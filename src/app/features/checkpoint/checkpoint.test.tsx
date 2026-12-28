@@ -149,7 +149,7 @@ describe('elicited imitation', () => {
     expect(screen.queryByRole('button', { name: 'Play the sentence' })).not.toBeInTheDocument();
     expect(step).not.toHaveTextContent('Il fait très beau');
     await user.click(screen.getByRole('button', { name: 'Start speaking' }));
-    await user.click(await screen.findByRole('button', { name: 'Stop and send' }));
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
 
     // Second sentence; the first is now shown as a caption (captions are on by default).
     await waitFor(() => expect(screen.getByText('2 of 2')).toBeInTheDocument());
@@ -157,7 +157,7 @@ describe('elicited imitation', () => {
     await user.click(screen.getByRole('button', { name: 'Play the sentence' }));
     await waitFor(() => expect(screen.getByTestId('imitation-step')).toHaveAttribute('data-phase', 'respond'));
     await user.click(screen.getByRole('button', { name: 'Start speaking' }));
-    await user.click(await screen.findByRole('button', { name: 'Stop and send' }));
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
 
     // No model connected: the check ends here.
     await screen.findByTestId('result');

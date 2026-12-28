@@ -188,8 +188,8 @@ function Full({
             </p>
             <p className="mt-2 text-sm">
               It moves on what you show you can do — up with new evidence, down a little during time away. Never on time spent.{' '}
-              <button type="button" onClick={onExplain} aria-haspopup="dialog" className="inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-4">
-                <CircleHelp className="size-4" aria-hidden="true" />
+              <button type="button" onClick={onExplain} aria-haspopup="dialog" className="tap-area inline-flex items-center gap-1 text-start font-semibold text-primary-ink underline underline-offset-4">
+                <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
                 How is this worked out?
               </button>
             </p>
@@ -204,7 +204,7 @@ function Full({
           </Banner>
         ) : null}
 
-        <FluencyHistory className="mt-6" history={fluency.history} />
+        <FluencyHistory className="mt-6" history={fluency.history} peak={fluency.peak} />
       </Card>
 
       <Card as="section" aria-label="In numbers" padding="none" className="mt-4 grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -377,7 +377,7 @@ function Words({ lang, words }: { lang: LangCode; words: ReturnType<typeof wordS
         ) : (
           <p className="text-sm text-muted">
             Anything you look up in the dictionary or catch with the camera is kept here and worked into what you read and review next.{' '}
-            <Link to="/lens" className="font-semibold text-primary-ink underline underline-offset-4">
+            <Link to="/lens" className="tap-area inline-block font-semibold text-primary-ink underline underline-offset-4">
               Open the lens
             </Link>
           </p>
@@ -428,7 +428,7 @@ function CanDo({ lang, state }: { lang: LangCode; state: LearnerState }) {
           {model.connected || model.loading ? null : (
             <>
               {' '}
-              <Link to="/connect" className="font-semibold text-primary-ink underline underline-offset-4">
+              <Link to="/connect" className="tap-area inline-block font-semibold text-primary-ink underline underline-offset-4">
                 Connect one
               </Link>
             </>
@@ -467,8 +467,8 @@ function Balance({ state }: { state: LearnerState }) {
       <StrandBalance balance={state.strands} />
       <p className="mt-4 text-sm text-muted">
         {target && shifted.length > 0
-          ? `The centre mark is a quarter each. For now the aim is tilted: ${STRANDS.map((strand) => `${STRAND_LABEL[strand].short.toLowerCase()} ${pct(strand)}`).join(', ')} — more focused study while sounds and script settle in.`
-          : 'The aim is about a quarter each; anywhere in the shaded zone is fine. This is a balance, not a score.'}
+          ? `Each centre mark is that strand’s aim. For now the aim is tilted: ${STRANDS.map((strand) => `${STRAND_LABEL[strand].short.toLowerCase()} ${pct(strand)}`).join(', ')} — more focused study while sounds and script settle in.`
+          : 'The centre mark is the aim, about a quarter each; anywhere in the shaded zone is fine. This is a balance, not a score.'}
       </p>
     </Panel>
   );

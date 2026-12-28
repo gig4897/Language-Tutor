@@ -40,7 +40,7 @@ export function Switch({ checked, onChange, label, description, disabled = false
           if (!disabled) onChange(!checked);
         }}
         className={cn(
-          'relative inline-flex h-8 w-13 shrink-0 items-center rounded-full border transition-colors duration-150 ease-soft',
+          'tap-area inline-flex h-8 w-13 shrink-0 items-center rounded-full border transition-colors duration-150 ease-soft',
           checked ? 'border-primary bg-primary' : 'border-line-strong bg-sunken',
         )}
       >

@@ -21,7 +21,7 @@ export function LanguageSheet({ open, onClose, value, onChange }: LanguageSheetP
 
 export function LanguageList({ value, onChange, columns = 1 }: { value: LangCode | null; onChange: (lang: LangCode) => void; columns?: 1 | 2 }) {
   return (
-    <div role="radiogroup" aria-label="Language" className={cn('grid gap-2', columns === 2 && 'grid-cols-2')}>
+    <div role="radiogroup" aria-label="Language" className={cn('grid gap-2', columns === 2 && 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]')}>
       {LANG_CODES.map((code) => {
         const info = LANGUAGES[code];
         const selected = value === code;
@@ -41,7 +41,7 @@ export function LanguageList({ value, onChange, columns = 1 }: { value: LangCode
               <span className="tl tl-sm block text-left !leading-snug font-medium" {...langAttrs(code)}>
                 {info.endonym}
               </span>
-              <span className="block truncate text-sm text-muted">{columns === 2 ? info.name.replace(' Chinese', '') : info.name}</span>
+              <span className="block text-sm text-muted">{columns === 2 ? info.name.replace(' Chinese', '') : info.name}</span>
             </span>
             <span
               aria-hidden="true"

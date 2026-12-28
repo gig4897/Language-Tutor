@@ -3,7 +3,8 @@
  * Screens never import another team's module; they get these through `useServices()`.
  *
  * Add `?sample=1` to the URL (or build with VITE_SAMPLE=1) to run on in-memory sample data,
- * which is what the component gallery and screenshots use.
+ * which is what the component gallery and screenshots use. Add `&server=0` to see the sample as
+ * the public app-only site (no accounts); the default stands for a learner's own server.
  */
 import type { ServerInfo, TutorDeps } from '@/contracts';
 import { createContentRepo } from '@/content';
@@ -26,6 +27,20 @@ function wantsSample(): boolean {
     return globalThis.sessionStorage?.getItem('continuo.sample') === '1';
   } catch {
     return false;
+  }
+}
+
+/**
+ * Which hosting the sample stands for. Default: a learner's own server (so account screens can
+ * be seen). `?sample=1&server=0` previews app-only hosting — no accounts, everything on device.
+ */
+function sampleServerMode(): boolean {
+  try {
+    const param = new URLSearchParams(globalThis.location?.search ?? '').get('server');
+    if (param === '0' || param === '1') globalThis.sessionStorage?.setItem('continuo.sample.server', param);
+    return globalThis.sessionStorage?.getItem('continuo.sample.server') !== '0';
+  } catch {
+    return true;
   }
 }
 
@@ -87,7 +102,7 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined
 export async function createServices(): Promise<Services> {
   if (USING_SAMPLE_SERVICES) {
     const { createSampleServices } = await import('./sample/services');
-    return createSampleServices();
+    return createSampleServices({ ownServer: sampleServerMode() });
   }
 
   const server = await probeServer();

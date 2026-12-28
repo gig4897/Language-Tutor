@@ -36,8 +36,8 @@ export function TextField(props: TextFieldProps) {
   const hintId = `${id}-hint`;
   const describedBy = error || hint ? hintId : undefined;
   const fieldClass = cn(
-    'block w-full min-w-0 bg-transparent text-ink placeholder:text-subtle focus:outline-none',
-    size === 'lg' ? 'text-xl' : 'text-base',
+    'block w-full min-w-0 bg-transparent text-ink text-ellipsis placeholder:text-subtle focus:outline-none',
+    size === 'lg' ? 'text-xl placeholder:text-base' : 'text-base',
     className,
   );
   return (

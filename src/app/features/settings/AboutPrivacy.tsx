@@ -10,8 +10,9 @@ import { version as APP_VERSION } from '../../../../package.json';
 import { BRAND } from '../../brand';
 import { useActiveLang } from '../../hooks';
 import { useServices } from '../../services';
+import { Section } from '../../shell/Page';
 
-const linkClass = 'inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-4';
+const linkClass = 'tap-area inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-4';
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -28,8 +29,7 @@ export function AboutPrivacy() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section aria-label="About and privacy" className="mt-10">
-      <p className="eyebrow mb-3">About and privacy</p>
+    <Section title="About and privacy">
       <Card variant="outline">
         <ul className="flex list-disc flex-col gap-2 ps-5 text-sm text-muted marker:text-subtle">
           <li>
@@ -62,7 +62,7 @@ export function AboutPrivacy() {
         </p>
       </Card>
       <SourcesSheet open={open} onClose={() => setOpen(false)} />
-    </section>
+    </Section>
   );
 }
 

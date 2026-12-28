@@ -1,7 +1,10 @@
 /**
- * /settings — by design only: language, model connection, the learner's data (with the
- * account, when the app is served by their own server) and accessibility. There are no
+ * /settings — by design only: language, model connection, the learner's data, the account (when
+ * the app is served by their own server), accessibility, and about/privacy. There are no
  * learning settings — the method is fixed (docs/PLAN.md). Do not add any.
+ *
+ * Heading outline (h2): Language · Model · Your data · Account (own server only) ·
+ * Accessibility · About and privacy. Tests pin it; keep sub-headings at h3.
  */
 import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
@@ -29,17 +32,19 @@ export default function Settings() {
     <Page title="Settings" width="reading">
       <Section title="Language">
         <Card padding="none">
-          <button type="button" onClick={() => setLangOpen(true)} aria-haspopup="dialog" className="flex min-h-18 w-full items-center gap-4 rounded-xl px-5 py-3 text-start hover:bg-sunken">
-            <span className="min-w-0 flex-1">
-              <span className="tl tl-sm block !leading-snug font-medium" {...langAttrs(lang)}>
+          <button type="button" onClick={() => setLangOpen(true)} aria-haspopup="dialog" className="flex min-h-18 w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-5 py-3 text-start hover:bg-sunken">
+            <span className="min-w-0 flex-1 basis-48">
+              <span className="tl tl-sm block text-left !leading-snug font-medium" {...langAttrs(lang)}>
                 {info.endonym}
               </span>
               <span className="block text-sm text-muted">
                 {info.name} · {info.variety}
               </span>
             </span>
-            <span className="text-sm font-semibold text-primary-ink">Change</span>
-            <ChevronRight className="size-5 text-muted" aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary-ink">
+              Change
+              <ChevronRight className="size-5 text-muted" aria-hidden="true" />
+            </span>
           </button>
         </Card>
         <p className="mt-3 text-sm text-muted">{info.varietyNote}</p>
@@ -58,20 +63,17 @@ export default function Settings() {
         </Card>
       </Section>
 
+      <Section title="Your data">
+        <DataSection />
+        {server.sync ? null : <AllDevicesExplainer />}
+      </Section>
+
+      {/* Accounts exist only when the app is served by the learner's own server. */}
       {server.sync ? (
         <Section title="Account" description="Sign in to this server and your progress follows you from one device to the next.">
           <AccountSection />
-          <h3 className="mt-8 text-lg text-ink">Your data</h3>
-          <div className="mt-3">
-            <DataSection />
-          </div>
         </Section>
-      ) : (
-        <Section title="Your data">
-          <DataSection />
-          <AllDevicesExplainer />
-        </Section>
-      )}
+      ) : null}
 
       <Section title="Accessibility" description="These apply everywhere, straight away.">
         <A11ySettings />

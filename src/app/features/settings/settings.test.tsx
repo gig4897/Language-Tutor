@@ -42,7 +42,7 @@ describe('settings — app-only hosting (no server, no accounts)', () => {
   it('holds language, model, your data and accessibility — and no account or sync affordance at all', async () => {
     const { auth, sync } = setup();
     await screen.findByRole('heading', { level: 1, name: 'Settings' });
-    expect(headings()).toEqual(['Language', 'Model', 'Your data', 'Accessibility']);
+    expect(headings()).toEqual(['Language', 'Model', 'Your data', 'Accessibility', 'About and privacy']);
     expect(screen.getByText('Everything you learn is stored on this device only. Nobody else has it.')).toBeInTheDocument();
     for (const gone of [/sign in/i, /sign out/i, /create an account/i, /sync now/i, /delete account/i]) expect(screen.queryByRole('button', { name: gone })).not.toBeInTheDocument();
     expect(screen.queryByText(/guest/i)).not.toBeInTheDocument();
@@ -145,12 +145,12 @@ describe('settings — app-only hosting (no server, no accounts)', () => {
 });
 
 describe('settings — own-server hosting', () => {
-  it('has the account, and the same “Your data” actions beneath it', async () => {
+  it('has the account, and the same “Your data” actions beside it', async () => {
     renderScreen(<Settings />, { services: makeServices({ server: OWN_SERVER, portability: portability() }), path: '/settings' });
     await screen.findByRole('heading', { level: 1, name: 'Settings' });
-    expect(headings()).toEqual(['Language', 'Model', 'Account', 'Accessibility']);
+    expect(headings()).toEqual(['Language', 'Model', 'Your data', 'Account', 'Accessibility', 'About and privacy']);
     expect(await screen.findByText('You are using the app as a guest')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Your data' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Your data' })).toBeInTheDocument();
     expect(screen.getByText(/stored on this device only, until you sign in to this server/)).toBeInTheDocument();
     for (const action of ['Export', 'Import', 'Erase']) expect(screen.getByRole('button', { name: action })).toBeInTheDocument();
     expect(screen.queryByText('Use it on all your devices')).not.toBeInTheDocument();

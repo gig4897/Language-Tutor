@@ -47,7 +47,7 @@ export default function Example() {
 }
 ```
 
-`Page` props: `title`, `hideTitle`, `eyebrow`, `lead`, `hideLeadOnPhone`, `actions`, `aside`
+`Page` props: `title`, `hideTitle`, `hideTitleOnPhone`, `eyebrow`, `lead`, `hideLeadOnPhone`, `actions`, `aside`
 (second column from 900 px), `asideOnPhone` (`below` | `above` | `hidden`), `width="reading"`
 (narrow single column for forms and settings). `Section` groups content under an `<h2>`.
 
@@ -153,7 +153,8 @@ const speak = useSpeak();
 <AudioButton state={speak.stateOf('s1')} onPlay={() => speak.speak(text, lang, 's1')} onStop={speak.stop} />
 ```
 
-`MicButton` always shows "Type instead" — speech never gates progress. Pass `unavailable` when
+`MicButton` always shows "Type instead" — speech never gates progress. Its stop button is
+named "Stop"; pass `stopLabel` only where stopping really does more. Pass `unavailable` when
 `useA11yPref('noMic')` is on or `useSpeechStatus(lang)?.canListen` is false. When
 `useA11yPref('noAudio')` is on, show the text instead of requiring listening; when `captions` is
 on, show the words of everything spoken.
@@ -173,11 +174,14 @@ on, show the words of everything spoken.
 
 ### Fluency, strands, images, provenance
 
-- `FluencyChart history={state.fluency.history}` — the hero. It already provides the text
+- `FluencyChart history={state.fluency.history} peak={state.fluency.peak}` — the hero. Pass the whole
+  history and choose the days with `range={{ from, to }}`. It shades days away (`studyMs` 0), marks the
+  all-time high and draws its own key. The line falls as well as rises: never celebrate a rise or hide
+  a dip. It already provides the text
   summary, a keyboard/touch scrubber and a table. Put the number beside it with
   `class="numeral text-score"`. The score is never tied to time-on-app; do not imply it is.
-- `StrandBalance balance={state.strands}` (`variant="compact"` for summaries) — a balance, not a
-  score; nothing turns red.
+- `StrandBalance balance={state.strands}` (centre mark = `balance.target` for that strand; `variant="compact"` for summaries) — a balance,
+  not a score; nothing turns red.
 - `ImageFigure image={asset}` — every image shows its caption and credit. Only attach an image
   to content from the same country.
 - `ProvenanceNote asOf sources` — required under every slang entry and cultural claim.
@@ -200,7 +204,8 @@ installed). `/api/` is never cached; `/packs/` and `/media/` are, with size limi
   1–1.5× (root font size — so size things in rem), theme, contrast, motion, readable spacing.
   Check your screen at 150 % on a 390 px phone and in high contrast before calling it done.
 - Readable spacing never letter-spaces Arabic, Devanagari or Bengali (it would break the joins).
-- Settings stay as they are: language, model, account, accessibility. No learning settings.
+- Settings stay as they are: language, model, your data, account (only when a server
+  offers sync), accessibility, about and privacy. No learning settings.
 
 ### Contrast (WCAG 2.2, computed by `styles/contrast.test.ts` from `tokens.css`)
 

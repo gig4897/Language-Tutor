@@ -73,8 +73,9 @@ export function SegmentedControl<T extends string | number>({
             onClick={() => onChange(option.value)}
             className={cn(
               'inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 font-medium transition-[background-color,color,box-shadow] duration-150 ease-soft',
-              size === 'sm' ? 'min-h-9 text-sm' : 'min-h-11 text-sm',
-              fullWidth && 'min-w-0 flex-1',
+              size === 'sm' ? 'tap-area min-h-9 text-sm' : 'min-h-11 text-sm',
+              // Share the width in proportion to the labels, so none is cut short while another has room.
+              fullWidth && 'min-w-0 flex-auto',
               selected ? 'bg-raised text-ink shadow-sm hc:bg-ink hc:text-inverse forced-colors:border' : 'text-muted hover:text-ink',
             )}
           >

@@ -247,34 +247,47 @@ function isoDay(ms: number): string {
 }
 
 /**
- * Twelve weeks of believable history ending on `endDay`: a steady rise, a plateau, a nine-day
- * break (no points; the band is wider on return and the mean has not moved), then a new peak
- * followed by a small dip — so the chart shows the peak marker, the band and a gap.
+ * Sixteen weeks of believable history ending on `endDay`, one point for every day: a steady
+ * rise; three weeks away, in which the estimate slips and the band widens; a recovery quicker
+ * than the first climb; a new high, then a small dip. `studyMs` is 0 on days without study.
  */
-export function sampleHistory(endDay = '2026-12-27', days = 84): FluencyPoint[] {
+export function sampleHistory(endDay = '2026-12-27', days = 112): FluencyPoint[] {
   const DAY = 86_400_000;
   const [y, m, d] = endDay.split('-').map(Number);
   const end = Date.UTC(y ?? 2026, (m ?? 12) - 1, d ?? 27);
-  const points: FluencyPoint[] = [];
+  const round1 = (value: number) => Math.round(value * 10) / 10;
+  /** First and last day of the break. */
+  const [left, back] = [48, 68];
+  // [day, score] — the shape of the story, joined by straight lines.
+  const knots: Array<[number, number]> = [[0, 112], [18, 134], [30, 143], [left - 1, 158], [back, 143], [back + 12, 159], [103, 183], [111, 180]];
+  const shape = (i: number) => {
+    const next = Math.max(1, knots.findIndex(([day]) => day >= i));
+    const [d0, s0] = knots[next - 1]!;
+    const [d1, s1] = knots[next]!;
+    return s0 + ((s1 - s0) * (Math.min(i, d1) - d0)) / (d1 - d0);
+  };
   let seed = 7;
   const noise = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647 - 0.5;
   };
-  for (let i = 0; i < days; i++) {
-    const t = i / (days - 1);
-    if (i >= 46 && i <= 54) continue; // the break
-    let score = 118 + 62 * Math.pow(t, 0.85);
-    if (i > 28 && i < 46) score -= (i - 28) * 0.45; // plateau
-    if (i > 54) score -= 6 - Math.min(6, (i - 54) * 0.5); // nothing lost on return, then growth resumes
-    if (i >= 70 && i <= 76) score += 9 - Math.abs(i - 73) * 2.2; // the peak
-    score += noise() * 0.5;
-    const afterBreak = i > 54 ? Math.max(0, 1 - (i - 55) / 12) : 0;
-    const half = 9 + 9 * afterBreak + 7 * (1 - Math.min(1, i / 20)) + Math.abs(noise());
-    const rounded = Math.round(score * 10) / 10;
-    points.push({ day: isoDay(end - (days - 1 - i) * DAY), score: rounded, lo: Math.round((rounded - half) * 10) / 10, hi: Math.round((rounded + half) * 10) / 10 });
-  }
-  return points;
+  return Array.from({ length: days }, (_, index) => {
+    const i = (index * 111) / Math.max(1, days - 1);
+    const away = i >= left && i <= back;
+    const dayOff = index % 7 === 3 || index % 11 === 6;
+    const wobble = noise();
+    const score = round1(shape(i) + (away ? 0 : wobble * 0.8));
+    // Less sure at the start, and again the longer the time away; surer as evidence returns.
+    const unsure = away ? (i - left) / (back - left) : i > back ? Math.max(0, 1 - (i - back) / 12) : 0;
+    const half = 9 + 9 * unsure + 7 * (1 - Math.min(1, i / 20)) + (away ? 0 : Math.abs(wobble) * 0.4);
+    return {
+      day: isoDay(end - (days - 1 - index) * DAY),
+      score,
+      lo: round1(score - half),
+      hi: round1(score + half),
+      studyMs: away || dayOff ? 0 : Math.round(24 + wobble * 22) * 60_000,
+    };
+  });
 }
 
 export function sampleFluency(endDay = '2026-12-27'): FluencySummary {

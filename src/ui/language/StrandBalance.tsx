@@ -31,16 +31,23 @@ export interface StrandBalanceProps {
   className?: string;
 }
 
-/** The meter runs 0–50 %, so the 25 % target sits exactly in the middle: balanced looks centred. */
-const SCALE_MAX = 0.5;
-const TARGET = 0.25;
+/** Used when the engine does not say otherwise: a quarter of the time each. */
+const DEFAULT_TARGET = 0.25;
+/** "About right" is the target give or take ten points (product rule 1). */
 const TOLERANCE = 0.1;
 
 const pct = (share: number) => Math.round(share * 100);
 
+/** The aim for one strand right now. It varies: focused study may be 40 % in the first hours. */
+export function strandTarget(balance: StrandBalanceData, strand: Strand): number {
+  const target = balance.target?.[strand];
+  return typeof target === 'number' && target > 0 && target < 1 ? target : DEFAULT_TARGET;
+}
+
 /**
- * The four strands as a quiet balance — not a pie chart and not a score. Each meter fills
- * towards a centre mark (a quarter of the week's time); the shaded zone is "about right".
+ * The four strands as a quiet balance — not a pie chart and not a score. Each meter runs from
+ * nothing to twice that strand's own aim, so the aim (`balance.target`) is the centre mark and
+ * "balanced" looks centred, whatever the aim is; the shaded zone is "about right".
  * Nothing turns red: the strand that most needs time is simply what the stream serves next.
  */
 export function StrandBalance({ balance, variant = 'rows', className }: StrandBalanceProps) {
@@ -48,6 +55,12 @@ export function StrandBalance({ balance, variant = 'rows', className }: StrandBa
   if (total <= 0) {
     return <p className={cn('text-sm text-muted', className)}>No study time yet this week. The balance fills in as you go.</p>;
   }
+  const aim = (strand: Strand) => (
+    <span className="sr-only">
+      {' '}
+      of this week's time; the aim is about {pct(strandTarget(balance, strand))}%
+    </span>
+  );
 
   if (variant === 'compact') {
     return (
@@ -56,10 +69,10 @@ export function StrandBalance({ balance, variant = 'rows', className }: StrandBa
           const share = balance.share[strand] ?? 0;
           return (
             <li key={strand} className="min-w-0">
-              <Meter share={share} />
+              <Meter share={share} target={strandTarget(balance, strand)} />
               <span className="mt-1.5 block text-xs font-medium text-ink">{STRAND_LABEL[strand].short}</span>
               <span className="block text-xs text-muted">
-                {pct(share)}%<span className="sr-only"> of this week's time; the aim is about 25%</span>
+                {pct(share)}%{aim(strand)}
                 {balance.mostNeeded === strand ? <span className="sr-only">. Coming up next.</span> : null}
               </span>
             </li>
@@ -80,13 +93,13 @@ export function StrandBalance({ balance, variant = 'rows', className }: StrandBa
               <span className="text-muted">
                 <StrandIcon strand={strand} />
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{STRAND_LABEL[strand].name}</span>
+              <span className="min-w-0 flex-1 text-sm font-medium text-ink">{STRAND_LABEL[strand].name}</span>
               {next ? <Tag tone="new">next up</Tag> : null}
               <span className="w-10 text-end text-sm text-muted tabular-nums">
-                {pct(share)}%<span className="sr-only"> of this week's time; the aim is about 25%</span>
+                {pct(share)}%{aim(strand)}
               </span>
             </div>
-            <Meter share={share} />
+            <Meter share={share} target={strandTarget(balance, strand)} />
           </li>
         );
       })}
@@ -94,16 +107,17 @@ export function StrandBalance({ balance, variant = 'rows', className }: StrandBa
   );
 }
 
-function Meter({ share }: { share: number }) {
-  const fill = Math.max(0, Math.min(1, share / SCALE_MAX));
-  const zoneStart = ((TARGET - TOLERANCE) / SCALE_MAX) * 100;
-  const zoneWidth = ((TOLERANCE * 2) / SCALE_MAX) * 100;
+function Meter({ share, target }: { share: number; target: number }) {
+  const scaleMax = target * 2; // the aim sits in the middle
+  const fill = Math.max(0, Math.min(1, share / scaleMax));
+  const zoneStart = (Math.max(0, target - TOLERANCE) / scaleMax) * 100;
+  const zoneEnd = (Math.min(scaleMax, target + TOLERANCE) / scaleMax) * 100;
   return (
-    <span aria-hidden="true" className="relative block h-2 rounded-full bg-sunken hc:border hc:border-line-strong">
-      {/* the "about right" zone, 15–35 % */}
-      <span className="absolute inset-y-0 rounded-full bg-line" style={{ left: `${zoneStart}%`, width: `${zoneWidth}%` }} />
+    <span aria-hidden="true" data-target={pct(target)} className="relative block h-2 rounded-full bg-sunken hc:border hc:border-line-strong">
+      {/* the "about right" zone: the aim give or take ten points */}
+      <span className="absolute inset-y-0 rounded-full bg-line" style={{ left: `${zoneStart}%`, width: `${zoneEnd - zoneStart}%` }} />
       <span className="absolute inset-y-0 left-0 rounded-full bg-thread" style={{ width: `${Math.max(fill * 100, 2)}%` }} />
-      {/* the centre mark, 25 % */}
+      {/* the centre mark: this strand's aim */}
       <span className="absolute -inset-y-1 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
     </span>
   );
