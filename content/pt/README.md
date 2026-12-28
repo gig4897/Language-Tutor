@@ -63,9 +63,11 @@ review (2026-12-27), with every change and what remains uncertain, is recorded i
 
 ## Conversational-track expansion (2026-12-28)
 
-Added to give the B1–B2 stretch enough material for several hundred conversations. AI-drafted and
-self-reviewed in a second pass; not yet checked by the independent reviewer or a human teacher.
-Nothing that existed before was changed, except that every earlier task gained a `variations` list.
+Added to give the B1–B2 stretch enough material for several hundred conversations. AI-drafted,
+self-reviewed in a second pass and then cross-checked by an independent reviewer (changes and open
+points are in the last section of `REVIEW.md`); not yet checked by a human teacher.
+Nothing that existed before was changed, except that every earlier task gained a `variations` list
+and seven earlier tasks gained a `kind` (see below).
 New entries are at the end of each file. `pnpm validate:content pt`: 0 errors, 0 warnings.
 
 | File | Added | New total |
@@ -97,11 +99,13 @@ New entries are at the end of each file. `pnpm validate:content pt`: 0 errors, 0
   discussion task one variation is `switch-sides`. A few variations reverse the roles (the tutor
   character becomes the candidate, the complainant or the person giving instructions); the twist
   says so.
-- The 40 earlier tasks have no `kind` (absent means `situation`). Seven of them are in fact
-  personal or discussion tasks (`meet-traveller-at-hostel`, `meet-host-family`,
-  `chat-with-driver`, `talk-about-work-at-meetup`, `office-return-debate`,
-  `discuss-film-ainda-estou-aqui`, `housing-debate-lisbon`); they were left untagged because only
-  `variations` may be added to existing tasks.
+- Of the 40 earlier tasks, 33 have no `kind` (absent means `situation`). The other seven are
+  personal or discussion tasks and were tagged in the cross-check: `personal` for
+  `meet-traveller-at-hostel`, `meet-host-family`, `chat-with-driver` and
+  `talk-about-work-at-meetup`; `discussion` for `office-return-debate`,
+  `discuss-film-ainda-estou-aqui` and `housing-debate-lisbon`. In the last two the variation that
+  reverses the positions has another id (`you-did-not-like-it`, `he-defends-tourism`), because ids
+  are permanent.
 - Prices, times, timetables, shop and bank policies and the characters’ biographies are scenario
   values, as before. Places are real. A `cultureNote` was written only where the fact is certain
   (7 of the 36 new tasks); the others have none.

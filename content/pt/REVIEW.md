@@ -181,3 +181,134 @@ How things were verified:
 - `gram:pt:estar-gerund`: how far Brazilians use the progressive for future plans was softened on
   the reviewer's judgement; teaching sources still advise against it.
 - Grammar reference works named in the README were not re-opened by either team.
+
+## Conversational-track expansion — cross-check (2026-12-28)
+
+Second, independent review of what the expansion added (`git diff fbb2572 -- content/pt/`): the 36
+new tasks, the 295 variations on all 76 tasks, the 14 new grammar points and the 60 new phrases.
+Older material was not re-reviewed. `pnpm validate:content pt` ends with 0 errors, 0 warnings. No
+`id` was changed, no `imageId` or `images.json` was touched, and no phrase `text` was changed.
+
+### What was checked
+
+| File | Checked | Changed |
+| --- | --- | --- |
+| `grammar.json` | 14 points: 84 examples, 84 drills, 51 common errors, every summary and explanation | 9 edits in 5 points |
+| `chunks.json` | 60 phrases with their notes, register and variety labels | 1 note |
+| `tasks.json`, new tasks | 36 tasks: 217 useful phrases, goals, facts, success criteria, 7 culture notes, 141 variations (8 phrases) | 9 edits in 5 tasks |
+| `tasks.json`, earlier tasks | 154 variations on the 40 earlier tasks (14 phrases, all facts and sums) | 1 variation; `kind` added to 7 tasks |
+
+- Every target-language string was read for correctness, naturalness, register and variety,
+  including the Portuguese questions quoted inside `tutorFacts`.
+- Every drill was checked for one gap, a correct answer, and a second answer that would also fit.
+- Every `wrong` example was checked for being wrong in educated Brazilian usage, not just informal.
+- Sums in variations were recomputed (padaria order R$ 60, MASP three tickets R$ 149, senior
+  fare €39, box of six tarts €9, Lisbon dinner budgets).
+- Local facts were looked up on 2026-12-28. Pages opened: masp.org.br/visite and Priberam
+  (*calhar*, *virar*). Checked through web searches, reading the result summaries and not each
+  page: cp.pt (senior discount, assistance service, Porto suburban trains), Agência Brasil and the
+  Rio city guide (DEAT), A União, Jornal da Paraíba and O Povo (São João in Campina Grande), Diário
+  do Pará and Band (açaí), Prefeitura de São Paulo (Ruas Abertas), Club of Mozambique (Junta),
+  Santander and DECO Proteste (bank documents), CNN Brasil (samba-school costumes), TNH1 and O Povo
+  (*Ainda Estou Aqui*, book and film).
+
+### Substantive changes
+
+#### grammar.json
+
+- `gram:pt:narrating-ia-and-tinha`, drill 2: *Eu ____ (ir) te mandar uma mensagem ontem, mas fiquei
+  sem bateria* also accepts *fui* (“I went to send it, and the battery died”). Now *…mas esqueci
+  completamente*, where only *ia* fits.
+- `gram:pt:subjunctive-in-relative-clauses`, drill 2: *Estamos procurando uma casa que ____ (ter)
+  quintal* also accepts *tem* when a particular house is meant. Now *Ainda não achamos, mas estamos
+  procurando uma casa que ____ (ter) quintal*.
+- `gram:pt:subjunctive-in-relative-clauses`, explanation: it did not say what speech does. Added:
+  in casual Brazilian speech the indicative often replaces the present subjunctive here; careful
+  speech and writing keep the subjunctive, which is never wrong.
+- `gram:pt:subjunctive-in-relative-clauses`, common error 1 (*Não tem nada que eu posso fazer*):
+  kept, but the note no longer presents it as impossible; it says the form is heard in casual
+  speech and counts as a slip.
+- `gram:pt:giving-advice`, drill 4 (*É melhor vocês ____ (sair) cedo*): the answer *saírem* is a
+  personal infinitive, which the point never mentioned. The hint now reads `(sair: personal
+  infinitive)` and `gram:pt:personal-infinitive` (also B1) was added to the prerequisites.
+- `gram:pt:conceding-a-point`, explanation and common error 2: “after the verb, *até* means
+  ‘even’” was too broad, since *é até bom* concedes as well. Both now say that with *ser* the word
+  may follow the verb, and that it means ‘even’ in front of the noun phrase (*até de praia*).
+- `gram:pt:preferring`, common error 1 (*prefiro mais*): the note now says the form is heard in
+  careless speech and is treated as a mistake.
+
+#### chunks.json
+
+- `chunk:pt:como-e-que-fala-mesmo`: the phrase and *Como é que chama mesmo?* both drop *se*. The
+  note now says so and gives the careful form, *Como é que se diz mesmo?*
+
+#### tasks.json, new tasks
+
+- `task:pt:missed-connection-campanha`: (1) Braga–Porto trains are suburban *urbanos*, not
+  regional trains; the scene now says so. (2) “One ticket, so the change is free” could not be
+  confirmed as a CP rule (passenger complaints point the other way), so it is now the clerk’s own
+  decision in this scene and not a rule to quote. (3) Variation `separate-tickets` sold a
+  second-class seat on a train the task says is full in second class; the fact now says there are
+  seats this time. (4) Variation `elderly-relative` said station staff help if asked twenty
+  minutes ahead; CP’s assistance service has to be booked at least six hours ahead. The fact now
+  says that, and that the clerk can only ask a colleague to help informally.
+- `task:pt:police-report-rio`: Rio’s Civil Police call the document a *registro de ocorrência*
+  (RO); *boletim de ocorrência* is the everyday name. A tutor fact was added so that the officer
+  can use the official name and accept either. The rest of the procedure stands: foreign visitors
+  are sent to the DEAT, which is in Leblon; *furto* and *roubo* are distinguished as described.
+- `task:pt:festival-traditions-campina-grande`: “bonfire smoke” in the scene and “more women play
+  in the trios” could not be confirmed and were replaced (paper flags; “better organised, and
+  feels safer”). Confirmed: the Parque do Povo, pop and sertanejo headliners on the main stage and
+  the argument about the space left to forró (the 2023 Flávio José episode), small forró stages.
+- `task:pt:open-bank-account-faro`, variation `no-tax-number`: “without a NIF the account cannot
+  be opened” is now “this bank does not open an account without a Portuguese NIF”. The list of
+  documents in the task matches what banks and DECO Proteste publish.
+- `task:pt:sport-and-free-time-curitiba`, variation `as-a-teenager`: the goal asks the learner to
+  find out the same about Marcos, who had nothing to tell. One tutor fact was added.
+
+#### tasks.json, earlier tasks
+
+- `task:pt:museum-tickets-masp`, variation `closing-soon`: last admission was given as half an
+  hour before closing; the museum’s page says one hour (*entrada até as 17h*). The twist now starts
+  at 4:45 p.m. and last admission is at 5 p.m.
+- `kind` added to seven earlier tasks: `personal` for `meet-traveller-at-hostel`,
+  `meet-host-family`, `chat-with-driver`, `talk-about-work-at-meetup`; `discussion` for
+  `office-return-debate`, `discuss-film-ainda-estou-aqui`, `housing-debate-lisbon`.
+
+`README.md`: the expansion section now mentions the cross-check and the seven `kind` tags.
+
+### The first team’s list: result
+
+- *virou em professor*: wrong. Priberam gives *virar* ‘become’ as a copulative verb with the noun
+  directly (*a lagarta virou borboleta*) and has no *virar em*. *Que tal vamos…* and *para dois
+  anos*: wrong, left as they are.
+- `conceding-a-point`: *até* and *Agora, …* are analysed correctly; the placement note was refined
+  as listed above.
+- Phrases `nao-peguei-a-ultima-parte` and `aquele-negocio-de`: natural Brazilian speech with the
+  right labels. `se-calhar`: labelled `pt`; Priberam marks it [Portugal] with no register label,
+  so `neutral` stays.
+- Maputo: Xai-Xai is about 210–220 km and three hours or more from Maputo by road; Junta is the
+  city’s largest terminal. Belém: the açaí note is confirmed.
+- CP senior discount: 50% from the age of 65 on showing an identity document, as the variation
+  says. MASP: free all day on Tuesdays, open until 8 p.m., a ticket is still required and the
+  ticket office is open. Film facts in `central-do-brasil` and `book-and-film`: correct.
+  `costumes-and-money`: community wings and commercial wings work as the fact says.
+
+### What remains uncertain
+
+- `task:pt:museum-tickets-masp` (earlier material, not changed): the museum’s page now gives
+  R$ 85 / R$ 42, where the task says R$ 75 / R$ 37. By the README these are scenario values, but
+  the first review treated them as the real prices; they are out of date.
+- `task:pt:train-seatmate-travel-stories`: Aveiro is nearer half an hour than forty minutes after
+  Coimbra. Left as a scenario time.
+- `task:pt:hometown-language-exchange-maputo`: that the Xai-Xai buses leave from Junta rests on
+  general coverage of the terminal, not on an opened timetable.
+- `task:pt:open-bank-account-faro`: a bank branch on Rua de Santo António rests on one directory
+  listing.
+- Common errors that are wrong in careful usage but can be heard: *Fui eu que fez*
+  (`e-que-and-clefts`), *Quanto mais cedo você chega amanhã* (`cada-vez-mais-quanto-mais`),
+  *prefiro mais*, *nada que eu posso fazer*. They were kept as errors.
+- *Que tal vamos…* was judged wrong on the reviewer’s own knowledge; no grammar was opened for it.
+- In `subjunctive-in-relative-clauses`, drills 1, 4 and 6 have the subjunctive as the only
+  standard answer; a learner who writes the colloquial indicative is marked wrong.
+- The grammar works named in the README were again not re-opened.
