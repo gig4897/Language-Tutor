@@ -147,3 +147,137 @@ How, beyond reading every string:
 - **Tasks**: prices, timetables and fees are scenario values, as the README says; not verified.
 - Stylistic judgements left alone: سَوْفَ لَا and sentence-initial فَقَطْ are marked "wrong" although
   both occur in modern prose; إِذَا + present is hedged ("normally") in its note.
+
+## Conversational-track expansion — cross-check (2026-12-28)
+
+**Reviewer:** second, independent AI reviewer (not the team that wrote the expansion). Still **not**
+reviewed by a native speaker or a human teacher of Arabic. Scope: only what the expansion added
+(`git diff fbb2572 -- content/ar/`). `pnpm validate:content ar` → 0 errors, 0 warnings. No `imageId`
+and no `id` was touched.
+
+### What was checked
+
+| File | Checked | Changed |
+| --- | --- | --- |
+| `grammar.json` | the 13 new points: 78 examples, 77 drills, 45 error pairs, every explanation | 6 drills (1 rewritten, 5 hints), 2 explanations |
+| `chunks.json` | the 64 new phrases with their notes, glosses and register labels | 2 notes, 1 gloss |
+| `tasks.json` | the 36 new tasks (216 phrases, 8 culture notes, all facts) and all 229 variations on the 76 tasks (107 phrases) | 5 romanisations, 1 MSA sentence, 3 culture notes, 1 setting, 2 tutor facts |
+| `README.md` | the expansion section | 1 sentence (points here) |
+
+How, beyond reading every string against its romanisation and its English:
+
+- **Egyptian forms** were re-derived one by one: every perfect and imperfect stem vowel, every
+  suffixed form (ʾalli, ʾalūli, ʾalitlu, hanʾullaha, aʾulhalku, miḍayʾāki, mitargimāh, mamtik,
+  ghalṭiti…), negation, bare verb after modals, participle agreement, and the gender of every
+  "(to a man / to a woman)" note against the tutor character of its task.
+- **Lints** over all 632 new strings: variety label present and equal to the task's; no vowel marks
+  in `egy`, no unvowelled word in `msa`; one gap per drill in text and romanisation; variation ids
+  unique; `targetGrammar` and `prerequisites` exist; a word-by-word map of Arabic form → romanisation
+  across old and new material to catch inconsistent vowels; a search for long vowels left
+  unshortened (two long vowels in a word, or a long vowel before two consonants).
+- **MSA**: all 118 new vowelled strings read for stem vowels, mood, case, diptotes
+  (عَمَّانَ، تُونِسَ، التَّذَاكِرَ، أَكْثَرَ), hamza seats and pausal romanisation: no error found.
+- **Drills**: each of the 77 was tried against synonyms, other tenses, spelling variants and
+  other agreements.
+- **Facts** checked on the web today. Pages opened: the Wikipedia articles on Cairo Metro Line 2
+  and Line 3 (station lists) and on Tunis village. Checked from search results only, without
+  opening the pages: Mohamed Ali Street (The National, Egyptian Gazette, CairoScene 2025), Egypt's
+  consumer law (Law 181 of 2018; Legal500, Mondaq, Ahram), drive times from Dahab (tour operators),
+  and the use of حاج / مقدّس (Sada El Balad, Akhbarmeter).
+
+### Changes (id — what was wrong — what it is now)
+
+#### grammar.json
+- `gram:ar:regrets-wishes` drills[1] — "____ لازم أكلمك قبل ما أجي" (answer كان): with a first-person
+  subject كنت لازم is also said, so two answers fitted — now a third-person sentence,
+  ____ لازم يكلمني قبل ما ييجي "He should have called me before he came", where only كان fits.
+- `gram:ar:advice-should` drills[0] — the hint "begins with ال" also admitted الأحسن and الأفضل —
+  now "begins with الم".
+- `gram:ar:narrating-past-sequence` drills[0] — بعدها also fitted "one-word 'then'" — hint now adds
+  "ending in ين".
+- `gram:ar:egy-bare-imperfect` drills[3] — "Will you have coffee or tea?" also invites هتشرب — hint
+  now says "the bare verb, no prefix".
+- `gram:ar:emphasis-focus` drills[5] — هِيَ ____ سَاعَدَتْنِي also accepts مَنْ — hint now "the feminine
+  relative pronoun".
+- `gram:ar:certainty-degrees` explanation — "زمانه + past" was too narrow: it is as often followed by
+  a participle — now "+ past or participle", with زمانه نايم.
+- `gram:ar:egy-bare-imperfect` explanation — "after another verb" over-generalised (after شاف or
+  سمع the verb keeps its بـ: شفته بيجري) and was wider than the point's own summary — now "after a
+  verb of liking, trying or starting".
+
+#### chunks.json
+- `chunk:ar:egy-ya-hagg` — the note offered يا حاج / يا حاجة for any "older" man or woman. The title is
+  a Muslim one (a Copt's equivalent is مقدّس) and it implies old age — note now limits it to clearly
+  elderly people in everyday settings, says it is not used to someone known to be Christian and may
+  displease someone who does not feel old, and gives يا فندم / حضرتك as the safe choice; gloss
+  "older" → "elderly".
+- `chunk:ar:egy-takhayyal` — تخيل takhayyal is said in Egypt but is the Standard shape (the pack's
+  own grammar teaches it- for this pattern) — text kept (the id is permanent), note now names the
+  colloquial اتخيل itkhayyil / اتخيلي itkhayyili. Same treatment as `egy-tasharrafna` in the first
+  round.
+
+#### tasks.json
+- `task:ar:machine-translation-seminar-muscat` usefulChunks[2] — لَيْسَتْ نَقْلَ … بَلْ نَقْلُ …: the case of
+  the word after بَلْ when it follows the predicate of لَيْسَ is a known point of doubt (nominative as the
+  predicate of an understood هِيَ, or accusative by coordination) — now
+  بَلْ هِيَ نَقْلُ مَعْنًى وَثَقَافَةٍ, where the nominative is beyond dispute.
+- `task:ar:tourism-luxor-west-bank` cultureNote — said that "the other ancient tombs and temples of
+  Thebes" are on the West Bank; the temples of Karnak and Luxor are on the East Bank, in the town —
+  corrected.
+- `task:ar:music-talk-oud-workshop` cultureNote and setting — "ouds are still made by hand in
+  workshops there" overstated it: reports from 2022–2025 describe only a handful of makers left —
+  now "the trade has shrunk, but a few workshops there still make ouds by hand"; "in old Cairo"
+  (easily read as the district of Old Cairo, which is elsewhere) → "in the historic centre of Cairo".
+- `task:ar:phones-in-schools-rabat` cultureNote — claimed that universities across the Arab world
+  discuss public questions in Standard Arabic, which is not generally true — now limited to Arabic
+  language institutes.
+- `task:ar:trip-story-dahab` tutorFacts[0] — drive times stated flatly; operators give 1½–2 hours
+  for the Coloured Canyon, and one gives about three hours to Mount Sinai including pick-ups — now
+  "about" in each case, and "the minibus leaves at 11 pm".
+- `task:ar:city-or-countryside-fayoum#with-a-child` — Fayoum city "forty minutes away" from Tunis
+  village is optimistic — now "the best part of an hour away".
+- Romanisation: `task:ar:food-from-home-host-kitchen` bitiṭbukhi → bituṭbukhi (the pack writes
+  tuṭbukh, tuʾʿud, nukhrug); `task:ar:problem-solved-barber-luxor` and `task:ar:remote-work-new-cairo`
+  yōmēn → yomēn; `task:ar:pharmacy-aswan#for-a-friend` zōrha → zorha;
+  `task:ar:cancelled-flight-sharm` hatfūtni → hatfutni (long vowels shortened as the README requires,
+  cf. kitabēn, betna, fatni).
+
+### The first team's "least sure" list — findings
+
+- `emphasis-focus` errors: ده اللي أنا عايز (no resuming pronoun) and الفيلم ده، شفت مرتين are wrong in
+  Cairene; هل in a colloquial question is a variety error, labelled "(in conversation)". Kept.
+- `reported-questions-requests`: سألني إن أنا ساكن فين is wrong; ʾalli / ʾalūli / ʾalitlu are right. Kept.
+- `certainty-degrees`: زمانه / زمانهم zamanhum and مظنش maẓunnish are right (explanation widened, above).
+- `indefinites-nobody-nothing` errors: محدش مجاش is grammatical only as a double negative ("nobody
+  failed to come"), so it is wrong for the meaning stated; مشفتش محدش is simply wrong. Kept.
+- `purpose-result`: فـ "so" is normal in Cairo speech. Kept.
+- Phrases: `egy-ya-basha` (man to man, not formal, not to women), `egy-rabbina-yisahhil`,
+  `egy-makhadtish-bali`, `egy-sahih` — notes true as written. `egy-ya-hagg`, `egy-takhayyal`: above.
+- `buy-metro-ticket#change-of-line`: correct — Sadat → Mohamed Naguib → Attaba on Line 2 towards
+  Shubra El Kheima; then Bab El Shaaria, El Geish, Abdou Pasha, Abbassia on Line 3 towards Adly
+  Mansour; six stops. The base task's "Giza is six stops away" is right too.
+- `problem-solved-barber-luxor` cultureNote (أسطى): true. Kept.
+- `refund-refused-phone-shop-cairo`: nothing is stated as law — the 14 days are the wording on the
+  shop's receipt — and it agrees with Law 181 of 2018 (14 days; 30 for a defect). Kept.
+- `misunderstanding-colleague-garden-city`: miḍayʾāki, mitargimāh are right.
+  `double-booking-matruh`: bitṭull, atniʾil are right.
+
+### What remains uncertain
+
+- **لو for "whether"** (سألتها لو عايزة…, `reported-questions-requests`) is everyday Cairene today but
+  some speakers prefer إذا كان; a native check would settle whether to name both.
+- **أحسن + bare verb** for "you'd better" (`advice-should`) is said, but the same word also means
+  "lest" (خد بالك أحسن تقع); الأحسن would be unambiguous.
+- **هكمل دراسة** (`future-plans-aswan-corniche`) — هكمل دراستي is the commoner wording. Left.
+- **liltēn** (new phrase in `bad-line-camp-booking-nuweiba`, copied from the first round) shortens ē
+  to i, where the README's rule gives e (retni, betna). Left, to match the older string.
+- **li-itnēn**, **fi iskindiriyya**: written with both vowels, as the README prescribes; in speech
+  they run together (litnēn, fi-skindiriyya).
+- `task:ar:flat-share-interview-agouza`: the flatmates are two women and the sample phrases are in
+  the masculine. Flat-shares in Egypt are normally single-sex and landlords often insist on it; the
+  task does not say the learner is a man, so nothing was changed, but a native reviewer should decide
+  whether to say so in the task.
+- Culture notes kept on general knowledge, not on an opened source: offering food on a train,
+  تيتة for a friend's grandmother, cultural radio programmes in Standard Arabic.
+- Medical, banking, airline and visa details in `tutorFacts` are scenario values, as the README says.
+- The Saint Catherine drive time and the 8-pound metro fare are date- and operator-dependent.

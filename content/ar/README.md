@@ -114,7 +114,8 @@ drafting; forms were cross-checked against the English Wiktionary data instead):
 
 Added to take a learner from A2 towards a conversational B1–B2. Nothing that existed before was
 changed, reordered or removed; the only change to the original forty tasks is the new `variations`
-field. AI-drafted and self-checked; an independent review is still to come.
+field. AI-drafted, then cross-checked by a second, independent AI reviewer on 2026-12-28 (see the
+last section of `REVIEW.md`); still not reviewed by a native speaker or a human teacher.
 
 **Totals now:** 76 tasks (A1 12 · A2 16 · B1 28 · B2 20), 73 grammar points (A1 17 · A2 24 ·
 B1 23 · B2 9), 164 set phrases (A1 59 · A2 29 · B1 60 · B2 16). The figures given under "File
