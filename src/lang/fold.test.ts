@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   asciiDigits,
+  dropBengaliFinalO,
   editDistance,
+  foldBengaliVariants,
+  foldHindiVariants,
   looksLikePinyin,
   looseKey,
   pinyinKey,
@@ -88,6 +91,49 @@ describe('folding', () => {
     expect(looseKey('bn', 'রঙ')).toBe(looseKey('bn', 'রং'));
     expect(looseKey('ar', 'عَلَى')).toBe(looseKey('ar', 'علي'));
     expect(looseKey('zh', '你好')).toBe('你好');
+  });
+
+  it('unifies Hindi spellings that are all standard, and nothing else', () => {
+    const same = (a: string, b: string) => expect(foldHindiVariants(a)).toBe(foldHindiVariants(b));
+    same('हूँ', 'हूं');
+    same('हिन्दी', 'हिंदी');
+    same('गये', 'गए');
+    same('गयी', 'गई');
+    same('नयी', 'नई');
+    same('जायेंगे', 'जाएंगे');
+    same('आइये', 'आइए');
+    same('हुयी', 'हुई');
+    same('पीओ', 'पियो');
+    same('पीए', 'पिये');
+    same('ज़रूरत', 'जरूरत');
+    same('क़लम', 'कलम');
+    expect(foldHindiVariants('ये')).toBe('ये'); // "these" is not ए
+    expect(foldHindiVariants('लड़का')).toBe('लड़का'); // the dot of ड़ makes another letter
+    expect(foldHindiVariants('यह')).toBe('यह');
+    expect(foldHindiVariants('समय')).toBe('समय');
+    expect(foldHindiVariants('गये।')).toBe('गए।');
+  });
+
+  it('unifies Bengali ঙ / ং and an added final ও / ো', () => {
+    expect(foldBengaliVariants('রঙ')).toBe('রং');
+    expect(foldBengaliVariants('অঙ্ক')).toBe('অংক');
+    expect(foldBengaliVariants('বাঙালি')).toBe('বাঙালি');
+    expect(foldBengaliVariants('কখনও')).toBe('কখনো');
+    expect(foldBengaliVariants('নও')).toBe('নও');
+    expect(foldBengaliVariants('দাও')).toBe('দাও');
+    expect(foldBengaliVariants('আমিও')).toBe('আমিও');
+  });
+
+  it('drops the optional final ো of Bengali verb endings, and only that', () => {
+    expect(dropBengaliFinalO('করবো')).toBe('করব');
+    expect(dropBengaliFinalO('করতো')).toBe('করত');
+    expect(dropBengaliFinalO('করছো')).toBe('করছ');
+    expect(dropBengaliFinalO('করলো')).toBe('করল');
+    expect(dropBengaliFinalO('হলো')).toBe('হল');
+    expect(dropBengaliFinalO('ছিলো না')).toBe('ছিল না');
+    expect(dropBengaliFinalO('মতো')).toBe('মত');
+    for (const word of ['বলো', 'চলো', 'কালো', 'আলো', 'গুলো', 'তো', 'করো', 'শোনো', 'করব'])
+      expect(dropBengaliFinalO(word)).toBe(word);
   });
 
   it('folds typed romanisation loosely', () => {

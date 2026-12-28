@@ -7,6 +7,7 @@
  * 200-token text takes a few milliseconds — except for the optional dictionary fallback, which
  * is bounded in both the number of lookups and the time it may take.
  */
+import { readingsOf, sameWord, type Readings } from '@/content/core';
 import { getLexIndex, type LexHit, type LexIndex } from '@/content/lex-index';
 import type { ContentRepo, DictEntry, LexEntry } from '@/contracts/content';
 import { dictKey } from '@/contracts/dict-key';
@@ -16,6 +17,8 @@ import { asciiDigits, hasTargetScript } from './fold';
 import { compareAnswer, normalizeAnswer, type CompareResult } from './normalize';
 import { loadPinyin, pinyinIfLoaded, pinyinReadings } from './pinyin';
 import {
+  reorderCandidates,
+  settleArabic,
   tokenizeNaively,
   tokenizeSync,
   unknownHanSegments,
@@ -25,13 +28,21 @@ import {
 
 export interface LanguageToolsOptions {
   /**
-   * Ask the wider dictionary (`content.lookup`) about forms the core lexicon cannot place, to
-   * lemmatise them through form-of data and, for Chinese, to keep real words whole. Default: true.
+   * Consult the wider dictionary. It lemmatises forms the core lexicon cannot place (through
+   * form-of data), keeps real Chinese words whole, puts a form's readings in the pack's order
+   * (the most frequent first — the lexicon alone can only estimate it), and supplies the
+   * romanisation of inflected Arabic and Bengali forms. Default: true. Without it everything
+   * still works from the lexicon, a little less exactly.
    */
   dictFallback?: boolean;
   /** New dictionary lookups started per `tokenize` call (cached answers are free). Default: 12. */
   maxDictLookups?: number;
-  /** How long one `tokenize` call waits for those lookups before answering without them. Default: 1200 ms. */
+  /**
+   * How long one `tokenize` call waits for lookups of words it cannot place otherwise before
+   * answering without them. Default: 1200 ms. Lookups that only refine a result (the order of
+   * readings, a better romanisation) are given 300 ms at most; late answers are kept for the
+   * next call.
+   */
   dictBudgetMs?: number;
 }
 
@@ -48,7 +59,7 @@ interface LangState {
   index: LexIndex;
 }
 
-/** What the wider dictionary said about a form the lexicon did not know. */
+/** What the wider dictionary said about a form: its readings in the pack's order, its romanisation. */
 interface DictAnswer {
   /** Lexicon entries reached through the dictionary's form-of data. */
   hits: LexHit[];
@@ -59,6 +70,8 @@ interface DictAnswer {
 
 const NO_ENTRIES: LexEntry[] = [];
 const DICT_CACHE_LIMIT = 4000;
+/** How long a call waits for dictionary answers that only refine a result it already has. */
+const REFINE_BUDGET_MS = 300;
 
 const PUNCTUATION: Record<string, string> = {
   '，': ',',
@@ -98,6 +111,10 @@ export function createLanguageTools(
   const maxDictLookups = Math.max(0, options.maxDictLookups ?? 12);
   const dictBudgetMs = Math.max(0, options.dictBudgetMs ?? 1200);
 
+  // The readings of a form cost one shard read from our own repos; any other `ContentRepo`
+  // is asked through `lookup`, which answers the same question with more work.
+  const askReadings: Readings = readingsOf(content) ?? ((lang, form) => content.lookup(lang, form));
+
   const states = new Map<LangCode, Promise<LangState>>();
   const ready = new Map<LangCode, LangState>();
   const dictCache = new Map<string, DictAnswer>();
@@ -133,22 +150,48 @@ export function createLanguageTools(
 
   /* ───────────── dictionary fallback ───────────── */
 
+  /**
+   * What a dictionary lookup says about one form. `content.lookup` returns the lemma entries
+   * of the form's readings in the pack's order — the most frequent reading first — and then
+   * the form's own "form of" entries. Only readings of this very form count: a lookup may also
+   * answer with words it found inside the form.
+   */
   function toAnswer(index: LexIndex, key: string, entries: DictEntry[]): DictAnswer {
+    const lang = index.lang;
     const hits: LexHit[] = [];
     let rom: string | undefined;
     let listed = false;
+    /** lemma key → what the form's "form of" entries point at: spelling and part of speech. */
+    const pointedAt = new Map<string, Array<{ word: string; pos: string }>>();
     for (const entry of entries) {
-      if (!entry || typeof entry.headword !== 'string') continue;
-      // Only entries under this very headword count (as a word, or as a form pointing at its
-      // lemma): a lookup may also answer with lemmas it followed to, or words inside the form.
-      if (dictKey(index.lang, entry.headword) !== key) continue;
+      if (!entry || typeof entry.headword !== 'string' || dictKey(lang, entry.headword) !== key)
+        continue;
       listed = true;
       if (!rom && entry.rom) rom = entry.rom;
-      const lemmaKey = dictKey(index.lang, entry.formOf ?? entry.headword);
-      const lemmas = index.hits(lemmaKey).filter((hit) => hit.exact);
-      const samePos = lemmas.filter((hit) => hit.entry.pos === entry.pos);
-      for (const hit of samePos.length ? samePos : lemmas) {
-        if (!hits.some((h) => h.entry === hit.entry))
+      if (!entry.formOf) continue;
+      const lemmaKey = dictKey(lang, entry.formOf);
+      const pointers = pointedAt.get(lemmaKey) ?? [];
+      pointers.push({ word: entry.formOf, pos: entry.pos });
+      pointedAt.set(lemmaKey, pointers);
+    }
+    const own = new Set(index.hits(key).map((hit) => hit.entry)); // the lexicon lists the form itself
+    for (const entry of entries) {
+      if (!entry || typeof entry.headword !== 'string' || entry.formOf) continue;
+      const lemmaKey = dictKey(lang, entry.headword);
+      // The lexicon entry this reading is: by spelling (vowelled Arabic homographs share a
+      // key), or failing that by part of speech.
+      const samePos = index
+        .hits(lemmaKey)
+        .filter((hit) => hit.exact && hit.entry.pos === entry.pos);
+      const sameSpelling = samePos.filter((hit) => sameWord(hit.entry.lemma, entry.headword));
+      const pointers = pointedAt.get(lemmaKey) ?? [];
+      for (const hit of sameSpelling.length ? sameSpelling : samePos) {
+        if (hits.some((h) => h.entry === hit.entry)) continue;
+        const pointed =
+          pointers.some((p) => sameWord(p.word, hit.entry.lemma)) ||
+          (pointers.length > 0 &&
+            !samePos.some((h) => pointers.some((p) => sameWord(p.word, h.entry.lemma))));
+        if (lemmaKey === key || pointed || own.has(hit.entry))
           hits.push({ entry: hit.entry, exact: lemmaKey === key });
       }
     }
@@ -161,8 +204,7 @@ export function createLanguageTools(
     const id = `${index.lang}:${key}`;
     let pending = dictPending.get(id);
     if (!pending) {
-      pending = content
-        .lookup(index.lang, surface)
+      pending = askReadings(index.lang, surface)
         .then(
           (entries) => toAnswer(index, key, Array.isArray(entries) ? entries : []),
           (): DictAnswer => ({ hits: [], listed: false }),
@@ -181,41 +223,54 @@ export function createLanguageTools(
   }
 
   /**
-   * Answers for the given forms: cached ones immediately, up to `maxDictLookups` new ones if
-   * they arrive within the time budget. Late answers still land in the cache for next time.
-   * With `cachedOnly`, nothing new is asked.
+   * Answers for the given forms: cached ones immediately, and up to `maxDictLookups` new ones.
+   * The call waits `dictBudgetMs` for the forms it must have (the first `needed` of the list)
+   * and only `REFINE_BUDGET_MS` for the rest, which merely refine what the lexicon already
+   * gave. Late answers still land in the cache for next time. With `cachedOnly`, nothing new
+   * is asked.
    */
   async function consult(
     index: LexIndex,
     forms: Array<{ surface: string; key: string }>,
     cachedOnly = false,
+    needed = forms.length,
   ): Promise<Map<string, DictAnswer>> {
     const out = new Map<string, DictAnswer>();
     // Without a lexicon there is nothing to map answers onto (and nothing worth caching).
     if (!dictFallback || !index.entries.length) return out;
-    const waiting: Array<Promise<void>> = [];
+    const must: Array<Promise<void>> = [];
+    const may: Array<Promise<void>> = [];
+    const asked = new Set<string>();
     let started = 0;
-    for (const { surface, key } of forms) {
-      if (out.has(key)) continue;
+    forms.forEach(({ surface, key }, at) => {
+      if (out.has(key) || asked.has(key)) return;
       const cached = dictCache.get(`${index.lang}:${key}`);
       if (cached) {
         out.set(key, cached);
-        continue;
+        return;
       }
-      if (cachedOnly) continue;
+      if (cachedOnly) return;
       const inFlight = dictPending.has(`${index.lang}:${key}`);
-      if (!inFlight && started >= maxDictLookups) continue;
+      if (!inFlight && started >= maxDictLookups) return;
       if (!inFlight) started++;
-      waiting.push(ask(index, surface, key).then((answer) => void out.set(key, answer)));
-    }
-    if (waiting.length) {
+      asked.add(key);
+      (at < needed ? must : may).push(
+        ask(index, surface, key).then((answer) => void out.set(key, answer)),
+      );
+    });
+    const within = async (waiting: Array<Promise<void>>, ms: number) => {
+      if (!waiting.length) return;
       let timer: ReturnType<typeof setTimeout> | undefined;
       const budget = new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, dictBudgetMs);
+        timer = setTimeout(resolve, ms);
       });
       await Promise.race([Promise.all(waiting), budget]);
       clearTimeout(timer);
-    }
+    };
+    const refineBudget = Math.min(dictBudgetMs, REFINE_BUDGET_MS);
+    const began = Date.now();
+    await within([...must, ...may], refineBudget);
+    await within(must, dictBudgetMs - (Date.now() - began));
     return out;
   }
 
@@ -226,8 +281,7 @@ export function createLanguageTools(
     text: string,
     purpose: 'tokens' | 'romanisation',
   ): Promise<Draft[]> {
-    // Romanising needs the dictionary only for Arabic (romanisations of inflected forms).
-    const useDictionary = purpose === 'tokens' || lang === 'ar';
+    const useDictionary = purpose === 'tokens';
     const { index } = await state(lang);
     const env: TokenizeEnv = {};
     if (lang === 'zh') {
@@ -247,26 +301,43 @@ export function createLanguageTools(
     }
 
     const out = tokenizeSync(index, text, env);
-    if (useDictionary && dictFallback) {
-      const wantsRom = (draft: Draft) =>
-        purpose === 'romanisation' &&
-        draft.isWord &&
-        !draft.rom &&
-        hasTargetScript(lang, draft.surface);
-      const unknown = out.filter((draft) => draft.unknown || wantsRom(draft));
-      if (unknown.length) {
-        const answers = await consult(index, unknown);
-        for (const draft of unknown) {
-          const answer = answers.get(draft.key);
-          if (!answer) continue;
-          if (answer.hits.length && !draft.hits.length) {
-            draft.hits = answer.hits;
-            draft.unknown = false;
-          }
-          if (!draft.rom && answer.rom) draft.rom = answer.rom;
-        }
+    if (!dictFallback) return out;
+    const approximate = (draft: Draft) => lang === 'bn' && draft.romSource === 'rule';
+    // What to ask the dictionary about, whichever of tokens or romanisation is wanted (so that
+    // both come out the same):
+    //  - forms the lexicon cannot place at all: its form-of data may, and has their romanisation;
+    //  - forms with several readings: which is the most frequent one (the pack's order). Arabic
+    //    is asked about every word: unvowelled, half its words are homographs, and the lexicon's
+    //    form lists (trimmed to the commonest) miss a reading for one word in five;
+    //  - the romanisation of a form that is not a headword (ar: there is none otherwise; bn:
+    //    the rule-based one is an approximation).
+    const wanted = (draft: Draft): boolean => {
+      if (!draft.isWord || !hasTargetScript(lang, draft.surface)) return false;
+      if (draft.unknown) return purpose === 'tokens' || !draft.rom || approximate(draft);
+      return draft.hits.length > 1 || lang === 'ar' || approximate(draft);
+    };
+    // Worth the full wait: a word that would otherwise stay unknown, or leave the text unromanised.
+    const must = out.filter(
+      (draft) => draft.unknown && wanted(draft) && (purpose === 'tokens' || !draft.rom),
+    );
+    const may = out.filter((draft) => wanted(draft) && !must.includes(draft));
+    if (!must.length && !may.length) return out;
+    const answers = await consult(index, [...must, ...may], false, must.length);
+    for (const draft of [...must, ...may]) {
+      const answer = answers.get(draft.key);
+      if (!answer) continue;
+      if (answer.hits.length) {
+        if (draft.unknown) {
+          draft.hits = answer.hits;
+          draft.unknown = false;
+        } else reorderCandidates(lang, draft, answer.hits); // the dictionary's order of the readings
+      }
+      if (answer.rom && (!draft.rom || approximate(draft))) {
+        draft.rom = answer.rom;
+        draft.romSource = 'pack';
       }
     }
+    if (lang === 'ar') settleArabic(out);
     return out;
   }
 
@@ -302,9 +373,17 @@ export function createLanguageTools(
     let out = '';
     let glue = true; // nothing emitted yet, or just after an opening bracket: no space before the next word
     let romanised = false;
-    for (const token of tokens) {
+    const punctuation = (surface: string) =>
+      Array.from(asciiDigits(surface), (ch) => PUNCTUATION[ch] ?? ch).join('');
+    for (let k = 0; k < tokens.length; k++) {
+      const token = tokens[k] as Draft;
       const { surface } = token;
-      if (!surface.trim()) continue;
+      const spaced = lang !== 'zh';
+      if (!surface.trim()) {
+        // Written with spaces: keep the writer's own spacing.
+        if (spaced && out && !out.endsWith(' ')) out += ' ';
+        continue;
+      }
       if (token.isWord) {
         let piece = surface;
         if (hasTargetScript(lang, surface)) {
@@ -312,13 +391,26 @@ export function createLanguageTools(
           piece = token.rom;
           romanised = true;
         }
-        out += (glue ? '' : ' ') + piece;
+        out += (spaced || glue ? '' : ' ') + piece;
+        // A particle written against a cloze gap keeps its hyphen: wa-____.
+        if (
+          lang === 'ar' &&
+          /^_+$/.test(tokens[k + 1]?.surface ?? '') &&
+          /^(?:wa|fa|bi|li|ka|sa)$/.test(piece)
+        )
+          out += '-';
         glue = false;
+      } else if (spaced) {
+        out += punctuation(surface);
       } else if (OPENERS.has(surface)) {
         out += (glue ? '' : ' ') + (PUNCTUATION[surface] ?? surface);
         glue = true;
-      } else if (/^[\p{P}\p{S}]+$/u.test(surface) && !/^\p{Extended_Pictographic}/u.test(surface)) {
-        out += Array.from(surface, (ch) => PUNCTUATION[ch] ?? ch).join('');
+      } else if (
+        /^[\p{P}\p{S}]+$/u.test(surface) &&
+        !/^\p{Extended_Pictographic}/u.test(surface) &&
+        !/^_+$/.test(surface)
+      ) {
+        out += punctuation(surface);
         glue = false;
       } else {
         out += (glue ? '' : ' ') + asciiDigits(surface); // numbers, emoji

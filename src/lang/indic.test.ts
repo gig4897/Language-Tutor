@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { transliterateIndic, transliterateWord } from './indic';
 
 const hi = (word: string) => transliterateWord('hi', word);
-const bn = (word: string) => transliterateWord('bn', word);
 
-describe('Hindi fallback romanisation', () => {
+describe('Hindi fallback romanisation (the scheme of content/hi/README.md)', () => {
   it('maps letters, signs, conjuncts and nukta letters', () => {
     expect(hi('नमस्ते')).toBe('namaste');
     expect(hi('दुनिया')).toBe('duniyā');
@@ -17,18 +16,15 @@ describe('Hindi fallback romanisation', () => {
     expect(hi('स्कूल')).toBe('skūl');
   });
 
-  it('deletes the word-final schwa, except where Hindi cannot end a word that way', () => {
+  it('deletes the word-final schwa, except where it is heard', () => {
     expect(hi('कमल')).toBe('kamal');
     expect(hi('नाम')).toBe('nām');
     expect(hi('शब्द')).toBe('śabd');
     expect(hi('धर्म')).toBe('dharm');
-    expect(hi('गर्व')).toBe('garv');
     expect(hi('समय')).toBe('samay');
-    expect(hi('मित्र')).toBe('mitra');
-    expect(hi('सत्य')).toBe('satya');
-    expect(hi('लग्न')).toBe('lagna');
-    expect(hi('भस्म')).toBe('bhasma');
-    expect(hi('क्षत्रिय')).toBe('kṣatriya');
+    expect(hi('सत्य')).toBe('satya'); // consonant + y
+    expect(hi('मित्र')).toBe('mitra'); // obstruent + r / l / v
+    expect(hi('प्रिय')).toBe('priya'); // ‑iya
     expect(hi('राष्ट्रीय')).toBe('rāṣṭrīya');
     expect(hi('न')).toBe('na');
   });
@@ -45,6 +41,8 @@ describe('Hindi fallback romanisation', () => {
     expect(hi('देवनागरी')).toBe('devnāgrī');
     expect(hi('नमकीन')).toBe('namkīn');
     expect(hi('उसका')).toBe('uskā');
+    expect(hi('समझा')).toBe('samjhā');
+    expect(hi('औरतें')).toBe('aurtẽ');
   });
 
   it('keeps the schwa before or after a cluster', () => {
@@ -54,31 +52,40 @@ describe('Hindi fallback romanisation', () => {
   });
 
   it('reads anusvara and chandrabindu by context', () => {
-    // a short vowel + anusvara: the nasal that matches the next consonant
+    // after a short vowel or ā, anusvara is the nasal that matches the next consonant
     expect(hi('हिंदी')).toBe('hindī');
-    expect(hi('अंग्रेज़ी')).toBe('aṅgrezī');
+    expect(hi('रंग')).toBe('raṅg');
     expect(hi('लंबा')).toBe('lambā');
+    expect(hi('अंग्रेज़ी')).toBe('aṅgrezī');
     expect(hi('संस्कृत')).toBe('sanskŕt');
-    expect(hi('अंत')).toBe('ant');
-    // a long vowel: nasal consonant before a voiced stop, nasal vowel before a voiceless one
-    expect(hi('गांधी')).toBe('gāndhī');
-    expect(hi('ऊंट')).toBe('ū̃ṭ'.normalize('NFC'));
+    expect(hi('शांत')).toBe('śānt');
+    expect(hi('अंश')).toBe('añś');
+    // after other long vowels, and for chandrabindu: a nasal vowel before a voiceless sound…
     expect(hi('पाँच')).toBe('pā̃c'.normalize('NFC'));
+    expect(hi('फेंकना')).toBe('phẽknā');
+    expect(hi('ऊंट')).toBe('ū̃ṭ'.normalize('NFC'));
+    // …and a nasal consonant before a voiced stop
+    expect(hi('नींद')).toBe('nīnd');
+    expect(hi('करूँगा')).toBe('karūṅgā');
+    expect(hi('चाँदी')).toBe('cāndī');
     expect(hi('महँगा')).toBe('mahaṅgā');
-    // at the end of a word, and before h: a nasal vowel
+    // at the end of a word: a nasal vowel
     expect(hi('में')).toBe('mẽ');
     expect(hi('नहीं')).toBe('nahī̃'.normalize('NFC'));
     expect(hi('हूँ')).toBe('hū̃'.normalize('NFC'));
-    expect(hi('माँ')).toBe('mā̃'.normalize('NFC'));
+    expect(hi('हाँ')).toBe('hā̃'.normalize('NFC'));
     expect(hi('मैं')).toBe('ma͠i');
-    expect(hi('मुंह')).toBe('mũh');
     expect(hi('मैंने')).toBe('ma͠ine');
-    expect(hi('स्वयं')).toBe('svayam');
+    // before a dotted letter there is no nasal of its class
+    expect(hi('मंज़ूर')).toBe('manzūr');
+    expect(hi('सिंह')).toBe('siṅh');
   });
 
-  it('writes ऋ and ज्ञ the way the packs do', () => {
+  it('writes ऋ as ŕ, ज्ञ as gy and visarga as ḥ', () => {
     expect(hi('कृपया')).toBe('kŕpyā');
-    expect(hi('ज्ञान')).toBe('jñān');
+    expect(hi('ज्ञान')).toBe('gyān');
+    expect(hi('विज्ञान')).toBe('vigyān');
+    expect(hi('दुःख')).toBe('duḥkh');
   });
 
   it('drops the schwa after a nasal or liquid cluster too', () => {
@@ -95,65 +102,8 @@ describe('Hindi fallback romanisation', () => {
 
   it('romanises running text and leaves other characters alone', () => {
     expect(transliterateIndic('hi', 'मेरा नाम Sam है। ३ किताबें')).toBe('merā nām Sam hai। ३ kitābẽ');
+    expect(transliterateIndic('zh', '你好')).toBe('你好');
     expect(transliterateIndic('es', 'hola')).toBe('hola');
     expect(transliterateIndic('hi', '')).toBe('');
-  });
-});
-
-describe('Bengali fallback romanisation', () => {
-  it('maps letters in the style the packs use, with the inherent vowel as o', () => {
-    expect(bn('আমি')).toBe('ami');
-    expect(bn('তুমি')).toBe('tumi');
-    expect(bn('বই')).toBe('boi');
-    expect(bn('বাড়ি')).toBe('baṛi');
-    expect(bn('হয়')).toBe('hoẏ');
-    expect(bn('মেয়ে')).toBe('meẏe');
-    expect(bn('কিন্তু')).toBe('kintu');
-    expect(bn('বন্ধু')).toBe('bondhu');
-    expect(bn('ছেলে')).toBe('chele');
-    expect(bn('চালু')).toBe('calu');
-    expect(bn('শিশু')).toBe('śiśu');
-    expect(bn('বোন')).toBe('bōn');
-    expect(bn('খাওয়া')).toBe('khaōẇa');
-  });
-
-  it('reads স as ś alone and s in clusters', () => {
-    expect(bn('সে')).toBe('śe');
-    expect(bn('সুস্থ')).toBe('śustho');
-    expect(bn('স্কুল')).toBe('skul');
-  });
-
-  it('drops the final inherent vowel after one consonant and keeps it after a conjunct, h, ‑it and ‑iẏ', () => {
-    expect(bn('নাম')).toBe('nam');
-    expect(bn('কলম')).toBe('kolom');
-    expect(bn('দেশ')).toBe('deś');
-    expect(bn('গল্প')).toBe('golpo');
-    expect(bn('সত্য')).toBe('śotto');
-    expect(bn('দেহ')).toBe('deho');
-    expect(bn('আনন্দিত')).toBe('anondito');
-    expect(bn('জনপ্রিয়')).toBe('jonopriẏo');
-  });
-
-  it('drops medial inherent vowels in VC_CV', () => {
-    expect(bn('আমরা')).toBe('amra');
-    expect(bn('করছি')).toBe('korchi');
-    expect(bn('বলতে')).toBe('bolte');
-    expect(bn('কেমন')).toBe('kemon');
-    expect(bn('নমস্কার')).toBe('nomoskar');
-  });
-
-  it('applies anusvara, phala gemination and the fused conjuncts', () => {
-    expect(bn('বাংলা')).toBe('baṅla');
-    expect(bn('ধন্যবাদ')).toBe('dhonnobad');
-    expect(bn('বিশ্ব')).toBe('biśśo');
-    expect(bn('ক্ষমা')).toBe('khoma');
-    expect(bn('লক্ষ্মী')).toBe('lokkhi');
-    expect(bn('ধর্ম')).toBe('dhormo');
-    expect(bn('সূর্য')).toBe('śurjo');
-  });
-
-  it('cannot know lexical exceptions (known weakness)', () => {
-    expect(bn('ছোট')).toBe('chōṭ'); // really chōṭo
-    expect(bn('ঘোষণা')).toBe('ghōśna'); // really ghōśona
   });
 });

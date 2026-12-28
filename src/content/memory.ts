@@ -7,13 +7,13 @@
  *   });
  */
 import type {
-  AuthoredFileName, CheckpointPack, Chunk, ContentRepo, CultureNote, DictEntry, GrammarPoint, ImageAsset, LexEntry, Pos,
+  AuthoredFileName, CheckpointPack, Chunk, ContentRepo, CultureNote, DictEntry, GrammarPoint, ImageAsset, LexEntry, PackManifest, Pos,
   ScriptUnit, SlangEntry, SoundContrast, TaskScenario,
 } from '@/contracts/content';
 import { dictKey } from '@/contracts/dict-key';
 import { rankToB } from '@/contracts/difficulty';
 import type { LangCode } from '@/contracts/languages';
-import { createRepo, type PackSource } from './core';
+import { createRepo, shareReadings, type PackSource } from './core';
 
 export interface MemoryPack {
   lexicon?: LexEntry[];
@@ -31,11 +31,18 @@ export interface MemoryPack {
   slang?: SlangEntry[];
   checkpoint?: CheckpointPack;
   images?: ImageAsset[];
+  /** What `manifest()` answers for the language (sources and licences); null when left out. */
+  manifest?: PackManifest;
 }
 
 export type MemoryContent = Partial<Record<LangCode, MemoryPack>>;
 
-export function createMemoryContentRepo(data: MemoryContent = {}, opts: { now?: () => number } = {}): ContentRepo {
+/** The in-memory repo: the contract, with a `manifest()` that is always there. */
+export interface MemoryContentRepo extends ContentRepo {
+  manifest(lang: LangCode): Promise<PackManifest | null>;
+}
+
+export function createMemoryContentRepo(data: MemoryContent = {}, opts: { now?: () => number } = {}): MemoryContentRepo {
   const lexicons = new Map<LangCode, LexEntry[]>();
   const dicts = new Map<LangCode, Map<string, DictEntry[]>>();
 
@@ -73,7 +80,8 @@ export function createMemoryContentRepo(data: MemoryContent = {}, opts: { now?: 
       return dictFor(lang).get(key) ?? [];
     },
   };
-  return createRepo(source, opts.now);
+  const repo = createRepo(source, opts.now);
+  return shareReadings(repo, { ...repo, manifest: async (lang: LangCode) => data[lang]?.manifest ?? null });
 }
 
 /** Build a schema-valid lexicon entry for a fixture: id and difficulty are derived for you. */

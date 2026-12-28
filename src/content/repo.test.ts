@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DictEntry, LexEntry, SlangEntry } from '@/contracts/content';
 import { dictKey, PACK_PATHS, shardOf } from '@/contracts/dict-key';
 import type { LangCode } from '@/contracts/languages';
+import { readingsOf } from './core';
 import { ContentError, isContentError } from './errors';
 import { makeLexEntry } from './memory';
 import { createContentRepo } from './repo';
@@ -261,6 +262,77 @@ describe('createContentRepo: lookup', () => {
   it('puts a headword before the lemma of a homographic form, and stubs last', async () => {
     const repo = createContentRepo({ fetch: esHost().fetch });
     expect(head(await repo.lookup('es', 'como'))).toEqual(['como|conj', 'comer|verb', 'como|adv', 'como|verb→comer']);
+  });
+
+  it('lists every reading of a form in the order the dictionary gives them', async () => {
+    const lexicon = [
+      makeLexEntry('es', 'ser', 'verb', 3, 'to be', { forms: ['es', 'fue', 'sé'] }),
+      makeLexEntry('es', 'ir', 'verb', 30, 'to go', { forms: ['va', 'fue'] }),
+      makeLexEntry('es', 'saber', 'verb', 80, 'to know', { forms: ['sabe', 'sé'] }),
+      makeLexEntry('es', 'vino', 'noun', 900, 'wine'),
+      makeLexEntry('es', 'venir', 'verb', 60, 'to come', { forms: ['viene'] }),
+    ];
+    const dict: DictEntry[] = [
+      { headword: 'sé', pos: 'verb', glosses: ['first-person singular present of saber'], formOf: 'saber' },
+      { headword: 'sé', pos: 'verb', glosses: ['second-person singular imperative of ser'], formOf: 'ser' },
+      { headword: 'sé', pos: 'intj', glosses: ['yes'] },
+      { headword: 'fue', pos: 'verb', glosses: ['third-person singular preterite of ir'], formOf: 'ir' },
+      { headword: 'fue', pos: 'verb', glosses: ['third-person singular preterite of ser'], formOf: 'ser' },
+      { headword: 'vino', pos: 'noun', glosses: ['wine'], rank: 900 },
+      { headword: 'vino', pos: 'verb', glosses: ['third-person singular preterite of venir'], formOf: 'venir' },
+    ];
+    const h = host({ [PACK_PATHS.manifest('es')]: manifestEs, [PACK_PATHS.lexicon('es')]: lexiconPack('es', lexicon), ...shardFiles('es', dict) });
+    const repo = createContentRepo({ fetch: h.fetch });
+    // The lexicon alone would put ser first (rank 3); the dictionary says saber.
+    expect(head(await repo.lookup('es', 'sé'))).toEqual(['saber|verb', 'ser|verb', 'sé|intj', 'sé|verb→saber', 'sé|verb→ser']);
+    expect(head(await repo.lookup('es', 'fue'))).toEqual(['ir|verb', 'ser|verb', 'fue|verb→ir', 'fue|verb→ser']);
+    // A lemma whose trimmed form list does not have the form is still found through the dictionary.
+    expect(head(await repo.lookup('es', 'vino'))).toEqual(['vino|noun', 'venir|verb', 'vino|verb→venir']);
+    // A form the dictionary says nothing about keeps the lexicon's own order.
+    expect(head(await repo.lookup('es', 'es'))).toEqual(['ser|verb']);
+  });
+
+  it('keeps vowelled Arabic homographs apart, though they share a key', async () => {
+    const lexicon = [
+      makeLexEntry('ar', 'سُوق', 'noun', 1506, 'market', { rom: 'sūq' }),
+      makeLexEntry('ar', 'سَاق', 'noun', 2951, 'leg', { rom: 'sāq' }),
+      makeLexEntry('ar', 'سَاقٍ', 'noun', 1350, 'cupbearer', { rom: 'sāqin' }),
+    ];
+    const h = host({
+      [PACK_PATHS.lexicon('ar')]: lexiconPack('ar', lexicon),
+      [PACK_PATHS.manifest('ar')]: { ...manifestEs, lang: 'ar', dict: { shards: 1, dir: 'dict', entries: 5 } },
+      [PACK_PATHS.dictShard('ar', 0)]: {
+        سوق: [
+          { headword: 'سُوق', pos: 'noun', glosses: ['market', 'bazaar'], rom: 'sūq', rank: 1506 },
+          { headword: 'سَوْق', pos: 'noun', glosses: ['driving'], rom: 'sawq' },
+          { headword: 'سوق', pos: 'noun', glosses: ['plural of سَاق'], formOf: 'سَاق', rom: 'sūq' },
+        ],
+        ساق: [
+          { headword: 'سَاق', pos: 'noun', glosses: ['leg', 'shank'], rom: 'sāq', rank: 2951 },
+          { headword: 'سَاقٍ', pos: 'noun', glosses: ['cupbearer'], rom: 'sāqin', rank: 1350 },
+        ],
+      },
+    });
+    const repo = createContentRepo({ fetch: h.fetch });
+    const entries = await repo.lookup('ar', 'سوق');
+    expect(head(entries)).toEqual(['سُوق|noun', 'سَوْق|noun', 'سَاق|noun', 'سوق|noun→سَاق']);
+    expect(entries[0]?.glosses).toEqual(['market', 'bazaar']); // "driving" is another word
+    expect(entries[2]?.glosses).toEqual(['leg', 'shank']); // …and the plural is of the leg, not the cupbearer
+  });
+
+  it('answers the readings of a form from the lexicon and one shard', async () => {
+    const h = esHost();
+    const repo = createContentRepo({ fetch: h.fetch });
+    const readings = readingsOf(repo);
+    expect(readings).toBeTypeOf('function');
+    // Same readings as lookup, but cantar (outside the core lexicon) is not fetched from its shard.
+    expect(head((await readings?.('es', 'como')) ?? [])).toEqual(['como|conj', 'comer|verb', 'como|adv', 'como|verb→comer']);
+    expect(head((await readings?.('es', 'cantaré')) ?? [])).toEqual(['cantaré|verb→cantar']);
+    const shardOfKey = (word: string) => PACK_PATHS.dictShard('es', shardOf(dictKey('es', word), SHARDS));
+    if (shardOfKey('cantar') !== shardOfKey('cantaré')) expect(h.count(shardOfKey('cantar'))).toBe(0);
+    expect(await readings?.('es', 'xyzzy')).toEqual([]);
+    // A copy with another lookup is another repo: it has no such shortcut.
+    expect(readingsOf({ ...repo, lookup: async () => [] })).toBeUndefined();
   });
 
   it('finds words that are only in the wider dictionary', async () => {

@@ -9,7 +9,7 @@
 import type { AuthoredFileName, ContentRepo, DictEntry, LexEntry, PackManifest } from '@/contracts/content';
 import { dictKey, PACK_PATHS, shardOf } from '@/contracts/dict-key';
 import type { LangCode } from '@/contracts/languages';
-import { createRepo, type PackSource } from './core';
+import { createRepo, shareReadings, type PackSource } from './core';
 import { ContentError } from './errors';
 
 export interface ContentRepoOptions {
@@ -139,5 +139,6 @@ export function createContentRepo(opts: ContentRepoOptions = {}): PackContentRep
     },
   };
 
-  return { ...createRepo(source, opts.now), manifest: (lang) => manifest(lang).catch(() => null) };
+  const repo = createRepo(source, opts.now);
+  return shareReadings(repo, { ...repo, manifest: (lang: LangCode) => manifest(lang).catch(() => null) });
 }

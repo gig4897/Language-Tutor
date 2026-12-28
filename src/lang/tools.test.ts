@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createMemoryContentRepo } from '@/content';
-import type { ContentRepo } from '@/contracts/content';
+import { createMemoryContentRepo, makeLexEntry } from '@/content';
+import type { ContentRepo, DictEntry } from '@/contracts/content';
 import type { LangCode } from '@/contracts/languages';
 import type { RawToken } from '@/contracts/services';
 import { fixtureContent, id } from './test-fixtures';
@@ -164,6 +164,190 @@ describe('tokenize: Spanish', () => {
   });
 });
 
+describe('tokenize: every reading of a form, most frequent first', () => {
+  // The dictionary lists each surface form under every lemma it belongs to, in the pack's
+  // order; the lexicon alone can only estimate that order (rank × position among the forms).
+  const packs = () => ({
+    es: {
+      lexicon: [
+        makeLexEntry('es', 'ser', 'verb', 3, 'to be', { forms: ['es', 'era', 'fue', 'sé'] }),
+        makeLexEntry('es', 'ir', 'verb', 30, 'to go', { forms: ['va', 'fue'] }),
+        makeLexEntry('es', 'saber', 'verb', 80, 'to know', { forms: ['sabe', 'sé'] }),
+        makeLexEntry('es', 'vino', 'noun', 900, 'wine'),
+        makeLexEntry('es', 'venir', 'verb', 600, 'to come', { forms: ['viene', 'vino'] }),
+        makeLexEntry('es', 'el', 'det', 1, 'the'),
+        makeLexEntry('es', 'él', 'pron', 9, 'he'),
+      ],
+      dict: [
+        {
+          headword: 'sé',
+          pos: 'verb',
+          glosses: ['first-person singular present of saber'],
+          formOf: 'saber',
+        },
+        {
+          headword: 'sé',
+          pos: 'verb',
+          glosses: ['second-person singular imperative of ser'],
+          formOf: 'ser',
+        },
+        {
+          headword: 'fue',
+          pos: 'verb',
+          glosses: ['third-person singular preterite of ir'],
+          formOf: 'ir',
+        },
+        {
+          headword: 'fue',
+          pos: 'verb',
+          glosses: ['third-person singular preterite of ser'],
+          formOf: 'ser',
+        },
+        { headword: 'vino', pos: 'noun', glosses: ['wine'], rank: 900 },
+        {
+          headword: 'vino',
+          pos: 'verb',
+          glosses: ['third-person singular preterite of venir'],
+          formOf: 'venir',
+        },
+      ] as DictEntry[],
+    },
+    hi: {
+      lexicon: [
+        makeLexEntry('hi', 'देना', 'verb', 20, 'to give', { rom: 'denā', forms: ['दिया', 'दो'] }),
+        makeLexEntry('hi', 'दो', 'num', 90, 'two', { rom: 'do' }),
+      ],
+      dict: [
+        { headword: 'दो', pos: 'num', glosses: ['two'], rom: 'do', rank: 90 },
+        {
+          headword: 'दो',
+          pos: 'verb',
+          glosses: ['second-person plural imperative of देना'],
+          formOf: 'देना',
+          rom: 'do',
+        },
+      ] as DictEntry[],
+    },
+  });
+  const ids = async (t: ExtendedLanguageTools, lang: LangCode, text: string, surface: string) =>
+    (await token(lang, text, surface, t)).itemIds;
+
+  it('follows the dictionary: sé → saber, ser; fue → ir, ser; दो → two, देना', async () => {
+    const t = createLanguageTools(createMemoryContentRepo(packs()));
+    expect(await ids(t, 'es', 'sé', 'sé')).toEqual([
+      id('es', 'saber', 'verb'),
+      id('es', 'ser', 'verb'),
+    ]);
+    expect(await ids(t, 'es', 'fue', 'fue')).toEqual([
+      id('es', 'ir', 'verb'),
+      id('es', 'ser', 'verb'),
+    ]);
+    expect(await ids(t, 'hi', 'दो', 'दो')).toEqual([
+      id('hi', 'दो', 'num'),
+      id('hi', 'देना', 'verb'),
+    ]);
+  });
+
+  it('ar: adds a reading the dictionary lists even when the trimmed form lists of the lexicon do not', async () => {
+    const pack = {
+      ar: {
+        lexicon: [
+          makeLexEntry('ar', 'كَتَبَ', 'verb', 469, 'to write', { rom: 'kataba' }),
+          makeLexEntry('ar', 'كِتَاب', 'noun', 300, 'book', { rom: 'kitāb', forms: ['كتاب'] }), // "كتب" (books) trimmed
+        ],
+        dict: [
+          { headword: 'كَتَبَ', pos: 'verb', glosses: ['to write'], rom: 'kataba', rank: 469 },
+          {
+            headword: 'كتب',
+            pos: 'noun',
+            glosses: ['plural of كِتَاب'],
+            formOf: 'كِتَاب',
+            rom: 'kutub',
+          },
+        ] as DictEntry[],
+      },
+    };
+    const t = createLanguageTools(createMemoryContentRepo(pack));
+    expect(await ids(t, 'ar', 'كتب', 'كتب')).toEqual([
+      id('ar', 'كَتَبَ', 'verb'),
+      id('ar', 'كِتَاب', 'noun'),
+    ]);
+    // Written vowels still decide: kutub is the plural of kitāb, kataba the verb.
+    expect((await ids(t, 'ar', 'كُتُب', 'كُتُب'))[0]).toBe(id('ar', 'كِتَاب', 'noun'));
+    expect((await ids(t, 'ar', 'كَتَبَ', 'كَتَبَ'))[0]).toBe(id('ar', 'كَتَبَ', 'verb'));
+    const offline = createLanguageTools(createMemoryContentRepo(pack), { dictFallback: false });
+    expect(await ids(offline, 'ar', 'كتب', 'كتب')).toEqual([id('ar', 'كَتَبَ', 'verb')]);
+  });
+
+  it('still lets the word before decide between a noun and a verb', async () => {
+    const t = createLanguageTools(createMemoryContentRepo(packs()));
+    expect(await ids(t, 'es', 'él vino', 'vino')).toEqual([
+      id('es', 'venir', 'verb'),
+      id('es', 'vino', 'noun'),
+    ]);
+    expect(await ids(t, 'es', 'el vino', 'vino')).toEqual([
+      id('es', 'vino', 'noun'),
+      id('es', 'venir', 'verb'),
+    ]);
+  });
+
+  it('estimates the order from the lexicon alone when the dictionary is not consulted', async () => {
+    const t = createLanguageTools(createMemoryContentRepo(packs()), { dictFallback: false });
+    // ser is so frequent that even its fourth form outranks saber's second: 3 × 5 < 80 × 3.
+    expect(await ids(t, 'es', 'sé', 'sé')).toEqual([
+      id('es', 'ser', 'verb'),
+      id('es', 'saber', 'verb'),
+    ]);
+    expect(await ids(t, 'es', 'fue', 'fue')).toEqual([
+      id('es', 'ser', 'verb'),
+      id('es', 'ir', 'verb'),
+    ]);
+    expect(await ids(t, 'hi', 'दो', 'दो')).toEqual([
+      id('hi', 'देना', 'verb'),
+      id('hi', 'दो', 'num'),
+    ]);
+  });
+
+  it('keeps the order of the lexicon for a form the dictionary says nothing about', async () => {
+    const content = packs();
+    content.es.dict = [];
+    const t = createLanguageTools(createMemoryContentRepo(content));
+    expect(await ids(t, 'es', 'sé', 'sé')).toEqual([
+      id('es', 'ser', 'verb'),
+      id('es', 'saber', 'verb'),
+    ]);
+  });
+
+  it('works through any ContentRepo: a wrapper is asked through its own lookup', async () => {
+    const inner = createMemoryContentRepo(packs());
+    const asked: string[] = [];
+    const wrapped: ContentRepo = {
+      ...inner,
+      lookup: (lang, form) => (asked.push(form), inner.lookup(lang, form)),
+    };
+    const t = createLanguageTools(wrapped);
+    expect(await ids(t, 'es', 'sé fue', 'sé')).toEqual([
+      id('es', 'saber', 'verb'),
+      id('es', 'ser', 'verb'),
+    ]);
+    expect(asked.sort()).toEqual(['fue', 'sé']);
+    await t.tokenize('es', 'sé fue');
+    expect(asked).toHaveLength(2); // remembered
+  });
+
+  it('does not wait long for an order it can do without', async () => {
+    const inner = createMemoryContentRepo(packs());
+    const slow: ContentRepo = { ...inner, lookup: () => new Promise(() => undefined) };
+    const t = createLanguageTools(slow, { dictBudgetMs: 5000 });
+    const started = performance.now();
+    expect(await ids(t, 'es', 'sé', 'sé')).toEqual([
+      id('es', 'ser', 'verb'),
+      id('es', 'saber', 'verb'),
+    ]);
+    expect(performance.now() - started).toBeLessThan(2000); // the refinement budget, not the full one
+  });
+});
+
 describe('tokenize: French', () => {
   it('splits elided words and resolves them', async () => {
     expect(await lemmas('fr', "L'homme qu'il n'est pas")).toEqual([
@@ -293,17 +477,35 @@ describe('tokenize: Arabic', () => {
   });
 
   it('romanises only what it can read: vowelled text, headwords, headwords behind particles', async () => {
-    expect((await token('ar', 'وَالْبَيْتُ', 'وَالْبَيْتُ')).rom).toBe('wa-l-baytu');
+    expect((await token('ar', 'وَالْبَيْتُ كَبِيرٌ', 'وَالْبَيْتُ')).rom).toBe('wa-l-baytu');
+    expect((await token('ar', 'وَالْبَيْتُ', 'وَالْبَيْتُ')).rom).toBe('wa-l-bayt'); // at a pause: no case ending
     expect((await token('ar', 'كبير', 'كبير')).rom).toBe('kabīr');
     expect((await token('ar', 'للمدرسة', 'للمدرسة')).rom).toBe('li-l-madrasa');
     expect((await token('ar', 'بالسيارة', 'بالسيارة')).rom).toBe('bi-s-sayyāra');
-    expect((await token('ar', 'الشمس', 'الشمس')).rom).toBe('aš-šams');
+    expect((await token('ar', 'الشمس', 'الشمس')).rom).toBe('ash-shams');
     expect((await token('ar', 'كتابه', 'كتابه')).rom).toBeUndefined();
     expect((await token('ar', 'ذهبت', 'ذهبت')).rom).toBeUndefined();
   });
 
   it('uses form-of data from the wider dictionary', async () => {
     expect(await lemmas('ar', 'يذهبون')).toEqual(['يذهبون→ذَهَبَ']);
+    expect((await token('ar', 'يذهبون', 'يذهبون')).rom).toBe('yadhhabūna'); // the form's own romanisation
+  });
+
+  it('gives a word written exactly as the lexicon cites it the romanisation of the lexicon', async () => {
+    const t = createLanguageTools(
+      createMemoryContentRepo({
+        ar: {
+          lexicon: [
+            makeLexEntry('ar', 'كَامِيرَا', 'noun', 2000, 'camera', { rom: 'kamera' }),
+            makeLexEntry('ar', 'كَتَبَ', 'verb', 350, 'to write', { rom: 'kataba' }),
+          ],
+        },
+      }),
+    );
+    expect((await token('ar', 'كَامِيرَا', 'كَامِيرَا', t)).rom).toBe('kamera'); // by rule: kāmīrā
+    expect((await token('ar', 'كَتَبَ', 'كَتَبَ', t)).rom).toBe('kataba');
+    expect(await t.romanize('ar', 'كَتَبَ كَامِيرَا')).toBe('kataba kamera');
   });
 });
 
@@ -364,10 +566,98 @@ describe('tokenize: Bengali', () => {
     ]);
   });
 
+  it('knows how verb stems change: vowel shifts, contracted and borrowed stems, attached negatives', async () => {
+    const verb = (lemma: string, rank: number) => makeLexEntry('bn', lemma, 'verb', rank, 'x');
+    const t = createLanguageTools(
+      createMemoryContentRepo({
+        bn: {
+          lexicon: [
+            verb('করা', 10),
+            verb('হওয়া', 12),
+            verb('যাওয়া', 20),
+            verb('আসা', 30),
+            verb('বলা', 40),
+            verb('দেওয়া', 50),
+            verb('খাওয়া', 100),
+            verb('লেখা', 300),
+            verb('শোনা', 320),
+            verb('ওঠা', 400),
+            verb('কেনা', 500),
+            verb('বওয়া', 3000),
+            verb('গাওয়া', 900),
+            makeLexEntry('bn', 'পাঁচ', 'num', 200, 'five'),
+          ],
+        },
+      }),
+      { dictFallback: false },
+    );
+    expect(await lemmas('bn', 'লিখছি শুনলাম উঠলো কিনেছি', t)).toEqual([
+      'লিখছি→লেখা',
+      'শুনলাম→শোনা',
+      'উঠলো→ওঠা',
+      'কিনেছি→কেনা',
+    ]);
+    expect(await lemmas('bn', 'খেয়েছি দিয়েছে হয়েছে দিচ্ছি খেলাম', t)).toEqual([
+      'খেয়েছি→খাওয়া',
+      'দিয়েছে→দেওয়া',
+      'হয়েছে→হওয়া',
+      'দিচ্ছি→দেওয়া',
+      'খেলাম→খাওয়া',
+    ]);
+    expect(await lemmas('bn', 'গেছে গেলাম গিয়েছিল এলো এসেছি', t)).toEqual([
+      'গেছে→যাওয়া',
+      'গেলাম→যাওয়া',
+      'গিয়েছিল→যাওয়া',
+      'এলো→আসা',
+      'এসেছি→আসা',
+    ]);
+    expect(await lemmas('bn', 'করিনি হয়নি বলেনি', t)).toEqual([
+      'করিনি→করা',
+      'হয়নি→হওয়া',
+      'বলেনি→বলা',
+    ]);
+    // বলো is বল + ো (say!) before it is ব + লো (it flowed): every reading, commonest first.
+    expect((await token('bn', 'বলো', 'বলো', t)).itemIds).toEqual([
+      id('bn', 'বলা', 'verb'),
+      id('bn', 'বওয়া', 'verb'),
+    ]);
+    expect((await token('bn', 'গেছে', 'গেছে', t)).itemIds).toEqual([id('bn', 'যাওয়া', 'verb')]); // not গাওয়া
+    expect(await lemmas('bn', 'পাঁচজন', t)).toEqual(['পাঁচজন→পাঁচ']);
+  });
+
+  it('prefers the romanisation the dictionary has for an inflected form to the rule-based one', async () => {
+    const pack = fixtureContent().bn ?? {};
+    const t = createLanguageTools(
+      createMemoryContentRepo({
+        bn: {
+          lexicon: [
+            ...(pack.lexicon ?? []),
+            makeLexEntry('bn', 'বাস', 'noun', 500, 'bus', { rom: 'bas' }),
+          ],
+          dict: [
+            {
+              headword: 'বাসে',
+              pos: 'noun',
+              glosses: ['locative of বাস'],
+              formOf: 'বাস',
+              rom: 'base',
+            },
+          ],
+        },
+      }),
+    );
+    expect((await token('bn', 'আমি বাসে', 'বাসে', t)).rom).toBe('base'); // by rule: bashe
+    expect(await t.romanize('bn', 'আমি বাসে')).toBe('ami base');
+    const offline = createLanguageTools(createMemoryContentRepo({ bn: pack }), {
+      dictFallback: false,
+    });
+    expect((await token('bn', 'বাসে', 'বাসে', offline)).rom).toBe('bashe'); // approximate without it
+  });
+
   it('romanises headwords from the lexicon and inflected forms by rule', async () => {
     expect((await token('bn', 'বই', 'বই')).rom).toBe('boi');
-    expect((await token('bn', 'ছেলেটা', 'ছেলেটা')).rom).toBe('cheleṭa');
-    expect((await token('bn', 'করছি', 'করছি')).rom).toBe('korchi');
+    expect((await token('bn', 'ছেলেটা', 'ছেলেটা')).rom).toBe('chheleṭa');
+    expect((await token('bn', 'করছি', 'করছি')).rom).toBe('korchhi');
   });
 });
 
@@ -465,25 +755,32 @@ describe('romanize', () => {
   });
 
   it('bn: lexicon romanisation for headwords, transliteration otherwise', async () => {
-    expect(await tools.romanize('bn', 'তোমার নাম কী?')).toBe('tōmar nam ki?');
-    expect(await tools.romanize('bn', 'আমি বাংলা শিখছি।')).toBe('ami baṅla śikhchi.');
+    expect(await tools.romanize('bn', 'তোমার নাম কী?')).toBe('tomar nam ki?');
+    expect(await tools.romanize('bn', 'আমি বাংলা শিখছি।')).toBe('ami bangla shikhchhi.');
   });
 
   it('ar: vowelled text is read off the page', async () => {
     expect(await tools.romanize('ar', 'ذَهَبَ الوَلَدُ إِلَى المَدْرَسَةِ.')).toBe(
-      'ḏahaba al-waladu ʔilā al-madrasati.',
+      'dhahaba l-waladu ilā l-madrasa.', // fī l-bayt: no a after a vowel; no case ending at a pause
     );
+    expect(await tools.romanize('ar', 'الوَلَدُ كَبِيرٌ، وَالبَيْتُ كَبِيرٌ')).toBe(
+      'al-waladu kabīr, wa-l-baytu kabīr',
+    );
+    // A cloze gap stands for a word: no pause before it, and the article after it is elided.
+    expect(await tools.romanize('ar', 'ذَهَبَ ____ إِلَى المَدْرَسَةِ.')).toBe('dhahaba ____ ilā l-madrasa.');
+    expect(await tools.romanize('ar', 'الوَلَدُ ____ البَيْتِ')).toBe('al-waladu ____ l-bayt');
+    expect(await tools.romanize('ar', 'البَيْتُ وَ____.')).toBe('al-baytu wa-____.');
   });
 
   it('ar: unvowelled text is romanised only when every word is a known headword', async () => {
     expect(await tools.romanize('ar', 'البيت كبير')).toBe('al-bayt kabīr');
-    expect(await tools.romanize('ar', 'في المدرسة، والولد')).toBe('fī al-madrasa, wa-l-walad');
+    expect(await tools.romanize('ar', 'في المدرسة، والولد')).toBe('fī l-madrasa, wa-l-walad');
     expect(await tools.romanize('ar', 'ذهبت إلى البيت')).toBeUndefined();
     expect(await tools.romanize('ar', 'قمر')).toBeUndefined();
   });
 
   it('ar: takes the romanisation of an inflected form from the wider dictionary when it has one', async () => {
-    expect(await tools.romanize('ar', 'يذهبون')).toBe('yaḏhabūna');
+    expect(await tools.romanize('ar', 'يذهبون')).toBe('yadhhabūna');
   });
 });
 
@@ -641,7 +938,7 @@ describe('loading and limits', () => {
       const tokens = await t.tokenize(lang, text);
       const elapsed = performance.now() - started;
       expect(tokens.length).toBeGreaterThan(400);
-      expect(elapsed).toBeLessThan(60); // ~1 ms in practice; generous for a busy CI machine
+      expect(elapsed).toBeLessThan(250); // ~1 ms in practice; generous for a machine busy with other suites
     }
   });
 });

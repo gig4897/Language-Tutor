@@ -44,16 +44,19 @@ function isCheckpointPack(data: unknown): data is CheckpointPack {
   return Array.isArray(pack.pseudowords) && Array.isArray(pack.imitation) && Array.isArray(pack.prompts);
 }
 
+/** A headword as written, for telling words apart (case and encoding aside). */
+const spelling = (word: string): string => word.normalize('NFC').toLowerCase();
+export const sameWord = (a: string, b: string): boolean => spelling(a) === spelling(b);
+
 /** Collects dictionary entries in order, merging repeats of the same headword + part of speech. */
 class EntryList {
   readonly items: DictEntry[] = [];
   private readonly seen = new Map<string, DictEntry>();
 
-  constructor(private readonly lang: LangCode) {}
-
   add(entry: DictEntry, copy = true): void {
     if (!entry || typeof entry.headword !== 'string' || !Array.isArray(entry.glosses)) return;
-    const id = `${dictKey(this.lang, entry.headword)}|${entry.pos}|${entry.formOf ? dictKey(this.lang, entry.formOf) : ''}`;
+    // By spelling, not by `dictKey`: سُوق (market) and سَوْق (driving) share a key and are two words.
+    const id = `${spelling(entry.headword)}|${entry.pos}|${entry.formOf ? spelling(entry.formOf) : ''}`;
     const existing = this.seen.get(id);
     if (!existing) {
       const own = copy ? { ...entry, glosses: entry.glosses.slice() } : entry;
@@ -74,6 +77,31 @@ class EntryList {
     existing.gender ??= entry.gender;
     existing.rank ??= entry.rank;
   }
+}
+
+/**
+ * The readings of one written form, most frequent first, as `lookup` gives them but from the
+ * core lexicon and the form's own dictionary shard alone: no lemma is fetched from another
+ * shard and nothing is taken apart, so it costs one shard read.
+ */
+export type Readings = (lang: LangCode, form: string) => Promise<DictEntry[]>;
+
+const READINGS = new WeakMap<ContentRepo, Readings>();
+
+/**
+ * The cheap `Readings` query of a repo made here, if `repo` is one. It is kept off the object
+ * on purpose: a wrapper that copies a repo and replaces `lookup` (a test double, a logger) is
+ * a different object, has none, and is asked through its own `lookup` instead.
+ */
+export function readingsOf(repo: ContentRepo): Readings | undefined {
+  return READINGS.get(repo);
+}
+
+/** Give `to` (a repo assembled from `from`) the same `Readings` query. */
+export function shareReadings<T extends ContentRepo>(from: ContentRepo, to: T): T {
+  const readings = READINGS.get(from);
+  if (readings) READINGS.set(to, readings);
+  return to;
 }
 
 export function createRepo(source: PackSource, now: () => number = Date.now): ContentRepo {
@@ -102,40 +130,69 @@ export function createRepo(source: PackSource, now: () => number = Date.now): Co
     }
   };
 
-  async function lookup(lang: LangCode, form: string): Promise<DictEntry[]> {
+  /**
+   * `lookup`, or (with `chase` off) only what the lexicon and the form's own dictionary shard
+   * say about it: enough to know the readings of a form and their order, for one shard read.
+   */
+  async function collect(lang: LangCode, form: string, chase: boolean): Promise<DictEntry[]> {
     const key = dictKey(lang, typeof form === 'string' ? form : '');
     if (!key) return [];
     const idx = await index(lang);
-    const out = new EntryList(lang);
+    const out = new EntryList();
 
-    // 1. Core lexicon: the form as a headword, or as an inflected form of one.
-    for (const hit of idx.hits(key)) out.add(lexToDict(hit.entry), false);
-
-    // 2. The wider dictionary shard for this key.
+    // 1. What the core lexicon makes of the form (a headword, or an inflected form of one), and
+    //    every reading the wider dictionary lists for it — the pack lists those most frequent first.
+    const lexHits = idx.hits(key);
     const direct = await dict(lang, key);
     const stubs = direct.filter((e) => e.formOf);
-    for (const entry of direct) if (!entry.formOf) out.add(entry);
 
-    // 3. Follow form-of pointers to their lemmas; lemma entries go before the stubs.
-    const targets = new Map<string, Set<string>>();
-    for (const stub of stubs) {
+    // 2. Form-of pointers lead to lemmas, which may live in other shards.
+    const targets = new Map<string, DictEntry[]>();
+    for (const stub of chase ? stubs : []) {
       const lemmaKey = dictKey(lang, stub.formOf as string);
-      if (!lemmaKey || lemmaKey === key) continue;
-      if (!targets.has(lemmaKey) && targets.size >= MAX_FORM_TARGETS) continue;
-      const poses = targets.get(lemmaKey) ?? new Set<string>();
-      poses.add(stub.pos);
-      targets.set(lemmaKey, poses);
+      if (lemmaKey && lemmaKey !== key && !targets.has(lemmaKey) && targets.size < MAX_FORM_TARGETS) targets.set(lemmaKey, []);
     }
     const lemmaShards = await Promise.all([...targets.keys()].map((lemmaKey) => dict(lang, lemmaKey)));
-    let t = 0;
-    for (const [lemmaKey, poses] of targets) {
-      const fromLexicon = idx.hits(lemmaKey).filter((hit) => hit.exact).map((hit) => lexToDict(hit.entry));
-      const fromDict = (lemmaShards[t++] as DictEntry[]).filter((e) => !e.formOf);
-      const all = [...fromLexicon, ...fromDict];
-      const samePos = all.filter((e) => poses.has(e.pos));
-      for (const entry of samePos.length ? samePos : all) out.add(entry);
+    [...targets.keys()].forEach((lemmaKey, t) => targets.set(lemmaKey, (lemmaShards[t] as DictEntry[]).filter((e) => !e.formOf)));
+
+    // 3. Lemma entries in the dictionary's order (the lexicon's richer entry leading its own
+    //    reading), then the form stubs. Readings only the core lexicon has are rare — packs list
+    //    every reading in the dictionary too — and go where the lexicon's own evidence puts
+    //    them: a headword it has under this very spelling first, an inflected form after the
+    //    rest. A form the dictionary says nothing about keeps the lexicon's own order.
+    //    A reading is matched to a lexicon entry by spelling (vowelled Arabic homographs share a
+    //    key), or failing that by part of speech.
+    const headwords = lexHits.filter((hit) => hit.exact).map((hit) => hit.entry);
+    const lemmaReadings = direct.filter((reading) => !reading.formOf);
+    const place = new Map<LexEntry, DictEntry>();
+    for (const entry of headwords) {
+      const samePos = lemmaReadings.filter((reading) => reading.pos === entry.pos);
+      const own = samePos.find((reading) => sameWord(reading.headword, entry.lemma)) ?? samePos[0];
+      if (own) place.set(entry, own);
     }
+    const pointedAt = (entry: LexEntry) =>
+      stubs.some((stub) => stub.pos === entry.pos && dictKey(lang, stub.formOf as string) === dictKey(lang, entry.lemma));
+    if (direct.length) {
+      for (const entry of headwords) if (!place.has(entry) && !pointedAt(entry)) out.add(lexToDict(entry), false);
+    }
+    for (const reading of direct) {
+      if (!reading.formOf) {
+        for (const entry of headwords) if (place.get(entry) === reading) out.add(lexToDict(entry), false);
+        out.add(reading);
+        continue;
+      }
+      const lemmaKey = dictKey(lang, reading.formOf);
+      const fromLexicon = idx.hits(lemmaKey).filter((hit) => hit.exact).map((hit) => lexToDict(hit.entry));
+      const all = [...fromLexicon, ...(targets.get(lemmaKey) ?? [])];
+      const samePos = all.filter((e) => e.pos === reading.pos);
+      const sameSpelling = samePos.filter((e) => sameWord(e.headword, reading.formOf as string));
+      const lemmas = sameSpelling.length ? sameSpelling : samePos.length ? samePos : all;
+      for (const entry of lemmas) out.add(entry, !fromLexicon.includes(entry));
+    }
+    for (const hit of lexHits) out.add(lexToDict(hit.entry), false);
     for (const stub of stubs) out.add(stub);
+
+    if (!chase) return out.items;
 
     // 4. Nothing at all: take the word apart (attached particles, clitics, endings), or match
     //    it without accents / nukta — typed and photographed text is rarely tidy.
@@ -155,13 +212,15 @@ export function createRepo(source: PackSource, now: () => number = Date.now): Co
     return out.items;
   }
 
+  const lookup = (lang: LangCode, form: string): Promise<DictEntry[]> => collect(lang, form, true);
+
   async function search(lang: LangCode, query: string, limit = DEFAULT_SEARCH_LIMIT): Promise<DictEntry[]> {
     const q = typeof query === 'string' ? query.normalize('NFC').trim() : '';
     const max = Math.max(0, Math.floor(limit));
     if (!q || !max) return [];
     const idx = await index(lang);
     const found = idx.search(q, max);
-    const out = new EntryList(lang);
+    const out = new EntryList();
     for (const entry of found.entries) out.add(lexToDict(entry), false);
 
     // A full word the core lexicon does not have may still be in the wider dictionary. Shards
@@ -176,7 +235,7 @@ export function createRepo(source: PackSource, now: () => number = Date.now): Co
     return out.items.slice(0, max);
   }
 
-  return {
+  const repo: ContentRepo = {
     lexicon: (lang) => source.lexicon(lang),
     grammar: (lang) => list<GrammarPoint>(lang, 'grammar'),
     script: (lang) => list<ScriptUnit>(lang, 'script'),
@@ -205,4 +264,6 @@ export function createRepo(source: PackSource, now: () => number = Date.now): Co
     lookup,
     search,
   };
+  READINGS.set(repo, (lang, form) => collect(lang, form, false));
+  return repo;
 }

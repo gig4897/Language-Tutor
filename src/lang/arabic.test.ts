@@ -1,47 +1,88 @@
 import { describe, expect, it } from 'vitest';
 import { getLexIndex, makeLexEntry } from '@/content';
-import { analyseArabic, transliterateArabic, transliterateArabicWord } from './arabic';
+import {
+  analyseArabic,
+  guessParticles,
+  hasHarakat,
+  particlesFit,
+  startsWithWasl,
+  transliterateArabic,
+  transliterateArabicWord,
+} from './arabic';
 
 const rom = transliterateArabicWord;
 
-describe('romanising vowelled Arabic', () => {
+describe('romanising vowelled Arabic (the scheme of content/ar/README.md)', () => {
   it('reads short and long vowels, shadda, sukun and diphthongs', () => {
     expect(rom('كِتَاب')).toBe('kitāb');
     expect(rom('كُتُب')).toBe('kutub');
-    expect(rom('مُعَلِّم')).toBe('muʕallim');
+    expect(rom('مُعَلِّم')).toBe('muʿallim');
     expect(rom('بَيْت')).toBe('bayt');
     expect(rom('يَوْم')).toBe('yawm');
     expect(rom('يَقُولُونَ')).toBe('yaqūlūna');
     expect(rom('قَالَ')).toBe('qāla');
-    expect(rom('عَرَبِيّ')).toBe('ʕarabiyy');
+    expect(rom('عَرَبِيّ')).toBe('ʿarabiyy');
   });
 
-  it('handles hamza seats, madda, alif maqsura and ta marbuta', () => {
-    expect(rom('أَكَلَ')).toBe('ʔakala');
-    expect(rom('سُؤَال')).toBe('suʔāl');
-    expect(rom('مَاء')).toBe('māʔ');
-    expect(rom('آخَر')).toBe('ʔāḵar');
-    expect(rom('إِلَى')).toBe('ʔilā');
+  it('writes th dh kh sh gh as digraphs, with a hyphen where two letters would read as one', () => {
+    expect(rom('ثَلَاثَة')).toBe('thalātha');
+    expect(rom('ذَهَبَ')).toBe('dhahaba');
+    expect(rom('خُبْز')).toBe('khubz');
+    expect(rom('غُرْفَة')).toBe('ghurfa');
+    expect(rom('أَدْهَشَ')).toBe('ad-hasha'); // d + h, not dh
+    expect(rom('هٰذَا')).toBe('hādhā');
+    expect(rom('ذٰلِكَ')).toBe('dhālika');
+  });
+
+  it('handles hamza seats (silent at the start of a word), madda, alif maqsura and ta marbuta', () => {
+    expect(rom('أَكَلَ')).toBe('akala');
+    expect(rom('إِلَى')).toBe('ilā');
+    expect(rom('آخَر')).toBe('ākhar');
+    expect(rom('سُؤَال')).toBe('suʾāl');
+    expect(rom('مَاء')).toBe('māʾ');
+    expect(rom('شَيْء')).toBe('shayʾ');
+    expect(rom('قِرَاءَة')).toBe('qirāʾa');
     expect(rom('مَدْرَسَة')).toBe('madrasa');
     expect(rom('مَدْرَسَةٌ')).toBe('madrasatun');
     expect(rom('اِسْم')).toBe('ism');
+    expect(rom('أَنَا')).toBe('ana');
   });
 
-  it('writes the article with sun-letter assimilation, also after a proclitic', () => {
+  it('writes the article with sun-letter assimilation, also after a particle', () => {
     expect(rom('الْبَيْت')).toBe('al-bayt');
-    expect(rom('الشَّمْس')).toBe('aš-šams');
+    expect(rom('الشَّمْس')).toBe('ash-shams');
     expect(rom('وَالْبَيْتُ')).toBe('wa-l-baytu');
-    expect(rom('اللُّغَة')).toBe('al-luḡa');
+    expect(rom('بِالْبَيْتِ')).toBe('bi-l-bayti');
+    expect(rom('اللُّغَة')).toBe('al-lugha');
     expect(rom('السَرَطَان')).toBe('as-saraṭān'); // the shadda is often left out
     expect(rom('القَمَر')).toBe('al-qamar');
     expect(rom('اللّٰه')).toBe('allāh');
+    expect(rom('الَّذِي')).toBe('alladhī');
     expect(rom('ٱلْوَلَدُ')).toBe('l-waladu'); // alif waṣla: the a is elided
   });
 
+  it('hyphenates the particles it is told about', () => {
+    expect(rom('فَذَهَبَ', { particles: 1 })).toBe('fa-dhahaba');
+    expect(rom('سَيَذْهَبُ', { particles: 1 })).toBe('sa-yadhhabu');
+    expect(rom('لِأَنَّ', { particles: 1 })).toBe('li-anna'); // a hamza after the hyphen is silent too
+    expect(rom('وَبِالْبَيْتِ', { particles: 2, article: true })).toBe('wa-bi-l-bayti');
+    expect(rom('فَذَهَبَ')).toBe('fadhahaba'); // …and cannot tell them from the letters alone
+  });
+
+  it('guesses particles only where they are near certain, and checks a split against the vowels', () => {
+    expect(guessParticles('وَذَهَبَ', false)).toBe(1); // wa- in running text
+    expect(guessParticles('وَذَهَبَ', true)).toBe(0); // …but not in a word cited alone
+    expect(guessParticles('كَانَتْ', false)).toBe(0);
+    expect(particlesFit('وَالْبَيْتُ', 1)).toBe(true);
+    expect(particlesFit('سَاعَدَ', 1)).toBe(false); // sā-, not sa-
+    expect(startsWithWasl('اسْمُكَ')).toBe(true);
+    expect(startsWithWasl('الْبَيْت')).toBe(false);
+  });
+
   it('reads tanwin, wherever the fathatan sits, and the silent alif of ـوا', () => {
-    expect(rom('شُكْرًا')).toBe('šukran');
-    expect(rom('شُكْراً')).toBe('šukran');
-    expect(rom('ذَهَبُوا')).toBe('ḏahabū');
+    expect(rom('شُكْرًا')).toBe('shukran');
+    expect(rom('شُكْراً')).toBe('shukran');
+    expect(rom('ذَهَبُوا')).toBe('dhahabū');
     expect(rom('تَوَالَوْا')).toBe('tawālaw');
   });
 
@@ -52,17 +93,35 @@ describe('romanising vowelled Arabic', () => {
     expect(rom('قِيان')).toBe('qiyān');
   });
 
+  it('drops case endings in pausal form, but not pronouns or the adverbial ‑an', () => {
+    const pausal = (word: string) => rom(word, { pausal: true });
+    expect(pausal('الْبَيْتُ')).toBe('al-bayt');
+    expect(pausal('كِتَابٌ')).toBe('kitāb');
+    expect(pausal('الْمَدْرَسَةِ')).toBe('al-madrasa');
+    expect(pausal('مَدْرَسَةٌ')).toBe('madrasa');
+    expect(pausal('طَوِيلَةً')).toBe('ṭawīla');
+    expect(pausal('عَرَبِيٌّ')).toBe('ʿarabī');
+    expect(pausal('مُعَلِّمُونَ')).toBe('muʿallimūn');
+    expect(pausal('شُكْرًا')).toBe('shukran');
+    expect(pausal('كِتَابَكَ')).toBe('kitābaka');
+    expect(pausal('بَيْتِهِ')).toBe('baytihi');
+  });
+
   it('refuses to guess when vowels are missing', () => {
     expect(rom('كتاب')).toBeUndefined();
     expect(rom('كُتب')).toBeUndefined();
     expect(rom('')).toBeUndefined();
     expect(rom('hello')).toBeUndefined();
     expect(rom('كِتاب')).toBe('kitāb'); // fatha before alif is predictable
+    expect(hasHarakat('كتاب')).toBe(false);
+    expect(hasHarakat('كِتاب')).toBe(true);
   });
 
-  it('romanises a vowelled sentence, or nothing if any word cannot be read', () => {
+  it('reads a vowelled text word by word, or nothing if any word cannot be read', () => {
+    // Each word as if it stood alone: the rules between words (fī l-bayt, pausal endings) need
+    // the sentence and the lexicon, and are applied by the language tools' `romanize`.
     expect(transliterateArabic('ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ.')).toBe(
-      'ḏahaba al-waladu ʔilā al-madrasati.',
+      'dhahaba al-waladu ilā al-madrasati.',
     );
     expect(transliterateArabic('ذَهَبَ الولد')).toBeUndefined();
   });
@@ -74,7 +133,7 @@ describe('attached particles', () => {
     makeLexEntry('ar', 'مَدْرَسَة', 'noun', 400, 'school', { rom: 'madrasa' }),
     makeLexEntry('ar', 'كَبِير', 'adj', 150, 'big', { rom: 'kabīr' }),
     makeLexEntry('ar', 'كِتَاب', 'noun', 300, 'book', { rom: 'kitāb' }),
-    makeLexEntry('ar', 'ذَهَبَ', 'verb', 180, 'to go', { rom: 'ḏahaba', forms: ['يذهب'] }),
+    makeLexEntry('ar', 'ذَهَبَ', 'verb', 180, 'to go', { rom: 'dhahaba', forms: ['يذهب'] }),
     makeLexEntry('ar', 'بِنْت', 'noun', 500, 'girl', { rom: 'bint' }),
     makeLexEntry('ar', 'اِبْن', 'noun', 450, 'son', { rom: 'ibn', forms: ['بن'] }),
   ]);

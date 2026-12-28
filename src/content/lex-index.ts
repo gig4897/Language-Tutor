@@ -49,11 +49,16 @@ const codesOf = (slot: Slot | undefined): number[] => (slot === undefined ? [] :
 
 /**
  * How much less likely a surface form is to belong to an entry when it is the entry's n-th
- * listed form rather than its headword. Packs list forms most frequent first, so a verb's
- * commonest forms still beat a rare noun spelled the same way ("vino" is venir before wine),
+ * listed form rather than its headword: rank × (n + 1). Packs list an entry's forms most
+ * frequent first, so a verb's commonest forms still beat a rarer noun spelled the same way,
  * while a rare plural does not beat a headword (سوق is a market before it is "legs").
+ *
+ * This is an estimate. The pack's own order of the readings of a form is in the dictionary
+ * shards (the lexicon does not carry it); measured against that, the first candidate here is
+ * the pack's first for about five ambiguous forms in six. Callers that have the dictionary's
+ * answer should reorder with it (the language tools do).
  */
-const formPenalty = (position: number): number => (position === 0 ? 1 : 2 * (position + 1));
+const formPenalty = (position: number): number => position + 1;
 
 const GLOSS_STOPWORDS = new Set(['to', 'a', 'an', 'the', 'of', 'or', 'and', 'in', 'on', 'at', 'for', 'be', 'is', 'it', 'as', 'by']);
 

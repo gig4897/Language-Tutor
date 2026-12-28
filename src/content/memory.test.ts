@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { zLexEntry } from '@/contracts/content';
+import { zLexEntry, zPackManifest } from '@/contracts/content';
+import { readingsOf } from './core';
 import { isContentError } from './errors';
 import { createMemoryContentRepo, makeLexEntry } from './memory';
 
@@ -54,6 +55,35 @@ describe('createMemoryContentRepo', () => {
     expect(await empty.lookup('es', 'casa')).toEqual([]);
     expect(await empty.search('es', 'casa')).toEqual([]);
     expect(await empty.images('ar')).toEqual([]);
+  });
+});
+
+describe('createMemoryContentRepo: manifest and readings', () => {
+  it('answers manifest() with what it was given, or null', async () => {
+    const manifest = zPackManifest.parse({
+      lang: 'es', version: '1', generatedAt: '2026-12-28T00:00:00Z', lexicon: { file: 'lexicon.json', entries: 0 },
+      dict: { shards: 1, dir: 'dict', entries: 0 }, authored: {},
+      sources: [{ name: 'Test', url: 'https://example.org', license: 'CC BY-SA 4.0', retrieved: '2026-12-27' }],
+      license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', attribution: 'Test contributors',
+    });
+    const repo = createMemoryContentRepo({ es: { manifest } });
+    expect(await repo.manifest('es')).toEqual(manifest);
+    expect((await repo.manifest('es'))?.license).toBe('CC BY-SA 4.0');
+    expect(await repo.manifest('fr')).toBeNull();
+  });
+
+  it('offers the same one-step readings query as the fetch-backed repo', async () => {
+    const repo = createMemoryContentRepo({
+      es: {
+        lexicon: [makeLexEntry('es', 'ser', 'verb', 3, 'to be', { forms: ['sé'] }), makeLexEntry('es', 'saber', 'verb', 80, 'to know', { forms: ['sé'] })],
+        dict: [
+          { headword: 'sé', pos: 'verb', glosses: ['I know'], formOf: 'saber' },
+          { headword: 'sé', pos: 'verb', glosses: ['be!'], formOf: 'ser' },
+        ],
+      },
+    });
+    const readings = await readingsOf(repo)?.('es', 'sé');
+    expect(readings?.filter((entry) => !entry.formOf).map((entry) => entry.headword)).toEqual(['saber', 'ser']);
   });
 });
 

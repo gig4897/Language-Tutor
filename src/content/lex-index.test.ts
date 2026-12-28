@@ -71,7 +71,7 @@ describe('LexIndex: forms', () => {
   it('trusts a headword over a rarely used form of a more frequent word', () => {
     const arabic = new LexIndex('ar', [
       makeLexEntry('ar', 'سَاق', 'noun', 1160, 'leg', { rom: 'sāq', forms: ['سيقان', 'سوق'] }),
-      makeLexEntry('ar', 'سُوق', 'noun', 3714, 'market', { rom: 'sūq', forms: ['أسواق'] }),
+      makeLexEntry('ar', 'سُوق', 'noun', 1506, 'market', { rom: 'sūq', forms: ['أسواق'] }),
     ]);
     expect(arabic.hits('سوق').map((h) => h.entry.rom)).toEqual(['sūq', 'sāq']);
     // …while the first form of a much more frequent word still wins.
@@ -87,7 +87,7 @@ describe('LexIndex: forms', () => {
     expect(index.has('comio')).toBe(false);
     expect(index.rankOf('casa')).toBe(100);
     expect(index.rankOf('como')).toBe(20);
-    expect(index.rankOf('comió')).toBe(300 * 10); // the fourth form listed: 2 × (4 + 1)
+    expect(index.rankOf('comió')).toBe(300 * 5); // the fourth form listed: rank × (4 + 1)
     expect(index.rankOf('zzz')).toBeUndefined();
     expect(index.maxKeyLength).toBe('canciones'.length);
     expect(index.byId.get('lex:es:comer|verb')?.lemma).toBe('comer');

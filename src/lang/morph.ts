@@ -511,6 +511,10 @@ export function analyseHindi(key: string, index: LexIndex): LexHit[] {
  * longest stem that is a known word wins (the rule the pack builder counts frequencies with).
  */
 const BN_NOMINAL_SUFFIXES = [
+  'জনের',
+  'জনকে',
+  'জনই',
+  'জন',
   'গুলোকে',
   'গুলোর',
   'গুলোতে',
@@ -597,21 +601,54 @@ const BN_VERB_ENDINGS = [
   'ও',
 ].map((s) => s.normalize('NFC'));
 
-/** ছেলেটা → ছেলে, বইগুলো → বই, করছি → করা, খাচ্ছি → খাওয়া. */
-export function analyseBengali(key: string, index: LexIndex): LexHit[] {
+/** Stems that belong to another verb altogether: গেছে, গিয়ে are forms of যাওয়া; এল, এসে of আসা. */
+const BN_SUPPLETIVE: Record<string, string> = { গে: 'যাওয়া', গি: 'যাওয়া', এ: 'আসা', এস: 'আসা' };
+
+/**
+ * The verbal nouns (the lexicon's headwords) a verb stem can belong to. A stem changes its
+ * vowel between forms (লেখা → লিখি, শোনা → শুনি, ওঠা → উঠি), vowel stems contract (খাওয়া → খেয়ে,
+ * দেওয়া → দিয়ে, হওয়া → হয়ে), and a few verbs borrow another stem.
+ */
+function bengaliLemmas(stem: string): string[] {
+  const other = BN_SUPPLETIVE[stem];
+  if (other) return [other.normalize('NFC')];
+  const out = [`${stem}া`, `${stem}ওয়া`];
+  const lowered = stem
+    .replace(/^([ক-হড়ঢ়য়]*)ি/u, '$1ে')
+    .replace(/^([ক-হড়ঢ়য়]*)ু/u, '$1ো')
+    .replace(/^ই/u, 'এ')
+    .replace(/^উ/u, 'ও');
+  if (lowered !== stem) out.push(`${lowered}া`); // লিখ → লেখা, শুন → শোনা, উঠ → ওঠা
+  if (stem.endsWith('ে')) out.push(`${stem.slice(0, -1)}াওয়া`); // খে → খাওয়া, পে → পাওয়া
+  if (stem.endsWith('ি')) out.push(`${stem.slice(0, -1)}েওয়া`); // দি → দেওয়া, নি → নেওয়া
+  if (stem.endsWith('ু')) out.push(`${stem.slice(0, -1)}োয়া`); // শু → শোয়া, ধু → ধোয়া
+  return out.map((lemma) => lemma.normalize('NFC'));
+}
+
+/** Every verb the word could be a form of (বলো is বল + ো before it is ব + লো), commonest first. */
+function bengaliVerb(key: string, index: LexIndex): LexHit[] {
   const found: LexHit[] = [];
   for (const ending of BN_VERB_ENDINGS) {
     if (!key.endsWith(ending)) continue;
-    const stem = key.slice(0, key.length - ending.length);
+    let stem = key.slice(0, key.length - ending.length);
     if (!stem) continue;
-    const hits = verbsOnly([
-      ...lemmaHits(index, `${stem}া`),
-      ...lemmaHits(index, `${stem}ওয়া`.normalize('NFC')),
-    ]);
-    if (hits.length) {
-      found.push(...hits);
-      break;
-    }
+    // The perfect of a vowel stem is built on stem + য়ে (খেয়েছি, দিয়েছে, হয়েছে, গিয়েছিল).
+    if (ending.startsWith('ে') && stem.endsWith('য়') && codePoints(stem) > 2)
+      stem = stem.slice(0, -2);
+    found.push(...verbsOnly(bengaliLemmas(stem).flatMap((lemma) => lemmaHits(index, lemma))));
+  }
+  return found.sort((a, b) => a.entry.rank - b.entry.rank);
+}
+
+/** ছেলেটা → ছেলে, বইগুলো → বই, করছি → করা, খাচ্ছি → খাওয়া, লিখছি → লেখা, গেছে → যাওয়া, করিনি → করা. */
+export function analyseBengali(key: string, index: LexIndex): LexHit[] {
+  const found: LexHit[] = [...bengaliVerb(key, index)];
+  // The negative written onto the verb: করিনি (did not do), জানিনা (do not know).
+  const negative = /^(.{2,})(?:নি|না)$/u.exec(key);
+  if (!found.length && negative) {
+    const verb = negative[1] as string;
+    const direct = verbsOnly(index.hits(verb));
+    found.push(...(direct.length ? direct : bengaliVerb(verb, index)));
   }
   for (const suffix of BN_NOMINAL_SUFFIXES) {
     if (!key.endsWith(suffix)) continue;

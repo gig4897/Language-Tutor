@@ -13,7 +13,8 @@
  *
  *   normalizeAnswer / compareAnswer            answer checking without a tools instance
  *   tokenizeSync(index, text) / resolveForm    tokenise or lemmatise against a `LexIndex`
- *   transliterateIndic / transliterateArabic   the fallback romanisers
+ *   transliterateIndic / transliterateArabic   the fallback romanisers, in the authored schemes
+ *                                              (exact-ish for hi and vowelled ar; approximate for bn)
  *   pinyinKey, looseKey, romanKey, editDistance …   string folding (see fold.ts)
  */
 export { createLanguageTools } from './tools';

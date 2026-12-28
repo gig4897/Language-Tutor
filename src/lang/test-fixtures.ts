@@ -127,10 +127,10 @@ const pt: LexEntry[] = [
 const ar: LexEntry[] = [
   makeLexEntry('ar', 'وَ', 'conj', 1, 'and', { rom: 'wa' }),
   makeLexEntry('ar', 'فِي', 'prep', 3, 'in', { rom: 'fī' }),
-  makeLexEntry('ar', 'إِلَى', 'prep', 8, 'to', { rom: 'ʔilā' }),
+  makeLexEntry('ar', 'إِلَى', 'prep', 8, 'to', { rom: 'ilā' }),
   makeLexEntry('ar', 'كَبِير', 'adj', 150, 'big', { rom: 'kabīr' }),
   makeLexEntry('ar', 'ذَهَبَ', 'verb', 180, 'to go', {
-    rom: 'ḏahaba',
+    rom: 'dhahaba',
     forms: ['ذهبت', 'يذهب', 'ذهبوا'],
   }),
   makeLexEntry('ar', 'بَيْت', 'noun', 200, 'house', { rom: 'bayt', forms: ['بيوت'] }),
@@ -138,11 +138,11 @@ const ar: LexEntry[] = [
   makeLexEntry('ar', 'كَتَبَ', 'verb', 350, 'to write', { rom: 'kataba', forms: ['يكتب', 'كتبت'] }),
   makeLexEntry('ar', 'مَدْرَسَة', 'noun', 400, 'school', { rom: 'madrasa', forms: ['مدارس'] }),
   makeLexEntry('ar', 'وَلَد', 'noun', 500, 'boy', { rom: 'walad', forms: ['أولاد'] }),
-  makeLexEntry('ar', 'شَمْس', 'noun', 600, 'sun', { rom: 'šams' }),
+  makeLexEntry('ar', 'شَمْس', 'noun', 600, 'sun', { rom: 'shams' }),
   makeLexEntry('ar', 'سَيَّارَة', 'noun', 700, 'car', { rom: 'sayyāra' }),
-  makeLexEntry('ar', 'مُعَلِّم', 'noun', 800, 'teacher', { rom: 'muʕallim' }),
+  makeLexEntry('ar', 'مُعَلِّم', 'noun', 800, 'teacher', { rom: 'muʿallim' }),
   makeLexEntry('ar', 'سَاق', 'noun', 1160, 'leg', { rom: 'sāq', forms: ['سيقان', 'سوق', 'السوق'] }),
-  makeLexEntry('ar', 'سُوق', 'noun', 3714, 'market', { rom: 'sūq', forms: ['أسواق'] }),
+  makeLexEntry('ar', 'سُوق', 'noun', 1506, 'market', { rom: 'sūq', forms: ['أسواق'] }),
 ];
 
 const hi: LexEntry[] = [
@@ -173,16 +173,16 @@ const hi: LexEntry[] = [
 const bn: LexEntry[] = [
   makeLexEntry('bn', 'আমি', 'pron', 3, 'I', { rom: 'ami', forms: ['আমার', 'আমাকে'] }),
   makeLexEntry('bn', 'তুমি', 'pron', 6, 'you', { rom: 'tumi', forms: ['তোমার', 'তোমাকে'] }),
-  makeLexEntry('bn', 'করা', 'verb', 10, 'to do', { rom: 'kora' }),
+  makeLexEntry('bn', 'করা', 'verb', 10, 'to do', { rom: 'kôra' }),
   makeLexEntry('bn', 'কী', 'pron', 15, 'what', { rom: 'ki' }),
-  makeLexEntry('bn', 'খাওয়া', 'verb', 100, 'to eat', { rom: 'khaōẇa' }),
+  makeLexEntry('bn', 'খাওয়া', 'verb', 100, 'to eat', { rom: 'khaoa' }),
   makeLexEntry('bn', 'নাম', 'noun', 150, 'name', { rom: 'nam' }),
-  makeLexEntry('bn', 'বাংলা', 'noun', 200, 'Bengali', { rom: 'baṅla' }),
-  makeLexEntry('bn', 'ছেলে', 'noun', 300, 'boy', { rom: 'chele' }),
+  makeLexEntry('bn', 'বাংলা', 'noun', 200, 'Bengali', { rom: 'bangla' }),
+  makeLexEntry('bn', 'ছেলে', 'noun', 300, 'boy', { rom: 'chhele' }),
   makeLexEntry('bn', 'বই', 'noun', 350, 'book', { rom: 'boi' }),
   makeLexEntry('bn', 'পড়া', 'verb', 400, 'to read', { rom: 'pôṛa', forms: ['পড়ে', 'পড়ি'] }),
   makeLexEntry('bn', 'বাড়ি', 'noun', 450, 'house', { rom: 'baṛi' }),
-  makeLexEntry('bn', 'শেখা', 'verb', 700, 'to learn', { rom: 'śekha', forms: ['শিখছি', 'শিখি'] }),
+  makeLexEntry('bn', 'শেখা', 'verb', 700, 'to learn', { rom: 'shekha', forms: ['শিখছি', 'শিখি'] }),
 ];
 
 const zh: LexEntry[] = [
@@ -250,7 +250,7 @@ export function fixtureContent(): MemoryContent {
         pos: 'verb',
         glosses: ['third-person masculine plural of ذَهَبَ'],
         formOf: 'ذَهَبَ',
-        rom: 'yaḏhabūna',
+        rom: 'yadhhabūna',
       }),
     },
     hi: { lexicon: hi.slice() },
