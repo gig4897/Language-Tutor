@@ -9,7 +9,7 @@
  *  - a few alternations that are both standard and that the tools do not fold (yet) are folded
  *    here first: Hindi बजाय / बजाए; Bengali নিচে / নীচে, the future imperative কোরো / করো, and
  *    the final ো that verb endings may or may not carry (করব / করবো, করত / করতো, হল / হলো);
- *    Egyptian negation written joined or apart (مرحتش / ما رحتش). The tools accept the Bengali
+ *    Egyptian negation written joined or apart (مرحتش / ما رحتش / مارحتش). The tools accept the Bengali
  *    final ো "with a flag"; for a model it is simply another correct spelling, so it earns
  *    full marks;
  *  - what the tools accept with a flag otherwise (a missing accent in Spanish, French or
@@ -34,8 +34,9 @@ const BN_LO_SHORT = new Set(['হ', 'ছি', 'গে', 'এ', 'দি', 'নি
 export function foldAlternations(lang: LangCode, text: string): string {
   const s = String(text ?? '').normalize('NFC');
   if (lang === 'hi') return s.replace(/बजाए/g, 'बजाय');
-  // Egyptian negation is written joined or apart: مرحتش / ما رحتش, مفيش / ما فيش.
-  if (lang === 'ar') return s.replace(/(^|[\s،؟.!])ما\s+([\u0621-\u064A\u064B-\u0652]+ش)(?=$|[\s،؟.!])/gu, '$1م$2');
+  // Egyptian negation is written joined or apart, with or without the alif: مرحتش / ما رحتش /
+  // مارحتش, معنديش / ماعنديش / ما عنديش, مفيش / ما فيش.
+  if (lang === 'ar') return s.replace(/(^|[\s،؟.!])ما\s*([\u0621-\u064A\u064B-\u0652]{2,}ش)(?=$|[\s،؟.!])/gu, '$1م$2');
   if (lang === 'bn') {
     return s
       .replace(/নীচ/g, 'নিচ')

@@ -25,6 +25,7 @@
  *   --note "<text>"       a run note recorded in the result file and shown on the page
  *   --unload              tell Ollama to unload the model afterwards
  *   --resume              continue languages that were interrupted
+ *   --skip-done           leave alone the languages that already have a complete result under this exam version
  *   --freeze              snapshot the content the exam reads, then exit (do this once per ladder)
  *   --live-content        ignore the snapshot and read the live content files
  *   --rescore             re-apply the current scoring to the replies stored in every result file (no model
@@ -118,8 +119,8 @@ async function rescore(): Promise<number> {
         section[kind]++;
       });
       const rolled = summarise(items);
-      const was = judge(lang, entry.sections, entry.speed);
-      const now = judge(lang, rolled.sections, rolled.speed);
+      const was = judge(lang, entry.sections, entry.speed, undefined, entry.bands);
+      const now = judge(lang, rolled.sections, rolled.speed, undefined, rolled.bands);
       if (was.verdict !== now.verdict) verdicts.push({ slug: file.slug, model: file.model, variant: file.variant, endpoint: file.endpoint, lang, size: entry.size, before: was.verdict, after: now.verdict, scoreBefore: was.score, scoreAfter: now.score });
       const changedVersion = entry.examVersion !== EXAM_VERSION;
       if (changedVersion) {
@@ -130,6 +131,7 @@ async function rescore(): Promise<number> {
         ...entry,
         items,
         sections: rolled.sections,
+        bands: rolled.bands,
         speed: rolled.speed,
         examVersion: EXAM_VERSION,
         ...(changedVersion ? { rescored: { from: entry.rescored?.from ?? entry.examVersion, date: new Date().toISOString() } } : {}),
@@ -250,9 +252,18 @@ async function main(): Promise<number> {
 
   let failures = 0;
   for (const lang of langs) {
+    // --skip-done: a language that already has a complete result under this exam version is
+    // left alone, so the same command can be run again after an interruption.
+    const done = file.languages[lang];
+    if (flag('skip-done') && done && !done.error && done.items.length && done.examVersion === EXAM_VERSION && done.size === size) {
+      say(`[${stamp()}] ${lang} already done; skipped`);
+      continue;
+    }
     // The account's own figure lags by a minute or so, so the running total is what the key
-    // had spent when we started plus what this run's responses say they cost.
-    const spentNow = spendBefore !== null ? spendBefore + meter.usage().costUsd : null;
+    // had spent when we started plus what this run's responses say they cost — or the
+    // account's figure now, if other runs have pushed it higher.
+    const live = router && capUsd !== undefined ? await openRouterUsage(baseUrl, key) : null;
+    const spentNow = spendBefore !== null ? Math.max(spendBefore + meter.usage().costUsd, live ?? 0) : null;
     if (router && spentNow !== null) {
       if (capUsd !== undefined && spentNow >= capUsd) {
         say(`[${stamp()}] spend cap reached ($${spentNow.toFixed(3)} ≥ $${capUsd}); stopping before ${lang}`);
@@ -320,6 +331,7 @@ async function main(): Promise<number> {
       entry = {
         ...prior,
         sections: rolled.sections,
+        bands: rolled.bands,
         speed: rolled.speed,
         durationMs: prior.durationMs + (Date.now() - started),
         usage: {
@@ -343,6 +355,7 @@ async function main(): Promise<number> {
         contentFingerprint: fingerprint,
         contentCommit: contentCommit(useSnapshot) ?? undefined,
         sections: result.sections,
+        bands: result.bands,
         speed: result.speed,
         durationMs: Date.now() - started,
         usage,
@@ -353,18 +366,18 @@ async function main(): Promise<number> {
       if (local && result.items.some((item) => item.error === 'timeout')) {
         const items = dropLocalTimeouts(result.items);
         const rolled = summarise(items);
-        entry = { ...entry, items, sections: rolled.sections, speed: rolled.speed };
+        entry = { ...entry, items, sections: rolled.sections, bands: rolled.bands, speed: rolled.speed };
       }
     }
     file.languages[lang] = entry;
     save();
     rmSync(partialPath, { force: true });
 
-    const verdict = judge(lang, entry.sections, entry.speed);
+    const verdict = judge(lang, entry.sections, entry.speed, undefined, entry.bands);
     const line = Object.entries(entry.sections)
       .map(([id, s]) => `${id} ${Math.round((s?.score ?? 0) * 100)}`)
       .join(' · ');
-    say(`[${stamp()}] ${lang} → ${verdict.verdict.toUpperCase()} ${Math.round(verdict.score * 100)} · ${line}${entry.costUsd !== undefined ? ` · $${entry.costUsd.toFixed(4)}` : ''} · ${Math.round(entry.durationMs / 1000)} s · ${entry.usage.requests} requests`);
+    say(`[${stamp()}] ${lang} → ${verdict.verdict.toUpperCase()}${verdict.beginnersOnly ? ' (beginners only)' : ''} ${Math.round(verdict.score * 100)} · basic ${verdict.basic !== undefined ? Math.round(verdict.basic * 100) : '–'} · intermediate ${verdict.intermediate !== undefined ? Math.round(verdict.intermediate * 100) : '–'} · ${line}${entry.costUsd !== undefined ? ` · $${entry.costUsd.toFixed(4)}` : ''} · ${Math.round(entry.durationMs / 1000)} s · ${entry.usage.requests} requests`);
   }
 
   if (flag('unload') && local) {

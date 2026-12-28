@@ -9,10 +9,11 @@
  * Everything is filtered to items that can be scored without judgement: fragments, pairs that
  * need a context note to be wrong, and alternatives written with a slash are left out.
  */
-import type { ContentRepo, GrammarPoint, LexEntry } from '@/contracts/content';
+import type { ContentRepo, GrammarPoint, LexEntry, TaskScenario } from '@/contracts/content';
 import { CEFR_LEVELS, LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import type { LanguageTools } from '@/contracts/services';
+import { isUnderReview } from './review';
 import { countWords, scriptProfile } from './text';
 
 export const EXAM_LEVELS = ['A1', 'A2', 'B1', 'B2'] as const;
@@ -54,6 +55,10 @@ export interface Bank {
   drills: Drill[];
   errors: ErrorPair[];
   clean: CleanSentence[];
+  /** The pack's communicative tasks (the intermediate role-plays are drawn from the B1–B2 ones). */
+  tasks: TaskScenario[];
+  /** Items of the key held back for human review (see review.ts) that this pack still contains. */
+  heldBack: Array<{ kind: 'drill' | 'pair'; text: string }>;
 }
 
 export const GAP = '____';
@@ -114,8 +119,9 @@ export function arabicVarietyOf(pointVariety: string | undefined, text: string):
   return ARABIC_TASHKEEL.test(text) ? 'msa' : 'egy';
 }
 
-export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexEntry[], tools: LanguageTools): Bank {
+export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexEntry[], tools: LanguageTools, tasks: TaskScenario[] = []): Bank {
   const drills: Drill[] = [];
+  const heldBack: Bank['heldBack'] = [];
   const errors: ErrorPair[] = [];
   const clean: CleanSentence[] = [];
   const nonLatin = LANGUAGES[lang].script !== 'latin';
@@ -137,6 +143,11 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
       if (/[\/|]/.test(answer)) continue; // alternatives: not one answer
       const variety = (drill as { variety?: string }).variety ?? point.variety;
       if (lang !== 'ar' && variety) continue;
+      // Probably ambiguous (most good models gave another answer): not sat until reviewed.
+      if (isUnderReview(lang, 'drill', text)) {
+        heldBack.push({ kind: 'drill', text });
+        continue;
+      }
       drills.push({ pointId: point.id, title: point.title, level, text, answer, en: drill.en, variety: lang === 'ar' ? arabicVarietyOf(variety, text.replace(GAP, answer)) : undefined });
     }
 
@@ -154,6 +165,10 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
       const nWrong = tools.normalize(lang, wrong);
       const nRight = tools.normalize(lang, right);
       if (!nWrong || !nRight || nWrong === nRight || seenWrong.has(nWrong)) continue;
+      if (isUnderReview(lang, 'pair', wrong)) {
+        heldBack.push({ kind: 'pair', text: wrong });
+        continue;
+      }
       seenWrong.add(nWrong);
       errors.push({ pointId: point.id, level, wrong, right, note: pair.note, variety: lang === 'ar' ? arabicVarietyOf(point.variety, right) : undefined });
     }
@@ -185,12 +200,18 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
     drills,
     errors,
     clean: clean.filter((c) => !wrongs.has(tools.normalize(lang, c.text))),
+    tasks,
+    heldBack,
   };
 }
 
 export async function loadBank(lang: LangCode, content: ContentRepo, tools: LanguageTools): Promise<Bank> {
-  const [grammar, lexicon] = await Promise.all([content.grammar(lang).catch(() => [] as GrammarPoint[]), content.lexicon(lang).catch(() => [] as LexEntry[])]);
-  return buildBank(lang, grammar ?? [], lexicon ?? [], tools);
+  const [grammar, lexicon, tasks] = await Promise.all([
+    content.grammar(lang).catch(() => [] as GrammarPoint[]),
+    content.lexicon(lang).catch(() => [] as LexEntry[]),
+    content.tasks(lang).catch(() => [] as TaskScenario[]),
+  ]);
+  return buildBank(lang, grammar ?? [], lexicon ?? [], tools, tasks ?? []);
 }
 
 /** CEFR levels in order, for stratified sampling. */

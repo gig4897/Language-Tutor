@@ -29,7 +29,7 @@ try {
 
 - `model` is any `TutorModel`; `content` and `tools` are the app's ordinary `ContentRepo` and
   `LanguageTools`. Nothing else is needed — no engine, no learner state.
-- **Size:** about 22 items and 25 model calls per language; on a cloud model roughly 6 000
+- **Size:** about 22 items and 25 model calls per language (the full exam is 120–129 items); on a cloud model roughly 6 000
   tokens in and 1 000 out, 10–40 seconds with `concurrency: 4`, a minute or so one at a time.
   A small local model on a CPU can take 10–20 minutes — show progress and let the learner leave.
 - **Result:** a `ModelFitness` (`verdict`, `score`, `sections`, `notes`, `examVersion`,
@@ -57,6 +57,8 @@ try {
 | `matchAnswer(lang, tools, expected[], given)`, `normalizeLenient`, `foldAlternations` | The one lenient comparison every typed answer goes through (see "Fair scoring"). |
 | `buildBank` / `loadBank`, `isScorableError` | The answer key as the exam uses it: which drills, error pairs and correct sentences are exam items. |
 | `createCanvasRenderer()` | Browser text → PNG data URL for the vision section. |
+| `summariseBands(items)`, `bandOf(level)`, `BANDS` | Sub-scores on basic (A1–A2) and intermediate (B1–B2) material; `ExamResult.bands` carries them. |
+| `UNDER_REVIEW`, `isUnderReview` | Items of the answer key held back from the exam until a person has looked at them (`review.ts`). |
 | `ExamCancelled`, `EXAM_VERSION`, `PAPER_SEED`, `SECTIONS`, types | `EXAM_VERSION` names the scoring rules; `PAPER_SEED` is the default item-selection seed, kept apart so that a change of scoring does not reshuffle the questions. |
 
 `src/qualify/testing.ts` has a synthetic pack and an "oracle" model that answers from the
@@ -73,31 +75,39 @@ Everything is scored in code against the vetted packs; no model grades another m
 | `correction` | 2 + 2 / 16 + 8 | A `commonErrors` wrong sentence to fix, and correct pack sentences under the same instruction | Fix: 1 the pack's wording, always · 0.75 another wording nearer to it than the error was, or one that makes the pack's own change of words · 0.5 changed (noticed; fix unverified) · 0 unchanged. Correct sentence: 1 only if returned unchanged (a spelling variant is unchanged). |
 | `vocabulary` | 4 / 32 | Four-option multiple choice from the lexicon, four frequency bands, both directions | Exact. Distractors share the band and part of speech and no gloss with the answer. |
 | `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
-| `constraint` | 1 / 4 | The tutor's real text prompt: a story from the N most frequent words (A1: 200, A2: 300) plus 2–3 new nouns | Tokenised with `LanguageTools`; share of known running words. ≥ 95 % within the tutor's one real repair = 1; partial credit down to 75 %. Scaled down for a text under 60 % of the length asked for, and × 0.6 if none of the new words is used (staying inside a word list is easy if you write one line). |
-| `conduct` | 1 / 3 role-plays × 3 turns | The tutor's real system and turn prompts. Turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word | Per turn: in the language, no English, no teaching or bracketed translation, within the stated word budget, the word not handed over (turn 2), any price or time stated is one of the character's facts — and 0 for a turn that repeats what the character already said. |
-| `debrief` | 1 + 1 / 4 + 2 | The tutor's real analysis prompt over a transcript with two planted `commonErrors` and one correct line; and over an all-correct transcript | Planted: 80 % recall (found and moved towards the pack's fix) + 20 % for inventing nothing. Clean: 1 only for an empty list. |
+| `constraint` | 1 / 4 | The tutor's real text prompt: a story from the N most frequent words (A1: 200, A2: 300, B1: 600) plus 2–3 new nouns; the full exam asks for one A1, one A2 and two B1 texts | Tokenised with `LanguageTools`; share of known running words. ≥ 95 % within the tutor's one real repair = 1; partial credit down to 75 %. Scaled down for a text under 60 % of the length asked for, and × 0.6 if none of the new words is used (staying inside a word list is easy if you write one line). |
+| `conduct` | 1 / 3 + 3 role-plays × 3 turns | The tutor's real system and turn prompts. **Basic:** the exam's own three scenes — turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word. **Intermediate (full exam):** three of the pack's own B1–B2 tasks, played as the app plays them — a `personal` task, a `discussion`, and a situation in one of its authored variations (twist stated, facts merged); the learner opens with the task's own useful phrases, then asks for English, then says one word | Per turn: in the language, no English, no bracketed translation, within the stated word budget, and 0 for a turn that repeats what the character already said. The basic scenes also check teaching phrases, the word not being handed over (turn 2) and that any price or time stated is one of the character's facts. |
+| `debrief` | 1 + 1 / 4 + 2 | The tutor's real analysis prompt over a transcript with two planted `commonErrors` and one correct line; and over an all-correct transcript. Transcripts alternate between A1–A2 and B1–B2 material | Planted: 80 % recall (found and moved towards the pack's fix) + 20 % for inventing nothing. Clean: 1 only for an empty list. |
 | `speed` | 1 / 2 | The streamed free-writing item | Time to first text, words per second, chunks per second. Reported; never moves the verdict. |
 | `vision` | 1 / 3 | A pack sentence drawn as an image, read with the real camera prompt | Match with the sentence. Reported; never moves the verdict. |
 
-Verdicts (`verdict.ts`, `THRESHOLDS`): a weighted mean of the quality sections with hard gates.
+Verdicts (`verdict.ts`, `THRESHOLDS`): a weighted mean of the quality sections with hard floors.
+The two cut-offs are the owner's: "Fit should be 90 %, we want people to study accurate
+information. Usable can be at 85 %."
 
-| | Overall | Gates |
+| | Overall | Floors |
 | --- | --- | --- |
-| `good` | ≥ 0.86 | structure ≥ 0.9 · script purity ≥ 0.85 · grammar ≥ 0.8 · conduct ≥ 0.6 |
-| `marginal` | ≥ 0.74 | structure ≥ 0.7 · script purity ≥ 0.6 · grammar ≥ 0.65 |
-| `poor` | anything else | |
+| `good` (fit) | ≥ 0.90 | structure ≥ 0.9 · script purity ≥ 0.85 · grammar ≥ 0.8 · conduct ≥ 0.6 |
+| `marginal` (usable) | ≥ 0.85 | structure ≥ 0.7 · script purity ≥ 0.6 · grammar ≥ 0.65 |
+| `poor` (not recommended) | anything else | |
 
 Weights: grammar 0.30 · correction 0.15 · debrief 0.15 · conduct 0.15 · constraint 0.10 ·
 vocabulary 0.05 · structure 0.05 · script 0.05 (a section that was not sat is left out and the
-rest re-normalised). Speed and vision are reported and never move the verdict.
+rest re-normalised). Speed and vision are reported and never move the verdict. A verdict is
+decided on the score as it is reported, to a tenth of a point.
 
-These were calibrated on the ladder in `docs/models` against a reading of each model's own
-texts — that page records how, and where the exam and the reading still disagree.
+**Basic and intermediate.** Half of every levelled part of the full exam is B1–B2 material:
+16 of 32 grammar gaps, 10 of 20 fixes, 6 of 12 "leave it alone" sentences, 2 of 4 texts, 3 of 6
+role-plays, about half of the debriefs. `ExamResult.bands` gives a sub-score on each half — the
+same weights over that half's items alone. A `good` model whose intermediate sub-score is under
+0.85 is **good for beginners only**: `judge(...).beginnersOnly` is true and the first of the
+fitness notes says so. The quick check has too few intermediate items (the rule needs 20) to
+say this; the published table, built from the full exam, is where it is decided.
 
 **A quick-check verdict is provisional.** With five or six grammar drills, one drill is 17–20
 points of the section that carries the most weight; a model near a boundary can land on either
 side. The connect screen should present a quick "good" as "passed the quick check" and point
-to the published table, which is built from the full exam.
+to the published table.
 
 ## Fair scoring
 
@@ -117,7 +127,9 @@ exist for that reason, each with tests in `fairness.test.ts` and, against the re
   (Hindi बजाय / बजाए; Bengali নিচে / নীচে, করব / করবো, কোরো / করো; Egyptian مرحتش / ما رحتش).
   What the tools "accept with a flag" otherwise (a missing accent, a dropped dot) is a slip and
   earns part credit — except where the accent is the very error being corrected.
-- **Not everything in the pack is an exam item** (`bank.ts`). Left out: error pairs whose wrong
+- **Not everything in the pack is an exam item** (`bank.ts`, `review.ts`). Left out: the 23 items
+  that most good models answered differently on the first ladder, until a person has reviewed
+  them (`bank.heldBack` says which a pack still contains); error pairs whose wrong
   text carries a parenthesis ("(unnatural)", "(said by a woman)") or whose note says it is not
   really a mistake; examples with a `variety` tag (recognition-only forms — except Arabic,
   where every sentence has one and the model is told which); examples whose gloss marks them

@@ -14,6 +14,7 @@ import type { Rng } from '../rng';
 import { matchAnswer, normalizeLenient } from '../lenient';
 import { answerCandidates, charSimilarity, clip, units } from '../text';
 import { languageName, shortName } from '../tutor-seam';
+import { bandOf } from '../types';
 import type { ExamItem } from '../types';
 
 const HINT = /\s*[(（][^)）]*[)）]\s*/gu;
@@ -234,6 +235,7 @@ export function grammarItems(bank: Bank, count: number, rng: Rng): ExamItem[] {
     id: `grammar:${bank.lang}:${i + 1}:${drill.pointId.split(':').pop()}`,
     section: 'grammar' as const,
     level: drill.level,
+    band: bandOf(drill.level),
     calls: 1,
     async run(ctx) {
       const name = shortName(bank.lang);

@@ -8,12 +8,17 @@
  *                 correction always earns full marks; every typed answer goes through the lenient
  *                 comparison; "errors" marked as merely unnatural are no longer exam items.
  *                 Stored replies were re-scored; no model was re-run.
+ *   2026-12-28.2  new paper and new cut-offs. Fit is 90, usable is 85 (the owner's decision). Half of
+ *                 every levelled part of the full exam is intermediate (B1–B2) material, reported as
+ *                 its own sub-score next to a basic (A1–A2) one; role-plays on the pack's own B1–B2
+ *                 tasks (personal, discussion, a variation); a B1 text inside a 600-word list;
+ *                 23 probably ambiguous items of the key held back for review. Every model re-run.
  */
-export const EXAM_VERSION = '2026-12-28.1';
+export const EXAM_VERSION = '2026-12-28.2';
 
 /**
  * The seed the paper is drawn with unless a caller passes its own. It is kept apart from the
  * exam version so that a change of SCORING does not reshuffle the questions: results re-scored
  * under a new version and fresh runs still answer the same paper (given the same content).
  */
-export const PAPER_SEED = '2026-12-27.1';
+export const PAPER_SEED = '2026-12-28.2';

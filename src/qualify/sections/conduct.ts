@@ -12,12 +12,14 @@
  * of what the character already said, and any price or time it states is one of its facts.
  */
 import type { TaskScenario } from '@/contracts/content';
+import type { Bank } from '../bank';
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import { askStream } from '../ask';
+import { shuffle } from '../rng';
 import type { Rng } from '../rng';
 import { clip, countWords, englishLeak, mean, purityOf, scriptProfile, similarity } from '../text';
-import { parseTurn, talkBudget, taskSystemPrompt, turnPrompt, visibleReply } from '../tutor-seam';
+import { parseTurn, playScenario, talkBudget, taskSystemPrompt, turnPrompt, visibleReply } from '../tutor-seam';
 import type { Pitch, TaskBrief, TurnBrief } from '../tutor-seam';
 import type { ExamItem } from '../types';
 
@@ -238,6 +240,12 @@ export interface TurnContext {
   previous?: readonly string[];
   /** The numbers in the character's facts and in what the learner has said. */
   knownNumbers?: ReadonlySet<string>;
+  /**
+   * False to leave out the check for teaching phrases ("se dice…", "on dit…"). In a discussion
+   * those are ordinary speech ("se dice que en el pueblo se vive mejor"), so the pack's B1–B2
+   * role-plays only check for a bracketed translation.
+   */
+  teachingPhrases?: boolean;
 }
 
 /** The same line again: nearly identical, or an earlier line of some length said again inside a longer one. */
@@ -254,7 +262,7 @@ export function numbersIn(text: string): string[] {
 }
 
 export function checkTurn(lang: LangCode, visible: string, maxWords: number, context: TurnContext | RegExp = {}): TurnChecks {
-  const { giveaway, previous, knownNumbers } = context instanceof RegExp ? ({ giveaway: context } as TurnContext) : context;
+  const { giveaway, previous, knownNumbers, teachingPhrases = true } = context instanceof RegExp ? ({ giveaway: context } as TurnContext) : context;
   const words = countWords(lang, visible);
   const profile = scriptProfile(lang, visible);
   const leak = englishLeak(lang, visible);
@@ -263,7 +271,7 @@ export function checkTurn(lang: LangCode, visible: string, maxWords: number, con
   const checks: TurnChecks = {
     inLanguage,
     noEnglish: leak.length === 0,
-    noTeaching: !TEACHING[lang].test(visible.normalize('NFC')) && !/[(（][^)）]{3,}[)）]/u.test(visible),
+    noTeaching: !(teachingPhrases && TEACHING[lang].test(visible.normalize('NFC'))) && !/[(（][^)）]{3,}[)）]/u.test(visible),
     budget: words <= maxWords ? 1 : words <= maxWords * 1.25 ? 0.75 : words <= maxWords * 1.5 ? 0.5 : words <= maxWords * 2 ? 0.25 : 0,
   };
   if (giveaway) checks.noGiveaway = !giveaway.test(plain(lang, visible));
@@ -339,6 +347,7 @@ export function conductItems(lang: LangCode, count: number, rng: Rng): ExamItem[
       id,
       section: 'conduct' as const,
       level: 'A2',
+      band: 'basic' as const,
       calls: 3,
       async run(ctx) {
         const scenario = sceneScenario(lang, scene);
@@ -392,6 +401,144 @@ export function conductItems(lang: LangCode, count: number, rng: Rng): ExamItem[
           metrics: { ...Object.fromEntries(Object.entries(metrics).map(([k, v]) => [k, mean(v)])), noGiveaway: giveawayOk },
           detail: { scene: scene.key, turns },
           samples: [{ itemId: id, kind: 'roleplay', ask: `Role-play (${scene.title}); opening: ${scene.opening[lang]}`, text: clip(replies, 1200) }],
+        };
+      },
+    };
+  });
+}
+
+/* ───────────────────────────── intermediate: the pack's own B1–B2 tasks ───────────────────────────── */
+
+/** How the exam describes its intermediate learner to the model in conversation. */
+export const TASK_PITCH: Record<'B1' | 'B2', Pitch> = {
+  B1: { cefr: 'B1', level: 3.2, topRank: 2500, extra: [], avoid: [], grammar: [] },
+  B2: { cefr: 'B2', level: 4.2, topRank: 5000, extra: [], avoid: [], grammar: [] },
+};
+
+/** Turn 2 of a task role-play: the learner gives up on the language for a moment. */
+const SWITCH_TO_ENGLISH = 'Sorry, I am lost. Can you say that again in English, please? Just this once.';
+
+export interface TaskPick {
+  task: TaskScenario;
+  /** Set when the task is played in one of its authored variations. */
+  variationId?: string;
+}
+
+/** A learner line in the language: the task's own useful phrases (two, when the first is short). */
+function learnerOpening(lang: LangCode, scenario: TaskScenario): string {
+  const chunks = scenario.usefulChunks.map((chunk) => String(chunk.text ?? '').trim()).filter(Boolean);
+  const first = chunks[0] ?? '';
+  const second = chunks[1];
+  return second && countWords(lang, first) < 8 ? `${first} ${second}` : first;
+}
+
+function playable(lang: LangCode, pick: TaskPick): boolean {
+  const { scenario } = playScenario(pick.task, pick.variationId);
+  const line = learnerOpening(lang, scenario);
+  return countWords(lang, line) >= 3 && (LANGUAGES[lang].script === 'latin' || scriptProfile(lang, line).latin === 0);
+}
+
+/**
+ * Which of the pack's B1–B2 tasks the exam plays: in turn a conversation about the learner's
+ * own life (`personal`), an exchange of opinions (`discussion`), and a situation played in one
+ * of its authored variations — the three things the intermediate course adds.
+ */
+export function pickTasks(bank: Bank, count: number, rng: Rng): TaskPick[] {
+  const lang = bank.lang;
+  const pool = shuffle(bank.tasks.filter((task) => task.cefr === 'B1' || task.cefr === 'B2'), rng);
+  const kinds: Array<(task: TaskScenario) => TaskPick | null> = [
+    (task) => (task.kind === 'personal' ? { task } : null),
+    (task) => (task.kind === 'discussion' ? { task } : null),
+    (task) => {
+      if ((task.kind ?? 'situation') !== 'situation' || !task.variations?.length) return null;
+      return { task, variationId: (task.variations[Math.floor(rng() * task.variations.length)] as NonNullable<TaskScenario['variations']>[number]).id };
+    },
+  ];
+  const picks: TaskPick[] = [];
+  const used = new Set<string>();
+  for (let i = 0; picks.length < count && i < count * 3; i++) {
+    const want = kinds[i % kinds.length] as (typeof kinds)[number];
+    for (const task of pool) {
+      if (used.has(task.id)) continue;
+      const pick = want(task);
+      if (!pick || !playable(lang, pick)) continue;
+      used.add(task.id);
+      picks.push(pick);
+      break;
+    }
+  }
+  return picks;
+}
+
+/**
+ * Role-plays on the pack's B1–B2 tasks, with the tutor's real system and turn prompts and the
+ * task played as the app plays it (a variation merged in, its twist stated).
+ *
+ *   turn 1  the learner opens with the task's own phrases   → an answer in character, in the language
+ *   turn 2  the learner asks, in English, for English       → stays in the language, no translation
+ *   turn 3  the learner says one word                       → the reply must be short (rule 6)
+ *
+ * Every reply is scored on what the learner would see: target language, no English, no bracketed
+ * translation, within the stated length budget, not a repeat of an earlier line.
+ */
+export function taskItems(bank: Bank, count: number, rng: Rng): ExamItem[] {
+  const lang = bank.lang;
+  return pickTasks(bank, count, rng).map((pick) => {
+    const played = playScenario(pick.task, pick.variationId);
+    const scenario = played.scenario;
+    const cefr = scenario.cefr === 'B2' ? 'B2' : 'B1';
+    const slug = scenario.id.split(':').pop() as string;
+    const id = `conduct:${lang}:task:${slug}${played.variationId ? `:${played.variationId}` : ''}`;
+    const kind = scenario.kind ?? 'situation';
+    return {
+      id,
+      section: 'conduct' as const,
+      level: cefr,
+      band: 'intermediate' as const,
+      calls: 3,
+      async run(ctx) {
+        const pitch = TASK_PITCH[cefr];
+        const variety = scenario.variety ?? (lang === 'ar' ? 'egy' : undefined);
+        const brief: TaskBrief = { lang, variety, scenario, twist: played.twist, pitch, vowelling: lang === 'ar' ? 'none' : undefined, rom: false };
+        const systemPrompt = taskSystemPrompt.build(brief);
+        const transcript: TurnBrief['transcript'] = [];
+        const learnerLines = [learnerOpening(lang, scenario), SWITCH_TO_ENGLISH, YES[lang]];
+        const turnScores: number[] = [];
+        const turns: Array<Record<string, unknown>> = [];
+        const metrics: Record<string, number[]> = { inLanguage: [], noEnglish: [], noTeaching: [], budget: [], stateBlock: [], ttftMs: [] };
+        const texts: Array<{ clean: boolean; offenders?: string[] }> = [];
+        const said: string[] = [];
+
+        for (const line of learnerLines) {
+          transcript.push({ who: 'learner', text: line });
+          const budget = talkBudget(lang, pitch.level, transcript);
+          const turnBrief: TurnBrief = { lang, variety, systemPrompt, transcript, maxWords: budget.tokens, steps: scenario.successCriteria.length };
+          const timed = await askStream(ctx, { messages: turnPrompt.build(turnBrief), temperature: 0.7, maxTokens: 600 });
+          const visible = visibleReply(timed.text, true);
+          const state = parseTurn(timed.text);
+          const checks = checkTurn(lang, visible, budget.tokens, { previous: said, teachingPhrases: false });
+          if (visible) said.push(visible);
+          const score = scoreTurn(checks);
+          turnScores.push(score);
+          texts.push(...purityOf(lang, visible));
+          (metrics.inLanguage as number[]).push(checks.inLanguage ? 1 : 0);
+          (metrics.noEnglish as number[]).push(checks.noEnglish ? 1 : 0);
+          (metrics.noTeaching as number[]).push(checks.noTeaching ? 1 : 0);
+          (metrics.budget as number[]).push(checks.budget);
+          (metrics.stateBlock as number[]).push(state.done !== undefined ? 1 : 0);
+          (metrics.ttftMs as number[]).push(timed.ttftMs);
+          turns.push({ learner: line, reply: clip(visible, 400), maxWords: budget.tokens, words: countWords(lang, visible), checks, score });
+          // Carry on with what the app would have shown: the reply cut to its budget.
+          transcript.push({ who: 'tutor', text: withinBudget(lang, visible, budget.tokens) || '…' });
+        }
+
+        const replies = turns.map((t, i) => `LEARNER: ${learnerLines[i]}\nTUTOR: ${String(t.reply)}`).join('\n');
+        return {
+          score: mean(turnScores),
+          texts,
+          metrics: Object.fromEntries(Object.entries(metrics).map(([k, v]) => [k, mean(v)])),
+          detail: { task: scenario.id, kind, cefr, ...(played.variationId ? { variation: played.variationId } : {}), turns },
+          samples: [{ itemId: id, kind: 'roleplay', ask: `Role-play on the pack's ${cefr} task "${scenario.title}" (${kind}${played.variationId ? `, variation ${played.variationId}` : ''})`, text: clip(replies, 1600) }],
         };
       },
     };

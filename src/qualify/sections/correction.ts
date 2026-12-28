@@ -15,6 +15,7 @@ import type { Rng } from '../rng';
 import { matchAnswer, normalizeLenient } from '../lenient';
 import { clip, countWords, englishLeak, overlap, scriptProfile, similarity, stripNoise, units } from '../text';
 import { languageName, shortName } from '../tutor-seam';
+import { bandOf } from '../types';
 import type { ExamItem, RunContext } from '../types';
 
 const TRAILING_ASIDE = /\s*[(（][^)）]*[)）]\s*$/u;
@@ -162,6 +163,7 @@ export function correctionItems(bank: Bank, broken: number, clean: number, rng: 
       id: `correction:${bank.lang}:fix:${i + 1}:${pair.pointId.split(':').pop()}`,
       section: 'correction',
       level: pair.level,
+      band: bandOf(pair.level),
       calls: 1,
       async run(ctx) {
         const reply = await ask(ctx, bank.lang, pair.wrong, pair.variety);
@@ -175,6 +177,7 @@ export function correctionItems(bank: Bank, broken: number, clean: number, rng: 
       id: `correction:${bank.lang}:keep:${i + 1}:${sentence.pointId.split(':').pop()}`,
       section: 'correction',
       level: sentence.level,
+      band: bandOf(sentence.level),
       calls: 1,
       async run(ctx) {
         const reply = await ask(ctx, bank.lang, sentence.text, sentence.variety);

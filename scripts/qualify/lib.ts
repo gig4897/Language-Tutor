@@ -16,6 +16,8 @@ import type { LangCode } from '../../src/contracts/languages';
 export const ROOT = resolve(import.meta.dirname, '../..');
 export const SNAPSHOT_DIR = join(ROOT, '.cache/qualify/snapshot');
 export const RESULTS_DIR = join(ROOT, 'docs/models/results');
+/** Earlier ladders, one folder per exam version; never mixed into the table. */
+export const ARCHIVE_DIR = join(RESULTS_DIR, 'archive');
 export const PARTIAL_DIR = join(ROOT, '.cache/qualify/partial');
 export const README_PATH = join(ROOT, 'docs/models/README.md');
 export const JUDGED_PATH = join(ROOT, 'docs/models/judged.json');
@@ -42,8 +44,10 @@ export function freezeContent(): void {
     }
     const dict = join(ROOT, 'public/packs', lang, 'dict');
     if (existsSync(dict)) cpSync(dict, join(out, 'dict'), { recursive: true });
-    const grammar = join(ROOT, 'content', lang, 'grammar.json');
-    if (existsSync(grammar)) cpSync(grammar, join(out, 'authored/grammar.json'));
+    for (const name of ['grammar.json', 'tasks.json']) {
+      const authored = join(ROOT, 'content', lang, name);
+      if (existsSync(authored)) cpSync(authored, join(out, 'authored', name));
+    }
   }
   writeFileSync(join(SNAPSHOT_DIR, 'meta.json'), JSON.stringify({ frozenAt: new Date().toISOString(), commit: gitHead() }));
 }
@@ -87,6 +91,8 @@ export function restoreSnapshot(commit: string): boolean {
     const lexicon = show(`public/packs/${lang}/lexicon.json`);
     if (!grammar || !lexicon) return false;
     staged.push([join(SNAPSHOT_DIR, 'packs', lang, 'authored/grammar.json'), grammar], [join(SNAPSHOT_DIR, 'packs', lang, 'lexicon.json'), lexicon]);
+    const tasks = show(`content/${lang}/tasks.json`);
+    if (tasks) staged.push([join(SNAPSHOT_DIR, 'packs', lang, 'authored/tasks.json'), tasks]);
     const manifest = show(`public/packs/${lang}/manifest.json`);
     if (manifest) staged.push([join(SNAPSHOT_DIR, 'packs', lang, 'manifest.json'), manifest]);
   }
@@ -107,6 +113,9 @@ export interface ContentSizes {
   drills: number;
   errorPairs: number;
   examples: number;
+  /** Communicative tasks, and how many of them are B1–B2. */
+  tasks?: number;
+  tasksIntermediate?: number;
 }
 
 export interface SnapshotInfo {
@@ -128,6 +137,11 @@ export function describeContent(useSnapshot: boolean): SnapshotInfo {
       for (const point of points) levels[point.cefr ?? '?'] = (levels[point.cefr ?? '?'] ?? 0) + 1;
       const count = (key: 'drills' | 'commonErrors' | 'examples') => points.reduce((n, p) => n + (Array.isArray(p[key]) ? (p[key] as unknown[]).length : 0), 0);
       languages[lang] = { fingerprint: contentFingerprint(lang, useSnapshot), points: points.length, levels, drills: count('drills'), errorPairs: count('commonErrors'), examples: count('examples') };
+      const tasksPath = resolvePackPath(`/packs/${lang}/authored/tasks.json`, useSnapshot);
+      if (tasksPath) {
+        const tasks = JSON.parse(readFileSync(tasksPath, 'utf8')) as Array<{ cefr?: string }>;
+        Object.assign(languages[lang] as ContentSizes, { tasks: tasks.length, tasksIntermediate: tasks.filter((t) => t.cefr === 'B1' || t.cefr === 'B2').length });
+      }
     } catch {
       /* a file mid-edit: leave the language out */
     }
@@ -177,11 +191,18 @@ export function createDiskContentRepo(useSnapshot = hasSnapshot()): ContentRepo 
 /** Short fingerprint of the content a language's exam is built from. */
 export function contentFingerprint(lang: LangCode, useSnapshot = hasSnapshot()): string {
   const hash = createHash('sha256');
-  for (const rest of ['authored/grammar.json', 'lexicon.json']) {
+  // The grammar pack and the lexicon; and, since the exam plays the pack's own tasks, the tasks.
+  // (A snapshot frozen before that has no tasks file, and its fingerprint is what it always was.)
+  for (const rest of ['authored/grammar.json', 'lexicon.json', 'authored/tasks.json']) {
     const path = resolvePackPath(`/packs/${lang}/${rest}`, useSnapshot);
-    if (path) hash.update(readFileSync(path));
+    if (path && (rest !== 'authored/tasks.json' || !useSnapshot || snapshotHasTasks())) hash.update(readFileSync(path));
   }
   return hash.digest('hex').slice(0, 12);
+}
+
+/** Does the frozen snapshot include the tasks (snapshots from the first ladder did not)? */
+function snapshotHasTasks(): boolean {
+  return LANG_CODES.some((lang) => existsSync(join(SNAPSHOT_DIR, 'packs', lang, 'authored/tasks.json')));
 }
 
 export function snapshotDate(): string | null {

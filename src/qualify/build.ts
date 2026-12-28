@@ -7,7 +7,7 @@ import type { LangCode } from '@/contracts/languages';
 import { loadBank } from './bank';
 import type { Bank } from './bank';
 import { createRng } from './rng';
-import { conductItems } from './sections/conduct';
+import { conductItems, taskItems } from './sections/conduct';
 import { CONSTRAINT_SPECS, constraintItems } from './sections/constraint';
 import { correctionItems } from './sections/correction';
 import { debriefItems, planDebrief } from './sections/debrief';
@@ -29,16 +29,21 @@ export interface Blueprint {
   transcribe: number;
   pinyin: number;
   variety: number;
-  constraint: Array<'A1' | 'A2'>;
+  constraint: Array<'A1' | 'A2' | 'B1'>;
+  /** Role-plays on the exam's own basic scenes. */
   conduct: number;
+  /** Role-plays on the pack's B1–B2 tasks (personal, discussion, a variation). */
+  conductTasks: number;
   debriefPlanted: number;
   debriefClean: number;
   vision: number;
 }
 
 export const BLUEPRINTS: Record<ExamSize, Blueprint> = {
-  quick: { grammar: 5, correctionBroken: 2, correctionClean: 2, vocabulary: 4, write: 1, transcribe: 1, pinyin: 1, variety: 2, constraint: ['A1'], conduct: 1, debriefPlanted: 1, debriefClean: 1, vision: 1 },
-  full: { grammar: 32, correctionBroken: 16, correctionClean: 8, vocabulary: 32, write: 2, transcribe: 6, pinyin: 3, variety: 6, constraint: ['A1', 'A1', 'A2', 'A2'], conduct: 3, debriefPlanted: 4, debriefClean: 2, vision: 3 },
+  quick: { grammar: 5, correctionBroken: 2, correctionClean: 2, vocabulary: 4, write: 1, transcribe: 1, pinyin: 1, variety: 2, constraint: ['A1'], conduct: 1, conductTasks: 0, debriefPlanted: 1, debriefClean: 1, vision: 1 },
+  // Half of every levelled part is intermediate (B1–B2): 16 of 32 drills, 10 of 20 fixes, 6 of 12
+  // "leave alone" sentences, 2 of 4 texts, 3 of 6 role-plays, 2 of 4 planted debriefs, 1 of 2 clean ones.
+  full: { grammar: 32, correctionBroken: 20, correctionClean: 12, vocabulary: 32, write: 2, transcribe: 6, pinyin: 3, variety: 6, constraint: ['A1', 'A2', 'B1', 'B1'], conduct: 3, conductTasks: 3, debriefPlanted: 4, debriefClean: 2, vision: 3 },
 };
 
 export interface BuildOptions {
@@ -75,6 +80,7 @@ export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
 
   if (bank.lexicon.length >= 400) items.push(...constraintItems(bank, plan.constraint.map((level) => CONSTRAINT_SPECS[level]), rng('constraint')));
   items.push(...conductItems(lang, plan.conduct, rng('conduct')));
+  if (plan.conductTasks) items.push(...taskItems(bank, plan.conductTasks, rng('tasks')));
   items.push(...debriefItems(bank, debrief));
   items.push(...visionItems(bank, plan.vision, rng('vision')));
 

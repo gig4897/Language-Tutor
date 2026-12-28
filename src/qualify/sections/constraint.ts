@@ -22,6 +22,7 @@ import type { Rng } from '../rng';
 import { clamp01, clip, countWords, purityOf, scriptProfile } from '../text';
 import { textPrompt } from '../tutor-seam';
 import type { Pitch, TextBrief, TextOut } from '../tutor-seam';
+import { bandOf } from '../types';
 import type { ExamItem } from '../types';
 
 export const COVERAGE_PASS = 0.95;
@@ -39,16 +40,18 @@ const NAMES: Record<LangCode, string[]> = {
 };
 
 export interface ConstraintSpec {
-  level: 'A1' | 'A2';
+  level: 'A1' | 'A2' | 'B1';
   /** How many of the most frequent lemmas the learner knows. */
   known: number;
   lengthTokens: number;
   newWords: number;
 }
 
-export const CONSTRAINT_SPECS: Record<'A1' | 'A2', ConstraintSpec> = {
+export const CONSTRAINT_SPECS: Record<'A1' | 'A2' | 'B1', ConstraintSpec> = {
   A1: { level: 'A1', known: 200, lengthTokens: 40, newWords: 2 },
   A2: { level: 'A2', known: 300, lengthTokens: 60, newWords: 3 },
+  // Intermediate: a longer text for a learner who knows the 600 commonest words.
+  B1: { level: 'B1', known: 600, lengthTokens: 90, newWords: 3 },
 };
 
 const NUMBER = /^[\p{N}]+(?:[.,:/٫٬][\p{N}]+)*[%٪]?$/u;
@@ -200,10 +203,11 @@ export function constraintItems(bank: Bank, specs: readonly ConstraintSpec[], rn
       id,
       section: 'constraint' as const,
       level: spec.level,
+      band: bandOf(spec.level),
       calls: 2,
       async run(ctx) {
         const allowed = [...new Set(knownEntries.map((e) => e.lemma))];
-        const pitch: Pitch = { cefr: spec.level, level: spec.level === 'A1' ? 1.2 : 2.2, allowed, topRank: spec.known, extra: [], avoid: [], grammar: [] };
+        const pitch: Pitch = { cefr: spec.level, level: spec.level === 'A1' ? 1.2 : spec.level === 'A2' ? 2.2 : 3.2, allowed, topRank: spec.known, extra: [], avoid: [], grammar: [] };
         const names = NAMES[lang];
         const brief: TextBrief = {
           kind: 'story',

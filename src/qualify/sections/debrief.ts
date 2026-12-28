@@ -17,7 +17,8 @@ import { normalizeLenient } from '../lenient';
 import { clip, mean, similarity } from '../text';
 import { analysisPrompt } from '../tutor-seam';
 import type { AnalysisOut, DebriefBrief } from '../tutor-seam';
-import type { ExamItem } from '../types';
+import { bandOf } from '../types';
+import type { Band, ExamItem } from '../types';
 
 type Lines = { open: string; more: [string, string] };
 
@@ -120,41 +121,52 @@ function transcriptOf(lang: LangCode, variety: string | undefined, learner: stri
 }
 
 export interface DebriefPlan {
-  planted: Array<{ errors: ErrorPair[]; clean: CleanSentence; variety?: string }>;
-  clean: Array<{ sentences: CleanSentence[]; variety?: string }>;
+  planted: Array<{ errors: ErrorPair[]; clean: CleanSentence; variety?: string; band: Band }>;
+  clean: Array<{ sentences: CleanSentence[]; variety?: string; band: Band }>;
   /** Wrong sentences used here, so the correction section can avoid them. */
   usedWrong: Set<string>;
 }
 
+/**
+ * Transcripts alternate between the two bands of the course: the first is built from A1–A2
+ * errors and sentences (what a beginner says), the second from B1–B2 ones, and so on. A band
+ * whose pool runs dry is skipped, so a language with few intermediate pairs gets fewer
+ * intermediate transcripts rather than basic ones in disguise.
+ */
 export function planDebrief(bank: Bank, planted: number, clean: number, rng: Rng): DebriefPlan {
   const lang = bank.lang;
-  // Sentence-level errors of the lower levels: a debrief is about what an A2 learner says.
-  const errorPool = shuffle(bank.errors.filter((e) => e.level === 'A1' || e.level === 'A2' || e.level === 'B1'), rng);
-  const cleanPool = shuffle(bank.clean.filter((c) => c.level === 'A1' || c.level === 'A2'), rng);
+  const pools: Record<Band, { errors: ErrorPair[]; clean: CleanSentence[] }> = {
+    basic: { errors: shuffle(bank.errors.filter((e) => bandOf(e.level) === 'basic'), rng), clean: shuffle(bank.clean.filter((c) => bandOf(c.level) === 'basic'), rng) },
+    intermediate: { errors: shuffle(bank.errors.filter((e) => bandOf(e.level) === 'intermediate'), rng), clean: shuffle(bank.clean.filter((c) => bandOf(c.level) === 'intermediate'), rng) },
+  };
   const plan: DebriefPlan = { planted: [], clean: [], usedWrong: new Set() };
-  const takeClean = (variety?: string): CleanSentence | undefined => {
-    const at = cleanPool.findIndex((c) => !variety || c.variety === variety);
-    return at >= 0 ? cleanPool.splice(at, 1)[0] : undefined;
+  const takeClean = (band: Band, variety?: string): CleanSentence | undefined => {
+    const pool = pools[band].clean;
+    const at = pool.findIndex((c) => !variety || c.variety === variety);
+    return at >= 0 ? pool.splice(at, 1)[0] : undefined;
   };
   for (let i = 0; i < planted; i++) {
-    const first = errorPool.shift();
-    if (!first) break;
+    const band: Band = i % 2 === 0 ? 'basic' : 'intermediate';
+    const errors = pools[band].errors;
+    const first = errors.shift();
+    if (!first) continue;
     const variety = lang === 'ar' ? first.variety : undefined;
-    const at = errorPool.findIndex((e) => e.pointId !== first.pointId && (!variety || e.variety === variety));
-    const second = at >= 0 ? errorPool.splice(at, 1)[0] : undefined;
-    const ok = takeClean(variety);
-    if (!second || !ok) break;
-    plan.planted.push({ errors: [first, second], clean: ok, variety });
+    const at = errors.findIndex((e) => e.pointId !== first.pointId && (!variety || e.variety === variety));
+    const second = at >= 0 ? errors.splice(at, 1)[0] : undefined;
+    const ok = takeClean(band, variety);
+    if (!second || !ok) continue;
+    plan.planted.push({ errors: [first, second], clean: ok, variety, band });
     plan.usedWrong.add(first.wrong);
     plan.usedWrong.add(second.wrong);
   }
   for (let i = 0; i < clean; i++) {
-    const head = cleanPool.shift();
-    if (!head) break;
+    const band: Band = i % 2 === 0 ? 'basic' : 'intermediate';
+    const head = pools[band].clean.shift();
+    if (!head) continue;
     const variety = lang === 'ar' ? head.variety : undefined;
-    const rest = [takeClean(variety), takeClean(variety)].filter((c): c is CleanSentence => !!c);
-    if (rest.length < 2) break;
-    plan.clean.push({ sentences: [head, ...rest], variety });
+    const rest = [takeClean(band, variety), takeClean(band, variety)].filter((c): c is CleanSentence => !!c);
+    if (rest.length < 2) continue;
+    plan.clean.push({ sentences: [head, ...rest], variety, band });
   }
   return plan;
 }
@@ -168,10 +180,12 @@ export function debriefItems(bank: Bank, plan: DebriefPlan): ExamItem[] {
     items.push({
       id: `debrief:${lang}:planted:${i + 1}`,
       section: 'debrief',
+      level: set.band === 'basic' ? 'A2' : 'B1',
+      band: set.band,
       calls: 1,
       async run(ctx) {
         const learner = [set.errors[0]?.wrong as string, set.clean.text, set.errors[1]?.wrong as string];
-        const brief: DebriefBrief = { lang, variety: set.variety, cefr: 'A2', goal, transcript: transcriptOf(lang, set.variety, learner), spoken: false };
+        const brief: DebriefBrief = { lang, variety: set.variety, cefr: set.band === 'basic' ? 'A2' : 'B1', goal, transcript: transcriptOf(lang, set.variety, learner), spoken: false };
         const reply = await askObject<AnalysisOut>(ctx, { id: analysisPrompt.id, messages: analysisPrompt.build(brief), schema: analysisPrompt.schema, temperature: 0.2, maxTokens: 900 });
         if (!reply.value) return { score: 0, structured: [reply.obs], metrics: { recall: 0, invented: 0 }, detail: { planted: set.errors.map((e) => e.wrong), reply: null } };
         const graded = gradePlanted(lang, ctx.deps.tools, set.errors, reply.value.errors ?? []);
@@ -195,9 +209,11 @@ export function debriefItems(bank: Bank, plan: DebriefPlan): ExamItem[] {
     items.push({
       id: `debrief:${lang}:clean:${i + 1}`,
       section: 'debrief',
+      level: set.band === 'basic' ? 'A2' : 'B1',
+      band: set.band,
       calls: 1,
       async run(ctx) {
-        const brief: DebriefBrief = { lang, variety: set.variety, cefr: 'A2', goal, transcript: transcriptOf(lang, set.variety, set.sentences.map((s) => s.text)), spoken: false };
+        const brief: DebriefBrief = { lang, variety: set.variety, cefr: set.band === 'basic' ? 'A2' : 'B1', goal, transcript: transcriptOf(lang, set.variety, set.sentences.map((s) => s.text)), spoken: false };
         const reply = await askObject<AnalysisOut>(ctx, { id: analysisPrompt.id, messages: analysisPrompt.build(brief), schema: analysisPrompt.schema, temperature: 0.2, maxTokens: 900 });
         if (!reply.value) return { score: 0, structured: [reply.obs], metrics: { cleanInvented: 0 }, detail: { reply: null } };
         const real = realReports(lang, ctx.deps.tools, reply.value.errors ?? []);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SectionId, SectionSummary } from './types';
+import type { BandSummary, SectionId, SectionSummary } from './types';
 import { THRESHOLDS, judge, overallScore, speedScore, toFitness } from './verdict';
 import { EXAM_VERSION } from './version';
 
@@ -11,7 +11,10 @@ function sections(scores: Partial<Record<SectionId, number>>, metrics: Partial<R
   return out;
 }
 
-const ALL_GOOD = { structure: 1, grammar: 0.9, correction: 0.9, vocabulary: 0.95, script: 1, constraint: 0.9, conduct: 0.9, debrief: 0.8 } as const;
+const ALL_GOOD = { structure: 1, grammar: 0.95, correction: 0.95, vocabulary: 0.95, script: 1, constraint: 0.95, conduct: 0.95, debrief: 0.9 } as const;
+/** Every quality section at the same score, so the overall score is that score. */
+const flat = (score: number) => sections({ structure: score, grammar: score, correction: score, vocabulary: score, constraint: score, conduct: score, debrief: score });
+const band = (score: number, n = 40): BandSummary => ({ score, n, parts: {} });
 
 describe('verdict', () => {
   it('weights sum to one over the quality sections, and speed and vision carry none', () => {
@@ -19,6 +22,47 @@ describe('verdict', () => {
     expect(total).toBeCloseTo(1, 9);
     expect(THRESHOLDS.weights.speed).toBe(0);
     expect(THRESHOLDS.weights.vision).toBe(0);
+  });
+
+  it('fit is 90, usable is 85, anything less is not recommended', () => {
+    expect(THRESHOLDS.good.overall).toBe(0.9);
+    expect(THRESHOLDS.marginal.overall).toBe(0.85);
+    expect(judge('es', flat(0.9)).verdict).toBe('good');
+    expect(judge('es', flat(0.899)).verdict).toBe('marginal');
+    expect(judge('es', flat(0.85)).verdict).toBe('marginal');
+    expect(judge('es', flat(0.849)).verdict).toBe('poor');
+    // Decided on the score as it is reported, to a tenth of a point: 89.97 is 90.0 and fit; 89.92 is 89.9.
+    const nearly = (debrief: number) => judge('es', sections({ structure: 0.9, grammar: 0.9, correction: 0.9, vocabulary: 0.9, constraint: 0.9, conduct: 0.9, debrief }));
+    expect(nearly(0.8981)).toMatchObject({ score: 0.9, verdict: 'good' });
+    expect(nearly(0.895)).toMatchObject({ score: 0.899, verdict: 'marginal' });
+  });
+
+  it('the grammar floors are guards on top of the total, never below what they were', () => {
+    const gate = (which: 'good' | 'marginal') => THRESHOLDS[which].gates.find((g) => g.section === 'grammar')?.min ?? 0;
+    expect(gate('good')).toBeGreaterThanOrEqual(0.8);
+    expect(gate('marginal')).toBeGreaterThanOrEqual(0.65);
+    // A total over 90 with grammar under the floor is not "good".
+    const shaky = judge('es', sections({ structure: 1, grammar: 0.78, correction: 1, vocabulary: 1, constraint: 1, conduct: 1, debrief: 1 }));
+    expect(shaky.score).toBeGreaterThanOrEqual(0.9);
+    expect(shaky.verdict).toBe('marginal');
+    expect(shaky.failedGates.join(' ')).toMatch(/grammar 0\.78 < 0\.80/);
+  });
+
+  it('a good model that is weak on intermediate material is good for beginners only', () => {
+    const fine = judge('es', flat(0.93), null, THRESHOLDS, { basic: band(0.95), intermediate: band(0.91) });
+    expect(fine).toMatchObject({ verdict: 'good', beginnersOnly: false, basic: 0.95, intermediate: 0.91 });
+    const beginners = judge('es', flat(0.93), null, THRESHOLDS, { basic: band(0.98), intermediate: band(0.84) });
+    expect(beginners).toMatchObject({ verdict: 'good', beginnersOnly: true, intermediate: 0.84 });
+    expect(beginners.notes[0]).toMatch(/beginner material \(A1–A2\) only.*84% on intermediate/);
+    // Too few intermediate items to say (the quick check): not marked.
+    expect(judge('es', flat(0.93), null, THRESHOLDS, { intermediate: band(0.5, 3) }).beginnersOnly).toBe(false);
+    // Only a "good" verdict can be narrowed; a usable model is simply usable.
+    expect(judge('es', flat(0.87), null, THRESHOLDS, { intermediate: band(0.7) })).toMatchObject({ verdict: 'marginal', beginnersOnly: false });
+    // No bands at all (an older result): nothing to say.
+    expect(judge('es', flat(0.93)).beginnersOnly).toBe(false);
+    const fitness = toFitness('es', flat(0.93), null, 1, { intermediate: band(0.8) });
+    expect(fitness.verdict).toBe('good');
+    expect(fitness.notes[0]).toMatch(/beginner material/);
   });
 
   it('good: high overall and every gate passed', () => {
@@ -94,6 +138,6 @@ describe('verdict', () => {
   it('toFitness carries the exam version and flat section scores', () => {
     const fitness = toFitness('es', sections(ALL_GOOD), null, 123);
     expect(fitness).toMatchObject({ verdict: 'good', examVersion: EXAM_VERSION, checkedAt: 123 });
-    expect(fitness.sections.grammar).toBe(0.9);
+    expect(fitness.sections.grammar).toBe(0.95);
   });
 });

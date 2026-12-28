@@ -14,15 +14,15 @@
  * See README.md in this directory.
  */
 export { EXAM_VERSION, PAPER_SEED } from './version';
-export { runExam, runFullExam, runPreparedExam, runQuickCheck, summarise } from './run';
+export { runExam, runFullExam, runPreparedExam, runQuickCheck, summarise, summariseBands } from './run';
 export { BLUEPRINTS, assembleExam, buildExam, estimate } from './build';
 export type { Blueprint, BuildOptions } from './build';
 export { THRESHOLDS, judge, overallScore, speedScore, toFitness } from './verdict';
 export type { Gate, Judgement, Thresholds } from './verdict';
 export { createCanvasRenderer } from './render';
-export { ExamCancelled, SECTIONS } from './types';
+export { BANDS, ExamCancelled, SECTIONS, bandOf } from './types';
 export type {
-  Exam, ExamCheckpoint, ExamDeps, ExamItem, ExamOptions, ExamProgress, ExamResult, ExamSize, ItemOutcome, ItemResult, RunContext, Sample, SectionId, SectionSummary,
+  Band, BandSummary, Exam, ExamCheckpoint, ExamDeps, ExamItem, ExamOptions, ExamProgress, ExamResult, ExamSize, ItemOutcome, ItemResult, RunContext, Sample, SectionId, SectionSummary,
   SpeedSummary,
 } from './types';
 export { DROPPED, regrade } from './regrade';
@@ -30,4 +30,6 @@ export type { RegradeOptions } from './regrade';
 export { buildBank, isScorableError, loadBank } from './bank';
 export type { Bank } from './bank';
 export { foldAlternations, matchAnswer, normalizeLenient } from './lenient';
+export { UNDER_REVIEW, isUnderReview } from './review';
+export type { UnderReview } from './review';
 export type { AnswerMatch } from './lenient';

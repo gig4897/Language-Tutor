@@ -12,11 +12,11 @@ import type { ModelFitness, TutorModel } from '@/contracts/model';
 import { buildExam } from './build';
 import { mean, round } from './text';
 import { PROMPTS_VERSION } from './tutor-seam';
-import { ExamCancelled, SECTIONS } from './types';
+import { BANDS, ExamCancelled, SECTIONS } from './types';
 import type {
-  Exam, ExamCheckpoint, ExamDeps, ExamItem, ExamOptions, ExamResult, ItemOutcome, ItemResult, RunContext, Sample, SectionId, SectionSummary, SpeedSummary,
+  Band, BandSummary, Exam, ExamCheckpoint, ExamDeps, ExamItem, ExamOptions, ExamResult, ItemOutcome, ItemResult, RunContext, Sample, SectionId, SectionSummary, SpeedSummary,
 } from './types';
-import { speedScore, toFitness } from './verdict';
+import { THRESHOLDS, speedScore, toFitness } from './verdict';
 
 /** Problems with the connection, not with the model: the exam stops and the caller is told. */
 const FATAL = new Set(['auth', 'quota', 'network', 'permission', 'model-not-found']);
@@ -49,8 +49,44 @@ function metricMeans(items: readonly ItemResult[]): Record<string, number> {
   return Object.fromEntries([...groups.entries()].map(([key, values]) => [key, round(mean(values))]));
 }
 
+/** The sections whose items belong to a band of the course. */
+const BANDED: readonly SectionId[] = ['grammar', 'correction', 'constraint', 'conduct', 'debrief'];
+
+/**
+ * Sub-scores on basic (A1–A2) and intermediate (B1–B2) material: for each band, the overall
+ * score's own weights applied to that band's items alone (a section with no item in the band is
+ * left out and the rest re-normalised).
+ */
+export function summariseBands(items: readonly ItemResult[]): Partial<Record<Band, BandSummary>> {
+  const counted = items.filter((item) => !item.skipped && item.band);
+  const out: Partial<Record<Band, BandSummary>> = {};
+  for (const band of BANDS) {
+    const parts: BandSummary['parts'] = {};
+    let total = 0;
+    let weight = 0;
+    let n = 0;
+    for (const id of BANDED) {
+      const own = counted.filter((item) => item.band === band && item.section === id);
+      if (!own.length) continue;
+      const score = mean(own.map((item) => item.score));
+      parts[id] = { score: round(score), n: own.length };
+      total += THRESHOLDS.weights[id] * score;
+      weight += THRESHOLDS.weights[id];
+      n += own.length;
+      if (id === 'correction') {
+        for (const [key, marker] of [['fix', ':fix:'], ['keep', ':keep:']] as const) {
+          const half = own.filter((item) => item.id.includes(marker));
+          if (half.length) parts[key] = { score: round(mean(half.map((item) => item.score))), n: half.length };
+        }
+      }
+    }
+    if (weight > 0) out[band] = { score: round(total / weight), n, parts };
+  }
+  return out;
+}
+
 /** Section scores from item results. Pure: the same items always give the same summary. */
-export function summarise(items: readonly ItemResult[]): { sections: Partial<Record<SectionId, SectionSummary>>; speed: SpeedSummary | null } {
+export function summarise(items: readonly ItemResult[]): { sections: Partial<Record<SectionId, SectionSummary>>; speed: SpeedSummary | null; bands: Partial<Record<Band, BandSummary>> } {
   const counted = items.filter((item) => !item.skipped);
   const sections: Partial<Record<SectionId, SectionSummary>> = {};
 
@@ -104,7 +140,7 @@ export function summarise(items: readonly ItemResult[]): { sections: Partial<Rec
     };
     sections.speed = { score: speedScore(speed), n: timed.length, metrics: { ttftMs: speed.ttftMs, wordsPerSec: speed.wordsPerSec, chunksPerSec: speed.chunksPerSec } };
   }
-  return { sections, speed };
+  return { sections, speed, bands: summariseBands(items) };
 }
 
 /* ───────────────────────────── running ───────────────────────────── */
@@ -120,7 +156,7 @@ async function runItem(item: ExamItem, base: Omit<RunContext, 'signal'>, outer: 
     controller.abort();
   }, timeoutMs);
   const started = base.clock();
-  const head = { id: item.id, section: item.section, ...(item.level ? { level: item.level } : {}) };
+  const head = { id: item.id, section: item.section, ...(item.level ? { level: item.level } : {}), ...(item.band ? { band: item.band } : {}) };
   try {
     const outcome: ItemOutcome = await item.run({ ...base, signal: controller.signal });
     return { ...head, ...outcome, score: outcome.skipped ? 0 : Math.min(1, Math.max(0, outcome.score)), ms: Math.round(base.clock() - started) };
@@ -197,7 +233,7 @@ export async function runPreparedExam(model: TutorModel, exam: Exam, deps: ExamD
   if (failure) throw failure;
 
   const items = checkpointOf(exam, results).items;
-  const { sections, speed } = summarise(items);
+  const { sections, speed, bands } = summarise(items);
   const samples: Sample[] = items.flatMap((item) => item.samples ?? []);
   return {
     examVersion: exam.version,
@@ -211,9 +247,10 @@ export async function runPreparedExam(model: TutorModel, exam: Exam, deps: ExamD
     complete: items.length === total,
     items,
     sections,
+    bands,
     speed,
     samples,
-    fitness: toFitness(exam.lang, sections, speed, startedAt),
+    fitness: toFitness(exam.lang, sections, speed, startedAt, bands),
   };
 }
 

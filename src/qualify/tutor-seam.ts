@@ -12,3 +12,4 @@ export {
 } from '@/tutor/prompts';
 export type { AnalysisOut, DebriefBrief, JudgeOut, Pitch, TaskBrief, TextBrief, TextOut, TurnBrief } from '@/tutor/prompts';
 export { parseTurn, quoted, talkBudget, visibleReply } from '@/tutor/task-turn';
+export { playScenario } from '@/tutor/realise/variation';

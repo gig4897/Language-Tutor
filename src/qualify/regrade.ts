@@ -11,7 +11,8 @@
  *   vision      re-compared
  *   debrief     the stored error list re-matched against what was planted
  *   constraint  re-scored from the stored coverage, length and new-word metrics
- *   conduct     every stored turn re-checked (repetition and stated numbers included)
+ *   conduct     every stored turn of the basic scenes re-checked (repetition and stated numbers
+ *               included) — unless a reply was stored shortened
  *
  * Two rules keep this honest:
  *  - a score is never LOWERED on a reply that was stored shortened (it ends in "…"): the copy is
@@ -171,6 +172,9 @@ function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools): Ite
     const detail = item.detail as { scene?: unknown; turns?: StoredTurn[] } | undefined;
     const scene = SCENES.find((s) => s.key === detail?.scene);
     if (!scene || !Array.isArray(detail?.turns)) return item;
+    // A turn stored shortened is not the reply that was scored (length and language were judged
+    // on all of it): such a role-play keeps its original score.
+    if (detail.turns.some((turn) => isText(turn.reply) && shortened(turn.reply))) return item;
     const said: string[] = [scene.opening[lang]];
     const learner: string[] = [];
     const turns = detail.turns.map((turn, index) => {

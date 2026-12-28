@@ -54,6 +54,20 @@ export interface Sample {
   en?: string;
 }
 
+/**
+ * Which stretch of the course an item belongs to: `basic` is A1–A2, `intermediate` is B1–B2.
+ * Items that belong to neither (vocabulary, script, structure, speed, vision) have no band.
+ */
+export type Band = 'basic' | 'intermediate';
+export const BANDS: readonly Band[] = ['basic', 'intermediate'];
+
+/** The band of a CEFR level. */
+export function bandOf(level: string | undefined): Band | undefined {
+  if (level === 'A1' || level === 'A2') return 'basic';
+  if (level === 'B1' || level === 'B2') return 'intermediate';
+  return undefined;
+}
+
 /** What an item reports after it ran. */
 export interface ItemOutcome {
   /** 0..1. */
@@ -79,6 +93,8 @@ export interface ItemResult extends ItemOutcome {
   section: SectionId;
   /** CEFR level or frequency band the item belongs to, when it has one. */
   level?: string;
+  /** Basic (A1–A2) or intermediate (B1–B2) material, for the two sub-scores. */
+  band?: Band;
   ms: number;
   /** ModelError code (or 'timeout') when a call failed; the item then scores 0. */
   error?: string;
@@ -97,6 +113,7 @@ export interface ExamItem {
   id: string;
   section: SectionId;
   level?: string;
+  band?: Band;
   /** Rough number of model calls, for progress and cost estimates. */
   calls: number;
   run(ctx: RunContext): Promise<ItemOutcome>;
@@ -116,6 +133,19 @@ export interface SectionSummary {
   n: number;
   /** Means of the items' metrics. */
   metrics: Record<string, number>;
+}
+
+/**
+ * The score on one band of the course: the same weighted mean as the overall score, taken over
+ * that band's items only (grammar gaps, corrections, "leave it alone" sentences, texts inside a
+ * word list, role-plays, debriefs).
+ */
+export interface BandSummary {
+  score: number;
+  /** Items that counted. */
+  n: number;
+  /** Per part: the banded sections, plus `fix` and `keep` (the two halves of correction). */
+  parts: Record<string, { score: number; n: number }>;
 }
 
 export interface SpeedSummary {
@@ -176,6 +206,8 @@ export interface ExamResult {
   complete: boolean;
   items: ItemResult[];
   sections: Partial<Record<SectionId, SectionSummary>>;
+  /** Sub-scores on basic (A1–A2) and intermediate (B1–B2) material. */
+  bands: Partial<Record<Band, BandSummary>>;
   speed: SpeedSummary | null;
   samples: Sample[];
   fitness: ModelFitness;

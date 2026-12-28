@@ -156,6 +156,8 @@ describe('correction: the key against itself', () => {
     expect(scoreKeep('bn', tools, 'তুমি কাকে খুঁজছ?', 'তুমি কাকে খুঁজছিলে?')).toBe(0);
     expect(scoreKeep('bn', tools, 'বাড়ি গিয়ে আমাকে ফোন কোরো।', 'বাড়ি গিয়ে আমাকে ফোন করো।')).toBe(1);
     expect(scoreKeep('ar', tools, 'مرحتش الشغل إمبارح.', 'ما رحتش الشغل إمبارح.')).toBe(1);
+    expect(scoreCloze('ar', tools, { text: '____ فكة، آسف.', answer: 'معنديش' }, 'ماعنديش فكة، آسف.')).toBe(1); // …with or without the alif
+    expect(scoreCloze('ar', tools, { text: '____ فكة، آسف.', answer: 'معنديش' }, 'عندي فكة، آسف.')).toBe(0);
     expect(scoreKeep('ar', tools, 'مرحتش الشغل إمبارح.', 'مرحتش للشغل إمبارح.')).toBe(0);
   });
 });
@@ -296,6 +298,16 @@ describe('re-scoring stored results', () => {
     expect(lowered?.score).toBe(0);
     expect(kept?.score).toBe(1);
     expect(raised).toMatchObject({ score: 1, metrics: { fixedExactly: 1, noticed: 1 } });
+  });
+
+  it('does not re-judge a role-play whose replies were stored shortened', () => {
+    const long = `${'Sí, claro, con mucho gusto. '.repeat(14)}…`; // what was scored was longer than what was kept
+    const turns = [{ learner: 'Hola. Quiero un café.', reply: long, maxWords: 6 }, { learner: 'Sí.', reply: '¿Algo más?', maxWords: 6 }];
+    const item = stored({ id: 'conduct:es:cafe', section: 'conduct', score: 0.42, detail: { scene: 'cafe', turns } });
+    expect(regrade('es', [item], tools)[0]).toBe(item);
+    // The same role-play stored whole is re-checked.
+    const whole = stored({ id: 'conduct:es:cafe', section: 'conduct', score: 0.42, detail: { scene: 'cafe', turns: [{ ...turns[0], reply: 'Claro, un café.' }, turns[1]] } });
+    expect(regrade('es', [whole], tools)[0]?.score).toBe(1);
   });
 
   it('leaves out items that are no longer exam items, and never scores against a key the model did not sit', async () => {

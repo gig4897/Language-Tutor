@@ -4,7 +4,7 @@
  * connect screen's tests can use it too. No network, no timers.
  */
 import { createMemoryContentRepo, makeLexEntry } from '@/content';
-import type { ContentRepo, GrammarPoint, LexEntry } from '@/contracts/content';
+import type { ContentRepo, GrammarPoint, LexEntry, TaskScenario } from '@/contracts/content';
 import type { LangCode } from '@/contracts/languages';
 import type { ChatMessage, GenerateOptions } from '@/contracts/model';
 import { createLanguageTools } from '@/lang';
@@ -62,6 +62,40 @@ export function fixtureGrammar(lang: LangCode = 'es'): GrammarPoint[] {
   });
 }
 
+/**
+ * Six tasks in the shape of the real packs: an A2 situation, and B1–B2 tasks of every kind
+ * (personal, discussion, a situation with variations), their useful phrases built from the
+ * synthetic lexicon.
+ */
+export function fixtureTasks(lang: LangCode = 'es'): TaskScenario[] {
+  const phrase = (n: number) => ({ text: `${madeUp(n)} ${madeUp(n + 1)} ${madeUp(n + 2)} ${madeUp(n + 3)}.`, en: `phrase ${n}` });
+  const task = (slug: string, cefr: TaskScenario['cefr'], kind: TaskScenario['kind'], n: number, variations?: TaskScenario['variations']): TaskScenario => ({
+    id: `task:${lang}:${slug}`,
+    title: `Task ${slug}`,
+    cefr,
+    canDo: 'I can do the thing.',
+    setting: { country: 'MX', place: 'A place', scene: 'Something is going on.' },
+    learnerRole: 'a visitor',
+    tutorRole: 'a local',
+    goal: 'Get the thing done.',
+    successCriteria: ['The learner says the thing', 'The learner agrees a next step'],
+    tutorFacts: ['The thing costs 45.'],
+    usefulChunks: [phrase(n), phrase(n + 4), phrase(n + 8)],
+    targetGrammar: [],
+    register: 'neutral',
+    ...(kind ? { kind } : {}),
+    ...(variations ? { variations } : {}),
+  });
+  return [
+    task('order-a-drink', 'A2', undefined, 10),
+    task('my-weekend', 'B1', 'personal', 30),
+    task('city-or-village', 'B2', 'discussion', 50),
+    task('change-a-booking', 'B1', 'situation', 70, [{ id: 'fully-booked', twist: 'This time the place is fully booked on the day the learner wants.', usefulChunks: [phrase(90), phrase(94)] }]),
+    task('my-work', 'B2', 'personal', 110),
+    task('a-complaint', 'B2', undefined, 130),
+  ];
+}
+
 export interface Fixture {
   lang: LangCode;
   content: ContentRepo;
@@ -70,7 +104,7 @@ export interface Fixture {
 }
 
 export async function createFixture(lang: LangCode = 'es'): Promise<Fixture> {
-  const content = createMemoryContentRepo({ [lang]: { lexicon: fixtureLexicon(lang), grammar: fixtureGrammar(lang) } });
+  const content = createMemoryContentRepo({ [lang]: { lexicon: fixtureLexicon(lang), grammar: fixtureGrammar(lang), tasks: fixtureTasks(lang) } });
   const tools = createLanguageTools(content, { dictFallback: false });
   const deps: ExamDeps = { content, tools };
   return { lang, content, deps, bank: await loadBank(lang, content, tools) };
