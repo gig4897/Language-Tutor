@@ -219,7 +219,7 @@ export interface Tutor {
   /** Camera: read text or name an object in the frame. */
   lens(input: { mode: 'text' | 'object'; imageDataUrl: string; lang: LangCode; state: LearnerState; signal?: AbortSignal }): Promise<LensResult>;
   /**
-   * Grade one piece of free production (a checkpoint's open answer, a retell) against the
+   * Grade one piece of free production (a retell, a written answer) against the
    * CEFR-anchored rubric: two independent passes when a model is connected, measures only
    * (confidence 0) when not. Cheaper than `debrief`, which is for whole task conversations.
    */

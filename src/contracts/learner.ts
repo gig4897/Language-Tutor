@@ -108,7 +108,12 @@ export interface ItemEncounterEvent extends EventBase {
   activityId?: string;
 }
 
-/** A deliberate retrieval attempt, graded. Drives FSRS scheduling. */
+/**
+ * A deliberate retrieval attempt, graded. Drives FSRS scheduling, and is scored: a recall that
+ * comes a real gap after the item was last met is a retention test. Passing one makes the item
+ * "held" (it counts once towards the learner's level, however often it is passed again);
+ * failing one on a held item makes it "lapsed" until it is passed again.
+ */
 export interface ItemReviewEvent extends EventBase {
   type: 'item.review';
   itemId: string;
@@ -117,12 +122,14 @@ export interface ItemReviewEvent extends EventBase {
   rating: Rating;
   /** Response time in ms. */
   ms: number;
-  /**
-   * True if a hint, gloss or romanisation reveal was used — it then does not count as a recall.
-   * Reviews never move ability either way: spaced repetition holds success near 90 %, so review
-   * outcomes say nothing about level. Ability moves only on ability.evidence / production.scored.
-   */
+  /** True if a hint, gloss or romanisation reveal was used — a success then counts for nothing. */
   assisted: boolean;
+  /**
+   * True when the learner judged the answer themself ("compare and say how it went") instead
+   * of it being checked. A self-checked answer can lose a held item or win a lapsed one back,
+   * but cannot make an item held for the first time: only a checked answer adds to the score.
+   */
+  selfChecked?: boolean;
   activityId?: string;
 }
 
@@ -136,7 +143,7 @@ export interface AbilityEvidenceEvent extends EventBase {
   /** Difficulty of what was attempted, on the ability scale (A1 = 1 … C2 = 6). */
   b: number;
   score: number;
-  /** Relative weight of this observation (checkpoint items weigh more than in-flow items). */
+  /** Relative weight of this observation. */
   weight: number;
   origin: 'review' | 'comprehension' | 'task' | 'production' | 'checkpoint' | 'placement';
   itemId?: string;
@@ -190,7 +197,7 @@ export interface ActivityCompletedEvent extends EventBase {
   type: 'activity.completed';
   activityId: string;
   kind: string; // ActivityKind — kept as string so old logs survive new kinds
-  /** null for measurement activities (checkpoints), which are excluded from strand balance. */
+  /** null for activities outside the four strands (in old logs: checkpoints). */
   strand: Strand | null;
   /** Active time in ms (idle time excluded). */
   ms: number;
@@ -291,30 +298,35 @@ export interface AbilityEstimate {
 export interface FluencyPoint {
   /** Day bucket, YYYY-MM-DD in the learner's local time. */
   day: string;
-  /** Headline score 0–600 (100 per CEFR level), smoothed. */
+  /** Headline score 0–600 (100 per CEFR level) as of the end of this day. */
   score: number;
   /** Lower / upper confidence band. */
   lo: number;
   hi: number;
   /** Active study time on this day, ms (0 on days away — the history has a point for EVERY day). */
   studyMs?: number;
+  /**
+   * True when the learner was scored on this day (an answer, a recall, a conversation, a piece
+   * of production). On every other day the estimate is carried forward unchanged: fluency is
+   * measured from what the learner does, never from the calendar.
+   */
+  measured?: boolean;
 }
 
 export interface FluencySummary {
   score: number;
   lo: number;
   hi: number;
-  /** Highest smoothed score so far. */
+  /** Highest score so far. */
   peak: number;
-  /** When the learner last studied (ms epoch), and the estimate on that day. */
+  /** When the learner last studied (ms epoch). */
   lastStudiedAt?: number;
-  atLastStudy?: number;
   /**
-   * How much of today's estimate is lost to time away, in score points (≥ 0). Fluency really
-   * does slip without practice: the estimate declines with the learner's own predicted
-   * forgetting and recovers as they return. Shown honestly, never hidden.
+   * When the learner was last SCORED (ms epoch). The estimate has not moved since then, however
+   * long ago that was: time away is never turned into a loss. A setback shows only when the
+   * learner comes back and their answers are worse than before.
    */
-  awayLoss?: number;
+  lastMeasuredAt?: number;
   /** CEFR level the score falls in, and progress (0..1) through that level. */
   cefr: Cefr | 'pre-A1';
   levelProgress: number;
@@ -322,7 +334,7 @@ export interface FluencySummary {
   history: FluencyPoint[];
   /** Words with solid evidence of being known. */
   wordsKnown: number;
-  /** Estimated total vocabulary size (from checkpoints + model), with a range. */
+  /** Estimated total vocabulary size (from the learner's scored answers), with a range. */
   vocabEstimate: { value: number; lo: number; hi: number } | null;
   /** Total active study time, ms. */
   studyMs: number;
@@ -377,7 +389,7 @@ export interface LearnerState {
   /** Task variations already played, keyed `<taskId>#<variationId>` (base scenario: `<taskId>#`), with when. */
   seenVariations?: Record<string, number>;
   seenCulture: Record<string, number>;
-  /** Study ms at the last checkpoint; a new one is due ~5 study hours later. */
+  /** Study ms at the last checkpoint in an old log. Checkpoints are no longer planned. */
   lastCheckpointAtStudyMs: number;
   /** Can-do milestones: tasks whose goal the learner has achieved, with the first date. */
   canDo?: Array<{ taskId: string; achievedAt: number }>;

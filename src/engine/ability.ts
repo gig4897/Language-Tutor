@@ -8,6 +8,11 @@
  *     1/σ'² = 1/σ² + w · a² · P(1 − P)
  * so that early (uncertain) estimates move fast and well-established ones move slowly.
  * Time without evidence adds variance (the band widens) and never moves θ.
+ *
+ * A skill's level has two parts, both moved only by scored events: what its answers say (the
+ * estimate kept here) and what the items the learner can recall add (the lexical gain, see
+ * vocabulary.ts). Evidence is always read against the sum — the level as reported — so an
+ * answer that is just what that level predicts changes nothing, whichever part put it there.
  */
 import type {
   AbilityEstimate,
@@ -31,11 +36,15 @@ import {
   PRODUCTION_MIN_TOKENS,
   PRODUCTION_NOISE_SD,
   PRODUCTION_TOKEN_CEILING_BASE,
-  REVIEWS_MOVE_ABILITY,
+  RECALL_SIGMA_FLOOR,
+  RECALL_TEST_INFO,
   SIGMA_DRIFT_PER_DAY,
   SIGMA_INITIAL,
   SIGMA_MAX,
   SIGMA_MIN,
+  STREAK_LIMIT,
+  STREAK_SLACK,
+  STREAK_WIDEN,
   THETA_MAX,
   THETA_MIN,
 } from './params';
@@ -97,23 +106,61 @@ export interface Evidence {
 }
 
 /**
+ * How far a skill's recent answers have run above (`up`) or below (`down`) what its estimate
+ * predicted (see STREAK_* in params). Kept beside the estimate, never inside it.
+ */
+export interface Streak {
+  up: number;
+  down: number;
+}
+
+export function freshStreaks(): Record<Skill, Streak> {
+  return {
+    listening: { up: 0, down: 0 },
+    speaking: { up: 0, down: 0 },
+    reading: { up: 0, down: 0 },
+    writing: { up: 0, down: 0 },
+  };
+}
+
+/**
+ * Count one standardised surprise `z` (> 0: better than predicted) towards the skill's streaks.
+ * Returns the factor to widen the variance by: 1 unless a streak has just passed its limit.
+ */
+function countSurprise(streak: Streak | undefined, z: number): number {
+  if (!streak || !Number.isFinite(z)) return 1;
+  streak.up = Math.max(0, streak.up + z - STREAK_SLACK);
+  streak.down = Math.max(0, streak.down - z - STREAK_SLACK);
+  let widen = 1;
+  if (streak.up > STREAK_LIMIT) {
+    streak.up -= STREAK_LIMIT / 2;
+    widen = STREAK_WIDEN;
+  }
+  if (streak.down > STREAK_LIMIT) {
+    streak.down -= STREAK_LIMIT / 2;
+    widen = STREAK_WIDEN;
+  }
+  return widen;
+}
+
+/**
  * One Elo/IRT step. Returns a new estimate; malformed evidence returns the input unchanged.
  *
- * `away` is how far this skill currently sits below its estimate because of forgetting (see
- * vocabulary.ts). The evidence is read against the lowered value — what we actually expect of
- * the learner today — and the surprise is credited to the estimate itself. So doing as well as
- * a rusty learner is expected to do changes nothing, and the estimate comes back by itself once
- * reviews have restored the memory.
+ * `gain` is the skill's lexical gain: the evidence is read against `est.theta + gain`, the
+ * level as it is reported, never against anything predicted from the calendar. Doing as well
+ * as that level predicts changes nothing; doing worse lowers it at once, however long the
+ * learner has been away.
  */
 export function applyEvidence(
   est: AbilityEstimate,
   evidence: Evidence,
   ts: number,
-  away = 0,
+  gain = 0,
+  streak?: Streak,
 ): AbilityEstimate {
   const { b, origin } = evidence;
-  // Scheduled reviews are not ability evidence (see REVIEWS_MOVE_ABILITY in params).
-  if (origin === 'review' && !REVIEWS_MOVE_ABILITY) return est;
+  // A review outcome is not an IRT observation (see "scored recall" in params): old logs only.
+  if (origin === 'review') return est;
   if (!Number.isFinite(b) || !Number.isFinite(evidence.score) || !Number.isFinite(evidence.weight))
     return est;
   const w = clamp(evidence.weight, 0, 5);
@@ -122,9 +169,12 @@ export function applyEvidence(
   const guess = guessFloor(origin);
 
   const sigma = sigmaAt(est, ts);
-  const variance = sigma * sigma;
-  const expected = est.theta - Math.max(0, away);
-  const p = clamp(guess + (1 - guess) * logistic(ABILITY_SLOPE * (expected - b)), 1e-6, 1 - 1e-6);
+  const level = est.theta + gain;
+  const p = clamp(guess + (1 - guess) * logistic(ABILITY_SLOPE * (level - b)), 1e-6, 1 - 1e-6);
+  // Answers that keep surprising us the same way make us less sure, not more (STREAK_*).
+  const widen =
+    origin === 'placement' ? 1 : countSurprise(streak, (score - p) / Math.sqrt(p * (1 - p)));
+  const variance = Math.min(SIGMA_MAX * SIGMA_MAX, sigma * sigma * widen);
   // Gradient and Fisher information of the (3PL when guess > 0, else 2PL) response model.
   const slopeFactor = (p - guess) / (p * (1 - guess));
   const gradient = ABILITY_SLOPE * (score - p) * slopeFactor;
@@ -145,10 +195,30 @@ export function applyEvidence(
   }
 
   return {
-    theta: clamp(est.theta + step, THETA_MIN, THETA_MAX),
+    // The reported level (this plus the gain) stays on the scale.
+    theta: clamp(est.theta + step, THETA_MIN - gain, THETA_MAX - gain),
     sigma: clamp(Math.sqrt(posterior), SIGMA_MIN, SIGMA_MAX),
     // A self-report is a prior, not an observation: it does not count towards n.
     n: origin === 'placement' ? est.n : est.n + w,
+    updatedAt: Math.max(est.updatedAt, ts),
+  };
+}
+
+/**
+ * A retention test was taken in this skill (a word typed, heard or said from memory). Whether
+ * it was passed moves the lexical gain, not θ; here the skill only becomes a little better
+ * measured — down to RECALL_SIGMA_FLOOR, since recalling single items says only so much about
+ * using a language.
+ */
+export function applyRecallTest(est: AbilityEstimate, ts: number): AbilityEstimate {
+  const sigma = sigmaAt(est, ts);
+  const variance = sigma * sigma;
+  const floor = Math.min(variance, RECALL_SIGMA_FLOOR * RECALL_SIGMA_FLOOR);
+  const posterior = Math.max(floor, 1 / (1 / variance + RECALL_TEST_INFO));
+  return {
+    theta: est.theta,
+    sigma: clamp(Math.sqrt(posterior), SIGMA_MIN, SIGMA_MAX),
+    n: est.n,
     updatedAt: Math.max(est.updatedAt, ts),
   };
 }
@@ -176,7 +246,8 @@ export function applyProduction(
   est: AbilityEstimate,
   sample: { level: number; confidence: number; measures: ProductionMeasures },
   ts: number,
-  away = 0,
+  gain = 0,
+  streak?: Streak,
 ): AbilityEstimate {
   const { level, confidence, measures } = sample;
   if (
@@ -192,16 +263,17 @@ export function applyProduction(
 
   const observed = clamp(Math.min(level, productionCeiling(measures)), THETA_MIN, THETA_MAX);
   const sigma = sigmaAt(est, ts);
-  const variance = sigma * sigma;
   const noise = (PRODUCTION_NOISE_SD * PRODUCTION_NOISE_SD) / quality;
-  const gain = variance / (variance + noise);
-  // Read against what we expect of the learner today (see `away` in applyEvidence).
-  const expected = est.theta - Math.max(0, away);
-  const step = clamp(gain * (observed - expected), -MAX_THETA_STEP, MAX_THETA_STEP);
+  // A rubric grade that is far from the level, again and again, counts as a streak too.
+  const widen = countSurprise(streak, (observed - (est.theta + gain)) / Math.sqrt(noise));
+  const variance = Math.min(SIGMA_MAX * SIGMA_MAX, sigma * sigma * widen);
+  const kalman = variance / (variance + noise);
+  // Read against the level as reported (see `gain` in applyEvidence).
+  const step = clamp(kalman * (observed - (est.theta + gain)), -MAX_THETA_STEP, MAX_THETA_STEP);
 
   return {
-    theta: clamp(est.theta + step, THETA_MIN, THETA_MAX),
-    sigma: clamp(Math.sqrt((1 - gain) * variance), SIGMA_MIN, SIGMA_MAX),
+    theta: clamp(est.theta + step, THETA_MIN - gain, THETA_MAX - gain),
+    sigma: clamp(Math.sqrt((1 - kalman) * variance), SIGMA_MIN, SIGMA_MAX),
     n: est.n + quality,
     updatedAt: Math.max(est.updatedAt, ts),
   };
@@ -214,11 +286,24 @@ const SIBLING: Record<Skill, Skill> = {
   writing: 'speaking',
 };
 
+/** Each skill's level: what its answers say plus what the items the learner can recall add. */
+export function withGain(scored: Abilities, gain: Record<Skill, number>): Abilities {
+  const out = {} as Abilities;
+  for (const skill of SKILLS) {
+    const est = scored[skill];
+    const add = gain[skill];
+    out[skill] =
+      add === 0 ? est : { ...est, theta: clamp(est.theta + add, THETA_MIN, THETA_MAX) };
+  }
+  return out;
+}
+
 /**
- * The abilities as reported: each skill's own estimate, except that a skill with much less
+ * The abilities as reported: each skill's own level, except that a skill with much less
  * evidence than its sibling borrows from it (see CROSS_SKILL_* in params). Evidence itself is
  * never shared — only the reported value is blended — so the borrowed part fades as the skill
- * earns evidence of its own.
+ * earns evidence of its own. θ depends on the levels and on how much evidence each skill has,
+ * never on σ: the band may widen with time unmeasured, the centre may not move.
  */
 export function reportAbilities(own: Abilities): Abilities {
   const out = {} as Abilities;

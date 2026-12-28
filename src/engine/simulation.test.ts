@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { STRANDS } from '@/contracts/learner';
 import type { LangCode } from '@/contracts/languages';
 import { createEngine } from './engine';
-import { BOOTSTRAP_MS, CHECKPOINT_EVERY_MS, HOUR_MS, MINUTE_MS } from './params';
+import { BOOTSTRAP_MS, HOUR_MS, MINUTE_MS } from './params';
 import { Log, T0, makePacks, simulate, type SimResult } from './testkit';
 
 const engine = createEngine({ timeZone: 'UTC' });
@@ -121,14 +121,30 @@ describe.each(RUNS)('30 days of $lang (seed $seed)', ({ lang, seed, skip, theta 
     }
   });
 
-  it('checkpoints come about every five study hours', () => {
-    const hours = sim.final.fluency.studyMs / HOUR_MS;
-    const taken = sim.final.engine.checkpoints;
-    expect(taken).toBeGreaterThanOrEqual(Math.floor(hours / 5) - 1);
-    expect(taken).toBeLessThanOrEqual(Math.floor(hours / 5));
-    expect(sim.final.fluency.studyMs - sim.final.lastCheckpointAtStudyMs).toBeLessThan(
-      CHECKPOINT_EVERY_MS + 45 * MINUTE_MS,
-    );
+  it('there are no set exams: the score is fed by the activities themselves, on every day of study', () => {
+    expect(sim.plans.some((plan) => plan.kind === 'checkpoint')).toBe(false);
+    expect(sim.final.engine.checkpoints).toBe(0);
+    expect(sim.final.fluency.studyMs).toBeGreaterThan(5 * HOUR_MS);
+    // Every skill has been scored: answers for reading and listening, conversations and
+    // retellings for the skill the learner produced in, and held words for all four.
+    const { abilities } = sim.final;
+    expect(abilities.reading.n).toBeGreaterThan(5);
+    expect(abilities.listening.n).toBeGreaterThan(5);
+    expect(abilities.speaking.n).toBeGreaterThan(5);
+    expect(sim.final.engine.lexical.words).toBeGreaterThan(40);
+    for (const skill of ['listening', 'speaking', 'reading', 'writing'] as const)
+      expect(sim.final.engine.lexical.gain[skill]).toBeGreaterThan(0);
+    // A day with study is a measured day; a day off carries the last value, marked as such.
+    const { history } = sim.final.fluency;
+    for (let i = 1; i < history.length; i++) {
+      const point = history[i]!;
+      if ((point.studyMs ?? 0) > 20 * MINUTE_MS) expect(point.measured, point.day).toBe(true);
+      if ((point.studyMs ?? 0) === 0) {
+        expect(point.measured, point.day).toBe(false);
+        expect(point.score, point.day).toBe(history[i - 1]!.score);
+      }
+    }
+    expect(sim.final.fluency.lastMeasuredAt).toBeGreaterThan(0);
   });
 
   it('new words arrive in frequency order with no gaps', () => {
@@ -176,7 +192,6 @@ describe('degraded set-ups over two weeks', () => {
         'perception',
         'shadow',
         'speedread',
-        'checkpoint',
         'story',
         'culture',
       ]).toContain(kind);
@@ -192,7 +207,19 @@ describe('degraded set-ups over two weeks', () => {
       expect(state.strands.share.language).toBeLessThanOrEqual(0.6);
     }
     expect(sim.final.items.size).toBeGreaterThan(60); // words are still being learned
-    expect(sim.final.engine.checkpoints).toBeGreaterThanOrEqual(1);
+    // With no model and no exams the score still moves, on what the learner is scored on here:
+    // answers to the readings' questions, and the words they can recall a day or more later.
+    expect(sim.final.engine.checkpoints).toBe(0);
+    const { fluency, abilities, engine: extras } = sim.final;
+    expect(extras.lexical.words).toBeGreaterThan(40);
+    expect(fluency.score).toBeGreaterThan(sim.days[1]!.state.fluency.score + 5);
+    expect(fluency.history.filter((point) => point.measured).length).toBeGreaterThanOrEqual(10);
+    expect(abilities.reading.n).toBeGreaterThan(2);
+    // Nothing here scores connected speech or writing, so those two rest on held words alone.
+    expect(abilities.speaking.n).toBe(0);
+    expect(abilities.writing.n).toBe(0);
+    expect(abilities.writing.theta).toBeGreaterThan(0.05);
+    expect(abilities.speaking.theta).toBeGreaterThan(0.05);
   });
 
   it('no model, no audio, no microphone (Mandarin): script, reviews and timed reading', async () => {
@@ -208,7 +235,7 @@ describe('degraded set-ups over two weeks', () => {
     });
     const kinds = new Set(sim.plans.map((p) => p.kind));
     for (const kind of kinds)
-      expect(['script', 'review', 'speedread', 'checkpoint', 'story', 'culture']).toContain(kind);
+      expect(['script', 'review', 'speedread', 'story', 'culture']).toContain(kind);
     expect(kinds.has('script')).toBe(true);
     for (const plan of sim.plans) {
       expect(plan.skills).not.toContain('listening');
@@ -263,12 +290,8 @@ describe('a learner who placed themselves too high', () => {
     expect(end).toBeLessThan(start - 50);
     expect(end).toBeGreaterThan(170);
     expect(sim.final.fluency.peak).toBeGreaterThan(end + 50); // the peak marker remembers; the score does not pretend
-    // The self-report was checked early.
-    expect(
-      sim.sessions
-        .slice(0, 3)
-        .flat()
-        .some((p) => p.kind === 'checkpoint'),
-    ).toBe(true);
+    // No exam was needed to check the self-report: the first week of answers did most of it.
+    expect(sim.plans.some((p) => p.kind === 'checkpoint')).toBe(false);
+    expect(sim.days[6]!.state.fluency.score).toBeLessThan(start - 40);
   });
 });

@@ -18,10 +18,25 @@ import { useLearner } from '../../state/learner';
 import { spanInWords } from '../account/format';
 import { SignInSheet } from '../account/SignInSheet';
 import { GOAL_DAYS } from '../onboarding/choices';
-import { awayNote, isBrandNew, nextLevelOf, peakOf, skillRows, studyTime, wordSummary, worthKeeping } from './derive';
-import type { WordRow } from './derive';
+import { isBrandNew, measureNote, nextLevelOf, peakOf, skillRows, studyTime, wordSummary, worthKeeping } from './derive';
+import type { MeasureNote, WordRow } from './derive';
 import { FluencyHistory } from './FluencyHistory';
 import { ScoreExplainer } from './ScoreExplainer';
+
+/**
+ * The one sentence about measurement. Time away is never a loss here: the score waits where
+ * the learner's answers left it, and a fall after coming back is said to come from their answers.
+ */
+function measureWords(note: MeasureNote): string {
+  if (note.kind === 'starting') return 'This is a starting estimate, from what you told us. Your first answers will check it, and move it if they disagree.';
+  if (note.kind === 'unmeasured')
+    return `Not measured for ${spanInWords(note.forMs)}. The score is where your answers left it; only the range around it has widened, because nothing has checked it lately. It tightens as you answer again.`;
+  const back = `Back since ${dayLabel(note.day)}, after ${note.days} days not measured.`;
+  const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+  if (note.change < 0) return `${back} Your answers since then have put the score ${points(-note.change)} lower than where you left it. That comes from what you answered, not from the time away.`;
+  if (note.change > 0) return `${back} Your answers since then have put the score ${points(note.change)} higher than where you left it.`;
+  return `${back} Your answers since then have kept the score right where you left it.`;
+}
 
 const SKILL_LABEL: Record<Skill, string> = { listening: 'Listening', speaking: 'Speaking', reading: 'Reading', writing: 'Writing' };
 const WEEKDAYS: Array<[short: string, full: string]> = [
@@ -159,7 +174,7 @@ function Full({
   const score = Math.round(fluency.score);
   const next = nextLevelOf(fluency.cefr);
   const peak = peakOf(fluency.history);
-  const away = awayNote(fluency, now);
+  const note = measureNote(fluency, now);
   const words = useMemo(() => wordSummary(state, lexicon, now, 6), [state, lexicon, now]);
   const atPeak = !peak || Math.round(peak.score) <= score;
 
@@ -187,7 +202,7 @@ function Full({
               {atPeak ? 'This is the highest it has been.' : `Highest so far: ${Math.round(peak.score)}, on ${dayLabel(peak.day)}.`}
             </p>
             <p className="mt-2 text-sm">
-              It moves on what you show you can do — up with new evidence, down a little during time away. Never on time spent.{' '}
+              It moves when you are scored — up or down with your answers. Never with time, spent or away.{' '}
               <button type="button" onClick={onExplain} aria-haspopup="dialog" className="tap-area inline-flex items-center gap-1 text-start font-semibold text-primary-ink underline underline-offset-4">
                 <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
                 How is this worked out?
@@ -196,12 +211,10 @@ function Full({
           </div>
         </div>
 
-        {away ? (
-          <Banner tone="info" className="mt-5">
-            {away.loss !== null
-              ? `About ${away.loss} ${away.loss === 1 ? 'point has' : 'points have'} slipped during ${spanInWords(away.awayMs)} away. That is normal, and it comes back faster than it was first learned.`
-              : `It has been ${spanInWords(away.awayMs)} since you last studied, so the estimate is less sure and its range has widened. It tightens again as you pick the thread back up.`}
-          </Banner>
+        {note ? (
+          <div className="mt-5" data-measure-note={note.kind}>
+            <Banner tone="info">{measureWords(note)}</Banner>
+          </div>
         ) : null}
 
         <FluencyHistory className="mt-6" history={fluency.history} peak={fluency.peak} />

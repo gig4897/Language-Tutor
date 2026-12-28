@@ -8,22 +8,31 @@ import { ProgressScreen } from './ProgressScreen';
 
 const DAY = 86_400_000;
 
-/** 100 days: a rise, three weeks away with a dip, a recovery, and 16 days away at the end. */
-function setbackHistory(): FluencyPoint[] {
-  const start = Math.floor(Date.now() / DAY) * DAY - 99 * DAY;
-  return Array.from({ length: 100 }, (_, i) => {
-    const away = (i >= 40 && i < 61) || i >= 84;
-    const score = i < 40 ? 100 + i * 1.2 : i < 61 ? 148 - (i - 39) * 0.8 : i < 84 ? 131 + (i - 60) * 1.5 : 165.5 - (i - 83) * 0.9;
-    return { day: new Date(start + i * DAY).toISOString().slice(0, 10), score, lo: score - (away ? 22 : 12), hi: score + (away ? 22 : 12), studyMs: away ? 0 : 1_500_000 };
+/**
+ * 100 days as the engine reports them: a rise; three weeks not measured, the estimate standing
+ * still; a measured dip over the first three days back; a recovery; and 16 days not measured at
+ * the end (or, with `days`, a history that stops earlier).
+ */
+function setbackHistory(days = 100): FluencyPoint[] {
+  const start = Math.floor(Date.now() / DAY) * DAY - (days - 1) * DAY;
+  let carried = 100;
+  return Array.from({ length: days }, (_, i) => {
+    const measured = !((i >= 40 && i < 61) || i >= 84);
+    const score = !measured ? carried : i < 40 ? 100 + i * 1.2 : i < 64 ? 146.8 - (i - 60) * 4 : 131 + (i - 63) * 1.6;
+    carried = score;
+    const half = measured ? 12 : 22;
+    return { day: new Date(start + i * DAY).toISOString().slice(0, 10), score, lo: score - half, hi: score + half, studyMs: measured ? 1_500_000 : 0, measured };
   });
 }
 
-function withSetbacks(base: LearnerState): LearnerState {
-  const history = setbackHistory();
+function withSetbacks(base: LearnerState, days = 100): LearnerState {
+  const history = setbackHistory(days);
   const last = history.at(-1)!;
+  const lastScored = history.findLast((point) => point.measured)!;
+  const at = Date.parse(`${lastScored.day}T12:00:00Z`);
   return {
     ...base,
-    fluency: { ...base.fluency, history, score: last.score, lo: last.lo, hi: last.hi, peak: 165.5, cefr: 'A1', levelProgress: 0.51, awayLoss: 14.4, lastStudiedAt: Date.now() - 16 * DAY, atLastStudy: 165.5 },
+    fluency: { ...base.fluency, history, score: last.score, lo: last.lo, hi: last.hi, peak: Math.max(...history.map((point) => point.score)), cefr: 'A1', levelProgress: 0.63, lastStudiedAt: at, lastMeasuredAt: at },
   };
 }
 
@@ -56,7 +65,9 @@ describe('progress — a learner with history', () => {
     expect(hero.querySelector('.numeral')).toHaveTextContent('180');
     expect(within(hero).getByText(/likely 171–189/)).toBeInTheDocument();
     expect(within(hero).getByText(/80% of the way to A2/)).toBeInTheDocument();
-    expect(within(hero).getByText(/It moves on what you show you can do — up with new evidence, down a little during time away\. Never on time spent\./)).toBeInTheDocument();
+    expect(within(hero).getByText(/It moves when you are scored — up or down with your answers\. Never with time, spent or away\./)).toBeInTheDocument();
+    // Scored today: nothing to say about measurement.
+    expect(within(hero).queryByText(/Not measured for|Back since|starting estimate/)).not.toBeInTheDocument();
     expect(within(hero).getByRole('img', { name: /Fluency score 180/ })).toBeInTheDocument();
     // words: solid evidence, and the estimated total as a range
     const numbers = screen.getByRole('region', { name: 'In numbers' });
@@ -74,23 +85,67 @@ describe('progress — a learner with history', () => {
     expect((await screen.findAllByText(/not enough data yet/i)).length).toBeGreaterThan(0);
   });
 
-  it('shows setbacks: the dip, the weeks away and what has slipped — in neutral words', async () => {
+  it('a stretch without study reads as not measured — the score where the answers left it — never as a loss', async () => {
     setup({ state: withSetbacks });
     const hero = await screen.findByRole('region', { name: 'Fluency score' });
-    expect(within(hero).getByText('About 14 points have slipped during 2 weeks away. That is normal, and it comes back faster than it was first learned.')).toBeInTheDocument();
-    expect(within(hero).getByText(/Highest so far: 166/)).toBeInTheDocument();
-    // days without study are marked on the chart
-    expect(within(hero).getByTestId('away-overlay').querySelectorAll('[data-away-band]').length).toBeGreaterThanOrEqual(1);
-    expect(within(hero).getByText('days without study')).toBeInTheDocument();
-    // and the same story is readable as a list, week by week, with the weeks away as rows
+    // 16 days since the last answer: the number is the one from that day, to the point.
+    expect(hero.querySelector('.numeral')).toHaveTextContent('163');
+    expect(
+      within(hero).getByText('Not measured for 2 weeks. The score is where your answers left it; only the range around it has widened, because nothing has checked it lately. It tightens as you answer again.'),
+    ).toBeInTheDocument();
+    expect(within(hero).getByText(/This is the highest it has been/)).toBeInTheDocument();
+    // unmeasured stretches are drawn as such on the chart: shaded, the thread dotted, the end left open
+    expect(within(hero).getByTestId('unmeasured-overlay').querySelectorAll('[data-unmeasured-band]').length).toBe(2);
+    expect(hero.querySelector('path[data-carried]')).not.toBeNull();
+    expect(hero.querySelector('[data-end-carried]')).not.toBeNull();
+    expect(within(hero).getByText('not measured: carried forward')).toBeInTheDocument();
+    expect(within(hero).getByRole('img', { name: /stayed where your answers had left it/ })).toBeInTheDocument();
+    // and the same story is readable as a list, week by week
     const table = within(hero).getByRole('table', { name: 'Week by week' });
+    expect(within(hero).getByText(/It moves only when you are scored: a week without study is not measured, and a fall comes from your answers\./)).toBeInTheDocument();
     fireEvent.click(within(hero).getByRole('button', { name: /Show all \d+ weeks/ }));
     const rows = within(table).getAllByRole('row').slice(1);
     const text = rows.map((row) => row.textContent ?? '');
-    expect(text.some((row) => /down \d+/.test(row) && /no study/.test(row))).toBe(true);
+    // a week without study: "not measured", and not "down"
+    const idle = text.filter((row) => /no study/.test(row));
+    expect(idle.length).toBeGreaterThanOrEqual(3);
+    for (const row of idle) {
+      expect(row).toMatch(/not measured/);
+      expect(row).not.toMatch(/down|up \d/);
+    }
+    expect(table.querySelectorAll('td[data-unmeasured]').length).toBe(idle.length);
+    // the week they came back and were scored lower: a fall, labelled as coming from their answers
+    const fall = text.filter((row) => /down \d+/.test(row));
+    expect(fall).toHaveLength(1);
+    expect(fall[0]).toMatch(/down \d+from your answers/);
+    expect(fall[0]).toMatch(/\d days?$/);
     expect(text.some((row) => /up \d+/.test(row) && /\d days?/.test(row))).toBe(true);
     expect(text[0]).toMatch(/^This week/);
     expect(document.body.textContent).not.toMatch(/streak|lost your|falling behind|don’t give up/i);
+    expect(hero.textContent).not.toMatch(/slipp|lost|declin|forgot|time away/i);
+  });
+
+  it('a drop after coming back is said to come from the learner’s answers', async () => {
+    // The same history, read three days after the return: 21 days not measured, then scored lower.
+    setup({ state: (base) => withSetbacks(base, 64) });
+    const hero = await screen.findByRole('region', { name: 'Fluency score' });
+    expect(hero.querySelector('.numeral')).toHaveTextContent('135');
+    expect(within(hero).getByText(/^Back since .+, after 21 days not measured\. Your answers since then have put the score 12 points lower than where you left it\. That comes from what you answered, not from the time away\.$/)).toBeInTheDocument();
+    expect(within(hero).getByText(/Highest so far: 147/)).toBeInTheDocument();
+    expect(within(hero).getByRole('img', { name: /Back on .+, your answers put it 4 lower\./ })).toBeInTheDocument();
+    expect(hero.querySelector('[data-end-carried]')).toBeNull(); // scored today: the thread ends on a solid point
+    expect(hero.textContent).not.toMatch(/slipp|lost|declin|forgot/i);
+  });
+
+  it('a learner who placed themselves and has not been scored yet is told it is a starting estimate', async () => {
+    setup({
+      state: (base) => {
+        const history = base.fluency.history.slice(-3).map((point) => ({ ...point, score: 265, lo: 215, hi: 315, studyMs: 0, measured: false }));
+        return { ...base, fluency: { ...base.fluency, history, score: 265, lo: 215, hi: 315, peak: 265, cefr: 'A2', levelProgress: 0.65, lastStudiedAt: undefined, lastMeasuredAt: undefined } };
+      },
+    });
+    const hero = await screen.findByRole('region', { name: 'Fluency score' });
+    expect(within(hero).getByText('This is a starting estimate, from what you told us. Your first answers will check it, and move it if they disagree.')).toBeInTheDocument();
   });
 
   it('switches the range, and the list follows the chart', async () => {
@@ -106,14 +161,21 @@ describe('progress — a learner with history', () => {
     expect(within(within(hero).getByRole('table')).getAllByRole('row').length).toBeLessThanOrEqual(6);
   });
 
-  it('falls back gracefully when the engine reports neither study per day nor a loss', async () => {
-    // Older data: no studyMs on any day (and the sample reports no awayLoss).
-    setup({ state: (base) => ({ ...base, fluency: { ...base.fluency, history: base.fluency.history.map(({ studyMs: _studyMs, ...point }) => point) } }) });
+  it('falls back gracefully when the history says neither whether there was study nor whether the day was measured', async () => {
+    // Older data: neither studyMs nor measured on any day, and no time of the last measurement.
+    setup({
+      state: (base) => ({
+        ...base,
+        fluency: { ...base.fluency, lastMeasuredAt: undefined, lastStudiedAt: undefined, history: base.fluency.history.map(({ studyMs: _studyMs, measured: _measured, ...point }) => point) },
+      }),
+    });
     const hero = await screen.findByRole('region', { name: 'Fluency score' });
-    expect(within(hero).queryByTestId('away-overlay')).not.toBeInTheDocument();
-    expect(within(hero).queryByText('days without study')).not.toBeInTheDocument();
-    expect(within(hero).queryByText(/slipped/)).not.toBeInTheDocument();
+    expect(within(hero).queryByTestId('unmeasured-overlay')).not.toBeInTheDocument();
+    expect(hero.querySelector('path[data-carried]')).toBeNull();
+    expect(within(hero).queryByText('not measured: carried forward')).not.toBeInTheDocument();
+    expect(within(hero).queryByText(/Not measured for|Back since|starting estimate/)).not.toBeInTheDocument();
     expect(within(within(hero).getByRole('table')).queryByRole('columnheader', { name: 'Studied' })).not.toBeInTheDocument();
+    expect(within(hero).queryByText('not measured')).not.toBeInTheDocument();
   });
 
   it('marks a skill that is estimated from its sibling', async () => {
@@ -230,8 +292,13 @@ describe('progress — a learner with history', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'How is this worked out?' }));
     const sheet = await screen.findByRole('dialog', { name: 'How the score is worked out' });
     expect(within(sheet).getByText(/listening and speaking for 30% each and reading and writing for 20% each/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/Time spent, days in a row, or how many activities you finish/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/the estimate declines during a break/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Being scored while you learn, and nothing else/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/There are no set exams\./)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Not time spent, days in a row or how many activities you finish — and not time away: the score never falls because the calendar moved on\./)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Each word counts once/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/the score stays exactly where your answers left it/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/the score falls then — by what you actually show, not by a guess/)).toBeInTheDocument();
+    expect(sheet.textContent).not.toMatch(/declines during|check-in|every five hours|slips when/i);
   });
 });
 
@@ -267,7 +334,7 @@ describe('progress — keeping a copy', () => {
 });
 
 describe('progress — with the real engine', () => {
-  it('derives the whole screen from an event log, away stretches included', async () => {
+  it('derives the whole screen from an event log: stretches without study are flat and unmeasured, and the return is measured', async () => {
     const engine = createEngine({ timeZone: 'UTC' });
     const lexicon = fakeLexicon('fr', 2500);
     const sample = makeServices();
@@ -277,7 +344,18 @@ describe('progress — with the real engine', () => {
     const hero = await screen.findByRole('region', { name: 'Fluency score' }, { timeout: 15_000 });
     expect(within(hero).getByRole('table', { name: 'Week by week' })).toBeInTheDocument();
     expect(within(hero).getAllByText('no study').length).toBeGreaterThan(0);
-    expect(within(hero).getByTestId('away-overlay').querySelectorAll('[data-away-band]').length).toBeGreaterThanOrEqual(2);
+    expect(within(hero).getAllByText('not measured').length).toBeGreaterThan(0);
+    expect(within(hero).getByTestId('unmeasured-overlay').querySelectorAll('[data-unmeasured-band]').length).toBeGreaterThanOrEqual(2);
+    // 12 days since the last answer: not measured, and nothing is said to have been lost.
+    expect(within(hero).getByText(/^Not measured for 1[23] days\. The score is where your answers left it/)).toBeInTheDocument();
+    expect(hero.textContent).not.toMatch(/slipp|lost|declin/i);
+    // The engine's own history: every day without scoring repeats the day before, to the digit.
+    const state = engine.reduce('fr', (await services.events.all('fr')) as LearnEvent[], lexicon, Date.now());
+    const { history } = state.fluency;
+    const idle = history.filter((point, i) => i > 0 && !point.measured);
+    expect(idle.length).toBeGreaterThan(30);
+    for (const point of idle) expect(point.score).toBe(history[history.indexOf(point) - 1]!.score);
+    expect(history.at(-1)!.score).toBe(history.at(-13)!.score);
     expect(within(screen.getByRole('region', { name: 'Your words' })).getAllByRole('listitem').length).toBeGreaterThan(3);
   }, 30_000);
 });

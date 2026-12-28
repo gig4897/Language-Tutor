@@ -202,7 +202,8 @@ export function fakeStream(options: { lang?: LangCode; caps?: Capabilities; even
     autoRealise: true,
     failKinds: new Map(),
     clock,
-    renderers: new Set(['review', 'script', 'perception', 'story', 'culture', 'task', 'feedback', 'retell', 'shadow', 'speedread', 'checkpoint']),
+    // As in the app: every kind but `checkpoint`, which has no screen (there are no set exams).
+    renderers: new Set(['review', 'script', 'perception', 'story', 'culture', 'task', 'feedback', 'retell', 'shadow', 'speedread']),
     env: undefined as unknown as StreamEnv,
   };
 

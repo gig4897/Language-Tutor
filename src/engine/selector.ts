@@ -39,7 +39,6 @@ import {
   BACKLOG_LIMIT,
   BOOTSTRAP_MAX_LENGTH,
   CAP_PROJECTION_MIN_MS,
-  CHECKPOINT_EVERY_MS,
   CHUNKS_PER_TEXT,
   CHUNKS_PER_TEXT_BOOTSTRAP,
   COVERAGE_FLUENCY,
@@ -54,7 +53,6 @@ import {
   DUE_URGENCY_MAX,
   DUE_URGENCY_PER_ITEM,
   EST_MINUTES,
-  FIRST_CHECKPOINT_PLACED_MS,
   FLUENCY_MATERIAL_MAX_AGE_MS,
   FLUENCY_MIN_KNOWN,
   FLUENCY_MIN_SENTENCES,
@@ -91,6 +89,7 @@ import {
   SCRIPT_BACKLOG_LIMIT,
   SCRIPT_NEW_PER_ACTIVITY,
   SCRIPT_REVIEW_MAX,
+  RETURN_AFTER_MS,
   SESSION_GAP_MS,
   SHARE_PRIOR_MS,
   SLANG_EVERY,
@@ -206,7 +205,6 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   const level = overallLevel(state.abilities);
   /** The CEFR level being worked towards, 1 = A1 … 6 = C2. */
   const working = Math.min(6, Math.max(1, Math.floor(level) + 1));
-  const studyMs = state.fluency.studyMs;
   /** The first ~10 hours (rules 1, 9) … */
   const bootstrap = x.bootstrap;
   /** … and whether the learner is still a beginner within them (micro-texts, romanisation shown, extra chunks). */
@@ -245,6 +243,10 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   const sessionKinds = session.map((a) => a.kind);
   if (previousUnrecorded) sessionKinds.push(previous!.kind);
   const sessionHas = (kind: ActivityKind): boolean => sessionKinds.includes(kind);
+  /** This sitting began a week or more after the one before it (see RETURN_AFTER_MS). */
+  const sittingBegan = session.length > 0 ? session[0]!.ts - session[0]!.ms : now;
+  const lastBefore = recent.length > session.length ? recent[recent.length - session.length - 1]! : null;
+  const backAfterBreak = lastBefore !== null && sittingBegan - lastBefore.ts >= RETURN_AFTER_MS;
 
   const lastOfKind = (kind: ActivityKind): number => {
     for (let i = recent.length - 1; i >= 0; i--) if (recent[i]!.kind === kind) return recent[i]!.ts;
@@ -561,32 +563,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
   };
   const receptiveSkills = (): Skill[] => (canListen ? leanOn('listening', 'reading') : ['reading']);
 
-  /* ── 1. checkpoint (PLAN §4): about every 5 study hours ── */
-
-  const placed = (profile.startedLevel?.[lang] ?? x.startedLevel ?? 'new') !== 'new';
-  const checkpointEvery =
-    x.checkpoints === 0 && state.lastCheckpointAtStudyMs === 0 && placed
-      ? FIRST_CHECKPOINT_PLACED_MS
-      : CHECKPOINT_EVERY_MS;
-  const checkpointDue = studyMs - state.lastCheckpointAtStudyMs >= checkpointEvery;
-  // Offered once per sitting: a learner who leaves it is not asked again until they come back.
-  if (
-    checkpointDue &&
-    !avoided.has('checkpoint') &&
-    packs.lexicon.length > 0 &&
-    !sessionHas('checkpoint') &&
-    (minutesLeft === undefined || minutesLeft >= EST_MINUTES.checkpoint.min)
-  ) {
-    const skills: Skill[] = ['reading'];
-    if (canListen) skills.push('listening');
-    if (canSpeak) skills.push('speaking');
-    else skills.push('writing');
-    return plan('checkpoint', 'A quick check-in to keep your score honest', {
-      lengthTokens: textLength() * 0.3,
-      needsModel: false,
-      skills,
-    });
-  }
+  /* ── 1. there are no set exams: the score is fed by the activities themselves ── */
 
   /* ── 2. feedback straight after a task (rule 7) ── */
 
@@ -645,7 +622,9 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     const reason =
       due.length === 0
         ? `${plural(fresh.length, 'new word', 'new words')} to start on`
-        : own > 0 && own >= due.length / 2
+        : overdueFirst()
+          ? `Picking up again: ${plural(dueReview.length, allWords ? 'word' : 'item', allWords ? 'words' : 'items')} due`
+          : own > 0 && own >= due.length / 2
           ? 'Words you collected are ready to practise'
           : `${plural(dueReview.length, allWords ? 'word' : 'item', allWords ? 'words' : 'items')} due`;
     const skills: Skill[] = ['reading', 'writing'];
@@ -733,9 +712,10 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     const hasReview = dueReview.length > 0 || (!hasModel && hasFreshWords() && newAllowance() > 0);
     if (hasReview)
       options.push({
-        score:
-          (dueReview.length > 0 ? 1 + Math.min(1, dueReview.length / REVIEW_BATCH) : 0.4) -
-          penalty('review'),
+        score: overdueFirst()
+          ? 4 // back after a break: what is overdue comes before anything new
+          : (dueReview.length > 0 ? 1 + Math.min(1, dueReview.length / REVIEW_BATCH) : 0.4) -
+            penalty('review'),
         build: () => buildReview(relax),
       });
 
@@ -968,6 +948,10 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
       (minutesLeft !== undefined &&
         minutesLeft <= TASK_FORCE_MINUTES_LEFT &&
         sessionKinds.length >= 1));
+
+  /** Back after a break with reviews overdue, and none done yet in this sitting. */
+  const overdueFirst = (): boolean =>
+    backAfterBreak && dueReview.length > 0 && !sessionHas('review');
 
   const perceptionForced = (): boolean =>
     // Rule 9: a few minutes of perception in every sitting during the first ~10 hours.
@@ -1245,6 +1229,7 @@ export function selectActivity(input: NextActivityInput, packs: Packs): Activity
     }
     if (strand === 'output' && taskForced()) score += 10;
     if (strand === 'language' && perceptionForced()) score += 5;
+    if (strand === 'language' && overdueFirst()) score += 5;
     return score;
   };
 

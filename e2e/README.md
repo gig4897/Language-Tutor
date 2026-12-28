@@ -6,8 +6,8 @@ are three groups, kept apart by what they need:
 
 | Group | Needs | Specs |
 | --- | --- | --- |
-| `no-model/` | the built app, served | A first run · B readings from the packs (a glossed micro-reading, a culture note) · D dictionary · F export / erase / import · G fluency history with six weeks away · H first run in Arabic, Mandarin, Hindi, Bengali · I keyboard only, 150 % text, "read instead of listening" |
-| `model/` | the same, plus a real model through OpenRouter | B connect and the per-language model check · C a sitting: story, conversation, debrief, feedback, fluency, culture · E Lens (read a sign, name a thing) · H Arabic and Mandarin with a model · I a typed conversation, and the one-time question about the browser's speech service · J the same task twice, with a different variation each time · K a personal conversation and a discussion |
+| `no-model/` | the built app, served | A first run · B readings from the packs (a glossed micro-reading, a culture note) · D dictionary · F export / erase / import · G fluency is measured, never assumed: after six weeks away the score is exactly what it was (a flat, dotted, unmeasured stretch), a session on return with wrong answers is a dip that day, one with right answers is none · H first run in Arabic, Mandarin, Hindi, Bengali · I keyboard only, 150 % text, "read instead of listening" |
+| `model/` | the same, plus a real model through OpenRouter | B connect and the per-language model check · C a sitting: story, conversation, debrief, feedback, fluency, culture · E Lens (read a sign, name a thing) · H Arabic and Mandarin with a model · I a typed conversation, and the one-time question about the browser's speech service · J the same task twice, with a different variation each time · K a personal conversation and a discussion · L one conversation moves the score (it is how the learner is measured: there are no set exams) |
 | `own-server/` | `server/selfhost.ts` with Postgres and a model upstream | account, sync between two devices, "This server's model", sign out, delete · closed sign-up and the password lockout |
 
 They run with Node's own test runner (`node:test`) — there is no test framework to install.
@@ -91,12 +91,17 @@ Service workers are blocked in the contexts (each spec starts from a clean, unca
   only what a person can see, so a control a person cannot reach fails the spec as "the stream
   stalled".
 - `lib/conversation.mjs` — a task conversation, turn by turn; the debrief; the feedback activity.
-- `lib/seed-history.ts` — builds an export file with a six-week gap from the engine's own
-  `record.*` helpers (run with tsx by spec G, then imported through the app's Import).
+- `lib/seed-history.ts` — builds an export file with four weeks of study and a six-week gap
+  from the engine's own `record.*` helpers (run with tsx by spec G, then imported through the
+  app's Import), and prints what the engine says about it — the exact score when the learner
+  left and today — for the spec to hold the app to. `away` ends there; `right` adds a session
+  today with right answers. The session with WRONG answers is played in the app by the
+  simulated learner (`accuracy: 0`: it has forgotten the words).
 - `lib/seed-tasks.ts` — builds an export file for a learner who has already had many
   conversations (every task at their level played, bar the ones a spec wants to see served
   next), the same way. Used by `model/j-variations` (the same task twice, another variation
-  each time) and `model/k-kinds` (a personal conversation, then a discussion).
+  each time) and `model/k-kinds` (a personal conversation, then a discussion). `model/l-task-scores` uses it
+  for a learner whose next activity is a conversation.
 
 Whether a glyph is drawn properly, or a screen is pleasant, is not something these can judge:
 the specs take screenshots (phone 390×844, desktop 1280×800) for a person to look at.

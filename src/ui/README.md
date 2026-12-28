@@ -176,9 +176,11 @@ on, show the words of everything spoken.
 ### Fluency, strands, images, provenance
 
 - `FluencyChart history={state.fluency.history} peak={state.fluency.peak}` — the hero. Pass the whole
-  history and choose the days with `range={{ from, to }}`. It shades days away (`studyMs` 0), marks the
-  all-time high and draws its own key. The line falls as well as rises: never celebrate a rise or hide
-  a dip. It already provides the text
+  history and choose the days with `range={{ from, to }}`. The estimate moves only on days the learner
+  was scored (`measured`); every other day carries the last value forward and is drawn that way — flat,
+  lighter and dotted, shaded when three or more days run together. It marks the all-time high and draws
+  its own key. The line falls as well as rises: never celebrate a rise or hide a dip, and never describe
+  an unmeasured stretch as a loss. It already provides the text
   summary, a keyboard/touch scrubber and a table. Put the number beside it with
   `class="numeral text-score"`. The score is never tied to time-on-app; do not imply it is.
 - `StrandBalance balance={state.strands}` (centre mark = `balance.target` for that strand; `variant="compact"` for summaries) — a balance,

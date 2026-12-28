@@ -24,5 +24,5 @@ export { retrievability, intervalDays } from './memory';
 export { expectedScore } from './ability';
 export { cefrLabel } from './context';
 export { createDayClock, type DayClock } from './time';
-/** Vocabulary ↔ level, and what the learner's memory holds (for progress screens). */
-export { lexicalLevel, vocabularyAt, pKnowsWord, type MemoryPicture } from './vocabulary';
+/** Vocabulary ↔ level, and what the learner can demonstrably recall (for progress screens). */
+export { lexicalLevel, vocabularyAt, pKnowsWord, type LexicalRecord } from './vocabulary';

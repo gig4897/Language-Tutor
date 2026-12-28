@@ -1,10 +1,12 @@
 /**
  * The fluency history: the whole timeline with a range switch, and the same story as a readable
- * list by week or month. Dips are shown as they are — nothing here smooths a setback away or
- * presents the score as only going up.
+ * list by week or month. Dips are shown as they are — nothing here smooths a setback out or
+ * presents the score as only going up — and they are shown for what they are: the estimate
+ * moves only when the learner is scored, so a week without study reads "not measured", never
+ * "down", and a fall is said to come from their answers.
  *
- * The chart itself (design system) shades the stretches without study, keeps the all-time high
- * marked whatever range is shown, and draws its own key; this wrapper only chooses the range.
+ * The chart itself (design system) draws unmeasured days flat and dotted, keeps the all-time
+ * high marked whatever range is shown, and draws its own key; this wrapper only chooses the range.
  */
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
@@ -52,9 +54,13 @@ export function FluencyHistory({ history, peak, height = 230, className }: Fluen
 
 /* ───────────────────────────── the readable history ───────────────────────────── */
 
-function changeWords(change: number): string {
-  if (change > 0) return `up ${change}`;
-  if (change < 0) return `down ${Math.abs(change)}`;
+/** A period in which the learner was never scored has no change to report: it was not measured. */
+const unmeasured = (row: PeriodRow): boolean => row.daysMeasured === 0;
+
+function changeWords(row: PeriodRow): string {
+  if (unmeasured(row)) return 'not measured';
+  if (row.change > 0) return `up ${row.change}`;
+  if (row.change < 0) return `down ${Math.abs(row.change)}`;
   return 'no change';
 }
 
@@ -81,7 +87,9 @@ function HistoryList({ points }: { points: ReadonlyArray<FluencyPoint> }) {
       <h3 id={captionId} className="font-sans text-base font-semibold text-ink">
         {kind === 'week' ? 'Week by week' : 'Month by month'}
       </h3>
-      <p className="mt-0.5 text-sm text-muted">The estimate at the end of each {kind}, and how it moved. Weeks away are part of the record.</p>
+      <p className="mt-0.5 text-sm text-muted">
+        The estimate at the end of each {kind}, and how it moved. It moves only when you are scored: a {kind} without study is not measured, and a fall comes from your answers.
+      </p>
       <div className="mt-3 overflow-x-auto rounded-md" role="region" aria-labelledby={captionId} tabIndex={0}>
         <table className="w-full border-collapse text-sm" aria-labelledby={captionId}>
           <thead>
@@ -115,13 +123,14 @@ function HistoryList({ points }: { points: ReadonlyArray<FluencyPoint> }) {
                     , likely {Math.round(row.lo)} to {Math.round(row.hi)}
                   </span>
                 </td>
-                <td className="px-1.5 py-2.5 text-start sm:px-3 whitespace-nowrap text-muted">
+                <td className="px-1.5 py-2.5 text-start sm:px-3 whitespace-nowrap text-muted" data-unmeasured={unmeasured(row) ? '' : undefined}>
                   <span className="inline-flex items-center gap-1">
-                    <span aria-hidden="true" className={cn('inline-flex shrink-0', row.change > 0 ? 'text-moss-ink' : 'text-muted')}>
-                      {row.change > 0 ? <ArrowUpRight className="size-4" /> : row.change < 0 ? <ArrowDownRight className="size-4" /> : <Minus className="size-4" />}
+                    <span aria-hidden="true" className={cn('inline-flex shrink-0', row.change > 0 && !unmeasured(row) ? 'text-moss-ink' : 'text-muted')}>
+                      {unmeasured(row) || row.change === 0 ? <Minus className="size-4" /> : row.change > 0 ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
                     </span>
-                    {changeWords(row.change)}
+                    {changeWords(row)}
                   </span>
+                  {row.change < 0 && !unmeasured(row) ? <span className="block ps-5 text-xs text-subtle">from your answers</span> : null}
                 </td>
                 {studyKnown ? <td className="py-2.5 ps-1.5 text-end whitespace-nowrap text-muted">{studyWords(row)}</td> : null}
               </tr>

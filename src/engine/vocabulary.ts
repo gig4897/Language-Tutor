@@ -1,6 +1,6 @@
 /**
  * Vocabulary in rank space: how many words a level stands for, how likely a learner is to know
- * a word of a given frequency rank, and how much of their level forgetting has taken away.
+ * a word of a given frequency rank, and what the items the learner can recall add to their level.
  *
  * Why rank space. The shared mapping (contracts/difficulty.ts) gives every word a difficulty
  * `b` from its frequency rank, anchored at ~500 words for A1, ~1,250 for A2, ~2,500 for B1 …
@@ -11,12 +11,9 @@
  * vocabulary size at a level, and level at a vocabulary size.
  */
 import { bToRank, rankToB } from '@/contracts/difficulty';
-import { SKILLS, type AbilityEstimate } from '@/contracts/learner';
-import { sigmaAt, type Abilities } from './ability';
+import type { AbilityEstimate, Skill } from '@/contracts/learner';
+import { sigmaAt } from './ability';
 import {
-  DECLINE_SKILL_FACTOR,
-  DECLINE_UNCERTAINTY,
-  DESIRED_RETENTION,
   LEXICAL_GAMMA,
   LEXICAL_SLOPE_MAX,
   LEXICAL_SLOPE_MIN,
@@ -125,69 +122,59 @@ export function applyWordEvidence(
   };
 }
 
-/** What the learner's memory holds at one moment, and what forgetting has cost in lexical level. */
-export interface MemoryPicture {
-  /** Words the learner has recalled at least once without help. */
-  tracked: number;
-  /** How many of those they could be expected to recall now: Σ FSRS retrievability. */
-  expected: number;
-  /**
-   * How much of them is overdue: Σ max(0, 0.90 − retrievability), in words. It is what a review
-   * of every overdue word would win back, and exactly zero for a learner who keeps up.
-   */
-  slipping: number;
-  /** Vocabulary credited to the learner outside our records (placement, checkpoints). Not decayed: we have no memory data on it. */
-  untracked: number;
-  /** Lexical level lost to forgetting, in levels (≥ 0). */
-  deficit: number;
-}
-
-export const EMPTY_MEMORY: MemoryPicture = {
-  tracked: 0,
-  expected: 0,
-  slipping: 0,
-  untracked: 0,
-  deficit: 0,
-};
-
 /**
- * The deficit: the lexical level the learner would stand at if nothing were overdue, minus the
- * level they stand at with what they are expected to hold now. Both through the vocabulary →
- * level mapping, so losing a tenth of one's words costs what the mapping says a tenth is worth.
+ * What the learner can demonstrably recall — the scored state of their reviews (see "scored
+ * recall" in params.ts). Built while the event log is folded: an item becomes HELD when a
+ * retention test is passed without help and stops being held when one is failed. Each change
+ * moves the lexical gain of the skills the item counts towards by what that item is worth at
+ * the learner's vocabulary size, so losing an item and winning it back cancel exactly.
  *
- * It is zero while reviews are kept up (the scheduler never lets a word fall below 0.90), grows
- * as words go overdue, flattens because FSRS forgetting is a power law and stable memories
- * barely move, and returns to zero as the overdue words are reviewed.
+ * Nothing in here looks at the clock: an item nobody has tested since stays as it was last
+ * scored, however long ago that was.
  */
-export function memoryPicture(
-  held: number,
-  slipping: number,
-  tracked: number,
-  untracked: number,
-): MemoryPicture {
-  const deficit =
-    slipping > 0
-      ? Math.max(0, lexicalLevel(untracked + held + slipping) - lexicalLevel(untracked + held))
-      : 0;
-  return { tracked, expected: held, slipping, untracked, deficit };
+export interface LexicalRecord {
+  /** Held items, in words (a script unit or sound contrast is half a word). */
+  held: number;
+  /** Held WORDS (lexicon entries only): the count shown to the learner. */
+  words: number;
+  /** Items that were held and whose latest retention test failed. */
+  lapsed: number;
+  /** Items that have been held at some point. */
+  tracked: number;
+  /** Vocabulary credited to the learner outside our records (placement, lookups, reading). */
+  outside: number;
+  /** Level each skill has gained from held items. Part of that skill's estimate. */
+  gain: Record<Skill, number>;
+}
+
+export function emptyLexicalRecord(): LexicalRecord {
+  return {
+    held: 0,
+    words: 0,
+    lapsed: 0,
+    tracked: 0,
+    outside: 0,
+    gain: { listening: 0, speaking: 0, reading: 0, writing: 0 },
+  };
 }
 
 /**
- * The abilities as they stand today: each skill lowered by its share of the lexical deficit,
- * and less certain by a share of that lowering.
+ * An item became held (`delta` = its worth in words) or stopped being held (`delta` < 0). The
+ * skills it counts towards move by the difference in lexical level between the vocabulary
+ * before and after, at the learner's current size: `outside` words plus everything held.
  */
-export function withAwayLoss(abilities: Abilities, deficit: number): Abilities {
-  if (!(deficit > 0)) return abilities;
-  const out = {} as Abilities;
-  for (const skill of SKILLS) {
-    const est = abilities[skill];
-    const drop = DECLINE_SKILL_FACTOR[skill] * deficit;
-    const extra = DECLINE_UNCERTAINTY * drop;
-    out[skill] = {
-      ...est,
-      theta: Math.max(THETA_MIN, est.theta - drop),
-      sigma: Math.min(SIGMA_MAX, Math.sqrt(est.sigma * est.sigma + extra * extra)),
-    };
-  }
-  return out;
+export function moveHeld(
+  record: LexicalRecord,
+  delta: number,
+  skills: readonly Skill[],
+  outside: number,
+): void {
+  if (!(delta !== 0) || !Number.isFinite(delta)) return;
+  const base = Math.max(0, outside);
+  const before = base + record.held;
+  const after = Math.max(base, before + delta);
+  const change = lexicalLevel(after) - lexicalLevel(before);
+  record.held = Math.max(0, after - base);
+  record.outside = base;
+  for (const skill of skills) record.gain[skill] += change;
 }

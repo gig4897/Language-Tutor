@@ -11,8 +11,25 @@ export { ProvenanceNote, formatAsOf, hostOf } from './ProvenanceNote';
 export type { ProvenanceNoteProps } from './ProvenanceNote';
 export { LevelBadge, LEVEL_NAME } from './LevelBadge';
 export type { Level, LevelBadgeProps } from './LevelBadge';
-export { FluencyChart, FluencySpark, awayStretches, describeFluency, formatDay, hasStudyInfo, monotonePath, peakIndex, resolvePeak, studyLabel, visiblePoints } from './FluencyChart';
-export type { AwayStretch, DescribeOptions, FluencyChartProps, FluencySparkProps, PeakInfo } from './FluencyChart';
+export {
+  FluencyChart,
+  FluencySpark,
+  describeFluency,
+  formatDay,
+  hasMeasureInfo,
+  hasStudyInfo,
+  isMeasured,
+  monotonePath,
+  monotoneSegments,
+  peakIndex,
+  resolvePeak,
+  returnAfter,
+  studyLabel,
+  threadPaths,
+  unmeasuredStretches,
+  visiblePoints,
+} from './FluencyChart';
+export type { DescribeOptions, FluencyChartProps, FluencySparkProps, PeakInfo, ReturnInfo, UnmeasuredStretch } from './FluencyChart';
 export { StrandBalance, StrandIcon, STRAND_LABEL, strandTarget } from './StrandBalance';
 export type { StrandBalanceProps } from './StrandBalance';
 export { Stream, StreamCard } from './StreamCard';

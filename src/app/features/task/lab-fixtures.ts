@@ -1,7 +1,7 @@
 /**
  * DEVELOPMENT ONLY — scripted conversations for the task lab (see lab.tsx).
  *
- * The scenarios, grammar notes and checkpoint material are the real packs; only the tutor
+ * The scenarios and grammar notes are the real packs; only the tutor
  * character's lines and the debrief are canned here, so the renderers can be developed and
  * photographed without a model. Nothing in this file ships in the app.
  */

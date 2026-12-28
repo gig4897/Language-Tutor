@@ -1,14 +1,13 @@
 /**
- * DEVELOPMENT ONLY — mounts the task, feedback and checkpoint renderers with realistic content,
+ * DEVELOPMENT ONLY — mounts the task and feedback renderers with realistic content,
  * inside the same stream card the app shows them in.
  *
  *   /src/app/features/task/lab.html?scene=task&lang=fr          scripted conversation
  *   …&scene=feedback        the two moves, built by the real tutor from the real grammar pack
- *   …&scene=checkpoint      real words, invented words and sentences from the real pack
  *   …&tutor=real&model=gemma3:4b&baseUrl=http://localhost:11434/v1   a real model end to end
  *   …&speech=fake|real|none   …&mic=0   …&fail=2   …&connected=0   …&level=A1
  *
- * The scenario, grammar, lexicon and checkpoint material are the real packs, read through the
+ * The scenario, grammar and lexicon are the real packs, read through the
  * real services; only the live conversation is scripted (unless `tutor=real`). Nothing here is
  * part of the shipped app.
  */
@@ -37,7 +36,6 @@ import { createTutor } from '@/tutor';
 import { Banner, Spinner, Stream, StreamCard } from '@/ui';
 import { ServicesProvider, useServices } from '../../services';
 import type { Services } from '../../services';
-import CheckpointActivity from '../checkpoint/checkpoint';
 import { ActivitySessionContext } from '../stream/session';
 import type { ActivitySession } from '../stream/session';
 import type { ActivityCarry, ActivityOutcome, ActivityRenderer } from '../stream/types';
@@ -45,7 +43,7 @@ import FeedbackActivity from './feedback';
 import { LAB_SCRIPTS, scriptedTutor } from './lab-fixtures';
 import TaskActivity from './task';
 
-type Scene = 'task' | 'feedback' | 'checkpoint';
+type Scene = 'task' | 'feedback';
 
 interface LabOptions {
   scene: Scene;
@@ -53,7 +51,7 @@ interface LabOptions {
   level: string;
   tutor: 'scripted' | 'real';
   speech: 'fake' | 'real' | 'none';
-  /** Whether a model shows as connected (decides the checkpoint's third part). */
+  /** Whether a model shows as connected. */
   connected: boolean;
   mic: boolean;
   failOnTurn?: number;
@@ -74,8 +72,8 @@ interface Setup {
 }
 
 // The same short names the stream gives these kinds (features/stream/trace.ts).
-const KIND_LABEL: Record<Scene, string> = { task: 'Conversation', feedback: 'Feedback', checkpoint: 'Check-in' };
-const REASON: Record<Scene, string> = { task: 'Time to say something yourself', feedback: 'From the conversation you just had', checkpoint: 'About five hours since the last check' };
+const KIND_LABEL: Record<Scene, string> = { task: 'Conversation', feedback: 'Feedback' };
+const REASON: Record<Scene, string> = { task: 'Time to say something yourself', feedback: 'From the conversation you just had' };
 
 function readOptions(search: string): LabOptions {
   const params = new URLSearchParams(search);
@@ -83,7 +81,7 @@ function readOptions(search: string): LabOptions {
   const scene = params.get('scene');
   const fail = Number(params.get('fail'));
   return {
-    scene: scene === 'feedback' || scene === 'checkpoint' ? scene : 'task',
+    scene: scene === 'feedback' ? scene : 'task',
     lang: isLangCode(lang) ? lang : 'fr',
     level: params.get('level') ?? 'A1',
     tutor: params.get('tutor') === 'real' ? 'real' : 'scripted',
@@ -104,15 +102,6 @@ const stamp = (events: NewEvent[], start: number, tag: string): LearnEvent[] =>
 /** A microphone that needs no microphone: "hears" the queued lines (or a stock phrase). */
 function fakeSpeech(real: SpeechHub, options: LabOptions): SpeechHub {
   const queue = [...options.heard];
-  // With nothing queued, the fake microphone "repeats" what was last played — whole on even
-  // turns, one word short on odd ones — so listen-and-repeat can be photographed realistically.
-  let lastPlayed = '';
-  let turn = 0;
-  const echo = (): string | undefined => {
-    if (!lastPlayed) return undefined;
-    const words = lastPlayed.replace(/[.!?。？！؟]+\s*$/u, '').split(/\s+/);
-    return (turn++ % 2 === 1 && words.length > 2 ? words.slice(0, -1) : words).join(' ');
-  };
   return {
     ...real,
     status: async () => ({ canSpeak: true, canListen: options.mic, ttsProvider: 'lab', sttProvider: options.mic ? 'lab' : null, voiceCount: 1 }),
@@ -120,7 +109,6 @@ function fakeSpeech(real: SpeechHub, options: LabOptions): SpeechHub {
     stop: () => {},
     speak: (text, { signal, onBoundary }) =>
       new Promise<void>((resolve, reject) => {
-        lastPlayed = text;
         onBoundary?.(0);
         const timer = setTimeout(resolve, Math.min(1400, 300 + text.length * 25));
         signal?.addEventListener('abort', () => {
@@ -142,7 +130,7 @@ function fakeSpeech(real: SpeechHub, options: LabOptions): SpeechHub {
       const finish = () => {
         clearInterval(levels);
         clearTimeout(limit);
-        const text = queue.shift() ?? (options.scene === 'checkpoint' ? echo() : undefined) ?? LAB_SCRIPTS[lang]?.opening.text ?? 'Bonjour';
+        const text = queue.shift() ?? LAB_SCRIPTS[lang]?.opening.text ?? 'Bonjour';
         // A plausible speaking time (about two words a second), so the measures look like real ones.
         const transcript: Transcript = { text, confidence: 0.9, durationMs: Math.max(1800, Date.now() - started, text.split(/\s+/).length * 500), pauseRatio: 0.18 };
         settle(transcript);
@@ -168,7 +156,7 @@ function makePlan(lang: LangCode, kind: ActivityKind, level: number, seed: Activ
     kind,
     strand: KIND_STRAND[kind],
     lang,
-    reason: kind === 'task' || kind === 'feedback' || kind === 'checkpoint' ? REASON[kind] : '',
+    reason: kind === 'task' || kind === 'feedback' ? REASON[kind] : '',
     estMinutes: kind === 'task' ? 6 : 3,
     level,
     reviewItemIds: [],
@@ -221,7 +209,7 @@ async function build(real: Services, options: LabOptions): Promise<Setup> {
   const scenario = tasks.find((task) => task.id === (options.taskId ?? script?.taskId)) ?? tasks.find((task) => task.cefr === 'A1') ?? tasks[0];
   if (!scenario) throw new Error(`No task scenarios in the ${lang} pack yet.`);
   const tutor = options.tutor === 'real' || !script ? realTutor : scriptedTutor(realTutor, script, scenario.successCriteria.length, { failOnTurn: options.failOnTurn });
-  // The lab's learner exists only in memory: its log is what the checkpoint's "range afterwards" is replayed from.
+  // The lab's learner exists only in memory.
   let labLog: LearnEvent[] = placed;
   const events: Services['events'] = { ...real.events, all: async () => labLog, count: async () => labLog.length };
   const services: Services = { ...real, tutor, speech, models, events };
@@ -238,11 +226,6 @@ async function build(real: Services, options: LabOptions): Promise<Setup> {
   }
 
   if (options.scene === 'task') return { services, plan: taskPlan, content: task, state, context };
-
-  if (options.scene === 'checkpoint') {
-    const plan = makePlan(lang, 'checkpoint', context.level);
-    return { services, plan, content: await realTutor.realise(plan, state, context), state, context };
-  }
 
   // Feedback: log the scripted debrief's errors as the task would, then let the real tutor build
   // the activity from the learner state (clues and "Why?" come from the real grammar pack).
@@ -353,7 +336,7 @@ export default function TaskLab() {
   }
 
   const { scene } = options;
-  const Renderer = (scene === 'task' ? TaskActivity : scene === 'feedback' ? FeedbackActivity : CheckpointActivity) as ActivityRenderer<never>;
+  const Renderer = (scene === 'task' ? TaskActivity : FeedbackActivity) as ActivityRenderer<never>;
   const finished = outcome !== null || aside;
 
   return (

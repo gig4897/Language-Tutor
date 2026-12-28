@@ -516,11 +516,14 @@ export function playPlan(
       break;
     }
     case 'speedread': {
+      // Known material and one quick check: usually right, and evidence either way.
+      const b = Math.max(0.2, plan.level - 0.4);
       events.push(
         ...record.storyFinished({
           plan,
           state,
           sentences: sentencesFor(plan, state, rng),
+          answers: [{ skill: 'reading', b, correct: rng() < 0.3 + 0.7 * p(b) }],
           mode: 'read',
           ms,
           completed: true,
@@ -539,6 +542,16 @@ export function playPlan(
           sentences: sentencesFor(plan, state, rng),
           ms,
           completed: true,
+          // A retelling is the learner's own production, graded like a conversation.
+          production:
+            plan.kind === 'retell'
+              ? {
+                  skill: prodSkill,
+                  level: Math.max(0, learner.theta + (rng() - 0.5) * 0.8),
+                  confidence: 0.8,
+                  measures,
+                }
+              : undefined,
           now: at,
         }),
       );
@@ -600,46 +613,9 @@ export function playPlan(
       events.push(...record.activityFinished({ plan, ms, completed: true, now: at }));
       break;
     }
-    case 'checkpoint': {
-      // Real words from across the frequency list. The learner says yes to what they hold in
-      // memory, and to what they knew before they started; a few pseudowords slip through.
-      const outside = learner.outsideWords ?? 0;
-      const step = Math.max(1, Math.floor(packs.lexicon.length / 20));
-      const sample = packs.lexicon.filter((_, i) => i % step === Math.floor(step / 3)).slice(0, 20);
-      const vocab = [
-        ...sample.map((entry) => {
-          const held = state.items.get(entry.id);
-          const remembered =
-            !!held &&
-            held.stability > 0 &&
-            retrievability(held.stability, (at - held.memAt) / DAY_MS) > 0.5;
-          return {
-            real: true,
-            rank: entry.rank,
-            itemId: entry.id,
-            yes: remembered || entry.rank <= outside,
-          };
-        }),
-        ...Array.from({ length: 10 }, () => ({ real: false, yes: rng() < 0.05 })),
-      ];
-      const imitation = [0.5, 1.5, 2.5, 3.5].map((b) => ({
-        b,
-        score: Math.min(1, Math.max(0, p(b) + (rng() - 0.5) * 0.2)),
-      }));
-      events.push(
-        ...record.checkpointFinished({
-          plan,
-          state,
-          vocab,
-          imitation: learner.canListen && learner.canSpeak ? imitation : [],
-          production: { skill: prodSkill, level: learner.theta, confidence: 0.8, measures },
-          ms,
-          completed: true,
-          now: at,
-        }),
-      );
-      break;
-    }
+    default:
+      // The engine never plans a set exam: a 'checkpoint' plan would be a bug in the selector.
+      throw new Error(`playPlan: no way to play a ${plan.kind} plan`);
   }
   return events;
 }
@@ -767,7 +743,7 @@ export const make = {
       | 'task'
       | 'production'
       | 'checkpoint'
-      | 'placement' = 'checkpoint',
+      | 'placement' = 'task',
   ): NewEvent => ({ type: 'ability.evidence', lang, skill, b, score, weight, origin }),
   activity: (
     lang: LangCode,

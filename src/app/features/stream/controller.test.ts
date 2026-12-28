@@ -365,7 +365,8 @@ describe('the stream controller', () => {
 
     it('offers a kind with no renderer politely, without spending a model call on it', async () => {
       const fake = fakeStream();
-      fake.renderers.delete('checkpoint');
+      // The app has no screen for a set exam; a plan for one (from an older engine) is stepped past.
+      expect(fake.renderers.has('checkpoint')).toBe(false);
       fake.setPlanner((input, call) => makePlan(call === 1 ? 'checkpoint' : 'review'));
       const controller = await started(fake);
       expect(controller.getSnapshot().current).toMatchObject({ content: null });

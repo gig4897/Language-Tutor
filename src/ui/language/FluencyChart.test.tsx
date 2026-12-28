@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FluencyPoint } from '@/contracts';
 import { sampleHistory } from '../sample/data';
-import { awayStretches, describeFluency, FluencyChart, FluencySpark, monotonePath, peakIndex } from './FluencyChart';
+import { describeFluency, FluencyChart, FluencySpark, isMeasured, monotonePath, peakIndex, returnAfter, threadPaths, unmeasuredStretches } from './FluencyChart';
 
 afterEach(cleanup);
 
@@ -20,7 +20,7 @@ describe('FluencyChart', () => {
     const image = screen.getByRole('img');
     expect(image.getAttribute('aria-label')).toBe(describeFluency(history));
     expect(container.querySelector('path.fc-thread')?.getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+C/);
-    expect(image.querySelectorAll('path')).toHaveLength(2); // band + thread
+    expect(image.querySelectorAll('path')).toHaveLength(3); // band + the measured thread + the carried-forward stretches
     const labels = Array.from(container.querySelectorAll('svg text')).map((el) => el.textContent);
     expect(labels).toContain('A1 100');
     expect(labels).toContain('A2 200');
@@ -69,19 +69,85 @@ describe('FluencyChart', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '3');
   });
 
-  it('shades time away, says it in the summary, and marks those days in the table', () => {
-    const stretches = awayStretches(history);
-    expect(stretches).toHaveLength(1); // single days off are not time away
+  it('draws days without a measurement as what they are: flat, dotted, shaded — never as a fall', () => {
+    const stretches = unmeasuredStretches(history);
+    expect(stretches).toHaveLength(1); // single days off are not a stretch
+    const gap = stretches[0]!;
+    expect(gap.days).toBe(21);
+    // The estimate stood exactly still for the whole stretch …
+    const carried = history[gap.from - 1]!.score;
+    for (let i = gap.from; i <= gap.to; i++) {
+      expect(history[i]!.score).toBe(carried);
+      expect(history[i]!.measured).toBe(false);
+    }
+    // … while the band around it widened: not having measured is a reason to be less sure, nothing more.
+    const width = (i: number) => history[i]!.hi - history[i]!.lo;
+    expect(width(gap.to)).toBeGreaterThan(width(gap.from - 1) * 1.5);
+    // The dip is on the days the learner came back and was scored, and it recovers.
+    const back = returnAfter(history, gap)!;
+    expect(back.day).toBe(history[gap.to + 1]!.day);
+    expect(back.change).toBeLessThan(-4);
+    expect(history[gap.to + 1]!.measured).toBe(true);
+    expect(Math.max(...history.slice(gap.to + 1, gap.to + 20).map((p) => p.score))).toBeGreaterThan(carried);
+
     const { container } = render(<FluencyChart history={history} />);
-    const bands = container.querySelectorAll('[data-away-band]');
+    const bands = container.querySelectorAll('[data-unmeasured-band]');
     expect(bands).toHaveLength(1);
-    expect(bands[0]).toHaveAttribute('data-away-band', '21');
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('There was no study for 21 days');
-    // the estimate slipped while away, and the chart shows it
-    expect(history[stretches[0]!.to]!.score).toBeLessThan(history[stretches[0]!.from - 1]!.score - 10);
+    expect(bands[0]).toHaveAttribute('data-unmeasured-band', '21');
+    // Two strokes: the measured thread, and the carried-forward parts drawn dotted and lighter.
+    const carriedPath = container.querySelector('path.fc-carried')!;
+    expect(carriedPath).toHaveAttribute('data-carried');
+    expect(carriedPath.getAttribute('style')).toContain('stroke-dasharray');
+    expect(container.querySelector('path.fc-thread')!.getAttribute('style')).not.toContain('stroke-dasharray');
+    const label = screen.getByRole('img').getAttribute('aria-label')!;
+    expect(label).toContain('It was not measured for 21 days');
+    expect(label).toContain('stayed where your answers had left it');
+    expect(label).toMatch(/Back on \d+ \w+, your answers put it \d+ lower\./);
+    expect(label).not.toMatch(/time away|slipped|lost|no study/i);
+    expect(screen.getByText('not measured: carried forward')).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Studied' })).toBeInTheDocument();
-    expect(table.querySelectorAll('tr[data-away]')).toHaveLength(history.filter((point) => point.studyMs === 0).length);
+    expect(within(table).getByRole('columnheader', { name: 'Measured' })).toBeInTheDocument();
+    expect(table.querySelectorAll('tr[data-unmeasured]')).toHaveLength(history.filter((point) => !isMeasured(point)).length);
+    expect(within(table).getAllByText('carried forward')).toHaveLength(history.filter((point) => point.measured === false).length);
+  });
+
+  it('splits the thread at each change between scored and carried days, and every flat step is a straight line', () => {
+    const paths = threadPaths(
+      [
+        [0, 50],
+        [10, 40],
+        [20, 40],
+        [30, 40],
+        [40, 30],
+      ],
+      [true, true, false, false, true],
+    );
+    expect(paths.measured.match(/M/g)).toHaveLength(2); // before the gap and after it
+    expect(paths.carried.match(/M/g)).toHaveLength(1);
+    expect(paths.carried.startsWith('M10,40')).toBe(true);
+    // every y in the carried part is the carried value
+    expect([...paths.carried.matchAll(/,(-?[\d.]+)/g)].map((match) => Number(match[1])).every((y) => y === 40)).toBe(true);
+    expect(threadPaths([[0, 1]], [true])).toEqual({ measured: '', carried: '' });
+  });
+
+  it('leaves the end of the thread open while today is not measured, and reads it out', () => {
+    const waiting: FluencyPoint[] = [
+      { day: '2026-12-01', score: 120, lo: 110, hi: 130, studyMs: 600_000, measured: true },
+      { day: '2026-12-02', score: 126, lo: 117, hi: 135, studyMs: 600_000, measured: true },
+      { day: '2026-12-03', score: 126, lo: 116, hi: 136, studyMs: 0, measured: false },
+      { day: '2026-12-04', score: 126, lo: 115, hi: 137, studyMs: 0, measured: false },
+      { day: '2026-12-05', score: 126, lo: 114, hi: 138, studyMs: 0, measured: false },
+    ];
+    const { container } = render(<FluencyChart history={waiting} />);
+    expect(container.querySelector('[data-end-carried]')).not.toBeNull();
+    const slider = screen.getByRole('slider');
+    expect(slider.getAttribute('aria-valuetext')).toBe('5 Dec 2026: 126, likely 114 to 138, no study, not measured: carried forward');
+    const label = screen.getByRole('img').getAttribute('aria-label')!;
+    expect(label).toContain('It was not measured for 3 days, from 3 Dec to 5 Dec, and stayed where your answers had left it.');
+    expect(label).not.toContain('Back on'); // they have not come back yet
+    // Older data that only says whether there was study is read the same way.
+    expect(unmeasuredStretches(waiting.map(({ measured: _measured, ...point }) => point))).toEqual([{ from: 2, to: 4, days: 3 }]);
   });
 
   it('shows part of the history with the table in step, and keeps the all-time high true', () => {

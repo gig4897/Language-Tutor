@@ -25,26 +25,29 @@ export function ScoreExplainer({ open, onClose }: { open: boolean; onClose: () =
         </Part>
         <Part title="What moves it">
           <p>
-            Only what you show you can do, unaided, the first time: understanding something new, getting through a conversation task, the short check-in that comes round every five hours or so of study. What you say and write in tasks is
-            graded against descriptions of each level.
+            Being scored while you learn, and nothing else: understanding something new the first time, recalling a word unaided a day or more after you last met it, getting through a conversation, and what you say and write, graded
+            against descriptions of each level. There are no set exams.
           </p>
-          <p>It moves both ways. Evidence that something is harder for you than the estimate assumed lowers it.</p>
+          <p>It moves both ways. Answers that are better than the estimate expected raise it; answers that are worse lower it, the same day.</p>
         </Part>
         <Part title="What does not">
           <p>
-            Time spent, days in a row, or how many activities you finish. Scheduled reviews do not move it either: they are timed so that you get about nine in ten right, so getting them right says little about your level.
+            Time. Not time spent, days in a row or how many activities you finish — and not time away: the score never falls because the calendar moved on.
           </p>
+          <p>Repeating cards you already know does not raise it either. Each word counts once, when you first recall it after a real gap, and practising it again within the same sitting counts for nothing.</p>
         </Part>
-        <Part title="Time away">
+        <Part title="Coming back after a while">
           <p>
-            Language slips when it is not used, so the estimate declines during a break, in line with how quickly you tend to forget. It recovers as you return — relearning is faster than learning — and the history keeps every day,
-            including the dips.
+            While you are not studying, nothing is measured, so the score stays exactly where your answers left it. The history draws that stretch flat and dotted.
+          </p>
+          <p>
+            If some of it has gone, your answers will say so, and the score falls then — by what you actually show, not by a guess. A word you used to recall and now cannot counts against it until you recall it again.
           </p>
         </Part>
         <Part title="The range">
           <p>
-            The “likely” range is how sure the estimate is. It is wide at the start and after a break, and narrows as evidence comes in. A skill you have not practised lately is estimated partly from its neighbour (listening from reading,
-            speaking from writing) and marked as such.
+            The “likely” range is how sure the estimate is. It is wide at the start, widens when you have not been measured lately, and narrows as answers come in. A skill with little evidence of its own is estimated partly from its
+            neighbour (listening from reading, speaking from writing) and marked as such.
           </p>
         </Part>
         <Part title="What it is not">

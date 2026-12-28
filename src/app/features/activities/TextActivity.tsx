@@ -546,7 +546,7 @@ function SpeedResult({ words, ms, wpm, lang, className }: { words: number; ms: n
         <span className="numeral text-2xl">{wpm}</span> <span className="text-muted">{unit} a minute</span>
       </p>
       <p className="mt-1 text-sm text-muted">
-        {words} {unit} in {clockText(ms)}. Ease with what you know is what this builds; it is not part of your score.
+        {words} {unit} in {clockText(ms)}. Ease with what you know is what this builds; your speed is not part of your score.
       </p>
     </div>
   );

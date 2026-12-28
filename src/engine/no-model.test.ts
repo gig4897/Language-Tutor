@@ -299,7 +299,7 @@ describe('avoid', () => {
   });
 });
 
-it('avoid also holds for a checkpoint that is due and for feedback after a task', async () => {
+it('avoid also holds for feedback after a task, and no checkpoint is ever due', async () => {
   const packs = makePacks('es');
   const log = new Log();
   const profile = emptyProfile();
@@ -317,7 +317,7 @@ it('avoid also holds for a checkpoint that is due and for feedback after a task'
     avoid: ACTIVITY_KINDS.filter((kind) => kind !== 'task'),
   });
   expect(task.kind).toBe('task');
-  // Five hours of study in one go, with errors: both the checkpoint and the feedback are now due.
+  // Many hours of study in one go, with errors: the feedback is due, and nothing else is in its way.
   const state0 = engine.reduce('es', [], packs.lexicon, T0);
   let now = T0;
   for (let i = 0; i < 40; i++) {
@@ -335,7 +335,6 @@ it('avoid also holds for a checkpoint that is due and for feedback after a task'
   const state = engine.reduce('es', log.events, packs.lexicon, now);
   const kindWith = async (avoid: ActivityKind[]) =>
     (await engine.nextActivity({ ...common, state, now, avoid })).kind;
-  expect(await kindWith([])).toBe('checkpoint');
-  expect(await kindWith(['checkpoint'])).toBe('feedback');
-  expect(['checkpoint', 'feedback']).not.toContain(await kindWith(['checkpoint', 'feedback']));
+  expect(await kindWith([])).toBe('feedback');
+  expect(['checkpoint', 'feedback']).not.toContain(await kindWith(['feedback']));
 });

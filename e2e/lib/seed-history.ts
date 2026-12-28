@@ -1,13 +1,22 @@
 /**
  * Builds an export file for a learner with a history worth looking at: four weeks of steady
- * study, six weeks away, then three days back. Run with tsx:
+ * study, then six weeks away. Run with tsx:
  *
- *   pnpm exec tsx e2e/lib/seed-history.ts <out.json> [lang]
+ *   pnpm exec tsx e2e/lib/seed-history.ts <out.json> [lang] [away|right]
+ *
+ *   away   (default) nothing since: today is the 43rd day without a measurement.
+ *   right  the same, plus a session today with right answers: every overdue word that comes
+ *          up recalled at the first try, the text understood.
+ *
+ * (The session with WRONG answers is not seeded: flow G plays it in the app itself.)
  *
  * Every event comes from the engine's own `record.*` helpers (and `placementEvents`), with real
  * item ids from the language's lexicon pack, stamped in the past. The spec imports the file
  * through the app's own Import, so the events reach the device's store the way a learner's
  * backup would — nothing is written behind the app's back.
+ *
+ * The last line printed is a JSON summary of what the ENGINE says about this log, including
+ * the exact score at the end of the last study day and today, for the spec to hold the app to.
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,22 +26,24 @@ import { createEngine, record } from '../../src/engine';
 
 const out = process.argv[2];
 const lang = (process.argv[3] ?? 'fr') as LangCode;
-if (!out) throw new Error('usage: tsx e2e/lib/seed-history.ts <out.json> [lang]');
+const variant = process.argv[4] ?? 'away';
+if (!out || !['away', 'right'].includes(variant)) throw new Error('usage: tsx e2e/lib/seed-history.ts <out.json> [lang] [away|right]');
 
 const DAY = 24 * 60 * 60 * 1000;
 const MINUTE = 60 * 1000;
 const STUDY_DAYS = 28;
 const AWAY_DAYS = 42; // six weeks
-const BACK_DAYS = 3;
+/** Day numbers count from the first study day; today is the day after the six weeks. */
+const TODAY = STUDY_DAYS + AWAY_DAYS;
 
-const lexicon = (JSON.parse(readFileSync(path.resolve(`public/packs/${lang}/lexicon.json`), 'utf8')) as LexEntry[] | { entries: LexEntry[] });
+const lexicon = JSON.parse(readFileSync(path.resolve(`public/packs/${lang}/lexicon.json`), 'utf8')) as LexEntry[] | { entries: LexEntry[] };
 const words: LexEntry[] = (Array.isArray(lexicon) ? lexicon : lexicon.entries).slice(0, 400);
 
-// Days are counted back from "today at 18:00" in the machine's own zone, so the last study day is today.
-const today = new Date();
-today.setHours(18, 0, 0, 0);
-const end = today.getTime();
-const start = end - (STUDY_DAYS + AWAY_DAYS + BACK_DAYS - 1) * DAY;
+// Past days are stamped at noon in the machine's own zone; today's session a quarter of an hour ago.
+const now = Date.now();
+const noon = new Date(now);
+noon.setHours(12, 0, 0, 0);
+const sittingAt = (day: number): number => (day === TODAY ? now - 15 * MINUTE : noon.getTime() - (TODAY - day) * DAY);
 
 const engine = createEngine();
 const events: LearnEvent[] = [];
@@ -40,7 +51,7 @@ const device = 'seeded-history';
 const append = (list: NewEvent[], at: number) => {
   list.forEach((event, i) => events.push({ ...event, id: randomUUID(), ts: event.ts ?? at + i, device, v: 1 } as LearnEvent));
 };
-const stateAt = (now: number) => engine.reduce(lang, events, words, now);
+const stateAt = (at: number) => engine.reduce(lang, events, words, at);
 
 let seed = 20261228;
 const random = () => {
@@ -68,12 +79,13 @@ const plan = (kind: ActivityPlan['kind'], level: number, estMinutes: number): Ac
 // The profile, and a placement at A1 so there is a score from the first day.
 append(
   [...record.setActiveLang(lang), ...record.setReason('To travel and get by on my own'), ...record.setInterests(['food', 'travel']), ...record.setWeeklyGoalDays(5), ...engine.placementEvents({ lang, selfReport: 'A1' })],
-  start - 5 * MINUTE,
+  sittingAt(0) - 5 * MINUTE,
 );
 
 let met = 0;
-function studyDay(day: number, { newWords, recall }: { newWords: number; recall: number }) {
-  let at = start + day * DAY;
+/** One sitting: what is due, some new words, and a short text with two questions. */
+function studyDay(day: number, { newWords, recall, understood }: { newWords: number; recall: number; understood: number }) {
+  let at = sittingAt(day);
   const before = stateAt(at);
   const review = plan('review', before.fluency.score / 100, 8);
 
@@ -82,20 +94,19 @@ function studyDay(day: number, { newWords, recall }: { newWords: number; recall:
   for (const item of due) {
     const correct = random() < recall;
     append(record.review({ state: before, itemId: item.itemId, prompt: 'cloze', skill: 'writing', rating: record.grade({ correct }), ms: 6000, assisted: false, activityId: review.id, now: at }), at);
-    at += 8000;
+    at += 2000;
   }
   // Then a few new words: met (shown), and recalled once a little later.
   for (let i = 0; i < newWords && met < words.length; i++) {
     const entry = words[met++]!;
     append(record.review({ state: before, itemId: entry.id, prompt: 'recognize', skill: 'reading', rating: record.grade({ correct: true, assisted: true }), ms: 4000, assisted: true, activityId: review.id, source: 'frequency', now: at }), at);
-    at += 5000;
-    const now = stateAt(at);
-    append(record.review({ state: now, itemId: entry.id, prompt: 'cloze', skill: 'writing', rating: record.grade({ correct: true }), ms: 7000, assisted: false, activityId: review.id, now: at }), at);
-    at += 8000;
+    at += 1500;
+    append(record.review({ state: stateAt(at), itemId: entry.id, prompt: 'cloze', skill: 'writing', rating: record.grade({ correct: true }), ms: 7000, assisted: false, activityId: review.id, now: at }), at);
+    at += 2000;
   }
   append(record.activityFinished({ plan: review, ms: 9 * MINUTE, completed: true, now: at }), at);
 
-  // And a short text with two questions, read and mostly understood: evidence for the score.
+  // And a short text with two questions: evidence for the score.
   at += MINUTE;
   const state = stateAt(at);
   const story = plan('story', state.fluency.score / 100, 5);
@@ -106,8 +117,8 @@ function studyDay(day: number, { newWords, recall }: { newWords: number; recall:
       state,
       sentences: [],
       answers: [
-        { skill: 'reading', b: level, correct: random() < recall },
-        { skill: 'listening', b: level, correct: random() < recall },
+        { skill: 'reading', b: level, correct: random() < understood },
+        { skill: 'listening', b: level, correct: random() < understood },
       ],
       mode: 'read',
       ms: 6 * MINUTE,
@@ -120,31 +131,45 @@ function studyDay(day: number, { newWords, recall }: { newWords: number; recall:
 }
 
 for (let day = 0; day < STUDY_DAYS; day++) {
-  if (day % 7 === 6) continue; // a day off a week, like most people
-  studyDay(day, { newWords: 8, recall: 0.92 });
+  if (day % 7 === 6 && day !== STUDY_DAYS - 1) continue; // a day off a week, like most people
+  // New words for three weeks; the last week only goes over them, so that by the time the
+  // learner leaves, each has been recalled at least once after a real gap.
+  studyDay(day, { newWords: day < 21 ? 8 : 0, recall: 0.92, understood: 0.75 });
 }
-// Six weeks with nothing at all.
-for (let day = STUDY_DAYS + AWAY_DAYS; day < STUDY_DAYS + AWAY_DAYS + BACK_DAYS; day++) {
-  // Back, and rusty: a good part of what is overdue does not come at the first try.
-  studyDay(day, { newWords: 0, recall: 0.6 });
-}
+const lastStudyAt = Math.max(...events.map((event) => event.ts));
+/** What the engine said at the end of the last study day: the number the six weeks must not touch. */
+const left = stateAt(lastStudyAt + MINUTE);
+
+// Six weeks with nothing at all. Then, for `right`, a session today with right answers: every
+// overdue word that comes up is recalled at the first try, and the text is understood.
+if (variant === 'right') studyDay(TODAY, { newWords: 0, recall: 1, understood: 1 });
 
 events.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1));
-const final = stateAt(end + 30 * MINUTE);
-writeFileSync(out, JSON.stringify({ format: 'continuo-export', version: 1, exportedAt: new Date(end).toISOString(), events }));
+const final = stateAt(now);
+writeFileSync(out, JSON.stringify({ format: 'continuo-export', version: 1, exportedAt: new Date(now).toISOString(), events }));
 
 const history = final.fluency.history;
-const lastBefore = history[STUDY_DAYS - 1];
-const lowest = history.slice(STUDY_DAYS, STUDY_DAYS + AWAY_DAYS).reduce((low, point) => (point.score < low.score ? point : low));
+const gap = history.slice(STUDY_DAYS, STUDY_DAYS + AWAY_DAYS);
+const today = history[history.length - 1]!;
 console.log(
   JSON.stringify({
+    variant,
     events: events.length,
     days: history.length,
     studiedDays: history.filter((point) => (point.studyMs ?? 0) > 0).length,
-    scoreBeforeGap: Math.round(lastBefore?.score ?? 0),
-    lowestInGap: Math.round(lowest.score),
-    scoreNow: Math.round(final.fluency.score),
-    peak: Math.round(final.fluency.peak?.score ?? 0),
+    measuredDays: history.filter((point) => point.measured).length,
+    /** Exact, not rounded: the engine's own numbers. */
+    scoreWhenLeft: left.fluency.score,
+    scoreNow: final.fluency.score,
+    bandWhenLeft: [left.fluency.lo, left.fluency.hi],
+    bandNow: [final.fluency.lo, final.fluency.hi],
+    /** Every one of the 42 days away carries the score from the last study day, to the last digit. */
+    gapDays: gap.length,
+    gapFlat: gap.every((point) => point.score === left.fluency.score && point.measured === false),
+    todayMeasured: today.measured === true,
+    wordsHeld: final.engine.lexical.words,
+    wordsLapsed: final.engine.lexical.lapsed,
+    dueNow: [...final.items.values()].filter((item) => item.dueAt <= now).length,
     wordsTracked: final.items.size,
   }),
 );

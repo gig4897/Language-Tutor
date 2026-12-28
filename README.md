@@ -5,8 +5,8 @@ have an account with, or one running on your own computer — and Continuo suppl
 model lacks: a teaching method grounded in second-language-acquisition research, vetted course
 content, memory of what you know, and an honest measure of how far you have come.
 
-There are no chapters. Learning is one continuous stream, and progress is a fluency score tracked
-over time — including the dips when you stop studying.
+There are no chapters. Learning is one continuous stream, and progress is a fluency score that
+moves only when you are scored while learning — never for time spent, and never for time away.
 
 - **Try it:** <https://continuo-language-tutor.netlify.app> (the app only; your data stays in your browser)
 - **Languages** (for English speakers): Mandarin, Hindi, Spanish, Arabic, French, Bengali, Portuguese
@@ -24,8 +24,10 @@ over time — including the dips when you stop studying.
 - **Conversations that do not run out.** 76 task scenarios per language from beginner to
   upper-intermediate, each with three or four variations; the tutor never interrupts to correct,
   and works on at most three of your own errors afterwards.
-- **A fluency score (0–600, 100 per CEFR level)** from what you show you can do — never from time
-  spent — with a confidence band and a history for every day.
+- **A fluency score (0–600, 100 per CEFR level)** from what you show you can do while you learn:
+  your answers, your conversations, what you can still recall. No set exams. If you stop for a
+  while the score waits where you left it; if you have forgotten things, it drops when your
+  answers show it.
 - **Your world feeds your course.** Words you look up in the dictionary, read with the camera or
   name with the camera join what you are learning and come back in later reading.
 - **Vetted culture and slang.** The tutor explains grammar, slang and cultural facts only from

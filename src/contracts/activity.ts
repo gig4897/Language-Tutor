@@ -24,7 +24,7 @@ export const ACTIVITY_KINDS = [
   'retell', // fluency  · timed retell or repeat-the-task-faster on known material
   'shadow', // fluency  · listen-and-repeat on fully known sentences
   'speedread', // fluency  · timed reading of 99–100 % known text
-  'checkpoint', // measurement · 3-minute calibration every ~5 study hours
+  'checkpoint', // retired: never planned (no set exams); kept so old logs and packs still parse
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 

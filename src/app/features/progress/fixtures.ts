@@ -1,7 +1,8 @@
 /**
  * A plausible event log for one language, for tests and screenshots of the progress screen:
- * a few months of study with two stretches away, words on their way to being known, a few
- * lookups and camera captures, and some conversation tasks achieved.
+ * a few months of study with two stretches away (after which the learner really is a little
+ * rustier, and their answers show it), words on their way to being known, a few lookups and
+ * camera captures, and some conversation tasks achieved.
  *
  * Test material only — nothing in the app imports this. Events are written out directly (as
  * the engine's own testkit does) because a fixture needs exact control over dates.
@@ -70,7 +71,9 @@ export function buildSampleLog(options: SampleLogOptions): NewEvent[] {
   let studied = 0;
   for (let day = 0; day < days; day++) {
     if (isAway(day) || (day > 0 && rng() < 0.22)) {
-      truth = Math.max(0.2, truth - 0.004); // a little is forgotten each day away
+      // The learner really does forget a little each day away. The engine never assumes it:
+      // the score stands still until they come back, and falls only if their answers say so.
+      truth = Math.max(0.2, truth - 0.004);
       continue;
     }
     studied += 1;
@@ -103,8 +106,8 @@ export function buildSampleLog(options: SampleLogOptions): NewEvent[] {
       const p = 1 / (1 + Math.exp(-1.7 * (truth - (skill === 'speaking' || skill === 'writing' ? 0.25 : 0) - b)));
       events.push({ type: 'ability.evidence', lang, skill, b, score: rng() < 0.3 + 0.7 * p ? 1 : 0, weight, origin, ts: stamp() });
     };
-    for (let i = 0; i < 3; i++) observe('reading', 'comprehension', 0.35);
-    for (let i = 0; i < 2; i++) observe('listening', 'comprehension', 0.35);
+    for (let i = 0; i < 3; i++) observe('reading', 'comprehension', 0.5);
+    for (let i = 0; i < 2; i++) observe('listening', 'comprehension', 0.5);
     observe('speaking', 'task', 0.5);
     if (studied % 3 === 0) observe('writing', 'task', 0.5);
 

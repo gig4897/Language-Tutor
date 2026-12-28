@@ -364,92 +364,99 @@ describe('reviews (rules 4, 5)', () => {
   });
 });
 
-describe('checkpoints (PLAN §4)', () => {
-  it('about every five study hours, from the packs alone', async () => {
-    const s = setup('es');
-    pastStudy(s, 4);
-    expect((await next(s)).kind).not.toBe('checkpoint');
-    pastStudy(s, 1);
-    const plan = await next(s, { hasModel: false });
-    expect(plan).toMatchObject({
-      kind: 'checkpoint',
-      strand: null,
-      needsModel: false,
-      skills: ['reading', 'listening', 'speaking'],
-    });
-    expect((await next(s, { canListen: false, canSpeak: false })).skills).toEqual([
-      'reading',
-      'writing',
-    ]);
-
-    // Once taken, the clock restarts.
-    s.log.append(
-      record.checkpointFinished({
-        plan,
-        state: stateOf(s),
-        vocab: Array.from({ length: 20 }, (_, i) => ({
-          real: true,
-          rank: 50 * (i + 1),
-          yes: i < 4,
-        })),
-        ms: 180_000,
-        completed: true,
-        now: s.now,
-      }),
-      s.now,
-    );
-    s.now += MINUTE_MS;
-    expect((await next(s)).kind).not.toBe('checkpoint');
-    for (let i = 0; i < 5; i++) {
-      s.now += 20 * HOUR_MS;
-      s.log.append([make.activity('es', 'story', 60, { activityId: `later-${i}` })], s.now);
+describe('no set exams', () => {
+  it('never plans a checkpoint, however much study has gone by, with or without a model', async () => {
+    for (const hasModel of [true, false]) {
+      const s = setup('es');
+      pastStudy(s, 4);
+      expect((await next(s, { hasModel })).kind).not.toBe('checkpoint');
+      for (let hours = 5; hours <= 40; hours += 5) {
+        pastStudy(s, 5);
+        const plan = await next(s, { hasModel });
+        expect(plan.kind, `${hours} h`).not.toBe('checkpoint');
+        expect(plan.reason, `${hours} h`).not.toMatch(/check-in|test|exam/i);
+        done(s, plan);
+      }
     }
-    s.now += HOUR_MS;
-    expect((await next(s)).kind).toBe('checkpoint');
   });
 
-  it('is offered once per sitting: a learner who leaves it is not nagged', async () => {
-    const s = setup('es');
-    pastStudy(s, 6);
-    const plan = await next(s);
-    expect(plan.kind).toBe('checkpoint');
-    // Left after a few seconds: nothing but the time is recorded.
-    s.log.append(
-      record.checkpointFinished({
-        plan,
-        state: stateOf(s),
-        vocab: [],
-        ms: 8000,
-        completed: false,
-        now: s.now + 8000,
-      }),
-      s.now,
-    );
-    s.now += 10_000;
-    for (let i = 0; i < 5; i++) {
-      const other = await next(s);
-      expect(other.kind).not.toBe('checkpoint');
-      done(s, other);
-    }
-    s.now += 5 * HOUR_MS; // next sitting
-    expect((await next(s)).kind).toBe('checkpoint');
-  });
-
-  it('waits when there is no time for it, and never follows itself', async () => {
-    const s = setup('es');
-    pastStudy(s, 6);
-    expect((await next(s, { minutesLeft: 2 })).kind).not.toBe('checkpoint');
-    const plan = await next(s);
-    expect(plan.kind).toBe('checkpoint');
-    expect((await next(s, { previous: plan })).kind).not.toBe('checkpoint');
-  });
-
-  it('a learner who placed themselves is checked early', async () => {
+  it('a learner who placed themselves is not sent to an exam either: the stream itself checks the claim', async () => {
     const s = setup('es', 1200);
     s.log.append(engine.placementEvents({ lang: 'es', selfReport: 'B1' }), s.now - 100 * DAY_MS);
     s.profile.startedLevel = { es: 'B1' };
     pastStudy(s, 1);
-    expect((await next(s)).kind).toBe('checkpoint');
+    const kinds = new Set<string>();
+    let previous: ActivityPlan | undefined;
+    for (let i = 0; i < 30; i++) {
+      const plan = await next(s, { previous });
+      kinds.add(plan.kind);
+      done(s, plan);
+      previous = plan;
+    }
+    expect(kinds.has('checkpoint')).toBe(false);
+    // What does the checking: answered texts and conversations.
+    expect(kinds.has('story')).toBe(true);
+    expect(kinds.has('task')).toBe(true);
+  });
+
+  it('an old log that holds a checkpoint is planned from like any other', async () => {
+    const s = setup('es');
+    pastStudy(s, 6);
+    s.log.append(
+      [
+        make.activity('es', 'checkpoint', 3, { activityId: 'old-checkpoint' }),
+        { type: 'checkpoint.completed', lang: 'es', vocabEstimate: 200, falseAlarmRate: 0, atStudyMs: 0 },
+      ],
+      s.now - HOUR_MS,
+    );
+    expect(stateOf(s).engine.checkpoints).toBe(1);
+    expect((await next(s)).kind).not.toBe('checkpoint');
+  });
+});
+
+describe('coming back after a break', () => {
+  /** A learner well into the first hours, with words reviewed `daysAgo` days ago and a sitting then. */
+  function studiedUntil(daysAgo: number): Setup {
+    const s = setup('es');
+    learnWords(s, 20, daysAgo + 3);
+    for (let i = 0; i < 3; i++)
+      s.log.append(
+        [make.activity(s.lang, i === 1 ? 'perception' : 'story', 10, { activityId: `then-${i}` })],
+        s.now - daysAgo * DAY_MS + i * 12 * MINUTE_MS,
+      );
+    return s;
+  }
+
+  it('what is overdue comes first — before sounds, script or a new text — with a model and without', async () => {
+    for (const hasModel of [true, false]) {
+      const s = studiedUntil(42);
+      const first = await next(s, { hasModel });
+      expect(first.kind).toBe('review');
+      expect(first.reason).toBe('Picking up again: 20 words due');
+      expect(first.reviewItemIds.length).toBeGreaterThanOrEqual(12);
+      expect(first.newItemIds).toEqual([]); // nothing new until what was there has been asked for
+      // Once that review is done the sitting goes on as any other.
+      done(s, first);
+      const second = await next(s, { hasModel, previous: first });
+      expect(second.kind).not.toBe('review');
+      expect(second.reason).not.toMatch(/Picking up again/);
+    }
+  });
+
+  it('is not said, or done, after an ordinary day or two off', async () => {
+    const s = studiedUntil(2);
+    const first = await next(s);
+    expect(first.reason).not.toMatch(/Picking up again/);
+    expect(first.kind).not.toBe('review'); // the strand balance decides, as on any day
+  });
+
+  it('never invents a review: a returning learner with nothing due starts as usual', async () => {
+    const s = setup('es');
+    for (let i = 0; i < 3; i++)
+      s.log.append([make.activity(s.lang, 'story', 10, { activityId: `then-${i}` })], s.now - 42 * DAY_MS + i * 12 * MINUTE_MS);
+    const first = await next(s);
+    expect(first.reason).not.toMatch(/Picking up again/);
+    expect(first.reviewItemIds).toEqual([]);
   });
 });
 
@@ -802,12 +809,6 @@ describe('without a model', () => {
     ]);
     expect(review.reason).toBe('4 new words to start on');
     expect(review.constraints.maxNewItems).toBe(4);
-  });
-
-  it('the checkpoint still comes round', async () => {
-    const s = setup('es');
-    pastStudy(s, 5, 'review');
-    expect((await next(s, offline)).kind).toBe('checkpoint');
   });
 
   it('with nothing in the packs and no model it still returns a truthful plan', async () => {

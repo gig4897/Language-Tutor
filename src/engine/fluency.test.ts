@@ -3,7 +3,7 @@ import { scoreToCefr } from '@/contracts/difficulty';
 import { SKILLS, type NewEvent } from '@/contracts/learner';
 import { headline } from './ability';
 import { createEngine } from './engine';
-import { DAY_MS, HOUR_MS, MINUTE_MS, SMOOTHING_DAYS } from './params';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from './params';
 import * as record from './record';
 import { Log, T0, make, makePacks, simulate } from './testkit';
 
@@ -14,7 +14,7 @@ function allSkills(
   b: number,
   score: number,
   weight = 1,
-  origin: 'checkpoint' | 'placement' = 'checkpoint',
+  origin: 'task' | 'placement' = 'task',
 ): NewEvent[] {
   return SKILLS.map((skill) => make.evidence('es', skill, b, score, weight, origin));
 }
@@ -69,39 +69,36 @@ describe('honest, but not demoralising', () => {
     return { packs, sim };
   }
 
-  it("slips with time away: today's estimate declines and the band widens; the evidence stays", async () => {
+  it('time away takes nothing: the estimate stands exactly where it was, and only the band widens', async () => {
     const { packs, sim } = await learner();
     const before = engine.reduce('es', sim.log.events, packs.lexicon, sim.end);
     let previous = before;
     for (const days of [7, 30, 120, 365]) {
       const later = engine.reduce('es', sim.log.events, packs.lexicon, sim.end + days * DAY_MS);
-      // The estimate is lower than before the break, and lower the longer the break …
-      expect(later.fluency.score).toBeLessThan(previous.fluency.score);
-      expect(later.fluency.awayLoss!).toBeGreaterThan(previous.fluency.awayLoss!);
-      expect(later.fluency.atLastStudy).toBe(before.fluency.atLastStudy);
-      // … the band is wider …
+      // The estimate has not moved, however long the break …
+      expect(later.fluency.score).toBe(before.fluency.score);
+      expect(later.fluency.peak).toBe(before.fluency.peak);
+      expect(later.fluency.cefr).toBe(before.fluency.cefr);
+      expect(later.fluency.lastMeasuredAt).toBe(before.fluency.lastMeasuredAt);
+      for (const skill of SKILLS)
+        expect(later.abilities[skill].theta).toBe(before.abilities[skill].theta);
+      expect(later.engine.lexical).toEqual(before.engine.lexical);
+      // … but we are less sure of it: the band is wider, around the same centre.
       expect(later.fluency.hi - later.fluency.lo).toBeGreaterThan(
         previous.fluency.hi - previous.fluency.lo,
       );
-      // … the peak marker has not moved, and what the evidence supports is exactly what it was.
-      expect(later.fluency.peak).toBe(before.fluency.peak);
-      for (const skill of SKILLS) {
-        expect(later.engine.evidenced[skill].theta).toBe(before.engine.evidenced[skill].theta);
-        expect(later.abilities[skill].theta).toBeLessThan(before.abilities[skill].theta);
-      }
-      // Every day of the break is on the chart, each no higher than the one before.
+      expect(later.fluency.lo).toBeLessThan(later.fluency.score);
+      expect(later.fluency.hi).toBeGreaterThan(later.fluency.score);
+      // Every day of the break is on the chart: the same score, marked as not measured.
       const added = later.fluency.history.slice(before.fluency.history.length);
       expect(added.length).toBe(days);
-      let last = before.fluency.score;
       for (const point of added) {
-        expect(point.score).toBeLessThanOrEqual(last);
+        expect(point.score).toBe(before.fluency.score);
+        expect(point.measured).toBe(false);
         expect(point.studyMs).toBe(0);
-        last = point.score;
       }
       previous = later;
     }
-    // Not to nothing: a year away takes a part of it, not all of it.
-    expect(previous.fluency.score).toBeGreaterThan(before.fluency.score * 0.7);
   });
 
   it('after a break, new evidence moves the estimate as it always does', async () => {
@@ -135,14 +132,14 @@ describe('honest, but not demoralising', () => {
     expect(again.fluency.score).toBeGreaterThan(low.fluency.score + 50);
   });
 
-  it('a lapse on a study day — or a whole bad day of them — does not jolt the score', async () => {
+  it('ten words failed in a retention test cost exactly ten words, and nothing more by the next day', async () => {
     const { packs, sim } = await learner();
     const lastTs = Math.max(...sim.log.events.map((e) => e.ts));
-    const now = lastTs + 10 * MINUTE_MS;
+    // A day later, so that each review is a retention test and not practice.
+    const now = lastTs + DAY_MS;
     const before = engine.reduce('es', sim.log.events, packs.lexicon, now);
-    // The most established words the learner has: failing them is the worst that can happen in a review.
     const victims = [...before.items.values()]
-      .filter((i) => i.kind === 'lex' && i.stability > 0)
+      .filter((i) => i.kind === 'lex' && i.held)
       .sort((a, b) => b.stability - a.stability)
       .slice(0, 10);
     expect(victims.length).toBe(10);
@@ -158,48 +155,53 @@ describe('honest, but not demoralising', () => {
           rating: 1,
           ms: 5000,
           assisted: false,
-          now: lastTs + MINUTE_MS + i * 1000,
+          now: now - MINUTE_MS + i * 1000,
         }),
         now,
       );
     });
     const after = engine.reduce('es', log.events, packs.lexicon, now);
-    // Reviews never move what the evidence says …
-    expect(after.engine.evidenced).toEqual(before.engine.evidenced);
-    // … and a failed word has just been seen again, so today's estimate does not drop either.
-    expect(after.fluency.score).toBeGreaterThanOrEqual(before.fluency.score);
-    expect(after.fluency.score - before.fluency.score).toBeLessThan(0.5);
-    // Memory registers every one of them: that is what drives scheduling.
+    // Ten held words fewer, each worth what one word is worth at this learner's vocabulary.
+    expect(after.engine.lexical.words).toBe(before.engine.lexical.words - 10);
+    expect(after.engine.lexical.lapsed).toBe(before.engine.lexical.lapsed + 10);
+    const drop = before.fluency.score - after.fluency.score;
+    expect(drop).toBeGreaterThan(0.5);
+    expect(drop).toBeLessThan(5); // a measured dip, not a collapse
+    expect(after.fluency.history.at(-1)!.measured).toBe(true);
+    // Memory registers every one of them too: that is what drives scheduling.
     for (const victim of victims) {
       const item = after.items.get(victim.itemId)!;
       expect(item.lapses).toBe(victim.lapses + 1);
       expect(item.stability).toBeLessThan(victim.stability);
       expect(item.dueAt).toBeLessThan(victim.dueAt);
+      expect(item.held).toBe(false);
     }
-    // Left unrelearned, ten freshly failed words cost a fraction of a point by the next day.
-    const nextDay = engine.reduce('es', log.events, packs.lexicon, now + DAY_MS);
-    const untouched = engine.reduce('es', sim.log.events, packs.lexicon, now + DAY_MS);
-    expect(untouched.fluency.score - nextDay.fluency.score).toBeGreaterThanOrEqual(0);
-    expect(untouched.fluency.score - nextDay.fluency.score).toBeLessThan(1.5);
+    // Left alone, they cost no more tomorrow, or in a year: only another test can change it.
+    for (const days of [1, 365]) {
+      const later = engine.reduce('es', log.events, packs.lexicon, now + days * DAY_MS);
+      expect(later.fluency.score).toBe(after.fluency.score);
+    }
   });
 
-  it('memory decay is what lowers the estimate — and only for words the learner has recalled', () => {
+  it('what the learner may have forgotten is never assumed: memory is predicted to choose material, not to score', () => {
     const log = new Log();
     log.append(allSkills(1, 0.5, 1, 'placement'), T0);
-    const withoutWords = engine.reduce('es', log.events, [], T0 + 400 * DAY_MS);
-    expect(withoutWords.fluency.awayLoss).toBe(0); // nothing learned here, nothing to forget
-
     for (let rank = 1; rank <= 30; rank++) {
       log.append([make.intro('es', `lex:es:w${rank}|noun`)], T0 + 1000 + rank);
       log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + MINUTE_MS + rank);
+      // The next day each is recalled again: a retention test, passed.
+      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + DAY_MS + rank);
     }
-    const soon = engine.reduce('es', log.events, [], T0 + HOUR_MS);
+    const soon = engine.reduce('es', log.events, [], T0 + DAY_MS + HOUR_MS);
     const muchLater = engine.reduce('es', log.events, [], T0 + 400 * DAY_MS);
-    expect(soon.fluency.awayLoss).toBe(0);
+    expect(soon.engine.lexical.words).toBe(30);
+    // FSRS expects most of them to be gone after 400 days, and material is chosen accordingly …
+    expect(engine.pKnown(soon, 'lex:es:w1|noun', 1, T0 + DAY_MS + HOUR_MS)).toBeGreaterThan(0.85);
     expect(engine.pKnown(muchLater, 'lex:es:w1|noun', 1, T0 + 400 * DAY_MS)).toBeLessThan(0.6);
-    expect(muchLater.fluency.awayLoss).toBeGreaterThan(0.5);
-    expect(muchLater.fluency.score).toBeLessThan(soon.fluency.score);
-    expect(muchLater.engine.memory.expected).toBeLessThan(soon.engine.memory.expected);
+    // … but nobody has scored the learner since, so the score is what it was.
+    expect(muchLater.fluency.score).toBe(soon.fluency.score);
+    expect(muchLater.engine.lexical).toEqual(soon.engine.lexical);
+    expect(muchLater.fluency.vocabEstimate).toEqual(soon.fluency.vocabEstimate);
   });
 
   it('never depends on time on the app', async () => {
@@ -223,7 +225,7 @@ describe('honest, but not demoralising', () => {
     const estimate = (state: typeof base) =>
       state.fluency.history.map(({ day, score, lo, hi }) => ({ day, score, lo, hi }));
     expect(estimate(ground)).toEqual(estimate(base));
-    expect(ground.fluency.awayLoss).toBe(base.fluency.awayLoss);
+    expect(ground.fluency.lastMeasuredAt).toBe(base.fluency.lastMeasuredAt);
     for (const skill of SKILLS) expect(ground.abilities[skill]).toEqual(base.abilities[skill]);
   });
 });
@@ -267,34 +269,43 @@ describe('history', () => {
     ).toBe('Asia/Kolkata');
   });
 
-  it('smooths the evidence over study days: a jump moves the score a share at a time, days away not counting', () => {
-    const alpha = 2 / (SMOOTHING_DAYS + 1);
+  it('is not smoothed: every day shows the headline of the levels as they stood, and a day without scoring repeats it', () => {
     for (const gap of [1, 5]) {
       const log = new Log();
       log.append(allSkills(1, 0.5, 1, 'placement'), T0);
       const first = engine.reduce('es', log.events, [], T0 + HOUR_MS);
-      const raw1 = headline(first.abilities);
-      expect(first.fluency.score).toBeCloseTo(raw1, 1); // the first evidence day is taken as it is
+      expect(first.fluency.score).toBeCloseTo(headline(first.abilities), 1);
+      // A placement says where to start; it is not the learner being scored.
+      expect(first.fluency.history.map((p) => p.measured)).toEqual([false]);
+      expect(first.fluency.lastMeasuredAt).toBeUndefined();
 
-      // Nothing happens for `gap` days: the score stands still (there is nothing to forget here).
+      // Nothing happens for `gap` days: the score stands still.
       const idle = engine.reduce('es', log.events, [], T0 + gap * DAY_MS - HOUR_MS);
       expect(idle.fluency.score).toBe(first.fluency.score);
 
+      // Scored well above the estimate: the whole of what the answers say shows that day.
       log.append(allSkills(3, 1, 3), T0 + gap * DAY_MS);
       const second = engine.reduce('es', log.events, [], T0 + gap * DAY_MS + HOUR_MS);
-      const raw2 = headline(second.abilities);
-      expect(raw2).toBeGreaterThan(raw1 + 15);
-      expect(second.fluency.score).toBeCloseTo(raw1 + alpha * (raw2 - raw1), 1);
+      expect(headline(second.abilities)).toBeGreaterThan(headline(first.abilities) + 15);
+      expect(second.fluency.score).toBeCloseTo(headline(second.abilities), 1);
+      expect(second.fluency.history.at(-1)!.measured).toBe(true);
+      expect(second.fluency.lastMeasuredAt).toBe(log.events.at(-1)!.ts);
+      // The days in between carried the first value, unmeasured.
+      const between = second.fluency.history.slice(1, -1);
+      expect(between).toHaveLength(gap - 1);
+      for (const point of between) {
+        expect(point.score).toBe(first.fluency.score);
+        expect(point.measured).toBe(false);
+      }
 
-      // A second study day closes another share of what is left.
-      log.append(allSkills(second.abilities.reading.theta, 0.5, 0.01), T0 + (gap + 1) * DAY_MS);
-      const third = engine.reduce('es', log.events, [], T0 + (gap + 1) * DAY_MS + HOUR_MS);
-      const raw3 = headline(third.abilities);
-      expect(third.fluency.score).toBeCloseTo(
-        second.fluency.score + alpha * (raw3 - second.fluency.score),
-        0,
+      // Scored exactly as that level predicts the next day: nothing moves.
+      log.append(
+        SKILLS.map((skill) => make.evidence('es', skill, second.abilities[skill].theta, 0.5, 1)),
+        T0 + (gap + 1) * DAY_MS,
       );
-      expect(third.fluency.score).toBeLessThan(raw3);
+      const third = engine.reduce('es', log.events, [], T0 + (gap + 1) * DAY_MS + HOUR_MS);
+      expect(third.fluency.score).toBeCloseTo(second.fluency.score, 1);
+      expect(third.fluency.history.at(-1)!.measured).toBe(true);
     }
   });
 });

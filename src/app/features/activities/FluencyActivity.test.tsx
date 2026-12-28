@@ -136,12 +136,116 @@ describe('retelling', () => {
 
     const outcome = h.outcome();
     expect(eventsOf(outcome, 'ability.evidence')).toHaveLength(0);
-    expect(eventsOf(outcome, 'production.scored')).toHaveLength(0);
     expect(eventsOf(outcome, 'activity.completed')[0]).toMatchObject({ kind: 'retell', strand: 'fluency', completed: true });
     expect(h.session.describe).toHaveBeenLastCalledWith('2 rounds: 30, 20 seconds');
   });
 
-  it('shows what the recogniser heard, ungraded, when retold aloud', async () => {
+  it('scores the first telling — typed: writing — and only that one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const h = mount(FluencyActivity, { plan, content, state: state(), a11y: { noMic: true } });
+    const telling = 'Le chat dort sur le lit et moi je suis là avec lui. Il est petit et il dort beaucoup.';
+    const measures = { tokens: 21, lexicalDiversity: 0.7, lexicalSophistication: 1.1, errorsPer100: 4 };
+    const gradeProduction = vi.spyOn(h.services.tutor, 'gradeProduction').mockResolvedValue({ level: 1.4, confidence: 0.8, measures });
+    press('Type it');
+    expect(screen.getByText(/This first telling counts towards your writing\./)).toBeInTheDocument();
+    press('Start — 30 seconds');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tell it back' }), { target: { value: telling } });
+    press('I have finished');
+    expect(await screen.findByText('This first telling counts towards your writing. The next rounds are for speed.')).toBeInTheDocument();
+    expect(gradeProduction).toHaveBeenCalledTimes(1);
+    expect(gradeProduction.mock.calls[0]![0]).toMatchObject({ lang: 'fr', text: telling, skill: 'writing', prompt: content.prompt.en });
+    // The grade is saved with what has been done so far, in case the learner stops here.
+    await waitFor(() => expect((h.session.checkpoint.mock.lastCall![0] as Array<{ type: string }>).some((event) => event.type === 'production.scored')).toBe(true));
+
+    press('Next round');
+    expect(screen.getByText(/This round is for speed and is not scored\./)).toBeInTheDocument();
+    press('Again — 20 seconds');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tell it back' }), { target: { value: 'Le chat dort.' } });
+    press('I have finished');
+    press('Continue');
+
+    const scored = eventsOf(h.outcome(), 'production.scored');
+    expect(scored).toHaveLength(1);
+    expect(scored[0]).toMatchObject({ skill: 'writing', level: 1.4, confidence: 0.8, measures, activityId: plan.id });
+    expect(gradeProduction).toHaveBeenCalledTimes(1); // the second round was not graded
+  });
+
+  it('scores the first telling said to the microphone as speaking', async () => {
+    const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [20] }, state: state(), speech: { canListen: true, sttProvider: 'test' } });
+    h.speech.transcript = 'le chat dort sur le lit et moi je suis là avec lui il est petit et il dort beaucoup';
+    const measures = { tokens: 19, lexicalDiversity: 0.7, lexicalSophistication: 1, errorsPer100: 5 };
+    const gradeProduction = vi.spyOn(h.services.tutor, 'gradeProduction').mockResolvedValue({ level: 1.2, confidence: 0.6, measures });
+    expect(await screen.findByText(/This first telling counts towards your speaking\./, {}, { timeout: 5000 })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start — 20 seconds' }, { timeout: 5000 }));
+    expect(await screen.findByText('What the recogniser heard', {}, { timeout: 5000 })).toBeInTheDocument();
+    await waitFor(() => expect(gradeProduction).toHaveBeenCalledTimes(1));
+    expect(gradeProduction.mock.calls[0]![0]).toMatchObject({ skill: 'speaking', text: h.speech.transcript, timing: { durationMs: 1200 } });
+    press('Continue');
+    await waitFor(() => expect(h.onDone).toHaveBeenCalled());
+    expect(eventsOf(h.outcome(), 'production.scored')[0]).toMatchObject({ skill: 'speaking', level: 1.2, confidence: 0.6 });
+  });
+
+  it('does not score a telling made with the text in view, one said to nobody, or one the model could not grade', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Peeked during the first round.
+    const peeking = mount(FluencyActivity, { plan, content: { ...content, rounds: [30] }, state: state(), a11y: { noMic: true } });
+    const grade = vi.spyOn(peeking.services.tutor, 'gradeProduction');
+    press('Type it');
+    press('Start — 30 seconds');
+    press('Peek at the text');
+    expect(screen.getByText('With the text in view, this round is practice and is not scored.')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tell it back' }), { target: { value: 'Le chat dort sur le lit et moi je suis là avec lui tous les jours.' } });
+    press('I have finished');
+    press('Continue');
+    expect(grade).not.toHaveBeenCalled();
+    expect(eventsOf(peeking.outcome(), 'production.scored')).toHaveLength(0);
+    cleanup();
+
+    // Said aloud with no microphone: there is nothing to read.
+    const aloud = mount(FluencyActivity, { plan, content: { ...content, rounds: [30] }, state: state(), a11y: { noMic: true } });
+    const unheard = vi.spyOn(aloud.services.tutor, 'gradeProduction');
+    expect(screen.getByText(/Said aloud to yourself, nothing is scored\./)).toBeInTheDocument();
+    press('Start — 30 seconds');
+    press('I have finished');
+    press('Continue');
+    expect(unheard).not.toHaveBeenCalled();
+    expect(eventsOf(aloud.outcome(), 'production.scored')).toHaveLength(0);
+    cleanup();
+
+    // No model answered: measures only, confidence 0 — recorded as practice.
+    const ungraded = mount(FluencyActivity, { plan, content: { ...content, rounds: [30] }, state: state(), a11y: { noMic: true } });
+    vi.spyOn(ungraded.services.tutor, 'gradeProduction').mockResolvedValue({ level: 1, confidence: 0, measures: { tokens: 14, lexicalDiversity: 0.7, lexicalSophistication: 1, errorsPer100: 0 } });
+    press('Type it');
+    press('Start — 30 seconds');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tell it back' }), { target: { value: 'Le chat dort sur le lit et moi je suis là avec lui tous les jours.' } });
+    press('I have finished');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    press('Continue');
+    expect(eventsOf(ungraded.outcome(), 'production.scored')).toHaveLength(0);
+    expect(eventsOf(ungraded.outcome(), 'activity.completed')[0]).toMatchObject({ kind: 'retell', completed: true });
+  });
+
+  it('waits a moment for a grade that is still on its way, and goes on without it if it does not come', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [30] }, state: state(), a11y: { noMic: true } });
+    vi.spyOn(h.services.tutor, 'gradeProduction').mockReturnValue(new Promise(() => {})); // never answers
+    press('Type it');
+    press('Start — 30 seconds');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tell it back' }), { target: { value: 'Le chat dort sur le lit et moi je suis là avec lui tous les jours.' } });
+    press('I have finished');
+    press('Continue');
+    expect(h.onDone).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Continue/ })).toHaveAttribute('aria-busy', 'true');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8100);
+    });
+    expect(h.onDone).toHaveBeenCalledTimes(1);
+    expect(eventsOf(h.outcome(), 'production.scored')).toHaveLength(0);
+  });
+
+  it('shows what the recogniser heard when retold aloud', async () => {
     const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [20] }, state: state(), speech: { canListen: true, sttProvider: 'test' } });
     h.speech.transcript = 'le chat dort je suis là';
     // Generous waits: this path chains several async steps and was seen to time out once at the

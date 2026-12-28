@@ -1,18 +1,23 @@
 /**
  * Shadowing and retelling — the speaking half of the fluency strand (rule 8). Everything here
- * is material the learner already knows; nothing new is taught and nothing is scored.
+ * is material the learner already knows; nothing new is taught.
  *
  *  shadow  listen to a sentence, then say it. With a microphone the speech module reports
  *          whether a recogniser understood it ("the recogniser understood you") — never an
- *          accent score. Without one: type it, or simply say it and carry on.
+ *          accent score. Without one: type it, or simply say it and carry on. Never scored:
+ *          it is rehearsal, with the sentence in view.
  *  retell  tell back what was just read, in timed rounds that get shorter. Spoken (the
- *          recogniser's words are shown, ungraded), typed, or aloud to oneself.
+ *          recogniser's words are shown), typed, or aloud to oneself. The FIRST telling, with
+ *          the text put away, is the learner producing language of their own: it is graded
+ *          against the level descriptions (`tutor.gradeProduction`) and counts towards
+ *          speaking, or writing if typed. Later rounds repeat it for speed and are not scored;
+ *          nor is a round in which the learner looked at the text, or one said to nobody.
  *
  * Recorded with `record.fluencyFinished`.
  */
 import { ArrowRight, Eye, EyeOff, Keyboard, Mic } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FluencyContent, LangCode, ListeningSession, Sentence, TextToken } from '@/contracts';
+import type { FluencyContent, LangCode, ListeningSession, ProductionMeasures, Sentence, TextToken } from '@/contracts';
 import { LANGUAGES } from '@/contracts/languages';
 import { record } from '@/engine';
 import { AudioButton, Button, cn, langAttrs, MicButton, ProgressRing, TargetText, TextField } from '@/ui';
@@ -47,12 +52,25 @@ export default function FluencyActivity(props: ActivityProps<FluencyContent>) {
   return shadow ? <Shadow {...props} content={content} /> : <Retell {...props} content={content} />;
 }
 
+/** A graded telling: which skill it was given in, and what the grader made of it. */
+interface Production {
+  skill: 'speaking' | 'writing';
+  level: number;
+  confidence: number;
+  measures: ProductionMeasures;
+}
+
+/** How long "Continue" waits for a grade that is still on its way before going on without it. */
+const GRADE_WAIT_MS = 8000;
+
 /** What both halves share: the clock, lookups and the events. */
 function useFluency({ plan, content, state, onDone }: ActivityProps<FluencyContent>) {
   const session = useActivitySession();
   const clock = useActiveClock();
   const lookedUp = useRef(new Set<string>());
   const finished = useRef(false);
+  /** The retell's graded first telling, once there is one. */
+  const production = useRef<Production | null>(null);
 
   const build = useCallback(
     (completed: boolean, upTo = content.sentences.length) =>
@@ -62,6 +80,7 @@ function useFluency({ plan, content, state, onDone }: ActivityProps<FluencyConte
         sentences: content.sentences.slice(0, upTo),
         lookedUp: [...lookedUp.current],
         mode: plan.kind === 'shadow' ? 'listen' : 'read',
+        ...(production.current ? { production: production.current } : {}),
         ms: clock.elapsed(),
         completed,
         now: Date.now(),
@@ -81,7 +100,7 @@ function useFluency({ plan, content, state, onDone }: ActivityProps<FluencyConte
     onDone({ events: build(true), completed: true });
   };
 
-  return { session, clock, build, onLookup, finish, finished };
+  return { session, clock, build, onLookup, finish, finished, production };
 }
 
 function Prompt({ content, lang, showRom }: { content: FluencyContent; lang: LangCode; showRom: boolean }) {
@@ -305,14 +324,14 @@ function ShadowFeedback({ result, lang, target }: { result: SpokenResult; lang: 
 type Mode = 'speak' | 'type';
 
 function Retell(props: ActivityProps<FluencyContent>) {
-  const { plan, content } = props;
+  const { plan, content, state, context } = props;
   const lang = plan.lang;
-  const { speech } = useServices();
+  const { speech, tutor } = useServices();
   const abilities = useAbilities(lang);
   const player = usePlayer(lang);
   const audio = abilities.canListen ? player : null;
   const showRom = useShowRomanization(lang, plan.constraints.romanization);
-  const { session, clock, build, onLookup, finish, finished } = useFluency(props);
+  const { session, clock, build, onLookup, finish, finished, production } = useFluency(props);
   const rounds = content.rounds.length > 0 ? content.rounds : [60, 45, 30];
 
   const [round, setRound] = useState(0);
@@ -330,17 +349,68 @@ function Retell(props: ActivityProps<FluencyContent>) {
   const alive = useRef(true);
   const running = useRef(false);
   const done = useRef(0);
+  /** The first telling is scored; these say what it was and whether it can be. */
+  const roundNow = useRef(0);
+  const typedNow = useRef('');
+  const typing = useRef(false);
+  /** The learner looked at the text during the first telling: it is then practice, not a test. */
+  const peekedFirst = useRef(false);
+  const startedAt = useRef(0);
+  const grading = useRef<{ pending: boolean; settled: Promise<void>; stop: AbortController } | null>(null);
+  /** 'none' until a first telling was handed to the grader. */
+  const [scoring, setScoring] = useState<'none' | 'speaking' | 'writing'>('none');
+  const [wrapping, setWrapping] = useState(false);
 
   const seconds = rounds[round] ?? rounds[rounds.length - 1] ?? 30;
   const useMic = mode === 'speak' && abilities.canSpeak;
+  roundNow.current = round;
+  typing.current = mode === 'type';
 
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
       listening.current?.cancel();
+      grading.current?.stop.abort();
     };
   }, []);
+
+  /**
+   * Hand the first telling to the grader, in the background: the learner goes on to the next
+   * round meanwhile. A grade the model could not give (no model, no answer) leaves the retell
+   * as the practice it also is.
+   */
+  const grade = useCallback(
+    (text: string, skill: 'speaking' | 'writing', durationMs: number, telling: number) => {
+      if (grading.current || telling !== 0 || peekedFirst.current || !text.trim()) return;
+      const stop = new AbortController();
+      const entry = { pending: true, stop, settled: Promise.resolve() };
+      grading.current = entry;
+      setScoring(skill);
+      entry.settled = tutor
+        .gradeProduction({
+          lang,
+          text: text.trim(),
+          prompt: content.prompt.en,
+          skill,
+          state,
+          context,
+          ...(skill === 'speaking' && durationMs > 0 ? { timing: { durationMs } } : {}),
+          signal: stop.signal,
+        })
+        .then((result) => {
+          if (!alive.current || !(result.confidence > 0)) return;
+          production.current = { skill, level: result.level, confidence: result.confidence, measures: result.measures };
+          // Keep the saved record in step, in case the learner stops before the last round.
+          if (!finished.current) session.checkpoint(build(false));
+        })
+        .catch(() => {})
+        .finally(() => {
+          entry.pending = false;
+        });
+    },
+    [build, content.prompt.en, context, finished, lang, production, session, state, tutor],
+  );
 
   const end = useCallback(() => {
     // The clock and the button can both end a round; only the first counts.
@@ -355,8 +425,9 @@ function Retell(props: ActivityProps<FluencyContent>) {
       setMic('processing');
       void active.stop().catch(() => {});
     }
+    if (typing.current) grade(typedNow.current, 'writing', Date.now() - startedAt.current, roundNow.current);
     if (!finished.current) session.checkpoint(build(false));
-  }, [build, clock, finished, session]);
+  }, [build, clock, finished, grade, session]);
 
   // The countdown.
   useEffect(() => {
@@ -377,6 +448,8 @@ function Retell(props: ActivityProps<FluencyContent>) {
     setTyped('');
     setProblem(null);
     setPeek(false);
+    typedNow.current = '';
+    startedAt.current = Date.now();
     deadline.current = Date.now() + seconds * 1000;
     setLeft(seconds);
     running.current = true;
@@ -397,6 +470,8 @@ function Retell(props: ActivityProps<FluencyContent>) {
       setHeard(transcript.text.trim());
       setMic('idle');
       setLevel(0);
+      // `round` is the round this telling was started in, wherever the learner has got to since.
+      grade(transcript.text, 'speaking', transcript.durationMs, round);
       // The recogniser stopped by itself (its own time limit): that ends the round too.
       if (running.current) {
         running.current = false;
@@ -418,12 +493,31 @@ function Retell(props: ActivityProps<FluencyContent>) {
   const nextRound = () => {
     if (round + 1 >= rounds.length) {
       player.stop();
-      finish(`${done.current} ${done.current === 1 ? 'round' : 'rounds'}: ${rounds.slice(0, done.current).join(', ')} seconds`);
+      const summary = `${done.current} ${done.current === 1 ? 'round' : 'rounds'}: ${rounds.slice(0, done.current).join(', ')} seconds`;
+      const waiting = grading.current;
+      if (!waiting?.pending) {
+        finish(summary);
+        return;
+      }
+      // The first telling is still being read: give it a moment, then go on with or without it.
+      setWrapping(true);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const patience = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, GRADE_WAIT_MS);
+      });
+      void Promise.race([waiting.settled, patience]).then(() => {
+        clearTimeout(timer);
+        if (alive.current) finish(summary);
+      });
       return;
     }
     setRound(round + 1);
     setPhase('read');
   };
+
+  /** What this round counts for, said before it starts. */
+  const counts =
+    round > 0 ? 'This round is for speed and is not scored.' : mode === 'type' ? 'This first telling counts towards your writing.' : useMic ? 'This first telling counts towards your speaking.' : 'Said aloud to yourself, nothing is scored.';
 
   const text = (
     <ol className="flex flex-col gap-1" aria-label="The text to retell">
@@ -473,7 +567,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
           <p className="text-sm text-muted">
             When you start, the text is put away and you have {seconds} seconds to tell it back in your own words.{' '}
             {rounds.length > 1 && round === 0 ? `Then again in ${rounds.slice(1).join(' and ')}. ` : ''}
-            Nothing here is marked.
+            {counts}
           </p>
           {/* Telling it back aloud wants the microphone; if the only way to it is the browser's own service, ask once. */}
           <VendorSpeechQuestion lang={lang} kind="listen" />
@@ -495,7 +589,10 @@ function Retell(props: ActivityProps<FluencyContent>) {
               label="Tell it back"
               wrapperClassName="w-full"
               value={typed}
-              onChange={(event) => setTyped(event.target.value)}
+              onChange={(event) => {
+                typedNow.current = event.target.value;
+                setTyped(event.target.value);
+              }}
               lang={langAttrs(lang).lang}
               dir="auto"
               autoCapitalize="none"
@@ -517,11 +614,15 @@ function Retell(props: ActivityProps<FluencyContent>) {
             type="button"
             className="tap-area inline-flex min-h-9 items-center gap-1.5 rounded-full text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
             aria-expanded={peek}
-            onClick={() => setPeek((value) => !value)}
+            onClick={() => {
+              if (round === 0) peekedFirst.current = true;
+              setPeek((value) => !value);
+            }}
           >
             {peek ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
             {peek ? 'Put the text away' : 'Peek at the text'}
           </button>
+          {round === 0 && peekedFirst.current ? <p className="text-center text-sm text-muted">With the text in view, this round is practice and is not scored.</p> : null}
           {peek ? <div className="w-full">{text}</div> : null}
         </div>
       ) : null}
@@ -548,6 +649,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
               </p>
             </div>
           ) : null}
+          {round === 0 && scoring !== 'none' ? <p className="text-sm text-muted">This first telling counts towards your {scoring}. The next rounds are for speed.</p> : null}
         </div>
       ) : null}
 
@@ -562,7 +664,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
             I have finished
           </Button>
         ) : (
-          <Button trailing={<ArrowRight className="size-5" aria-hidden="true" />} onClick={nextRound}>
+          <Button trailing={<ArrowRight className="size-5" aria-hidden="true" />} loading={wrapping} onClick={nextRound}>
             {round + 1 < rounds.length ? 'Next round' : 'Continue'}
           </Button>
         )}

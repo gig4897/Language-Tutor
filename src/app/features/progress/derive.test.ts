@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityEstimate, FluencyPoint, FluencySummary, ItemState, LearnerState, LexEntry } from '@/contracts';
-import { availableRanges, awayNote, awayStretches, defaultRange, nextLevelOf, peakOf, periodRows, skillRows, sliceRange, studyTime, wordSummary } from './derive';
+import { availableRanges, defaultRange, measureNote, nextLevelOf, peakOf, periodRows, returnAfter, skillRows, sliceRange, studyTime, unmeasuredStretches, wordSummary } from './derive';
 
 const DAY = 86_400_000;
 const START = Date.UTC(2026, 8, 7); // a Monday
@@ -12,6 +12,20 @@ function history(days: number, score: (i: number) => number, study?: (i: number)
     const point: FluencyPoint = { day: new Date(START + i * DAY).toISOString().slice(0, 10), score: value, lo: value - 10, hi: value + 10 };
     if (study) point.studyMs = study(i) ? 1_200_000 : 0;
     return point;
+  });
+}
+
+/**
+ * As the engine reports it: `scored(i)` says whether the learner was scored on day i. On any
+ * other day the estimate is the day before's, whatever `score(i)` would have been.
+ */
+function measuredHistory(days: number, score: (i: number) => number, scored: (i: number) => boolean): FluencyPoint[] {
+  let carried = score(0);
+  return Array.from({ length: days }, (_, i) => {
+    const measured = scored(i);
+    const value = measured ? score(i) : carried;
+    carried = value;
+    return { day: new Date(START + i * DAY).toISOString().slice(0, 10), score: value, lo: value - 10, hi: value + 10, studyMs: measured ? 1_200_000 : 0, measured };
   });
 }
 
@@ -34,40 +48,50 @@ describe('ranges', () => {
   });
 });
 
-describe('stretches away', () => {
-  it('finds runs of days without study, including one that is still going', () => {
-    const points = history(30, () => 50, (i) => !((i >= 5 && i <= 9) || i === 14 || i >= 26));
-    expect(awayStretches(points)).toEqual([
+describe('days not measured', () => {
+  it('finds runs of days without a measurement, including one that is still going', () => {
+    const points = measuredHistory(30, () => 50, (i) => !((i >= 5 && i <= 9) || i === 14 || i >= 26));
+    expect(unmeasuredStretches(points)).toEqual([
       { from: 5, to: 9, days: 5 },
       { from: 26, to: 29, days: 4 },
     ]); // a single day off is not a stretch
   });
 
-  it('marks nothing when the engine does not report study per day', () => {
-    expect(awayStretches(history(30, () => 50))).toEqual([]);
+  it('reads older data, which only says whether there was study, the same way — and marks nothing when it says neither', () => {
+    const points = history(30, () => 50, (i) => !(i >= 5 && i <= 9));
+    expect(unmeasuredStretches(points)).toEqual([{ from: 5, to: 9, days: 5 }]);
+    expect(unmeasuredStretches(history(30, () => 50))).toEqual([]);
+  });
+
+  it('says what the first answers back did to the estimate', () => {
+    // 10 days scored, 20 not, then back: the first day's answers put it 8 lower.
+    const points = measuredHistory(35, (i) => (i < 10 ? 100 + i : 101 + (i - 30)), (i) => i < 10 || i >= 30);
+    const [gap] = unmeasuredStretches(points);
+    expect(gap).toEqual({ from: 10, to: 29, days: 20 });
+    expect(points.slice(10, 30).every((point) => point.score === 109)).toBe(true); // carried, to the digit
+    expect(returnAfter(points, gap!)).toEqual({ day: points[30]!.day, change: -8, days: 20 });
+    // Still away: nothing to say yet.
+    expect(returnAfter(points.slice(0, 25), unmeasuredStretches(points.slice(0, 25))[0]!)).toBeNull();
   });
 });
 
 describe('the readable history', () => {
-  it('lists weeks newest first, with the end estimate, the change and the days studied — setbacks included', () => {
-    // week 1 rises 100→106, week 2 away and slipping to 99, week 3 (partial) back up to 103
-    const points = history(
-      17,
-      (i) => (i < 7 ? 100 + i : i < 14 ? 106 - (i - 6) : 99 + (i - 13) * 1.4),
-      (i) => i < 7 || i >= 14,
-    );
+  it('lists weeks newest first, with the end estimate, the change and the days studied — a week not measured is not a fall', () => {
+    // week 1 rises 100→106; week 2 without study carries 106; week 3 (partial) is scored lower on return, then climbs
+    const points = measuredHistory(17, (i) => (i < 7 ? 100 + i : 99 + (i - 13) * 1.4), (i) => i < 7 || i >= 14);
     const rows = periodRows(points, 'week');
     expect(rows.map((row) => row.label)).toEqual(['21–23 Sept', '14–20 Sept', '7–13 Sept']);
-    expect(rows.map((row) => Math.round(row.score))).toEqual([103, 99, 106]);
-    expect(rows.map((row) => row.change)).toEqual([4, -7, 6]);
+    expect(rows.map((row) => Math.round(row.score))).toEqual([103, 106, 106]);
+    expect(rows.map((row) => row.change)).toEqual([-3, 0, 6]);
     expect(rows.map((row) => row.daysStudied)).toEqual([3, 0, 7]);
+    expect(rows.map((row) => row.daysMeasured)).toEqual([3, 0, 7]);
     expect(rows.map((row) => row.current)).toEqual([true, false, false]);
   });
 
-  it('groups by month for long views and leaves days studied out when it is not known', () => {
+  it('groups by month for long views and leaves days studied and measured out when they are not known', () => {
     const rows = periodRows(history(70, (i) => 100 + i), 'month');
     expect(rows.map((row) => row.label)).toEqual(['November 2026', 'October 2026', 'September 2026']);
-    expect(rows.every((row) => row.daysStudied === null)).toBe(true);
+    expect(rows.every((row) => row.daysStudied === null && row.daysMeasured === null)).toBe(true);
     expect(rows[0]!.change).toBe(Math.round(169) - Math.round(154));
   });
 });
@@ -81,16 +105,45 @@ describe('score helpers', () => {
     expect(peakOf([])).toBeNull();
   });
 
-  it('mentions time away only when it means something', () => {
-    const now = START + 60 * DAY;
-    const base = { history: history(3, () => 100, () => true) } as unknown as FluencySummary;
-    expect(awayNote({ ...base, awayLoss: 14, lastStudiedAt: now - 21 * DAY }, now)).toEqual({ loss: 14, awayMs: 21 * DAY });
-    expect(awayNote({ ...base, awayLoss: 0.4, lastStudiedAt: now - 21 * DAY }, now)).toBeNull(); // nothing has slipped
-    expect(awayNote({ ...base, awayLoss: 9, lastStudiedAt: now - DAY }, now)).toBeNull(); // back yesterday
-    // older data without the new fields: fall back to the last studied day in the history
-    expect(awayNote(base, now)).toMatchObject({ loss: null });
-    expect(awayNote({ ...base, lastStudiedAt: 0, awayLoss: 0 }, now)).toBeNull(); // the engine's "never studied"
-    expect(awayNote({ history: history(3, () => 100) } as unknown as FluencySummary, now)).toBeNull();
+  it('says something about measurement only when it means something — and never calls time away a loss', () => {
+    const summary = (points: FluencyPoint[], patch: Partial<FluencySummary> = {}) => ({ history: points, score: points.at(-1)?.score ?? 0, ...patch }) as unknown as FluencySummary;
+    const end = (points: FluencyPoint[]) => Date.parse(`${points.at(-1)!.day}T18:00:00Z`);
+
+    // Studying and scored every day: nothing to say.
+    const steady = measuredHistory(30, (i) => 100 + i, () => true);
+    expect(measureNote(summary(steady, { lastMeasuredAt: end(steady) - 3_600_000 }), end(steady))).toBeNull();
+
+    // Three weeks without a measurement, still going: the score has not moved; say it is not measured.
+    const waiting = measuredHistory(31, (i) => 100 + i, (i) => i < 10);
+    const lastScored = Date.parse(`${waiting[9]!.day}T10:00:00Z`);
+    expect(waiting.at(-1)!.score).toBe(109);
+    expect(measureNote(summary(waiting, { lastMeasuredAt: lastScored }), end(waiting))).toEqual({ kind: 'unmeasured', forMs: end(waiting) - lastScored });
+    // … from the history alone when the summary does not carry the time
+    expect(measureNote(summary(waiting), end(waiting))).toMatchObject({ kind: 'unmeasured' });
+    // … but not for a few days off.
+    const short = measuredHistory(14, (i) => 100 + i, (i) => i < 10);
+    expect(measureNote(summary(short), end(short))).toBeNull();
+
+    // Back after 20 days, scored lower: the fall is theirs to see, and it is since they came back.
+    const lower = measuredHistory(35, (i) => (i < 10 ? 100 + i : 99 + (i - 30)), (i) => i < 10 || i >= 30);
+    expect(measureNote(summary(lower, { lastMeasuredAt: end(lower) - 3_600_000 }), end(lower))).toEqual({ kind: 'returned', change: -6, days: 20, day: lower[30]!.day });
+    // Back and scored as before: no move, said plainly.
+    const same = measuredHistory(33, (i) => (i < 10 ? 100 + i : 109), (i) => i < 10 || i >= 30);
+    expect(measureNote(summary(same, { lastMeasuredAt: end(same) - 3_600_000 }), end(same))).toMatchObject({ kind: 'returned', change: 0, days: 20 });
+    // A fortnight after coming back the note has done its work.
+    const settled = measuredHistory(50, (i) => (i < 10 ? 100 + i : 99 + (i - 30)), (i) => i < 10 || i >= 30);
+    expect(measureNote(summary(settled, { lastMeasuredAt: end(settled) - 3_600_000 }), end(settled))).toBeNull();
+
+    // Placed, never scored: a starting estimate. Nothing at all yet: nothing to say.
+    const placed = measuredHistory(3, () => 265, () => false);
+    expect(measureNote(summary(placed), end(placed))).toEqual({ kind: 'starting' });
+    expect(measureNote(summary(measuredHistory(3, () => 0, () => false)), end(placed))).toBeNull();
+    expect(measureNote(summary([]), START)).toBeNull();
+
+    // Older data without the marks: the last day with study stands in for the last measurement.
+    const old = history(30, () => 100, (i) => i < 10);
+    expect(measureNote(summary(old), end(old))).toMatchObject({ kind: 'unmeasured' });
+    expect(measureNote(summary(history(30, () => 100)), end(old))).toBeNull();
   });
 
   it('formats study time', () => {

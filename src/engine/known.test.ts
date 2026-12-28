@@ -250,7 +250,7 @@ describe('words a placed learner is credited with (no memory record)', () => {
     const sim = await simulate({ lang: 'es', seed: 5, days: 30, engine, packs, skip: 0.1 });
     const state = sim.final;
     expect(state.items.size).toBeGreaterThan(150);
-    expect(state.engine.checkpoints).toBeGreaterThanOrEqual(2); // the yes/no tests have been taken
+    expect(state.engine.checkpoints).toBe(0); // there are no set exams any more
     const leaked = packs.lexicon.filter(
       (e) => !state.items.has(e.id) && engine.isKnown(state, e.id, e.b, sim.end),
     );

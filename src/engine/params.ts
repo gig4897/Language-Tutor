@@ -87,10 +87,29 @@ export const SIGMA_INITIAL = 1.0;
 export const SIGMA_MIN = 0.12;
 /** [design] σ never widens beyond this. */
 export const SIGMA_MAX = 1.0;
-/** [design] Variance added to σ² per day without evidence: time away widens the band. (The decline of the mean comes from memory, below.) */
-export const SIGMA_DRIFT_PER_DAY = 0.0006;
+/**
+ * [design] Variance added to σ² per day since a skill was last scored. Not having measured is
+ * not a loss: θ never moves with the calendar. But it is a reason to be less sure, so the band
+ * widens — and the first answers after a long gap move the estimate further than the same
+ * answers would in the middle of steady study (six weeks: σ 0.25 → 0.35, about twice the gain).
+ */
+export const SIGMA_DRIFT_PER_DAY = 0.0015;
 /** [design] Largest move of θ from a single observation. */
 export const MAX_THETA_STEP = 0.4;
+/**
+ * [design] When the answers keep surprising us in the same direction, the estimate is wrong,
+ * not unlucky — a learner who placed themselves too high, one who said nothing and knows a
+ * lot, one who has come back rusty. Each skill keeps a running tally of surprise in each
+ * direction (a CUSUM of the standardised residual, less STREAK_SLACK per answer so that
+ * ordinary luck drains away). When a tally passes STREAK_LIMIT the skill's variance is widened
+ * by STREAK_WIDEN, so the next answers move the estimate further. Measured in simulation
+ * (measured.test.ts): a learner who claims B1 and answers like A1 is within half a level after
+ * 26 scored answers instead of 60; one who claims nothing and answers like B1 after 67, where
+ * without this they were still a level short after twelve days.
+ */
+export const STREAK_SLACK = 0.4;
+export const STREAK_LIMIT = 4;
+export const STREAK_WIDEN = 1.5;
 /**
  * [design] A skill with little evidence of its own borrows from its sibling (listening ↔
  * reading, speaking ↔ writing), so a learner who never uses the microphone or audio still gets
@@ -106,27 +125,25 @@ export const THETA_MIN = 0;
 export const THETA_MAX = 6;
 
 /**
- * [design] Scheduled reviews are NOT ability evidence. The scheduler holds their success rate
- * near 90 % by design, whatever the learner's level, so a review outcome says how well the
- * scheduler is doing, not how able the learner is. Reading them as evidence was tried and
- * measured in simulation: the score drifted to the difficulty of whatever words were under
- * review — up for a learner who drills rare words, down for an advanced learner reviewing easy
- * ones. That is "course position", which the plan rules out. Reviews therefore move memory
- * only; ability moves on comprehension, tasks, rubric-scored production, checkpoints and
- * placement. Evidence events with origin 'review' are ignored by the reducer.
+ * [design] A scheduled review is not an IRT observation. The scheduler holds review success near
+ * 90 % whatever the learner's level, so reading each outcome against "ability minus difficulty"
+ * was tried and measured in simulation: the score drifted to the difficulty of whatever words
+ * were under review. Reviews are scored another way, as STATE rather than as a stream — which
+ * words the learner can currently recall (see "scored recall" below). Evidence events with
+ * origin 'review' in old logs are ignored.
  */
-export const REVIEWS_MOVE_ABILITY = false;
 /** [design] Chance level of comprehension questions (3–4 options); modelled as a guessing floor. */
 export const COMPREHENSION_GUESS = 0.3;
 
-/** [design] Evidence weights. Checkpoint items weigh more than in-flow items (contract). */
-export const W_COMPREHENSION = 0.35;
+/**
+ * [design] Evidence weights. Answers to questions about a text are the main evidence for
+ * reading and listening now that there are no set exams (0.35 while checkpoints carried more).
+ */
+export const W_COMPREHENSION = 0.5;
 /** [design] Reaching (or missing) a task's real-world goal, for the productive skill used. */
 export const W_TASK_GOAL = 0.5;
 /** [design] … and for the receptive skill needed to follow the other speaker. */
 export const W_TASK_GOAL_RECEPTIVE = 0.25;
-export const W_CHECKPOINT_VOCAB = 0.5;
-export const W_CHECKPOINT_IMITATION = 0.8;
 export const W_PLACEMENT_PROBE = 0.8;
 /** [design] Share of the vocabulary-probe weight credited to each skill (it is a written test). */
 export const PLACEMENT_PROBE_SKILL_SHARE: Record<Skill, number> = {
@@ -183,37 +200,53 @@ export const HEADLINE_WEIGHTS: Record<Skill, number> = {
   reading: 0.2,
   writing: 0.2,
 };
-/**
- * [design] Smoothing of the EVIDENCE part of the score: an exponential average over the
- * learner's study days, with a week's constant rather than the plan's original fortnight so
- * that it lags little. It stands still on days away, and the part of the score lost to time
- * away is never smoothed — so a decline and a recovery show exactly as they are.
- */
-export const SMOOTHING_DAYS = 7;
-
-/* ───────────────────────── time away: memory-driven decline ───────────────── */
+/* ───────────────── scored recall: what the learner can demonstrably recall ───────────────── */
 
 /**
- * [brief] Owner decision: fluency slips without practice and the history must show it.
- * The slip is read off the learner's own memory. Over the words they have recalled:
- *   expected = Σ FSRS retrievability            (how many they could recall now)
- *   slipping = Σ max(0, 0.90 − retrievability)  (how much is overdue; 0 if they keep up)
- *   deficit  = level(expected + slipping) − level(expected)
- * through the vocabulary → level mapping (vocabulary.ts). Each skill is lowered by the deficit
- * times its factor below. The 0.90 is DESIRED_RETENTION: the scheduler's own floor.
+ * [brief] Owner decision: fluency is measured by scoring the learner while they learn, never by
+ * the calendar and never by set exams. Reviews are the most frequent scoring there is, and they
+ * are scored as state:
  *
- * [design] FSRS retrievability is the probability of RECALL, so the deficit is a productive
- * one and applies in full to speaking and writing. Recognition outlasts recall (the direction
- * the attrition literature agrees on), so the receptive skills take a smaller share.
+ *   - a recall attempt is a RETENTION TEST when it comes at least RETENTION_TEST_GAP_MS after
+ *     the learner last met the item. Sooner than that it is practice (short-term memory), and
+ *     changes nothing;
+ *   - an item is HELD when its latest retention test was passed without help, and not held once
+ *     one is failed — until the next one is passed;
+ *   - every held item counts once, as the level one more word is worth at the learner's
+ *     vocabulary size (the vocabulary → level mapping in vocabulary.ts).
+ *
+ * So repeating cards that are already held changes nothing, a word's tenth success counts no
+ * more than its first, a lapse lowers the estimate by exactly what holding the word had added,
+ * and passing it again gives exactly that back. FSRS still decides WHEN an item is reviewed,
+ * and `pKnown` still predicts memory to choose material; neither enters the score.
  */
-export const DECLINE_SKILL_FACTOR: Record<Skill, number> = {
-  listening: 0.6,
-  reading: 0.6,
-  speaking: 1,
-  writing: 1,
+export const RETENTION_TEST_GAP_MS = 8 * HOUR_MS;
+/**
+ * [design] What one held item is worth, in words, and which skills it counts towards. Words,
+ * phrases, grammar points and slang count as one word for every skill. A script unit or a sound
+ * contrast is half a word, for the skills it serves: knowing the letters is the first step of
+ * reading and writing, telling two sounds apart of listening.
+ */
+export const RECALL_WORTH: Record<
+  'lex' | 'gram' | 'script' | 'sound' | 'chunk' | 'slang',
+  { words: number; skills: readonly Skill[] }
+> = {
+  lex: { words: 1, skills: ['listening', 'speaking', 'reading', 'writing'] },
+  chunk: { words: 1, skills: ['listening', 'speaking', 'reading', 'writing'] },
+  slang: { words: 1, skills: ['listening', 'speaking', 'reading', 'writing'] },
+  gram: { words: 1, skills: ['listening', 'speaking', 'reading', 'writing'] },
+  script: { words: 0.5, skills: ['reading', 'writing'] },
+  sound: { words: 0.5, skills: ['listening'] },
 };
-/** [design] The predicted slip is itself uncertain: this share of it is added to each skill's σ, so the band widens with the decline. */
-export const DECLINE_UNCERTAINTY = 0.5;
+/**
+ * [design] A retention test also makes the skill it was taken in (typed, heard, said) a little
+ * better measured: it adds this much information (1/σ²). Recall of single items cannot make us
+ * surer of a skill than RECALL_SIGMA_FLOOR — only answers about connected language can — and
+ * it does not count towards the skill's evidence `n`, which decides how much a skill borrows
+ * from its sibling: a learner who types every recall has still never been heard speaking.
+ */
+export const RECALL_TEST_INFO = 0.05;
+export const RECALL_SIGMA_FLOOR = 0.35;
 
 /* ───────────────────── vocabulary the learner brought with them ───────────── */
 
@@ -243,7 +276,7 @@ export const RATE_MIN_POINTS_PER_HOUR = 0.05;
 /** [design] The range is widened by these factors around the fastest / slowest observed rate. */
 export const RATE_RANGE_WIDEN: [lo: number, hi: number] = [0.8, 1.25];
 export const RATE_MAX_HOURS = 5000;
-/** [design] Vocabulary estimate: relative error of a yes/no test, and how fast its weight fades as study goes on. */
+/** [design] Vocabulary estimate (old logs only: a checkpoint's yes/no test): its relative error, and how fast its weight fades as study goes on. */
 export const VOCAB_CHECKPOINT_REL_ERROR = 0.25;
 export const VOCAB_CHECKPOINT_FADE_MS = 10 * HOUR_MS;
 /** [design] Without a checkpoint, the model's vocabulary estimate is shown only once the receptive σ is below this. */
@@ -299,13 +332,12 @@ export const LANGUAGE_CAP_NO_MODEL = 0.6;
 /** [design] Tie-break order when strands are equally needed (context first). */
 export const STRAND_ORDER: Strand[] = ['input', 'output', 'language', 'fluency'];
 
-/** [brief] PLAN §4: a checkpoint about every 5 study hours. */
-export const CHECKPOINT_EVERY_MS = 5 * HOUR_MS;
-/** [design] A learner who placed themselves above "new" gets the first checkpoint early, to check the self-report. */
-export const FIRST_CHECKPOINT_PLACED_MS = 1 * HOUR_MS;
-/** [design] A checkpoint needs at least this many yes/no answers to be recorded as one. */
-export const CHECKPOINT_MIN_VOCAB_ITEMS = 12;
-/** [design] If more than this share of pseudowords is claimed, the vocabulary test is discounted heavily. */
+/**
+ * [brief] There are no set exams: the engine never plans a checkpoint. Logs from before that
+ * decision still hold them, and are read as ordinary evidence.
+ * [design] A yes/no vocabulary test in which more than this share of pseudowords was claimed
+ * says nothing about vocabulary size.
+ */
 export const CHECKPOINT_MAX_FALSE_ALARMS = 0.5;
 
 /**
@@ -325,6 +357,13 @@ export const SHARE_PRIOR_MS = 10 * MINUTE_MS;
 export const CAP_PROJECTION_MIN_MS = 30 * MINUTE_MS;
 /** [design] Activities closer together than this belong to one sitting. */
 export const SESSION_GAP_MS = 30 * MINUTE_MS;
+/**
+ * [design] Coming back after this long, the first thing in the sitting is a review of what is
+ * overdue — before new script, sounds or texts. It is what a returning learner needs most, and
+ * it is how the score finds out where they stand: by asking, never by assuming. (Choosing
+ * material may look at the calendar; the score may not.)
+ */
+export const RETURN_AFTER_MS = 7 * DAY_MS;
 /** [brief] Rule 6: a task every session. [design] Forced once the sitting has this many activities without one. */
 export const TASK_FORCE_AFTER_ACTIVITIES = 2;
 /** [design] … or when the learner has this little time left. */

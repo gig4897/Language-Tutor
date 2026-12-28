@@ -1,11 +1,13 @@
 /**
  * kind → renderer, loaded on first use.
  *
- * The stream team owns the eight kinds below. `task`, `feedback` and `checkpoint` belong to
- * another team: their renderer modules (`features/task/task.tsx`, `features/task/feedback.tsx`,
- * `features/checkpoint/checkpoint.tsx`, each a default export) are found with a glob, so the
- * stream builds and runs whether or not they are there. A kind with no renderer is offered
- * politely and skipped (see ActivityHost).
+ * The stream team owns the eight kinds below. `task` and `feedback` belong to another team:
+ * their renderer modules (`features/task/task.tsx`, `features/task/feedback.tsx`, each a
+ * default export) are found with a glob, so the stream builds and runs whether or not they are
+ * there. A kind with no renderer is offered politely and skipped (see ActivityHost).
+ *
+ * There is no renderer for `checkpoint`: the app has no set exams. The kind stays in the
+ * contracts so that old logs still read, and the engine never plans it.
  */
 import type { ActivityKind } from '@/contracts';
 import type { ActivityRenderer, RendererRegistry } from './types';
@@ -29,25 +31,21 @@ const own: RendererRegistry = {
 
 /**
  * The other team's files, if they are there. Their renderer modules default-export the
- * component (`task/task.tsx`, `task/feedback.tsx`, `checkpoint/checkpoint.tsx`); the directory
- * index exports the same components by name and is used if a module is missing.
+ * component (`task/task.tsx`, `task/feedback.tsx`); the directory index exports the same
+ * components by name and is used if a module is missing.
  */
 const foreign = import.meta.glob<Module>([
   '../task/task.tsx',
   '../task/feedback.tsx',
-  '../checkpoint/checkpoint.tsx',
   '../task/index.ts',
   '../task/index.tsx',
-  '../checkpoint/index.ts',
-  '../checkpoint/index.tsx',
 ]);
 
-type ForeignKind = 'task' | 'feedback' | 'checkpoint';
+type ForeignKind = 'task' | 'feedback';
 
 const FOREIGN: Record<ForeignKind, { module: string; index: string; exports: string[] }> = {
   task: { module: '../task/task.tsx', index: '../task/index.', exports: ['TaskActivity', 'TaskRenderer', 'Task', 'task', 'default'] },
   feedback: { module: '../task/feedback.tsx', index: '../task/index.', exports: ['FeedbackActivity', 'FeedbackRenderer', 'Feedback', 'feedback'] },
-  checkpoint: { module: '../checkpoint/checkpoint.tsx', index: '../checkpoint/index.', exports: ['CheckpointActivity', 'CheckpointRenderer', 'Checkpoint', 'checkpoint', 'default'] },
 };
 
 const isComponent = (value: unknown): value is ActivityRenderer<never> => typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value);
@@ -82,7 +80,7 @@ function foreignLoader(kind: ForeignKind): Loader | undefined {
 }
 
 export const registry: RendererRegistry = { ...own };
-for (const kind of ['task', 'feedback', 'checkpoint'] as const) {
+for (const kind of ['task', 'feedback'] as const) {
   const loader = foreignLoader(kind);
   if (loader) registry[kind] = loader;
 }

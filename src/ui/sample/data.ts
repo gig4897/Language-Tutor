@@ -248,8 +248,10 @@ function isoDay(ms: number): string {
 
 /**
  * Sixteen weeks of believable history ending on `endDay`, one point for every day: a steady
- * rise; three weeks away, in which the estimate slips and the band widens; a recovery quicker
- * than the first climb; a new high, then a small dip. `studyMs` is 0 on days without study.
+ * rise; three weeks away, in which the estimate stands exactly where it was (nobody measured
+ * it) while its band widens; a measured dip on the first days back, from the learner's own
+ * answers; a recovery quicker than the first climb; a new high, then a small dip. On a day
+ * without scoring (`measured: false`) the score is the day before's, to the last digit.
  */
 export function sampleHistory(endDay = '2026-12-27', days = 112): FluencyPoint[] {
   const DAY = 86_400_000;
@@ -258,8 +260,8 @@ export function sampleHistory(endDay = '2026-12-27', days = 112): FluencyPoint[]
   const round1 = (value: number) => Math.round(value * 10) / 10;
   /** First and last day of the break. */
   const [left, back] = [48, 68];
-  // [day, score] — the shape of the story, joined by straight lines.
-  const knots: Array<[number, number]> = [[0, 112], [18, 134], [30, 143], [left - 1, 158], [back, 143], [back + 12, 159], [103, 183], [111, 180]];
+  // [day, score] — the shape of the story on the days the learner was scored, joined by straight lines.
+  const knots: Array<[number, number]> = [[0, 112], [18, 134], [30, 143], [left - 1, 158], [back + 1, 151], [back + 3, 147], [back + 14, 160], [103, 183], [111, 180]];
   const shape = (i: number) => {
     const next = Math.max(1, knots.findIndex(([day]) => day >= i));
     const [d0, s0] = knots[next - 1]!;
@@ -271,21 +273,26 @@ export function sampleHistory(endDay = '2026-12-27', days = 112): FluencyPoint[]
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647 - 0.5;
   };
+  let carried = 112;
   return Array.from({ length: days }, (_, index) => {
     const i = (index * 111) / Math.max(1, days - 1);
     const away = i >= left && i <= back;
-    const dayOff = index % 7 === 3 || index % 11 === 6;
+    const dayOff = index > 0 && (index % 7 === 3 || index % 11 === 6);
+    const measured = !away && !dayOff;
     const wobble = noise();
-    const score = round1(shape(i) + (away ? 0 : wobble * 0.8));
-    // Less sure at the start, and again the longer the time away; surer as evidence returns.
+    // Scored: the day's answers move the estimate. Not scored: it stays where they left it.
+    const score = measured ? round1(shape(i) + wobble * 0.8) : carried;
+    carried = score;
+    // Less sure at the start, and again the longer since the last measurement; surer as answers return.
     const unsure = away ? (i - left) / (back - left) : i > back ? Math.max(0, 1 - (i - back) / 12) : 0;
-    const half = 9 + 9 * unsure + 7 * (1 - Math.min(1, i / 20)) + (away ? 0 : Math.abs(wobble) * 0.4);
+    const half = 9 + 9 * unsure + 7 * (1 - Math.min(1, i / 20)) + (measured ? Math.abs(wobble) * 0.4 : 0);
     return {
       day: isoDay(end - (days - 1 - index) * DAY),
       score,
       lo: round1(score - half),
       hi: round1(score + half),
-      studyMs: away || dayOff ? 0 : Math.round(24 + wobble * 22) * 60_000,
+      studyMs: measured ? Math.round(24 + wobble * 22) * 60_000 : 0,
+      measured,
     };
   });
 }
@@ -301,6 +308,9 @@ export function sampleFluency(endDay = '2026-12-27'): FluencySummary {
     lo: last.lo,
     hi: last.hi,
     peak,
+    // The learner studied, and was scored, on the last day of the history.
+    lastStudiedAt: Date.parse(`${last.day}T10:00:00Z`),
+    lastMeasuredAt: Date.parse(`${last.day}T10:00:00Z`),
     cefr: 'A1',
     levelProgress: (last.score - 100) / 100,
     bySkill: { listening: skill(1.92, 0.14, 310), speaking: skill(1.61, 0.22, 96), reading: skill(2.04, 0.12, 402), writing: skill(1.7, 0.2, 121) },

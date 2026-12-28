@@ -20,13 +20,15 @@ export function formatDay(day: string, withYear = false): string {
   return (withYear ? DAY_YEAR_FMT : DAY_FMT).format(new Date(dayToMs(day)));
 }
 
-/** Smooth path through the points that never overshoots them (monotone cubic interpolation). */
-export function monotonePath(points: ReadonlyArray<readonly [number, number]>): string {
+/**
+ * The monotone cubic through the points, one piece per step: `move` is where the piece starts
+ * (`Mx,y`) and `curve` takes it to the next point (`C…`). No piece overshoots its two points.
+ */
+export function monotoneSegments(points: ReadonlyArray<readonly [number, number]>): Array<{ move: string; curve: string }> {
   const n = points.length;
   const first = points[0];
-  if (!first) return '';
+  if (!first || n < 2) return [];
   const f = (v: number) => (Math.round(v * 100) / 100).toString();
-  if (n === 1) return `M${f(first[0])},${f(first[1])}`;
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
   const dx: number[] = [];
@@ -50,12 +52,40 @@ export function monotonePath(points: ReadonlyArray<readonly [number, number]>): 
       tangent[i] = (w1 + w2) / (w1 / s0 + w2 / s1);
     }
   }
-  let d = `M${f(xs[0]!)},${f(ys[0]!)}`;
+  const out: Array<{ move: string; curve: string }> = [];
   for (let i = 0; i < n - 1; i++) {
     const h = dx[i]! / 3;
-    d += `C${f(xs[i]! + h)},${f(ys[i]! + tangent[i]! * h)} ${f(xs[i + 1]! - h)},${f(ys[i + 1]! - tangent[i + 1]! * h)} ${f(xs[i + 1]!)},${f(ys[i + 1]!)}`;
+    out.push({
+      move: `M${f(xs[i]!)},${f(ys[i]!)}`,
+      curve: `C${f(xs[i]! + h)},${f(ys[i]! + tangent[i]! * h)} ${f(xs[i + 1]! - h)},${f(ys[i + 1]! - tangent[i + 1]! * h)} ${f(xs[i + 1]!)},${f(ys[i + 1]!)}`,
+    });
   }
-  return d;
+  return out;
+}
+
+/** Smooth path through the points that never overshoots them (monotone cubic interpolation). */
+export function monotonePath(points: ReadonlyArray<readonly [number, number]>): string {
+  const first = points[0];
+  if (!first) return '';
+  const f = (v: number) => (Math.round(v * 100) / 100).toString();
+  if (points.length === 1) return `M${f(first[0])},${f(first[1])}`;
+  const segments = monotoneSegments(points);
+  return segments[0]!.move + segments.map((segment) => segment.curve).join('');
+}
+
+/**
+ * The thread in two parts: the steps into a day the learner was scored on (`measured`), and
+ * the steps into a day they were not, where the estimate is only carried forward (`carried`).
+ */
+export function threadPaths(points: ReadonlyArray<readonly [number, number]>, measured: ReadonlyArray<boolean>): { measured: string; carried: string } {
+  const out = { measured: '', carried: '' };
+  let previous: 'measured' | 'carried' | null = null;
+  monotoneSegments(points).forEach((segment, i) => {
+    const kind = measured[i + 1] === false ? 'carried' : 'measured';
+    out[kind] += (previous === kind ? '' : segment.move) + segment.curve;
+    previous = kind;
+  });
+  return out;
 }
 
 /** Index of the highest point (the earliest one if there is a tie). */
@@ -80,32 +110,62 @@ export function visiblePoints(history: ReadonlyArray<FluencyPoint>, range?: { fr
 /** Whether the history says, day by day, if there was any study (older data may not). */
 export const hasStudyInfo = (history: ReadonlyArray<FluencyPoint>): boolean => history.some((point) => point.studyMs !== undefined);
 
-export interface AwayStretch {
-  /** Index of the first and last day without study, within the points passed in. */
+/** Whether the history says, day by day, if the learner was scored (older data may only say whether they studied). */
+export const hasMeasureInfo = (history: ReadonlyArray<FluencyPoint>): boolean => history.some((point) => point.measured !== undefined || point.studyMs !== undefined);
+
+/**
+ * Whether the learner was scored on this day. On any other day the estimate is carried forward
+ * unchanged. Data from before days were marked: a day with study counts as measured.
+ */
+export const isMeasured = (point: FluencyPoint): boolean => point.measured ?? (point.studyMs === undefined ? true : point.studyMs > 0);
+
+export interface UnmeasuredStretch {
+  /** Index of the first and last day not measured, within the points passed in. */
   from: number;
   to: number;
   days: number;
 }
 
 /**
- * Runs of consecutive days without study, at least `minDays` long. A single day off is not
- * "time away" and is left unmarked: the chart is a record, not a reproach.
+ * Runs of consecutive days on which the learner was not scored, at least `minDays` long. A
+ * single day off is left unmarked: the chart is a record, not a reproach.
  */
-export function awayStretches(points: ReadonlyArray<FluencyPoint>, minDays = 3): AwayStretch[] {
-  if (!hasStudyInfo(points)) return [];
-  const out: AwayStretch[] = [];
+export function unmeasuredStretches(points: ReadonlyArray<FluencyPoint>, minDays = 3): UnmeasuredStretch[] {
+  if (!hasMeasureInfo(points)) return [];
+  const out: UnmeasuredStretch[] = [];
   let start = -1;
   const close = (end: number) => {
     if (start >= 0 && end - start + 1 >= minDays) out.push({ from: start, to: end, days: end - start + 1 });
     start = -1;
   };
   points.forEach((point, index) => {
-    if ((point.studyMs ?? 0) <= 0) {
+    if (!isMeasured(point)) {
       if (start < 0) start = index;
     } else close(index - 1);
   });
   close(points.length - 1);
   return out;
+}
+
+export interface ReturnInfo {
+  /** The first day the learner was scored again after the stretch. */
+  day: string;
+  /** How far that day's answers moved the estimate from where it had been carried (rounded points; negative: lower). */
+  change: number;
+  /** Days not measured before it. */
+  days: number;
+}
+
+/**
+ * What happened when the learner came back after a stretch without a measurement: the estimate
+ * stood still throughout, so any change on the first day back comes from that day's answers.
+ * Null while they have not come back yet.
+ */
+export function returnAfter(points: ReadonlyArray<FluencyPoint>, stretch: UnmeasuredStretch): ReturnInfo | null {
+  const back = points[stretch.to + 1];
+  const carried = points[stretch.to];
+  if (!back || !carried) return null;
+  return { day: back.day, change: Math.round(back.score) - Math.round(carried.score), days: stretch.days };
 }
 
 export interface PeakInfo {
@@ -131,12 +191,14 @@ export interface DescribeOptions {
   history?: ReadonlyArray<FluencyPoint>;
   /** `FluencySummary.peak`. */
   peak?: number;
-  awayMinDays?: number;
+  /** How many days in a row without a measurement are worth mentioning. Default 3. */
+  gapMinDays?: number;
 }
 
 /**
  * The chart in words, one fact per sentence — its text alternative. Falls are stated as
- * plainly as rises: the score declines during time away and nothing here hides that.
+ * plainly as rises, and so is where they come from: the score moves only on days the learner
+ * was scored. Days without a measurement carry the last value forward.
  */
 export function describeFluency(points: ReadonlyArray<FluencyPoint>, options: DescribeOptions = {}): string {
   const first = points[0];
@@ -154,7 +216,7 @@ export function describeFluency(points: ReadonlyArray<FluencyPoint>, options: De
       if (peak.index === points.length - 1) parts.push('This is the highest it has been.');
       else parts.push(`Highest so far: ${round(peak.score)}${peak.day ? ` on ${formatDay(peak.day, true)}` : ''}.`);
     }
-    const stretches = awayStretches(points, options.awayMinDays);
+    const stretches = unmeasuredStretches(points, options.gapMinDays);
     if (stretches.length > 0) {
       const longest = stretches.reduce((a, b) => (b.days > a.days ? b : a));
       const total = stretches.reduce((sum, stretch) => sum + stretch.days, 0);
@@ -162,9 +224,19 @@ export function describeFluency(points: ReadonlyArray<FluencyPoint>, options: De
       const to = points[longest.to]!;
       parts.push(
         stretches.length === 1
-          ? `There was no study for ${longest.days} days, from ${formatDay(from.day)} to ${formatDay(to.day)}.`
-          : `There were ${stretches.length} stretches without study, ${total} days in all; the longest was ${longest.days} days, from ${formatDay(from.day)} to ${formatDay(to.day)}.`,
+          ? `It was not measured for ${longest.days} days, from ${formatDay(from.day)} to ${formatDay(to.day)}, and stayed where your answers had left it.`
+          : `There were ${stretches.length} stretches without a measurement, ${total} days in all; the longest was ${longest.days} days, from ${formatDay(from.day)} to ${formatDay(to.day)}. The score stayed where your answers had left it through each.`,
       );
+      // What the first answers after the latest stretch said.
+      const back = returnAfter(points, stretches[stretches.length - 1]!);
+      if (back)
+        parts.push(
+          back.change < 0
+            ? `Back on ${formatDay(back.day)}, your answers put it ${Math.abs(back.change)} lower.`
+            : back.change > 0
+              ? `Back on ${formatDay(back.day)}, your answers put it ${back.change} higher.`
+              : `Back on ${formatDay(back.day)}, your answers kept it where it was.`,
+        );
     }
   }
   parts.push(
@@ -261,7 +333,7 @@ function timeTicks(history: ReadonlyArray<FluencyPoint>): Array<{ ms: number; la
 
 export interface FluencyChartProps {
   /**
-   * `FluencySummary.history` — one point per day, oldest first, days away included. Pass the
+   * `FluencySummary.history` — one point per day, oldest first, unmeasured days included. Pass the
    * WHOLE history and use `range` to choose what is shown, so the chart can still say where
    * the all-time high is.
    */
@@ -274,26 +346,29 @@ export interface FluencyChartProps {
   height?: number;
   /** Offer the "Show as a table" disclosure under the chart. Default true. */
   table?: boolean;
-  /** Show the key under the chart (estimate, likely range, highest so far, days without study). Default true. */
+  /** Show the key under the chart (estimate, likely range, highest so far, days not measured). Default true. */
   legend?: boolean;
-  /** How many days in a row without study count as time away and are shaded. Default 3. */
-  awayMinDays?: number;
+  /** How many days in a row without a measurement are shaded as a stretch. Default 3. */
+  gapMinDays?: number;
   className?: string;
 }
 
 /**
  * The hero visual: the learner's fluency estimate as one continuous thread — rises, plateaus
- * and falls alike — with a soft band for how sure we are, shading over stretches without
- * study, a marker at the all-time high and a guide at each CEFR level (every 100).
+ * and falls alike — with a soft band for how sure we are, a marker at the all-time high and a
+ * guide at each CEFR level (every 100).
  *
- * The score declines during time away, so nothing here assumes "only up": the scale keeps the
- * level below in view as readily as the one above, the summary states falls as plainly as
- * rises, and there is no motion that celebrates an increase.
+ * The estimate moves only on days the learner was scored (`FluencyPoint.measured`). Every other
+ * day carries the last value forward, and is drawn that way: flat, lighter and dotted, with a
+ * quiet shade over longer stretches. A stretch without study is therefore never a fall; a fall
+ * is on a measured day, from the learner's own answers. Nothing here assumes "only up" either:
+ * the scale keeps the level below in view as readily as the one above, the summary states falls
+ * as plainly as rises, and there is no motion that celebrates an increase.
  *
  * Accessible three ways: a text summary on the image, a keyboard/touch scrubber that reads out
  * each day, and the same days as a table.
  */
-export function FluencyChart({ history, range, peak, height = 220, table = true, legend = true, awayMinDays = 3, className }: FluencyChartProps) {
+export function FluencyChart({ history, range, peak, height = 220, table = true, legend = true, gapMinDays = 3, className }: FluencyChartProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(360);
   const [active, setActive] = useState<number | null>(null);
@@ -319,7 +394,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
   // A different set of days: whatever was being pointed at no longer applies.
   useEffect(() => setActive(null), [shown]);
 
-  const summary = useMemo(() => describeFluency(shown, { history, peak, awayMinDays }), [shown, history, peak, awayMinDays]);
+  const summary = useMemo(() => describeFluency(shown, { history, peak, gapMinDays }), [shown, history, peak, gapMinDays]);
   const h = Math.round(height * (0.85 + 0.15 * textScale));
 
   const model = useMemo(() => {
@@ -327,7 +402,10 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
     const top = resolvePeak(history, shown, peak);
     const scales = buildScales(shown, width, h, textScale, top && top.index < 0 ? top.score : undefined);
     const pts = shown.map((p) => ({ x: scales.x(dayToMs(p.day)), y: scales.y(p.score), lo: scales.y(p.lo), hi: scales.y(p.hi) }));
-    const line = monotonePath(pts.map((p) => [p.x, p.y] as const));
+    const thread = threadPaths(
+      pts.map((p) => [p.x, p.y] as const),
+      shown.map(isMeasured),
+    );
     const upper = monotonePath(pts.map((p) => [p.x, p.hi] as const));
     const lower = monotonePath([...pts].reverse().map((p) => [p.x, p.lo] as const));
     const band = `${upper}L${lower.slice(1)}Z`;
@@ -343,17 +421,17 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
     const clearLeft = all[0]!.x + labelWidth(all[0]!.label) + 8;
     const clearRight = all[all.length - 1]!.x - labelWidth(all[all.length - 1]!.label) - 8;
     const ticks = all.filter((tick) => tick.edge || (tick.x - labelWidth(tick.label) / 2 > clearLeft && tick.x + labelWidth(tick.label) / 2 < clearRight));
-    // Stretches without study, from the middle of the last study day to the middle of the next.
+    // Stretches without a measurement, from the middle of the last measured day to the middle of the next.
     const half = 43_200_000;
     const plotLeft = scales.pad.left;
     const plotRight = scales.width - scales.pad.right;
-    const away = awayStretches(shown, awayMinDays).map((stretch) => {
+    const gaps = unmeasuredStretches(shown, gapMinDays).map((stretch) => {
       const x0 = Math.max(plotLeft, scales.x(dayToMs(shown[stretch.from]!.day) - half));
       const x1 = Math.min(plotRight, scales.x(dayToMs(shown[stretch.to]!.day) + half));
       return { key: `${stretch.from}-${stretch.to}`, x: x0, width: Math.max(1, x1 - x0), days: stretch.days };
     });
-    return { scales, pts, line, band, guides, hasMajor, ticks, top, away };
-  }, [history, shown, peak, width, h, textScale, awayMinDays]);
+    return { scales, pts, thread, band, guides, hasMajor, ticks, top, gaps };
+  }, [history, shown, peak, width, h, textScale, gapMinDays]);
 
   if (shown.length === 0 || !model) {
     const only = shown[0];
@@ -365,13 +443,13 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
         </svg>
         <p className="font-medium text-ink">{only ? `Your thread starts at ${Math.round(only.score)}.` : 'Your thread starts here.'}</p>
         <p className="mt-1 text-sm text-muted">
-          The line appears after a few days. It moves on what you show you can do — up with new evidence, down a little during time away. Never on time spent.
+          The line appears after a few days. It moves when you are scored — up or down with your answers. Never with time, spent or away.
         </p>
       </div>
     );
   }
 
-  const { scales, pts, line, band, guides, hasMajor, ticks, top, away } = model;
+  const { scales, pts, thread, band, guides, hasMajor, ticks, top, gaps } = model;
   const last = pts.length - 1;
   const lastPt = pts[last]!;
   const lastPoint = shown[last]!;
@@ -386,6 +464,8 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
   const labelStyle: CSSProperties = { fontSize: '0.6875rem', fill: 'var(--ink-muted)' };
   const halo: CSSProperties = { paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 4, strokeLinejoin: 'round' };
   const studyKnown = hasStudyInfo(shown);
+  const measureKnown = shown.some((point) => point.measured !== undefined);
+  const lastMeasured = isMeasured(lastPoint);
 
   const activePoint = active !== null ? shown[active] : undefined;
   const activePt = active !== null ? pts[active] : undefined;
@@ -393,7 +473,8 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
     const p = shown[index];
     if (!p) return '';
     const study = p.studyMs === undefined ? '' : p.studyMs > 0 ? `, studied ${studyLabel(p.studyMs)}` : ', no study';
-    return `${formatDay(p.day, true)}: ${Math.round(p.score)}, likely ${Math.round(p.lo)} to ${Math.round(p.hi)}${study}`;
+    const carried = p.measured === false ? ', not measured: carried forward' : '';
+    return `${formatDay(p.day, true)}: ${Math.round(p.score)}, likely ${Math.round(p.lo)} to ${Math.round(p.hi)}${study}${carried}`;
   };
 
   const nearest = (clientX: number, target: HTMLElement) => {
@@ -434,11 +515,11 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
     <div className={className}>
       <div ref={wrapRef} className="relative w-full select-none" style={{ height: h }}>
         <svg width={scales.width} height={scales.height} viewBox={`0 0 ${scales.width} ${scales.height}`} role="img" aria-label={summary} className="ui-fade-in block overflow-visible">
-          {/* Stretches without study: a quiet shade behind everything. */}
-          {away.length > 0 ? (
-            <g data-testid="away-overlay">
-              {away.map((stretch) => (
-                <rect key={stretch.key} data-away-band={stretch.days} x={stretch.x} y={plotTop} width={stretch.width} height={plotBottom - plotTop} rx={2} style={{ fill: 'var(--chart-away)' }} />
+          {/* Stretches without a measurement: a quiet shade behind everything. */}
+          {gaps.length > 0 ? (
+            <g data-testid="unmeasured-overlay">
+              {gaps.map((stretch) => (
+                <rect key={stretch.key} data-unmeasured-band={stretch.days} x={stretch.x} y={plotTop} width={stretch.width} height={plotBottom - plotTop} rx={2} style={{ fill: 'var(--chart-away)' }} />
               ))}
             </g>
           ) : null}
@@ -475,8 +556,12 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
           ) : null}
           {/* how sure we are */}
           <path d={band} style={{ fill: 'var(--chart-band)' }} />
-          {/* the thread */}
-          <path d={line} className="fc-thread" style={{ fill: 'none', stroke: 'var(--chart-thread)', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+          {/* the thread: solid where the learner was scored … */}
+          {thread.measured ? <path d={thread.measured} className="fc-thread" style={{ fill: 'none', stroke: 'var(--chart-thread)', strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }} /> : null}
+          {/* … and lighter and dotted where the estimate is only carried forward */}
+          {thread.carried ? (
+            <path d={thread.carried} className="fc-carried" data-carried="" style={{ fill: 'none', stroke: 'var(--chart-thread)', strokeWidth: 2.5, strokeLinecap: 'round', strokeDasharray: '0.1 7', opacity: 0.6 }} />
+          ) : null}
           {/* the all-time high, when it is among the days shown */}
           {peakPt && top && !peakIsLast ? (
             <g data-peak={Math.round(top.score)}>
@@ -491,7 +576,12 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
           {/* where the thread has got to */}
           <g>
             {peakIsLast ? <circle cx={lastPt.x} cy={lastPt.y} r={9.5} style={{ fill: 'none', stroke: 'var(--chart-peak)', strokeWidth: 2 }} /> : null}
-            <circle cx={lastPt.x} cy={lastPt.y} r={5.5} style={{ fill: 'var(--chart-thread)', stroke: 'var(--surface)', strokeWidth: 2 }} />
+            {lastMeasured ? (
+              <circle cx={lastPt.x} cy={lastPt.y} r={5.5} style={{ fill: 'var(--chart-thread)', stroke: 'var(--surface)', strokeWidth: 2 }} />
+            ) : (
+              // Not measured today: where the thread was left, drawn open.
+              <circle data-end-carried="" cx={lastPt.x} cy={lastPt.y} r={5} style={{ fill: 'var(--surface)', stroke: 'var(--chart-thread)', strokeWidth: 2.5 }} />
+            )}
             <text x={lastPt.x + (peakIsLast ? 15 : 11)} y={lastPt.y + 4} style={{ fontSize: '0.8125rem', fontWeight: 700, fill: 'var(--ink)', ...halo }}>
               {Math.round(lastPoint.score)}
             </text>
@@ -529,7 +619,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
           <div
             aria-hidden="true"
             className="pointer-events-none absolute z-10 w-30 rounded-md border border-line bg-raised px-2.5 py-1.5 text-center shadow-md"
-            style={{ left: tooltipLeft, top: activePt.y - 92 >= -10 ? activePt.y - (activePoint.studyMs === undefined ? 78 : 94) : activePt.y + 14 }}
+            style={{ left: tooltipLeft, top: activePt.y - 92 >= -10 ? activePt.y - (78 + (activePoint.studyMs === undefined ? 0 : 16) + (activePoint.measured === false ? 16 : 0)) : activePt.y + 14 }}
           >
             <div className="text-base leading-tight font-bold text-ink">{Math.round(activePoint.score)}</div>
             <div className="text-xs text-muted">
@@ -537,6 +627,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
             </div>
             <div className="text-xs text-subtle">{formatDay(activePoint.day)}</div>
             {activePoint.studyMs !== undefined ? <div className="text-xs text-subtle">{studyLabel(activePoint.studyMs)}</div> : null}
+            {activePoint.measured === false ? <div className="text-xs text-subtle">not measured</div> : null}
           </div>
         ) : null}
       </div>
@@ -561,10 +652,12 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
               highest so far
             </li>
           ) : null}
-          {away.length > 0 ? (
+          {thread.carried ? (
             <li className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="inline-block h-3 w-5 rounded-sm border border-line bg-[var(--chart-away)]" />
-              days without study
+              <span aria-hidden="true" className="inline-flex h-3 w-5 items-center rounded-sm bg-[var(--chart-away)]">
+                <span className="block w-full border-t-[2.5px] border-dotted border-thread opacity-70" />
+              </span>
+              not measured: carried forward
             </li>
           ) : null}
         </ul>
@@ -582,7 +675,8 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
           <div role="region" aria-labelledby={tableId} tabIndex={0} className="max-h-64 overflow-auto rounded-md">
             <table className="fc-table">
               <caption id={tableId}>
-                Fluency score by day, {formatDay(shown[0]!.day, true)} to {formatDay(lastPoint.day, true)}, newest first, with the range it is likely to lie in{studyKnown ? ' and whether there was any study' : ''}.
+                Fluency score by day, {formatDay(shown[0]!.day, true)} to {formatDay(lastPoint.day, true)}, newest first, with the range it is likely to lie in{studyKnown ? ', whether there was any study' : ''}
+                {measureKnown ? ' and whether you were scored that day. On days you were not, the score is carried forward unchanged' : ''}.
               </caption>
               <thead>
                 <tr>
@@ -590,11 +684,12 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
                   <th scope="col">Score</th>
                   <th scope="col">Likely range</th>
                   {studyKnown ? <th scope="col">Studied</th> : null}
+                  {measureKnown ? <th scope="col">Measured</th> : null}
                 </tr>
               </thead>
               <tbody>
                 {[...shown].reverse().map((point) => (
-                  <tr key={point.day} data-away={studyKnown && (point.studyMs ?? 0) <= 0 ? '' : undefined}>
+                  <tr key={point.day} data-unmeasured={!isMeasured(point) ? '' : undefined}>
                     <th scope="row" className="!font-normal !text-ink">
                       {formatDay(point.day, true)}
                     </th>
@@ -606,6 +701,7 @@ export function FluencyChart({ history, range, peak, height = 220, table = true,
                       {Math.round(point.lo)}–{Math.round(point.hi)}
                     </td>
                     {studyKnown ? <td className={(point.studyMs ?? 0) <= 0 ? 'text-muted' : undefined}>{studyLabel(point.studyMs ?? 0)}</td> : null}
+                    {measureKnown ? <td className={point.measured === false ? 'text-muted' : undefined}>{point.measured === false ? 'carried forward' : 'scored'}</td> : null}
                   </tr>
                 ))}
               </tbody>

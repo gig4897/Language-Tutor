@@ -25,18 +25,20 @@ import { SKILLS, STRANDS } from '@/contracts/learner';
 import {
   applyEvidence,
   applyProduction,
+  applyRecallTest,
   freshAbilities,
   freshAbility,
+  freshStreaks,
   reportAbilities,
   widenedSigma,
+  withGain,
   type Abilities,
 } from './ability';
 import { FluencyTracker, summarise, type CheckpointRecord } from './fluency';
-import { itemKindOf, variationKey } from './ids';
-import { MemoryPool, dueAfterReview, intervalDays, reviewMemory } from './memory';
+import { isErrorItemId, itemKindOf, variationKey } from './ids';
+import { dueAfterReview, intervalDays, reviewMemory } from './memory';
 import {
   DAY_MS,
-  DECLINE_SKILL_FACTOR,
   DEFAULT_B,
   DEFAULT_WEEKLY_GOAL_DAYS,
   DESIRED_RETENTION,
@@ -47,10 +49,12 @@ import {
   KNOWN_MIN_STABILITY_DAYS,
   MAX_ACTIVITY_MS,
   RECALL_CREDIT,
+  RECALL_WORTH,
   RECENT_ACTIVITIES_KEPT,
   RELAXED_RETENTION,
   REVIEW_LOAD_MIN_WINDOW_MS,
   REVIEW_LOAD_THRESHOLD,
+  RETENTION_TEST_GAP_MS,
   SPACED_GAP_MS,
   STRAND_ORDER,
   STRAND_WINDOW_MS,
@@ -68,7 +72,7 @@ import {
   type RecentActivity,
 } from './state';
 import type { DayClock } from './time';
-import { applyWordEvidence, memoryPicture, vocabularyAt, withAwayLoss } from './vocabulary';
+import { applyWordEvidence, emptyLexicalRecord, moveHeld, vocabularyAt } from './vocabulary';
 
 const lexCache = new WeakMap<LexEntry[], Map<string, LexEntry>>();
 
@@ -186,6 +190,8 @@ function makeItem(
     doubt: false,
     failedLast: false,
     everKnown: false,
+    held: false,
+    everHeld: false,
     explicit,
     deferUntil: 0,
     lookupAt: 0,
@@ -229,6 +235,7 @@ export function reduceEvents(
 
   const items = new Map<string, EngineItem>();
   let abilities: Abilities = freshAbilities();
+  const streaks = freshStreaks();
   const errors: EngineError[] = [];
   const errorsByItem = new Map<string, EngineError[]>();
   const seenTasks: Record<string, number> = {};
@@ -239,14 +246,13 @@ export function reduceEvents(
   const activities: ActivityRecord[] = [];
   const kindCount: Record<string, number> = {};
   const checkpoints: CheckpointRecord[] = [];
-  /** Memory states of the words the learner has recalled: what the away loss is read from. */
-  const pool = new MemoryPool();
-  /** Level of the vocabulary the learner has OUTSIDE our records (placement, checkpoints, lookups). */
+  /** What the learner can demonstrably recall: the scored state of their reviews. */
+  const lexical = emptyLexicalRecord();
+  /** Level of the vocabulary the learner has OUTSIDE our records (placement, lookups, reading). */
   let vocabulary: AbilityEstimate = freshAbility();
-  const tracker = new FluencyTracker((at) => {
-    const { held, slipping } = pool.picture(at, DESIRED_RETENTION);
-    return memoryPicture(held, slipping, pool.size, vocabularyAt(vocabulary.theta));
-  });
+  const tracker = new FluencyTracker();
+  /** The skill levels as they stand: what the answers say plus what held items add. */
+  const levels = (): Abilities => withGain(abilities, lexical.gain);
   const rankOf = (itemId: string, b?: number): number | null => {
     const entry = lex.get(itemId);
     if (entry) return entry.rank;
@@ -270,8 +276,6 @@ export function reduceEvents(
 
   let dayKey = '';
   let dayIdx = 0;
-  let dayStart = 0;
-  let lastTs = 0;
 
   for (const event of ordered) {
     const ts = event.ts;
@@ -279,12 +283,8 @@ export function reduceEvents(
     if (key !== dayKey) {
       dayKey = key;
       dayIdx = clock.index(key);
-      dayStart = clock.startOf(ts);
     }
-    if (event.lang === lang) {
-      tracker.advance(dayIdx, dayStart, abilities, studyMs);
-      if (ts > lastTs) lastTs = ts;
-    }
+    if (event.lang === lang) tracker.advance(dayIdx, levels(), studyMs);
 
     switch (event.type) {
       case 'profile.set': {
@@ -370,11 +370,7 @@ export function reduceEvents(
             ENCOUNTER_DEFER_FRACTION * intervalDays(item.stability, DESIRED_RETENTION) * DAY_MS;
           if (until > item.deferUntil) item.deferUntil = until;
           // Met and understood without help: the memory is as fresh as it gets, though no stronger.
-          if (ENCOUNTER_REFRESHES_RETRIEVABILITY) {
-            item.freshAt = ts;
-            if (item.kind === 'lex' && item.successes > 0)
-              pool.put(item.itemId, ts, item.stability);
-          }
+          if (ENCOUNTER_REFRESHES_RETRIEVABILITY) item.freshAt = ts;
         }
         item.stage = stageOf(item);
         break;
@@ -398,6 +394,9 @@ export function reduceEvents(
           );
           items.set(event.itemId, item);
         }
+        // A retention test: a recall attempt that comes long enough after the learner last met
+        // the item to say something about what they hold. (Read before this meeting is counted.)
+        const spaced = ts - item.lastSeenAt >= RETENTION_TEST_GAP_MS;
         const hadMemory = item.stability > 0;
         const memory = reviewMemory(
           hadMemory ? item : null,
@@ -430,25 +429,50 @@ export function reduceEvents(
         item.lastRating = rating;
         item.deferUntil = 0;
         item.stage = stageOf(item);
-        // Words the learner has recalled at least once without help make up their tracked vocabulary.
-        if (item.kind === 'lex' && item.successes > 0) pool.put(item.itemId, ts, item.stability);
-        tracker.markReview(ts);
+        tracker.markStudy(ts);
+
+        // Scored recall. Passed without help: the item is held. Failed: it is not, until it is
+        // passed again. A success that needed help says nothing either way.
+        const worth = isErrorItemId(item.itemId) ? null : RECALL_WORTH[item.kind];
+        if (worth && worth.words > 0 && spaced && recall && (unassisted || !success)) {
+          const outside = vocabularyAt(vocabulary.theta);
+          if (success && !item.held) {
+            item.held = true;
+            if (item.everHeld) lexical.lapsed--;
+            else lexical.tracked++;
+            item.everHeld = true;
+            if (item.kind === 'lex') lexical.words++;
+            moveHeld(lexical, worth.words, worth.skills, outside);
+          } else if (!success && item.held) {
+            item.held = false;
+            lexical.lapsed++;
+            if (item.kind === 'lex') lexical.words--;
+            moveHeld(lexical, -worth.words, worth.skills, outside);
+          }
+          // The skill it was taken in is a little better measured, whatever the outcome.
+          if (isSkill(event.skill)) {
+            abilities = { ...abilities, [event.skill]: applyRecallTest(abilities[event.skill], ts) };
+            tracker.markScored(event.skill, ts);
+          }
+        }
         break;
       }
 
       case 'ability.evidence': {
         if (!isSkill(event.skill)) break;
         const before = abilities[event.skill];
-        // Read against what we expect today: the estimate minus what forgetting has taken.
+        // Read against the level itself (answers plus held items) — never against a prediction.
         const after = applyEvidence(
           before,
           event,
           ts,
-          DECLINE_SKILL_FACTOR[event.skill] * tracker.deficit,
+          lexical.gain[event.skill],
+          streaks[event.skill],
         );
         if (after !== before) {
           abilities = { ...abilities, [event.skill]: after };
-          tracker.markEvidence(event.skill);
+          // A placement says where to start; everything else is the learner being scored.
+          tracker.markScored(event.skill, ts, event.origin === 'placement');
         }
         if (event.origin === 'placement') {
           // The reading placement also sets the vocabulary the learner is credited with.
@@ -471,11 +495,12 @@ export function reduceEvents(
           before,
           event,
           ts,
-          DECLINE_SKILL_FACTOR[event.skill] * tracker.deficit,
+          lexical.gain[event.skill],
+          streaks[event.skill],
         );
         if (after !== before) {
           abilities = { ...abilities, [event.skill]: after };
-          tracker.markEvidence(event.skill);
+          tracker.markScored(event.skill, ts);
         }
         break;
       }
@@ -631,22 +656,30 @@ export function reduceEvents(
 
   /* ───────────── fluency ───────────── */
 
-  // Every calendar day up to today gets a point; today's is evaluated at this instant.
-  const outcome = tracker.finish(todayIdx, Math.max(now, lastTs), abilities, studyMs);
-  // The band widens with time since each skill's last evidence.
+  // Every calendar day up to today gets a point. Days on which nothing was scored repeat the
+  // last value: nothing here reads the clock except to know how many such days there are.
+  const scored = levels();
+  const outcome = tracker.finish(todayIdx, scored, studyMs);
+  // The band — and only the band — widens with the time since each skill was last scored.
   const widened = {} as Abilities;
   for (const skill of SKILLS) {
-    const est = abilities[skill];
+    const est = scored[skill];
     widened[skill] =
       est.updatedAt > 0
         ? { ...est, sigma: widenedSigma(est.sigma, (now - est.updatedAt) / DAY_MS) }
         : est;
   }
-  /** What the evidence supports, with memory fully refreshed … */
-  const evidenced = reportAbilities(widened);
-  /** … and where the learner stands today, after what forgetting has taken. */
-  const reported = withAwayLoss(evidenced, outcome.memory.deficit);
-  const fluency = summarise({ abilities: reported, outcome, wordsKnown, studyMs, checkpoints });
+  const reported = reportAbilities(widened);
+  lexical.outside = vocabularyAt(vocabulary.theta);
+  const fluency = summarise({
+    abilities: reported,
+    sure: reportAbilities(scored),
+    outcome,
+    wordsKnown,
+    wordsHeld: lexical.words,
+    studyMs,
+    checkpoints,
+  });
 
   const recent: RecentActivity[] = activities.slice(-RECENT_ACTIVITIES_KEPT).map((a) => {
     const out: RecentActivity = {
@@ -690,7 +723,7 @@ export function reduceEvents(
       checkpoints: checkpoints.length,
       timeZone: clock.timeZone,
       asOf: now,
-      evidenced,
+      lexical,
       vocabulary:
         vocabulary.updatedAt > 0
           ? {
@@ -698,7 +731,6 @@ export function reduceEvents(
               sigma: widenedSigma(vocabulary.sigma, (now - vocabulary.updatedAt) / DAY_MS),
             }
           : vocabulary,
-      memory: outcome.memory,
     },
   };
 }

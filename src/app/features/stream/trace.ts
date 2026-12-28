@@ -32,6 +32,7 @@ const LABELS: Record<ActivityKind, string> = {
   retell: 'Retell',
   shadow: 'Shadowing',
   speedread: 'Speed read',
+  // Never planned any more (there are no set exams); the name is for logs that hold one.
   checkpoint: 'Check-in',
 };
 
@@ -64,8 +65,6 @@ export function kindBlurb(kind: string, lang: LangCode): string {
       return 'Listen, then say each sentence yourself.';
     case 'speedread':
       return 'Easy reading against the clock. Nothing new in it.';
-    case 'checkpoint':
-      return 'Three minutes that keep your score honest.';
     default:
       return '';
   }
@@ -120,10 +119,6 @@ export function summarise(kind: string, events: readonly AnyEvent[], completed: 
     }
     case 'feedback': {
       if (reviews.length > 0) text = `${plural(reviews.length, 'thing', 'things')} retried, ${first} fixed unaided`;
-      break;
-    }
-    case 'checkpoint': {
-      if (events.some((e) => e.type === 'checkpoint.completed')) text = 'Your score has fresh evidence';
       break;
     }
     default:

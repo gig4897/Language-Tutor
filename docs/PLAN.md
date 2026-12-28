@@ -36,7 +36,7 @@ Main risk: Google owns every component separately and could unify them (but neve
 - **Goal:** open-source, self-hostable, state-of-the-art language learning built on real data and
   evidence-based method. Code licence: **AGPL-3.0**. Course content and generated packs:
   CC BY-SA 4.0. Images: per-file licences recorded in each manifest.
-- **Fluency shows setbacks.** The estimate declines during time away and the history shows every day.
+- **Fluency is measured, never assumed (owner decision).** The score moves only when the learner is scored while learning — never with time spent, never with time away, and not by set exams. A setback shows when the learner comes back and their answers are worse. The history shows every day.
 - **Model qualification:** models are tested per language to find what meets minimum requirements.
 - Public site: Netlify, **app only** (static; no database, no accounts). Neon is not used.
 
@@ -79,9 +79,16 @@ ungrounded LLM grammar explanations.
 - **Scale** 0–600, 100 per CEFR level (100 = A1 achieved … 600 = C2).
 - **Model** Elo/IRT-style. Four abilities (listening, speaking, reading, writing), each with an uncertainty. Every word, grammar point and task has a difficulty on the same scale (frequency rank / CEFR tag). Only *unassisted first attempts* move ability.
 - **Free production** is graded by a CEFR-anchored rubric (two passes) plus objective measures (speech rate, pauses, lexical diversity, errors per 100 tokens).
-- **Checkpoint** every ~5 study hours, 3 minutes: yes/no vocabulary test with pseudowords, elicited imitation, one timed speaking prompt.
+- **No set exams (owner decision).** Everything that moves the score happens inside ordinary learning: answers about a text, recalling a word after a real gap, getting through a conversation, and graded speaking and writing. The periodic checkpoint was removed; old logs that contain one still count as ordinary evidence.
 - **Headline** = 100 × (0.30 listening + 0.30 speaking + 0.20 reading + 0.20 writing). Weights are a product choice favouring oral skills.
-- **Honest about setbacks (owner decision).** Fluency slips when a learner stops studying, and the score says so: during time away the estimate declines with the learner's own predicted forgetting (their memory model, item by item) and the confidence band widens; on return it recovers as memory is refreshed. The history has a point for every day, studied or not, with a peak marker. Flashcard reviews do not move ability, and the score is never tied to time-on-app.
+- **Scored, not timed (owner decision: "we don't build fluency by putting in time, we build it by learning").**
+  1. The score moves only on scored events: answers about a text, a conversation goal, graded production, and retention tests.
+  2. It never moves with the clock. The score, each skill and the whole history are identical an hour or 400 days after the last scored event; unmeasured days repeat the day before and are drawn as such. Only the confidence band widens, because nothing has been measured.
+  3. Answers are read against the estimate itself: as predicted, no change; better, it rises; worse, it falls that day.
+  4. A recall is a **retention test** when it comes at least 8 hours after the item was last met, on a recall prompt, unassisted. Passing makes the item *held*, once — passing it again adds nothing, so repeating easy cards cannot raise the score. Failing a held item makes it *lapsed* until it is passed again, and takes away exactly what holding it added.
+  5. A skill's level is what its answers say plus what the held items add (a word, phrase or grammar point counts 1; a letter or a sound contrast ½).
+  6. The optional start ("I know some") is a starting estimate with a wide band, not a measurement; scored answers correct it.
+  7. Time spent earns nothing. Memory scheduling and the choice of material may use the clock; the score may not. A learner back after a week or more is given overdue reviews first, so that what was forgotten is measured early.
 - Secondary: "≈ words known", and hours-to-next-level as a range from the learner's own rate.
 
 ## 4a. Which models are good enough
@@ -133,7 +140,7 @@ Key choices:
 
 - **Event log is the source of truth.** Learner state is derived by replaying events through pure reducers, so sync is a set union and scoring never depends on the model.
 - **Keys never leave the device** and are never synced. Strict CSP, no third-party scripts.
-- **Works without a model**: reviews, script drills, dictionary and checkpoints run from the packs.
+- **Works without a model**: reviews, script and sound drills, short glossed readings, culture notes and the dictionary run from the packs.
 - **Self-hosting is the primary way to sync**: the API is a standard `Request → Response` app on plain Postgres; nothing depends on a hosted service.
 - **Auth** is Better Auth running on the learner's own server, same origin as the app (first-party cookies work in installed iOS web apps).
 

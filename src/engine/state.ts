@@ -15,7 +15,7 @@ import type {
 import { STRANDS } from '@/contracts/learner';
 import { LANGUAGES } from '@/contracts/languages';
 import { receptiveAbility } from './ability';
-import { EMPTY_MEMORY, type MemoryPicture } from './vocabulary';
+import { emptyLexicalRecord, type LexicalRecord } from './vocabulary';
 import {
   BOOTSTRAP_MS,
   BOOTSTRAP_TAPER_MS,
@@ -51,6 +51,13 @@ export interface EngineItem extends ItemState {
   failedLast: boolean;
   /** The item has reached "known" at some point. */
   everKnown: boolean;
+  /**
+   * Scored recall: the latest retention test of this item was passed without help. This is
+   * what counts towards the score, and it changes only when the item is tested again.
+   */
+  held: boolean;
+  /** The item has been held at some point (so a failed test since is a lapse). */
+  everHeld: boolean;
   /** An item.introduced event was seen (as opposed to an item created implicitly by a review or encounter). */
   explicit: boolean;
   /** Encounters in input have postponed the next review until at least this time. */
@@ -99,19 +106,16 @@ export interface EngineExtras {
   /** The `now` the state was computed for. */
   asOf: number;
   /**
-   * The abilities the evidence supports with memory fully refreshed. `state.abilities` is this
-   * minus what forgetting has taken (see `memory.deficit`); the two are equal for a learner who
-   * keeps up with reviews.
+   * What the learner can demonstrably recall, and the level it adds to each skill: the scored
+   * state of their reviews. `state.abilities` already includes `lexical.gain`.
    */
-  evidenced: Record<Skill, AbilityEstimate>;
+  lexical: LexicalRecord;
   /**
-   * Level of the vocabulary the learner has outside our records — set by placement, corrected by
-   * checkpoint answers on untracked words and by lookups. It decides which untracked words
-   * `isKnown` credits. It is not a skill and never enters the score.
+   * Level of the vocabulary the learner has outside our records — set by placement, corrected
+   * by lookups and by texts read without them. It decides which untracked words `isKnown`
+   * credits, and what one more held word is worth. It is not a skill.
    */
   vocabulary: AbilityEstimate;
-  /** What the learner's memory holds right now, and the lexical level forgetting has cost. */
-  memory: MemoryPicture;
 }
 
 export interface EngineState extends LearnerState {
@@ -175,10 +179,9 @@ function buildExtras(state: LearnerState): EngineExtras {
     checkpoints: state.lastCheckpointAtStudyMs > 0 ? 1 : 0,
     timeZone: 'UTC',
     asOf,
-    evidenced: state.abilities,
+    lexical: emptyLexicalRecord(),
     // Without a vocabulary estimate of its own, fall back on receptive ability.
     vocabulary: { ...receptiveAbility(state.abilities), n: 0, updatedAt: 0 },
-    memory: EMPTY_MEMORY,
   };
 }
 
@@ -199,6 +202,8 @@ export function engineItem(item: ItemState): EngineItem {
     doubt: item.stage === 'lapsed',
     failedLast: item.stage === 'lapsed',
     everKnown: item.stage === 'known' || item.stage === 'lapsed',
+    held: item.recalls > 0 && item.stage !== 'lapsed',
+    everHeld: item.recalls > 0,
     explicit: true,
     deferUntil: 0,
     lookupAt: 0,

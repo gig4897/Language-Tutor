@@ -31,12 +31,8 @@ import type {
 import { errorItemId, itemKindOf } from './ids';
 import { lexIndex } from './reduce';
 import {
-  CHECKPOINT_MAX_FALSE_ALARMS,
-  CHECKPOINT_MIN_VOCAB_ITEMS,
   PRODUCTION_MIN_TOKENS,
   READ_EVIDENCE_WORDS,
-  W_CHECKPOINT_IMITATION,
-  W_CHECKPOINT_VOCAB,
   W_COMPREHENSION,
   W_TASK_GOAL,
   W_TASK_GOAL_RECEPTIVE,
@@ -162,10 +158,12 @@ export interface ReviewInput {
 /**
  * One graded retrieval attempt (review activity, or any prompt that tests one item).
  *
- * Updates memory, and nothing else. A review is never evidence of ability, assisted or not:
- * the scheduler keeps review success near 90 % by design, so the outcome says nothing about
- * level (see REVIEWS_MOVE_ABILITY in params). `assisted` still matters: an assisted success
- * does not count as a recall, does not clear doubt, and does not repair an error.
+ * Updates memory — and it is scored. When the attempt comes at least eight hours after the
+ * learner last met the item it is a retention test: passed without help, the item is HELD and
+ * counts towards the score, once; failed, it stops counting until it is passed again (see
+ * "scored recall" in params). Sooner than that it is practice and changes nothing in the
+ * score. `assisted` matters: an assisted success is not a pass, does not count as a recall,
+ * does not clear doubt, and does not repair an error.
  */
 export function review(input: ReviewInput): NewEvent[] {
   const { state, itemId } = input;
@@ -223,10 +221,11 @@ export function scriptTrial(input: {
 /* ─────────────────────────────── language strand ───────────────────────────── */
 
 /**
- * A perception drill ended. The whole block is ONE memory observation for the contrast (dozens
- * of two-way trials in three minutes are not dozens of independent reviews): ≥ 85 % correct is
- * a pass, ≥ 70 % a hard pass, below that a fail. Perception drills train the ear; they are not
- * read as evidence of listening ability.
+ * A perception drill ended. The whole block is ONE observation for the contrast (dozens of
+ * two-way trials in three minutes are not dozens of independent reviews): ≥ 85 % correct is a
+ * pass, ≥ 70 % a hard pass, below that a fail. Like any recall it is scored when it is a
+ * retention test: a contrast the learner can still tell apart a day or more later is held, and
+ * counts (half a word) towards listening.
  */
 export function perceptionFinished(input: {
   plan: ActivityPlan;
@@ -433,8 +432,9 @@ function textEvents(
  * encounters (with lookups) for tracked items, ability evidence for each comprehension answer,
  * and the activity record.
  *
- * `answers` must hold FIRST attempts only. Fluency-strand texts (speedread) take no answers as
- * evidence: the material is known by design.
+ * `answers` must hold FIRST attempts only. A speed-read's quick check is evidence too: the
+ * material is known by design, so a right answer is what the estimate expects and moves it
+ * hardly at all, while a wrong one is news.
  */
 export function storyFinished(
   input: TextOutcome & {
@@ -447,7 +447,7 @@ export function storyFinished(
   const understood =
     isInput && input.completed && answers.length > 0 && answers.every((a) => a.correct);
   const { events } = textEvents(input, isInput, understood);
-  if (isInput) {
+  if (isInput || plan.kind === 'speedread') {
     for (const answer of answers) {
       if (!Number.isFinite(answer.b)) continue;
       events.push({
@@ -477,14 +477,46 @@ export function storyFinished(
 
 /**
  * A retell or shadowing round ended. Counts the meetings with tracked items and the time.
- * Fluency work is on known material, so it is never read as ability evidence.
+ *
+ * A retelling is the learner's own connected production, so when it was graded (two rubric
+ * passes, like a conversation) pass the grade as `production`: it is evidence of speaking if
+ * they spoke and of writing if they typed. Shadowing is rehearsal with the text in view and is
+ * not scored.
  */
 export function fluencyFinished(
-  input: Omit<TextOutcome, 'mode'> & { mode?: 'read' | 'listen' },
+  input: Omit<TextOutcome, 'mode'> & {
+    mode?: 'read' | 'listen';
+    production?: {
+      skill: 'speaking' | 'writing';
+      level: number;
+      confidence: number;
+      measures: ProductionMeasures;
+    };
+  },
 ): NewEvent[] {
   const { plan } = input;
   const mode = input.mode ?? (plan.kind === 'shadow' ? 'listen' : 'read');
   const { events } = textEvents({ ...input, mode }, false);
+  const graded = input.production;
+  if (
+    plan.kind === 'retell' &&
+    graded &&
+    graded.measures.tokens >= PRODUCTION_MIN_TOKENS &&
+    Number.isFinite(graded.level)
+  ) {
+    events.push(
+      clean({
+        type: 'production.scored' as const,
+        lang: plan.lang,
+        skill: graded.skill,
+        level: graded.level,
+        confidence: clamp01(graded.confidence),
+        measures: graded.measures,
+        taskId: plan.seed.taskId,
+        activityId: plan.id,
+      }),
+    );
+  }
   events.push(
     completedEvent(
       plan,
@@ -692,149 +724,6 @@ export function feedbackRetry(input: {
       : { text: error.corrected, en: error.note || error.corrected },
     now: input.now,
   });
-}
-
-/* ───────────────────────────────── checkpoint ──────────────────────────────── */
-
-export interface CheckpointOutcome {
-  plan: ActivityPlan;
-  state: LearnerState;
-  /** Yes/no answers: real words (with their frequency rank, and item id if they have one) and pseudowords. */
-  vocab: Array<{ real: boolean; yes: boolean; rank?: number; itemId?: string }>;
-  /**
-   * Elicited imitation: difficulty of each sentence and the share of it given back correctly.
-   * `mode` says how the learner answered: 'spoken' (the default) is evidence of listening and
-   * speaking; 'typed' (no microphone) is evidence of listening and writing.
-   */
-  imitation?: Array<{ b: number; score: number; mode?: 'spoken' | 'typed' }>;
-  /** The timed speaking (or typed) prompt, rubric-graded. */
-  production?: {
-    skill: 'speaking' | 'writing';
-    level: number;
-    confidence: number;
-    measures: ProductionMeasures;
-  };
-  ms: number;
-  completed: boolean;
-  now?: number;
-}
-
-/** Corrected-for-guessing summary of a yes/no vocabulary test. */
-export function scoreVocabTest(vocab: CheckpointOutcome['vocab']): {
-  vocabEstimate: number;
-  falseAlarmRate: number;
-  /** Credit for each "yes" on a real word after the false-alarm correction, 0..1. */
-  yesCredit: number;
-  /** How far to trust the test, 0..1. */
-  reliability: number;
-} {
-  const real = vocab.filter((v) => v.real);
-  const pseudo = vocab.filter((v) => !v.real);
-  const hitRate = real.length > 0 ? real.filter((v) => v.yes).length / real.length : 0;
-  const falseAlarmRate = pseudo.length > 0 ? pseudo.filter((v) => v.yes).length / pseudo.length : 0;
-  // Classic correction: true rate = (h − f) / (1 − f); spread over the "yes" answers as partial credit.
-  const corrected =
-    falseAlarmRate >= 1 ? 0 : Math.max(0, (hitRate - falseAlarmRate) / (1 - falseAlarmRate));
-  const yesCredit = hitRate > 0 ? clamp01(corrected / hitRate) : 0;
-  const reliability =
-    falseAlarmRate > CHECKPOINT_MAX_FALSE_ALARMS ? 0.2 : Math.pow(1 - falseAlarmRate, 2);
-
-  // Vocabulary size: each sampled word stands for the stretch of the frequency list around it.
-  const ranked = real
-    .filter((v) => typeof v.rank === 'number' && v.rank >= 1)
-    .sort((a, b) => a.rank! - b.rank!);
-  let estimate = 0;
-  for (let i = 0; i < ranked.length; i++) {
-    const rank = ranked[i]!.rank!;
-    const lower = i === 0 ? 0 : (ranked[i - 1]!.rank! + rank) / 2;
-    const upper =
-      i === ranked.length - 1 ? rank + (rank - lower) : (rank + ranked[i + 1]!.rank!) / 2;
-    if (ranked[i]!.yes) estimate += (upper - lower) * yesCredit;
-  }
-  return { vocabEstimate: Math.round(estimate), falseAlarmRate, yesCredit, reliability };
-}
-
-/**
- * The periodic calibration check ended. Its items are the highest-weight evidence the score
- * gets: yes/no vocabulary (corrected by the pseudoword false-alarm rate) for reading, elicited
- * imitation for listening and speaking (listening and writing when the sentence was typed back),
- * and the rubric grade of the timed prompt.
- */
-export function checkpointFinished(input: CheckpointOutcome): NewEvent[] {
-  const { plan, state } = input;
-  const lang = plan.lang;
-  const events: NewEvent[] = [];
-  const test = scoreVocabTest(input.vocab);
-  const enough = input.vocab.length >= CHECKPOINT_MIN_VOCAB_ITEMS;
-
-  if (enough) {
-    for (const word of input.vocab) {
-      if (!word.real || typeof word.rank !== 'number' || word.rank < 1) continue;
-      events.push({
-        type: 'ability.evidence',
-        lang,
-        skill: 'reading',
-        b: rankToB(word.rank),
-        score: word.yes ? Math.round(test.yesCredit * 1000) / 1000 : 0,
-        weight: Math.round(W_CHECKPOINT_VOCAB * test.reliability * 1000) / 1000,
-        origin: 'checkpoint',
-        // Marks the observation as word-level. A word without an id gets a placeholder that
-        // names its rank; it never becomes an item.
-        itemId: word.itemId ?? `lex:${lang}:~rank${Math.round(word.rank)}|other`,
-        activityId: plan.id,
-      });
-    }
-  }
-  const imitation = (input.imitation ?? []).filter(
-    (s) => Number.isFinite(s.b) && Number.isFinite(s.score),
-  );
-  for (const sentence of imitation) {
-    // Hearing a sentence and giving it back shows it was understood, and that it could be
-    // produced — aloud or in writing, whichever the learner did. Typing says nothing of speaking.
-    const productive = sentence.mode === 'typed' ? 'writing' : 'speaking';
-    for (const skill of ['listening', productive] as const) {
-      events.push({
-        type: 'ability.evidence',
-        lang,
-        skill,
-        b: sentence.b,
-        score: clamp01(sentence.score),
-        weight: W_CHECKPOINT_IMITATION,
-        origin: 'checkpoint',
-        activityId: plan.id,
-      });
-    }
-  }
-  if (input.production && input.production.measures.tokens >= PRODUCTION_MIN_TOKENS) {
-    events.push({
-      type: 'production.scored',
-      lang,
-      skill: input.production.skill,
-      level: input.production.level,
-      confidence: clamp01(input.production.confidence),
-      measures: input.production.measures,
-      activityId: plan.id,
-    });
-  }
-  events.push(completedEvent(plan, input));
-  if (enough) {
-    const meanImitation =
-      imitation.length > 0
-        ? imitation.reduce((sum, s) => sum + clamp01(s.score), 0) / imitation.length
-        : undefined;
-    events.push(
-      clean({
-        type: 'checkpoint.completed' as const,
-        lang,
-        vocabEstimate: test.vocabEstimate,
-        falseAlarmRate: Math.round(test.falseAlarmRate * 1000) / 1000,
-        imitation:
-          meanImitation === undefined ? undefined : Math.round(meanImitation * 1000) / 1000,
-        atStudyMs: state.fluency.studyMs + safeMs(input.ms),
-      }),
-    );
-  }
-  return stamp(events, input.now);
 }
 
 /* ─────────────────────────── real-world encounters (rule 13) ───────────────── */

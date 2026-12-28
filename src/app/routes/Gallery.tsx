@@ -720,7 +720,7 @@ export default function Gallery() {
 
         {/* ───────────────────────────── Patterns ───────────────────────────── */}
         <Group id="patterns" title="Patterns" lead="The pieces that make the product feel like one continuous process.">
-          <Demo title="FluencyChart" note="The thread, a band for how sure we are, a marker at the highest point, a guide at each level, and shading over time away, when the estimate slips. Scrub with pointer or arrow keys." wide>
+          <Demo title="FluencyChart" note="The thread, a band for how sure we are, a marker at the highest point, a guide at each level, and days without a measurement drawn flat, dotted and shaded: the estimate moves only when the learner is scored. Scrub with pointer or arrow keys." wide>
             <FluencyChart history={history} />
           </Demo>
 

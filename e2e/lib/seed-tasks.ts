@@ -106,7 +106,7 @@ for (const kind of ['story', 'review', 'speedread'] as const) {
   at += 60 * MINUTE;
   append(record.activityFinished({ plan: plan(kind), ms: 30 * MINUTE, completed: true, now: at }), at);
 }
-// The check-in was done after all of that: it is not due again for hours of study.
+// A check-in from before set exams were dropped: old logs hold them, and must still read.
 append([{ type: 'checkpoint.completed', lang, vocabEstimate: mode === 'kinds' ? 1500 : 150, falseAlarmRate: 0, atStudyMs: 0 } as NewEvent], at + MINUTE);
 
 const state = stateAt(now);

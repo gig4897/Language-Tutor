@@ -1,12 +1,13 @@
 /**
  * Pure derivations for the progress screen: how the fluency history is cut into ranges and
- * periods, where the stretches away are, which skills lean on a sibling, and which words to
- * list. Nothing here invents numbers — it only arranges what the engine reports.
+ * periods, which days were measured and which only carry the last value forward, which skills
+ * lean on a sibling, and which words to list. Nothing here invents numbers — it only arranges
+ * what the engine reports.
  */
 import { CEFR_LEVELS } from '@/contracts/languages';
 import { SKILLS } from '@/contracts/learner';
 import type { Cefr, FluencyPoint, FluencySummary, ItemState, LearnerState, LexEntry, Skill } from '@/contracts';
-import { hasStudyInfo } from '@/ui';
+import { hasStudyInfo, isMeasured, returnAfter, unmeasuredStretches } from '@/ui';
 
 const DAY_MS = 86_400_000;
 
@@ -51,11 +52,11 @@ export function sliceRange(history: ReadonlyArray<FluencyPoint>, range: RangeId)
   return history.filter((point) => dayToMs(point.day) >= from);
 }
 
-/* ───────────────────────────── stretches away ───────────────────────────── */
+/* ───────────────────────────── measured, and not ───────────────────────────── */
 
-// One implementation, shared with the chart that shades them (src/ui/language/FluencyChart.tsx).
-export { awayStretches, hasStudyInfo } from '@/ui';
-export type { AwayStretch } from '@/ui';
+// One implementation, shared with the chart that draws them (src/ui/language/FluencyChart.tsx).
+export { hasStudyInfo, isMeasured, returnAfter, unmeasuredStretches } from '@/ui';
+export type { ReturnInfo, UnmeasuredStretch } from '@/ui';
 
 /* ───────────────────────────── periods (the readable history) ───────────────────────────── */
 
@@ -72,6 +73,11 @@ export interface PeriodRow {
   change: number;
   /** Days with any study in the period; null when the engine does not report it. */
   daysStudied: number | null;
+  /**
+   * Days in the period on which the learner was scored; null when the history does not say.
+   * 0 means the period was not measured: its estimate is the one carried in, not a result.
+   */
+  daysMeasured: number | null;
   days: number;
   /** True for the period that contains the latest day. */
   current: boolean;
@@ -95,6 +101,7 @@ function periodLabel(first: string, last: string, kind: PeriodKind): string {
 /** The history by week or month, newest first. Setbacks are rows like any other. */
 export function periodRows(history: ReadonlyArray<FluencyPoint>, kind: PeriodKind): PeriodRow[] {
   const known = hasStudyInfo(history);
+  const measureKnown = history.some((point) => point.measured !== undefined);
   const groups: Array<{ key: string; points: FluencyPoint[] }> = [];
   for (const point of history) {
     const key = periodKey(point.day, kind);
@@ -114,6 +121,7 @@ export function periodRows(history: ReadonlyArray<FluencyPoint>, kind: PeriodKin
       hi: last.hi,
       change: Math.round(last.score) - Math.round(before.score),
       daysStudied: known ? group.points.filter((point) => (point.studyMs ?? 0) > 0).length : null,
+      daysMeasured: measureKnown || known ? group.points.filter(isMeasured).length : null,
       days: group.points.length,
       current: index === groups.length - 1,
     };
@@ -139,25 +147,59 @@ export function peakOf(history: ReadonlyArray<FluencyPoint>): FluencyPoint | nul
   return best;
 }
 
-export interface AwayNote {
-  /** Points currently lost to time away, when the engine reports them. */
-  loss: number | null;
-  /** How long since the learner last studied, ms. */
-  awayMs: number;
+/** What to say about how lately the estimate was measured. */
+export type MeasureNote =
+  /** Nothing has scored the learner yet: the number is where they placed themselves. */
+  | { kind: 'starting' }
+  /** Not scored for a week or more: the estimate stands where it was; only its range has widened. */
+  | { kind: 'unmeasured'; forMs: number }
+  /**
+   * Back within the last fortnight after a week or more without a measurement: how far their
+   * answers since have moved the estimate from where it stood (rounded points).
+   */
+  | { kind: 'returned'; change: number; days: number; day: string };
+
+const WEEK_MS = 7 * DAY_MS;
+/** How long after coming back the note about it is still worth showing. */
+const RETURN_NOTE_DAYS = 14;
+
+/**
+ * The estimate only moves when the learner is scored. This picks out the three moments worth
+ * a sentence: it has never been measured, it has not been measured lately, or they have just
+ * come back and their answers have spoken. Time away is never described as a loss.
+ */
+export function measureNote(fluency: FluencySummary, now: number): MeasureNote | null {
+  const { history } = fluency;
+  const measuredAt = lastMeasuredMs(fluency);
+  if (measuredAt === null) {
+    // No measurement on record. With a score, that score is a starting estimate.
+    const marked = history.some((point) => point.measured !== undefined);
+    return marked && fluency.score > 0 ? { kind: 'starting' } : null;
+  }
+  const forMs = Math.max(0, now - measuredAt);
+  if (forMs >= WEEK_MS) return { kind: 'unmeasured', forMs };
+
+  const stretches = unmeasuredStretches(history, 7);
+  const latest = stretches[stretches.length - 1];
+  const back = latest ? returnAfter(history, latest) : null;
+  const last = history[history.length - 1];
+  if (!latest || !back || !last) return null;
+  if (dayToMs(last.day) - dayToMs(back.day) >= RETURN_NOTE_DAYS * DAY_MS) return null;
+  const carried = history[latest.to]!;
+  return { kind: 'returned', change: Math.round(last.score) - Math.round(carried.score), days: latest.days, day: back.day };
 }
 
-/** Time away worth mentioning: a real slip in the estimate, or (older data) a week or more since study. */
-export function awayNote(fluency: FluencySummary, now: number): AwayNote | null {
-  // The engine reports 0 for "never studied"; treat that like an absent value.
-  const last = fluency.lastStudiedAt && fluency.lastStudiedAt > 0 ? fluency.lastStudiedAt : lastStudyDayMs(fluency.history);
-  if (last === null) return null;
-  const awayMs = Math.max(0, now - last);
-  const loss = fluency.awayLoss;
-  if (loss !== undefined) return loss >= 2 && awayMs >= 2 * DAY_MS ? { loss: Math.round(loss), awayMs } : null;
-  return awayMs >= 7 * DAY_MS ? { loss: null, awayMs } : null;
-}
-
-function lastStudyDayMs(history: ReadonlyArray<FluencyPoint>): number | null {
+/** When the learner was last scored, from the summary or (older data) the history. */
+function lastMeasuredMs(fluency: FluencySummary): number | null {
+  if (fluency.lastMeasuredAt && fluency.lastMeasuredAt > 0) return fluency.lastMeasuredAt;
+  const { history } = fluency;
+  const marked = history.some((point) => point.measured !== undefined);
+  if (marked) {
+    for (let i = history.length - 1; i >= 0; i--) if (history[i]!.measured) return dayToMs(history[i]!.day) + DAY_MS / 2;
+    return null;
+  }
+  // Data from before days were marked: the last day with study stands in.
+  if (fluency.lastStudiedAt && fluency.lastStudiedAt > 0) return fluency.lastStudiedAt;
   if (!hasStudyInfo(history)) return null;
   for (let i = history.length - 1; i >= 0; i--) if ((history[i]!.studyMs ?? 0) > 0) return dayToMs(history[i]!.day) + DAY_MS / 2;
   return null;

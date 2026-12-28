@@ -9,7 +9,6 @@ import {
   DAY_MS,
   HOUR_MS,
   MINUTE_MS,
-  W_CHECKPOINT_IMITATION,
   W_COMPREHENSION,
   W_TASK_GOAL,
   W_TASK_GOAL_RECEPTIVE,
@@ -133,7 +132,7 @@ describe('record.review', () => {
     ]);
   });
 
-  it('is never ability evidence — spaced or not, right or wrong, assisted or not', () => {
+  it('is one review event — spaced or not, right or wrong, assisted or not: what it says about the score is decided when the log is folded', () => {
     const now = T0 + 30 * DAY_MS;
     for (const days of [0.01, 1, 8, 90]) {
       for (const rating of [1, 3, 4] as const) {
@@ -151,54 +150,82 @@ describe('record.review', () => {
     }
   });
 
-  it('a whole day of reviews, good or bad, leaves what the evidence says exactly where it was', () => {
+  it('is scored as a retention test: a word passed a day later is held and counts once; practice the same hour is not a test', () => {
     const log = new Log();
     log.append(engine.placementEvents({ lang: 'es', selfReport: 'A2' }), T0);
+    const placed = engine.reduce('es', log.events, [], T0 + 1);
     for (let rank = 1; rank <= 40; rank++) {
       log.append([make.intro('es', `lex:es:w${rank}|noun`)], T0 + rank);
       log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + HOUR_MS + rank);
     }
-    // The next day, before anything has gone overdue: half the reviews fail, half pass.
+    // Recalled an hour after being met: practice. Nothing is held yet, and the score has not moved.
+    const practised = engine.reduce('es', log.events, [], T0 + 2 * HOUR_MS);
+    expect(practised.engine.lexical.words).toBe(0);
+    expect(practised.fluency.score).toBe(placed.fluency.score);
+    expect(practised.fluency.history.at(-1)!.measured).toBe(false);
+
+    // The next day: half the reviews fail, half pass. The twenty that passed are held.
     const now = T0 + DAY_MS;
-    const before = engine.reduce('es', log.events, [], now);
-    expect(before.fluency.awayLoss).toBe(0);
     for (let rank = 1; rank <= 40; rank++) {
       log.append(
         record.review({
           ...base,
           itemId: `lex:es:w${rank}|noun`,
           rating: rank % 2 ? 1 : 3,
-          state: before,
-          now: now - HOUR_MS + rank * 1000,
+          state: practised,
+          now: now + rank * 1000,
         }),
         now,
       );
     }
-    const after = engine.reduce('es', log.events, [], now);
-    expect(after.engine.evidenced).toEqual(before.engine.evidenced);
-    expect(after.abilities).toEqual(before.abilities);
-    expect(after.fluency.score).toBe(before.fluency.score);
-    expect([...after.items.values()].filter((i) => i.lapses > 0)).toHaveLength(20); // memory did register them
+    const tested = engine.reduce('es', log.events, [], now + HOUR_MS);
+    expect(tested.engine.lexical).toMatchObject({ words: 20, held: 20, lapsed: 0, tracked: 20 });
+    expect(tested.fluency.score).toBeGreaterThan(placed.fluency.score);
+    expect(tested.fluency.history.at(-1)!.measured).toBe(true);
+    expect([...tested.items.values()].filter((i) => i.lapses > 0)).toHaveLength(20); // memory registered the others
+    // What the answers say (n: evidence about connected language) has not been touched.
+    for (const skill of ['listening', 'speaking', 'reading', 'writing'] as const)
+      expect(tested.abilities[skill].n).toBe(placed.abilities[skill].n);
+
+    // Passing the same twenty again and again — the same hour, or on later days — adds nothing.
+    for (const offset of [2 * HOUR_MS, 2 * DAY_MS, 9 * DAY_MS]) {
+      for (let rank = 2; rank <= 40; rank += 2)
+        log.append([make.review('es', `lex:es:w${rank}|noun`, 4)], now + offset + rank);
+    }
+    const farmed = engine.reduce('es', log.events, [], now + 10 * DAY_MS);
+    expect(farmed.engine.lexical).toEqual(tested.engine.lexical);
+    expect(farmed.fluency.score).toBe(tested.fluency.score);
   });
 
-  it('after time away, reviews can win back what was lost — and never more than that', () => {
+  it('after time away the score is what it was; failing a held word lowers it until the word is passed again, and then it is exactly back', () => {
     const log = new Log();
     log.append(engine.placementEvents({ lang: 'es', selfReport: 'A2' }), T0);
     for (let rank = 1; rank <= 40; rank++) {
       log.append([make.intro('es', `lex:es:w${rank}|noun`)], T0 + rank);
-      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + HOUR_MS + rank);
+      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], T0 + DAY_MS + rank);
     }
-    const fresh = engine.reduce('es', log.events, [], T0 + 2 * HOUR_MS);
+    const fresh = engine.reduce('es', log.events, [], T0 + DAY_MS + HOUR_MS);
+    expect(fresh.engine.lexical.words).toBe(40);
     const now = T0 + 40 * DAY_MS;
     const away = engine.reduce('es', log.events, [], now);
-    expect(away.fluency.awayLoss).toBeGreaterThan(0);
-    expect(away.fluency.score).toBeLessThan(fresh.fluency.score);
+    expect(away.fluency.score).toBe(fresh.fluency.score); // nothing is assumed lost
+
+    // Back, and every word is still there: scored as well as before, the score does not move.
+    const all = new Log('all-right');
+    all.events.push(...log.events);
+    for (let rank = 1; rank <= 40; rank++)
+      all.append([make.review('es', `lex:es:w${rank}|noun`, 3)], now + rank * 1000);
+    expect(engine.reduce('es', all.events, [], now + HOUR_MS).fluency.score).toBe(
+      fresh.fluency.score,
+    );
+
+    // Back, and half of them are gone: a measured dip, that day.
     for (let rank = 1; rank <= 40; rank++) {
       log.append(
         record.review({
           ...base,
           itemId: `lex:es:w${rank}|noun`,
-          rating: 3,
+          rating: rank <= 20 ? 1 : 3,
           state: away,
           now: now + rank * 1000,
         }),
@@ -206,11 +233,23 @@ describe('record.review', () => {
       );
     }
     const back = engine.reduce('es', log.events, [], now + HOUR_MS);
-    expect(back.fluency.awayLoss).toBe(0);
-    expect(back.fluency.score).toBe(fresh.fluency.score); // all of it, and not a point more
-    for (const skill of ['listening', 'speaking', 'reading', 'writing'] as const) {
-      expect(back.engine.evidenced[skill].theta).toBe(fresh.engine.evidenced[skill].theta);
-    }
+    expect(back.engine.lexical).toMatchObject({ words: 20, lapsed: 20, tracked: 40 });
+    expect(back.fluency.score).toBeLessThan(fresh.fluency.score);
+    expect(back.fluency.history.at(-1)).toMatchObject({ measured: true, score: back.fluency.score });
+
+    // Relearned ten minutes later: that is practice. Still lapsed.
+    for (let rank = 1; rank <= 20; rank++)
+      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], now + 10 * MINUTE_MS + rank);
+    expect(engine.reduce('es', log.events, [], now + HOUR_MS).fluency.score).toBe(
+      back.fluency.score,
+    );
+
+    // Passed again the next day: all of it comes back, and not a point more.
+    for (let rank = 1; rank <= 20; rank++)
+      log.append([make.review('es', `lex:es:w${rank}|noun`, 3)], now + DAY_MS + rank);
+    const recovered = engine.reduce('es', log.events, [], now + DAY_MS + HOUR_MS);
+    expect(recovered.engine.lexical).toMatchObject({ words: 40, lapsed: 0, tracked: 40 });
+    expect(recovered.fluency.score).toBe(fresh.fluency.score);
   });
 
   it('even explicit evidence events with origin "review" are ignored by the reducer', () => {
@@ -302,7 +341,7 @@ describe('record.perceptionFinished', () => {
   const trials = (correct: number, total: number) =>
     Array.from({ length: total }, (_, i) => ({ correct: i < correct, ms: 1000 + i }));
 
-  it('folds the whole block into one memory observation and never into ability', () => {
+  it('folds the whole block into one observation of the contrast', () => {
     const p = plan('perception', { seed: { soundId } });
     const events = record.perceptionFinished({
       plan: p,
@@ -580,7 +619,7 @@ describe('record.storyFinished', () => {
     });
   });
 
-  it('speed-reads (fluency strand) introduce nothing and are never ability evidence', () => {
+  it('speed-reads (fluency strand) introduce nothing; the quick check is scored like any answer', () => {
     const now = T0 + 20 * DAY_MS;
     const { state, sentences } = scene(now);
     const p = plan('speedread', { newItemIds: [NEW], reviewItemIds: [TRACKED] });
@@ -594,12 +633,73 @@ describe('record.storyFinished', () => {
       completed: true,
       coverage: 1,
     });
-    expect(types(events)).toEqual(['item.encounter', 'activity.completed']);
-    expect(events[1]).toMatchObject({ kind: 'speedread', strand: 'fluency', coverage: 1 });
+    expect(types(events)).toEqual(['item.encounter', 'ability.evidence', 'activity.completed']);
+    expect(events[1]).toMatchObject({ skill: 'reading', b: 1, score: 1, origin: 'comprehension' });
+    expect(events[2]).toMatchObject({ kind: 'speedread', strand: 'fluency', coverage: 1 });
   });
 });
 
 describe('record.fluencyFinished', () => {
+  const measures = { tokens: 46, lexicalDiversity: 0.6, lexicalSophistication: 1.5, errorsPer100: 8 };
+
+  it('a graded retelling is evidence of the skill it was given in; shadowing is never graded', () => {
+    const now = T0 + 20 * DAY_MS;
+    const state = withReviewedWord(3, now);
+    const retell = plan('retell', { seed: { previousActivityId: 'story-9' } });
+    const spoken = record.fluencyFinished({
+      plan: retell,
+      state,
+      sentences: [sentence(token(WORD))],
+      production: { skill: 'speaking', level: 1.6, confidence: 0.7, measures },
+      ms: 150_000,
+      completed: true,
+      now,
+    });
+    expect(types(spoken)).toEqual(['item.encounter', 'production.scored', 'activity.completed']);
+    expect(spoken[1]).toMatchObject({
+      skill: 'speaking',
+      level: 1.6,
+      confidence: 0.7,
+      measures,
+      activityId: retell.id,
+    });
+    // It moves speaking, and the day counts as measured.
+    const before = engine.reduce('es', [], [], now);
+    const after = engine.reduce('es', new Log().append(spoken, now), [], now + MINUTE_MS);
+    expect(after.abilities.speaking.theta).toBeGreaterThan(before.abilities.speaking.theta);
+    expect(after.abilities.speaking.n).toBeGreaterThan(0);
+    expect(after.fluency.history.at(-1)!.measured).toBe(true);
+
+    // Typed: writing. Too short to grade, or not graded at all: no evidence.
+    const typed = record.fluencyFinished({
+      plan: retell,
+      state,
+      sentences: [],
+      production: { skill: 'writing', level: 1.2, confidence: 0.5, measures },
+      ms: 1000,
+      completed: true,
+    });
+    expect(typed.find((e) => e.type === 'production.scored')).toMatchObject({ skill: 'writing' });
+    const short = { ...measures, tokens: 2 };
+    for (const production of [undefined, { skill: 'speaking' as const, level: 2, confidence: 1, measures: short }])
+      expect(
+        types(record.fluencyFinished({ plan: retell, state, sentences: [], production, ms: 1000, completed: true })),
+      ).toEqual(['activity.completed']);
+    const shadow = plan('shadow');
+    expect(
+      types(
+        record.fluencyFinished({
+          plan: shadow,
+          state,
+          sentences: [],
+          production: { skill: 'speaking', level: 2, confidence: 1, measures },
+          ms: 1000,
+          completed: true,
+        }),
+      ),
+    ).toEqual(['activity.completed']);
+  });
+
   it('counts meetings and time; shadowing is listening', () => {
     const now = T0 + 20 * DAY_MS;
     const state = withReviewedWord(3, now);
@@ -1149,188 +1249,6 @@ describe('record.feedbackRetry', () => {
         now,
       })[0],
     ).toMatchObject({ rating: 2, prompt: 'produce', skill: 'writing' });
-  });
-});
-
-describe('record.checkpointFinished', () => {
-  const ranks = [50, 150, 300, 500, 800, 1200, 1800, 2500, 3500, 5000];
-  const vocab = (knownUpTo: number, falseAlarms: number) => [
-    ...ranks.map((rank) => ({ real: true, rank, yes: rank <= knownUpTo })),
-    ...Array.from({ length: 5 }, (_, i) => ({ real: false, yes: i < falseAlarms })),
-  ];
-  const p = plan('checkpoint');
-
-  it('scores the yes/no test: vocabulary size, false alarms and the credit per "yes"', () => {
-    const clean = record.scoreVocabTest(vocab(800, 0));
-    expect(clean.falseAlarmRate).toBe(0);
-    expect(clean.yesCredit).toBe(1);
-    expect(clean.reliability).toBe(1);
-    expect(clean.vocabEstimate).toBe(1000); // up to midway between the last "yes" (800) and the first "no" (1200)
-
-    const sloppy = record.scoreVocabTest(vocab(800, 1));
-    expect(sloppy.falseAlarmRate).toBe(0.2);
-    expect(sloppy.yesCredit).toBeCloseTo((0.5 - 0.2) / (1 - 0.2) / 0.5, 10);
-    expect(sloppy.vocabEstimate).toBeLessThan(clean.vocabEstimate);
-    expect(sloppy.reliability).toBeCloseTo(0.64, 10);
-
-    // Someone who says yes to everything: the correction cannot rescue the test, so it is barely trusted.
-    const guesser = record.scoreVocabTest(vocab(5000, 4));
-    expect(guesser.falseAlarmRate).toBe(0.8);
-    expect(guesser.reliability).toBe(0.2);
-  });
-
-  it('emits checkpoint-weight evidence, the production grade, the checkpoint and the activity', () => {
-    const measures = {
-      tokens: 60,
-      lexicalDiversity: 0.6,
-      lexicalSophistication: 2,
-      errorsPer100: 5,
-    };
-    const state = empty();
-    const events = record.checkpointFinished({
-      plan: p,
-      state,
-      vocab: vocab(800, 1),
-      imitation: [
-        { b: 0.6, score: 1 },
-        { b: 1.5, score: 0.5 },
-      ],
-      production: { skill: 'speaking', level: 1.4, confidence: 0.8, measures },
-      ms: 185_000,
-      completed: true,
-      now: T0,
-    });
-    const reading = events.filter((e) => e.type === 'ability.evidence' && e.skill === 'reading');
-    expect(reading).toHaveLength(10);
-    expect(reading[0]).toMatchObject({
-      b: rankToB(50),
-      score: 0.75,
-      weight: 0.32,
-      origin: 'checkpoint',
-    });
-    expect(reading[9]).toMatchObject({ b: rankToB(5000), score: 0 });
-    const oral = events.filter((e) => e.type === 'ability.evidence' && e.skill !== 'reading');
-    expect(
-      oral.map((e) => [
-        (e as { skill: string }).skill,
-        (e as { b: number }).b,
-        (e as { score: number }).score,
-        (e as { weight: number }).weight,
-      ]),
-    ).toEqual([
-      ['listening', 0.6, 1, W_CHECKPOINT_IMITATION],
-      ['speaking', 0.6, 1, W_CHECKPOINT_IMITATION],
-      ['listening', 1.5, 0.5, W_CHECKPOINT_IMITATION],
-      ['speaking', 1.5, 0.5, W_CHECKPOINT_IMITATION],
-    ]);
-    expect(events.find((e) => e.type === 'production.scored')).toMatchObject({
-      skill: 'speaking',
-      level: 1.4,
-    });
-    expect(events[events.length - 2]).toMatchObject({
-      type: 'activity.completed',
-      kind: 'checkpoint',
-      ms: 185_000,
-    });
-    expect(events[events.length - 1]).toMatchObject({
-      type: 'checkpoint.completed',
-      vocabEstimate: record.scoreVocabTest(vocab(800, 1)).vocabEstimate,
-      falseAlarmRate: 0.2,
-      imitation: 0.75,
-      atStudyMs: 185_000,
-    });
-
-    const after = engine.reduce('es', new Log().append(events, T0), [], T0 + MINUTE_MS);
-    expect(after.engine.checkpoints).toBe(1);
-    expect(after.abilities.reading.theta).toBeGreaterThan(0.5);
-    expect(after.strands.ms.language).toBe(0); // a checkpoint is not language-focused practice
-  });
-
-  it('a typed imitation is evidence of listening and writing, never of speaking', () => {
-    const outcome = {
-      plan: p,
-      state: empty(),
-      vocab: vocab(800, 0),
-      ms: 150_000,
-      completed: true,
-      now: T0,
-    };
-    const oral = (events: ReturnType<typeof record.checkpointFinished>) =>
-      events
-        .filter((e) => e.type === 'ability.evidence' && e.skill !== 'reading')
-        .map((e) => [
-          (e as { skill: string }).skill,
-          (e as { b: number }).b,
-          (e as { score: number }).score,
-          (e as { weight: number }).weight,
-        ]);
-
-    const mixed = record.checkpointFinished({
-      ...outcome,
-      imitation: [
-        { b: 0.6, score: 1, mode: 'spoken' },
-        { b: 1.2, score: 0.8, mode: 'typed' },
-        { b: 1.8, score: 0.4 }, // no mode: spoken, as before
-      ],
-    });
-    expect(oral(mixed)).toEqual([
-      ['listening', 0.6, 1, W_CHECKPOINT_IMITATION],
-      ['speaking', 0.6, 1, W_CHECKPOINT_IMITATION],
-      ['listening', 1.2, 0.8, W_CHECKPOINT_IMITATION],
-      ['writing', 1.2, 0.8, W_CHECKPOINT_IMITATION],
-      ['listening', 1.8, 0.4, W_CHECKPOINT_IMITATION],
-      ['speaking', 1.8, 0.4, W_CHECKPOINT_IMITATION],
-    ]);
-    // The summary still averages every sentence, however it was answered.
-    expect(mixed[mixed.length - 1]).toMatchObject({ type: 'checkpoint.completed', imitation: 0.733 });
-
-    // A learner with no microphone: speaking is left exactly where it was.
-    const typed = record.checkpointFinished({
-      ...outcome,
-      imitation: [
-        { b: 0.6, score: 1, mode: 'typed' },
-        { b: 1.2, score: 1, mode: 'typed' },
-      ],
-    });
-    expect(oral(typed).map(([skill]) => skill)).toEqual([
-      'listening',
-      'writing',
-      'listening',
-      'writing',
-    ]);
-    const before = empty();
-    const after = engine.reduce('es', new Log().append(typed, T0), [], T0 + MINUTE_MS);
-    // Nothing was observed about speaking. (What is reported for it leans on writing, its
-    // sibling skill, as it does for any skill with no evidence of its own — and stays below it.)
-    expect(after.abilities.speaking.n).toBe(0);
-    expect(after.abilities.speaking.theta).toBeLessThan(after.abilities.writing.theta);
-    expect(after.abilities.writing.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10); // `n` adds up weights
-    expect(after.abilities.writing.theta).toBeGreaterThan(before.abilities.writing.theta);
-    expect(after.abilities.listening.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10);
-
-    // The same sentences spoken: now it is writing that has no evidence of its own.
-    const spoken = record.checkpointFinished({
-      ...outcome,
-      imitation: [
-        { b: 0.6, score: 1, mode: 'spoken' },
-        { b: 1.2, score: 1, mode: 'spoken' },
-      ],
-    });
-    const said = engine.reduce('es', new Log().append(spoken, T0), [], T0 + MINUTE_MS);
-    expect(said.abilities.speaking.n).toBeCloseTo(2 * W_CHECKPOINT_IMITATION, 10);
-    expect(said.abilities.writing.n).toBe(0);
-    expect(said.abilities.speaking.theta).toBeCloseTo(after.abilities.writing.theta, 10);
-  });
-
-  it('an abandoned checkpoint with too few answers records only the time', () => {
-    const events = record.checkpointFinished({
-      plan: p,
-      state: empty(),
-      vocab: vocab(800, 0).slice(0, 5),
-      ms: 20_000,
-      completed: false,
-    });
-    expect(types(events)).toEqual(['activity.completed']);
   });
 });
 
