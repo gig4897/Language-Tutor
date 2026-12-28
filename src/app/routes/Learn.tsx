@@ -1,147 +1,103 @@
 /**
- * /learn — PLACEHOLDER. Shows the intended layout of the continuous stream with sample data.
- * The real screen (wave 2) asks the engine for one plan at a time, has the tutor realise it,
- * renders it in a StreamCard and records the outcome with the engine's `record` helpers.
+ * /learn — the continuous stream. The learner opens the app and picks up the thread: one
+ * activity at a time, chosen by the engine, realised by the tutor, with finished ones folded
+ * into a line and a natural place to stop after each. No chapters, no "lesson complete".
  */
-import { ArrowRight, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { sampleFluency, SAMPLE_SENTENCES, SAMPLE_STRANDS, SAMPLE_WEEK } from '@/ui/sample/data';
-import { AudioButton, Button, buttonClasses, Card, cn, FluencySpark, LevelBadge, StrandBalance, Stream, StreamCard, TargetText, useToast } from '@/ui';
-import { useActiveLang, useModelConnections, useSpeak } from '../hooks';
-import { nudgeInstall } from '../pwa/install';
+import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-react';
+import { Link, Navigate } from 'react-router';
+import type { LearnerState } from '@/contracts';
+import { Button, buttonClasses, Card, cn, EmptyState, FluencySpark, LevelBadge, Skeleton, StrandBalance, Stream, StreamCard } from '@/ui';
+import { StreamView, useStream } from '../features/stream';
+import type { LearnerAbilities } from '../features/stream';
+import { useActiveLang, useOnline } from '../hooks';
 import { Page } from '../shell/Page';
 
-const OPTIONS = ['A coffee with milk', 'A glass of water', 'Two teas'];
-
 export default function Learn() {
-  const { lang, info } = useActiveLang();
-  const { connected, loading } = useModelConnections();
-  const { toast } = useToast();
-  const speak = useSpeak();
-  const [choice, setChoice] = useState<number | null>(null);
-  const fluency = sampleFluency();
-  const sentences = SAMPLE_SENTENCES[lang];
-  const romanization = info.romanization === 'none' ? 'off' : 'shown';
+  const { hasChosen, info } = useActiveLang();
+  const { snapshot, controller, abilities, learner, lang } = useStream();
+  const online = useOnline();
 
-  return (
-    <Page title="Learn" hideTitle aside={<LearnAside />} asideOnPhone="hidden">
-      {/* Phones: the score in one quiet line, so the activity starts near the top. */}
-      <Link
-        to="/progress"
-        aria-label={`Fluency ${Math.round(fluency.score)}, level ${fluency.cefr}. See your progress`}
-        className="mb-5 flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2 desk:hidden"
-      >
-        <span className="numeral text-3xl text-ink">{Math.round(fluency.score)}</span>
-        <LevelBadge level={fluency.cefr} size="sm" />
-        <FluencySpark history={fluency.history} width={96} height={30} className="ms-auto" />
-        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-      </Link>
+  // No language chosen yet: the welcome is where that happens.
+  if (!hasChosen) return <Navigate to="/welcome" replace />;
 
-      <h2 className="display mb-4 text-2xl text-ink desk:mb-7 desk:text-4xl">Pick up the thread</h2>
-
-      <Stream label="Today">
-        <StreamCard state="done" kind="Review" summary="12 words, 10 recalled first time" minutes={3} />
-        <StreamCard state="done" kind="Sounds" summary="Telling apart r and rr" minutes={2} />
-        <StreamCard
-          kind="Story"
-          reason="Balancing listening and reading"
-          strand="input"
-          minutes={4}
-          title="At the counter"
-          actions={
-            <>
-              <Button variant="ghost" onClick={() => toast({ title: 'Saved for later', description: 'It will come back when it fits.', tone: 'info' })}>
-                Not now
-              </Button>
-              <Button
-                trailing={<ArrowRight className="size-5" />}
-                disabled={choice === null}
-                onClick={() => {
-                  toast({ title: 'Understood', description: 'One new word joins your reviews.', tone: 'success' });
-                  nudgeInstall();
-                }}
-              >
-                Continue
-              </Button>
-            </>
+  if (learner.error) {
+    return (
+      <Page title="Learn" hideTitle>
+        <EmptyState
+          title={online ? `${info.name} could not be loaded` : `${info.name} is not on this device yet`}
+          action={
+            <Button leading={<RotateCcw className="size-4" aria-hidden="true" />} onClick={learner.retry}>
+              Try again
+            </Button>
           }
         >
-          <div className="flex flex-col gap-5">
-            {sentences.map((sentence, i) => {
-              const key = `s${i}`;
-              return (
-                <div key={key} className={cn('flex items-start gap-2', info.dir === 'rtl' && 'flex-row-reverse')}>
-                  <AudioButton
-                    size="sm"
-                    variant="ghost"
-                    className="mt-1 -ms-2 rtl:-me-2"
-                    label="Play this sentence"
-                    state={speak.stateOf(key)}
-                    onPlay={() => speak.speak(sentence.text, lang, key)}
-                    onStop={speak.stop}
-                  />
-                  <TargetText
-                    className="flex-1"
-                    sentence={sentence}
-                    lang={lang}
-                    romanization={romanization}
-                    translation="reveal"
-                    speakingCharIndex={speak.activeKey === key ? speak.charIndex : null}
-                    onAddWord={(token) => toast({ title: `${token.surface} added to your words`, tone: 'new' })}
-                    onSpeakToken={(token) => speak.speak(token.surface, lang, `w-${token.surface}`)}
-                  />
-                </div>
-              );
-            })}
-          </div>
+          {online
+            ? 'The words and lessons for this language did not arrive. Your progress is safe on this device.'
+            : 'You are offline, and this language has not been opened here before, so its words and lessons are not saved yet. Once it has loaded one time it works without a connection.'}
+        </EmptyState>
+      </Page>
+    );
+  }
 
-          <div className="mt-7 border-t border-line pt-5">
-            <p id="q1" className="mb-3 font-medium text-ink">
-              What is being asked for?
+  const state = learner.ready && learner.lang === lang ? learner.state : null;
+  const firstTime = snapshot.firstTime && snapshot.trace.length === 0;
+
+  return (
+    <Page title="Learn" hideTitle aside={<LearnAside state={state} abilities={abilities} />} asideOnPhone="hidden">
+      <ScoreChip state={state} />
+
+      <h2 className="display mb-4 text-2xl text-ink desk:mb-2 desk:text-4xl">{firstTime ? `Your first ${info.name}` : 'Pick up the thread'}</h2>
+      {/* Phones go straight to the activity; the line is for a first visit and for wide screens. */}
+      <p className={cn('mb-4 text-base text-muted desk:mb-7', firstTime ? '-mt-2 desk:mt-0' : 'hidden desk:block')}>
+        {firstTime ? 'A few minutes at a time is enough. Stop whenever you need to.' : 'One thing at a time, chosen for where you are right now.'}
+      </p>
+
+      {state ? (
+        <StreamView snapshot={snapshot} controller={controller} abilities={abilities} lang={lang} />
+      ) : (
+        <Stream label="Today">
+          <StreamCard state="upcoming">
+            <p className="mb-3 text-sm text-muted" role="status">
+              Opening {info.name}.
             </p>
-            <div role="radiogroup" aria-labelledby="q1" className="flex flex-col gap-2">
-              {OPTIONS.map((option, i) => (
-                <button
-                  key={option}
-                  type="button"
-                  role="radio"
-                  aria-checked={choice === i}
-                  onClick={() => setChoice(i)}
-                  className={cn(
-                    'flex min-h-12 items-center gap-3 rounded-lg border px-4 text-start transition-[background-color,border-color] duration-150 ease-soft',
-                    choice === i ? 'border-primary bg-primary-soft text-ink' : 'border-line bg-surface hover:border-line-strong',
-                  )}
-                >
-                  <span aria-hidden="true" className={cn('inline-flex size-5 shrink-0 items-center justify-center rounded-full border-2', choice === i ? 'border-primary' : 'border-line-strong')}>
-                    {choice === i ? <span className="size-2.5 rounded-full bg-primary" /> : null}
-                  </span>
-                  {option}
-                </button>
-              ))}
-            </div>
-          </div>
-        </StreamCard>
-
-        {!loading && !connected ? (
-          <StreamCard state="upcoming" kind="Conversation" reason="Your turn to speak next">
-            <p className="text-muted">Conversation needs a model you connect. Reviews, script practice and the dictionary carry on without one.</p>
-            <Link to="/connect" className={cn(buttonClasses({ size: 'sm', variant: 'tonal' }), 'mt-3')}>
-              Connect a model
-            </Link>
+            <Skeleton lines={3} />
           </StreamCard>
-        ) : (
-          <StreamCard state="upcoming" kind="Conversation" reason="Your turn to speak next" />
-        )}
-      </Stream>
+        </Stream>
+      )}
     </Page>
   );
 }
 
-function LearnAside() {
-  const fluency = sampleFluency();
-  const week = SAMPLE_WEEK;
+/** Phones: the score in one quiet line that leads to Progress, so the activity starts near the top. */
+function ScoreChip({ state }: { state: LearnerState | null }) {
+  if (!state) return <div className="mb-5 h-14 rounded-xl border border-line bg-surface desk:hidden" aria-hidden="true" />;
+  const { fluency } = state;
+  const score = Math.round(fluency.score);
+  return (
+    <Link
+      to="/progress"
+      aria-label={`Fluency ${score}, level ${fluency.cefr}. See your progress`}
+      className="mb-5 flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2 desk:hidden"
+    >
+      <span className="numeral text-3xl text-ink">{score}</span>
+      <LevelBadge level={fluency.cefr} size="sm" />
+      {fluency.history.length > 1 ? <FluencySpark history={fluency.history} width={96} height={30} className="ms-auto" /> : <span className="ms-auto text-sm text-muted">Fluency</span>}
+      <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function LearnAside({ state, abilities }: { state: LearnerState | null; abilities: LearnerAbilities }) {
+  if (!state) {
+    return (
+      <Card padding="sm" className="desk:p-5">
+        <Skeleton lines={3} />
+      </Card>
+    );
+  }
+  const { fluency, week, strands } = state;
   const remaining = Math.max(0, week.goalDays - week.daysThisWeek);
+  const studied = Object.values(strands.ms).some((ms) => ms > 0);
   return (
     <div className="flex flex-col gap-4">
       <Card as="section" aria-label="Your fluency" padding="sm" className="desk:p-5">
@@ -153,24 +109,38 @@ function LearnAside() {
               <LevelBadge level={fluency.cefr} size="sm" />
             </p>
           </div>
-          <FluencySpark history={fluency.history} width={92} height={40} />
+          {fluency.history.length > 1 ? <FluencySpark history={fluency.history} width={92} height={40} /> : null}
         </div>
         <Link to="/progress" className="tap-area mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary-ink hover:underline">
-          See how it has grown <ArrowRight className="size-4" aria-hidden="true" />
+          {fluency.history.length > 1 ? 'See how it has grown' : 'How the score works'} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </Card>
 
-      <Card as="section" aria-label="This week" padding="sm" className="hidden desk:block desk:p-5">
+      <Card as="section" aria-label="This week" padding="sm" className="desk:p-5">
         <p className="eyebrow">This week</p>
         <p className="mt-1.5 text-ink">
-          <span className="font-semibold">{week.daysThisWeek} days</span> so far.{' '}
-          <span className="text-muted">{remaining > 0 ? `${remaining} more reaches the ${week.goalDays} you aimed for.` : 'That is what you aimed for.'}</span>
+          <span className="font-semibold">
+            {week.daysThisWeek} {week.daysThisWeek === 1 ? 'day' : 'days'}
+          </span>{' '}
+          so far. <span className="text-muted">{remaining > 0 ? `${remaining} more reaches the ${week.goalDays} you aimed for.` : 'That is what you aimed for.'}</span>
         </p>
-        <div className="mt-5 border-t border-line pt-4">
-          <p className="eyebrow mb-3">Balance</p>
-          <StrandBalance balance={SAMPLE_STRANDS} variant="compact" />
-        </div>
+        {studied ? (
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="eyebrow mb-3">Balance</p>
+            <StrandBalance balance={strands} variant="compact" />
+          </div>
+        ) : null}
       </Card>
+
+      {abilities.ready && !abilities.hasModel ? (
+        <Card as="section" aria-label="Model" padding="sm" className="desk:p-5">
+          <p className="eyebrow">No model connected</p>
+          <p className="mt-1.5 text-sm text-muted">Reviews, sounds, script and reading practice run from the app itself. A model of your own adds stories, conversations and feedback.</p>
+          <Link to="/connect" className={cn(buttonClasses({ size: 'sm', variant: 'tonal' }), 'mt-3')}>
+            Connect a model
+          </Link>
+        </Card>
+      ) : null}
     </div>
   );
 }
