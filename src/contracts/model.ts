@@ -28,6 +28,12 @@ export interface GenerateOptions {
   temperature?: number;
   maxTokens?: number;
   signal?: AbortSignal;
+  /**
+   * Called once when generation ends normally. `truncated` is true when the provider stopped
+   * because the token limit was reached (the text may end mid-sentence or mid-word) — callers
+   * that show the text to a learner must not present a truncated line as complete.
+   */
+  onFinish?: (info: { truncated: boolean }) => void;
 }
 
 export interface GenerateObjectOptions<T> extends GenerateOptions {
