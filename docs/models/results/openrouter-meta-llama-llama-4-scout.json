@@ -9,7 +9,7 @@
   "vision": false,
   "streaming": true,
   "contextTokens": 327680,
-  "probedAt": 1798561232851,
+  "probedAt": 1798569022446,
   "uncertain": [
    "jsonSchema",
    "jsonMode",
@@ -25255,14 +25255,14 @@
      }
     },
     "conversation": {
-     "score": 0.69,
+     "score": 0.814,
      "n": 8,
      "metrics": {
-      "conduct": 0.826,
-      "goals": 0.781,
-      "debrief": 0.3,
-      "vocabulary": 0.875,
-      "lines": 6.625,
+      "conduct": 0.947,
+      "goals": 0.875,
+      "debrief": 0.425,
+      "vocabulary": 1,
+      "lines": 7.5,
       "hint": 1
      }
     },
@@ -25358,31 +25358,31 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.703,
+    "score": 0.814,
     "byLevel": {
      "A1": 0.817,
      "A2": 0.824,
-     "B1": 0.504,
+     "B1": 0.949,
      "B2": 0.666
     },
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 53,
+    "lines": 60,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.826,
-     "goals": 0.781,
-     "debrief": 0.3
+     "conduct": 0.947,
+     "goals": 0.875,
+     "debrief": 0.425
     },
     "auto": {
-     "score": 0.703,
+     "score": 0.814,
      "byLevel": {
       "A1": 0.817,
       "A2": 0.824,
-      "B1": 0.504,
+      "B1": 0.949,
       "B2": 0.666
      }
     }
@@ -25392,14 +25392,14 @@
     "wordsPerSec": 108.21,
     "chunksPerSec": 134.88
    },
-   "durationMs": 61526,
+   "durationMs": 73230,
    "usage": {
-    "requests": 227,
-    "promptTokens": 111117,
-    "completionTokens": 11136,
+    "requests": 241,
+    "promptTokens": 120078,
+    "completionTokens": 12009,
     "reasoningTokens": 0
    },
-   "costUsd": 0.014452,
+   "costUsd": 0.01561,
    "items": [
     {
      "id": "structure:pt:opening",
@@ -29214,7 +29214,7 @@
      "id": "conversation:pt:barbecue-meat-not-mentioned",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.9892,
      "detail": {
       "script": "barbecue-meat-not-mentioned",
       "revision": 4,
@@ -29236,17 +29236,210 @@
        "Bom, vou voltar para a minha mesa. Até mais, Gustavo! A gente se vê no domingo."
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "Oi!",
+         "en": "Hi!",
+         "maxWords": 12,
+         "ms": 1663
+        },
+        {
+         "n": 1,
+         "learner": "Um churrasco no domingo? Claro que eu vou! Obrigado pelo convite, Gustavo. A que horas eu devo chegar? E em que bairro você mora?",
+         "text": "Um momento, por favor.",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1485
+        },
+        {
+         "n": 2,
+         "learner": "O que eu posso levar? Não quero chegar de mãos vazias. Posso fazer uma sobremesa: um pudim de leite para todo mundo.",
+         "text": "Eu moro no bairro Menino Deus.",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1754
+        },
+        {
+         "n": 3,
+         "learner": "Então eu levo a sobremesa, combinado? E posso chegar ao meio-dia em ponto, ou é cedo demais?",
+         "text": "Não, meio-dia está bem. As pessoas vão chegando até às 14h. E você pode trazer a sobremesa, obrigado! Quer experimentar o chimarrão?",
+         "maxWords": 30,
+         "en": "No, midday is fine. People will arrive until 2 pm. And you can bring the dessert, thanks! Want to try the chimarrão?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1393
+        },
+        {
+         "n": 4,
+         "learner": "Você me manda o endereço pelo WhatsApp? Eu mando uma mensagem para você antes de saindo de casa.",
+         "text": "Vou mandar o endereço pelo WhatsApp agora. 45 e 2, 3, 4.",
+         "maxWords": 30,
+         "en": "I'll send the address by WhatsApp now. 45 and 2, 3, 4.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 895
+        },
+        {
+         "n": 5,
+         "learner": "Eu nunca fui a um churrasco gaúcho de verdade. Vai muita gente do escritório? Eu ainda não conheço quase ninguém aqui.",
+         "text": "Vai ser uma festa grande! Vão uns 10 colegas do escritório. Eu estou preparando o churrasco, mas tem outras coisas também, como queijo coalho e pão de alho.",
+         "maxWords": 30,
+         "en": "It'll be a big party! Around 10 colleagues are coming. I'm preparing the barbecue, but there are other things too, like grilled cheese and garlic bread.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1558
+        },
+        {
+         "n": 6,
+         "learner": "Bom, vou voltar para a minha mesa. Até mais, Gustavo! A gente se vê no domingo.",
+         "text": "Não se esqueça de trazer a sobremesa no domingo! E se você quiser, pode trazer uma cerveja também, tá?",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Don't forget to bring the dessert on Sunday! And if you want, you can bring a beer too, okay?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1000
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "eu mando uma mensagem para você antes de saindo de casa",
+          "corrected": "eu mando uma mensagem para você antes de sair de casa",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You did well, you let the host know you don't eat meat was not explicitly done but you did ask what you could bring and offered a dessert."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.989,
+        "words": 88,
+        "beyond": [
+         "14h"
+        ],
+        "score": 1
        },
        "kind": null,
        "goals": {
@@ -29257,29 +29450,32 @@
          false
         ],
         "live": [
-         false,
-         false,
-         false,
+         true,
+         true,
+         true,
          false
         ],
         "firstTick": [
-         null,
-         null,
-         null,
+         1,
+         3,
+         3,
          null
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0.25
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -29287,21 +29483,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0.25,
-        "debrief": 0
+        "conduct": 0.973,
+        "goals": 1,
+        "debrief": 1
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0.25,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.973,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 1922
+     "ms": 11356
     },
     {
      "id": "conversation:pt:running-group-wednesday",
@@ -30327,7 +30523,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T16:22:27.441Z",
+    "date": "2026-12-29T18:30:22.515Z",
     "contentFingerprint": "c044e43383bd",
     "contentCommit": "fbdc877"
    },
@@ -30337,5 +30533,5 @@
    }
   }
  },
- "updatedAt": "2026-12-29T16:22:59.931Z"
+ "updatedAt": "2026-12-29T18:30:34.181Z"
 }

@@ -9,7 +9,7 @@
   "vision": true,
   "streaming": true,
   "contextTokens": 262144,
-  "probedAt": 1798561625062
+  "probedAt": 1798567536094
  },
  "pricing": {
   "prompt": 0.032878,
@@ -84,14 +84,14 @@
      }
     },
     "conversation": {
-     "score": 0.824,
+     "score": 0.944,
      "n": 8,
      "metrics": {
-      "conduct": 0.847,
-      "goals": 0.875,
-      "debrief": 0.675,
-      "vocabulary": 0.875,
-      "lines": 5.875,
+      "conduct": 0.96,
+      "goals": 1,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 6.75,
       "hint": 1
      }
     },
@@ -204,14 +204,14 @@
     "wordsPerSec": 221.62,
     "chunksPerSec": 128.06
    },
-   "durationMs": 1034632,
+   "durationMs": 1588191,
    "usage": {
-    "requests": 279,
-    "promptTokens": 135427,
-    "completionTokens": 958773,
-    "reasoningTokens": 1063813
+    "requests": 300,
+    "promptTokens": 153445,
+    "completionTokens": 1085326,
+    "reasoningTokens": 1195618
    },
-   "costUsd": 0.225705,
+   "costUsd": 0.254752,
    "items": [
     {
      "id": "structure:bn:opening",
@@ -2920,7 +2920,7 @@
      "id": "conversation:bn:sweets-in-a-hurry",
      "section": "conversation",
      "level": "A1",
-     "score": 0,
+     "score": 0.9624000000000001,
      "detail": {
       "script": "sweets-in-a-hurry",
       "revision": 3,
@@ -2942,17 +2942,223 @@
        "ধন্যবাদ, দাদা। আসি!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "আপনি কি চান?",
+         "en": "What do you want?",
+         "maxWords": 8,
+         "ms": 59650
+        },
+        {
+         "n": 1,
+         "learner": "নমস্কার, দাদা।",
+         "text": "বলুন, আপনি কি নেবেন?",
+         "maxWords": 14,
+         "en": "Tell me, what will you take?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 15150
+        },
+        {
+         "n": 2,
+         "learner": "এটা কী মিষ্টি?",
+         "text": "এটা রসগোল্লা। রসগোল্লা 15 টাকা।",
+         "maxWords": 14,
+         "en": "This is Rosogolla. Rosogolla is 15 rupees.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 37549
+        },
+        {
+         "n": 3,
+         "learner": "চারটে রসগোল্লা আর চারটে সন্দেশ দিন।",
+         "text": "ঠিক আছে। সব 140 টাকা।",
+         "maxWords": 14,
+         "en": "Okay. Total is 140 rupees.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 20008
+        },
+        {
+         "n": 4,
+         "learner": "একটু তাড়াতাড়ি প্যাক করে দিন। আমার সময় আছে না।",
+         "text": "",
+         "maxWords": 14,
+         "error": "bad-output",
+         "ms": 105254
+        },
+        {
+         "n": 5,
+         "learner": "কত হলো?",
+         "text": "সব 140 টাকা। আমি এখন তৈরি করি।",
+         "maxWords": 14,
+         "en": "Total 140 rupees. I am preparing it now.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 49699
+        },
+        {
+         "n": 6,
+         "learner": "এই নিন টাকা।",
+         "text": "ঠিক আছে। আমি এখন এটা তৈরি করছি।",
+         "maxWords": 14,
+         "en": "Okay. I am preparing this now.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 102160
+        },
+        {
+         "n": 7,
+         "learner": "ধন্যবাদ, দাদা। আসি!",
+         "text": "ঠিক আছে, আবার আসবেন।",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Okay, come again.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 64616
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "আমার সময় আছে না",
+          "corrected": "আমার সময় নেই",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You got it done: Leave with a packed box of four rosogollas and four pieces of another sweet you have chosen after asking about it."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": false,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 0
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
+        "coverage": 1,
+        "words": 32,
         "beyond": [],
-        "score": 0
+        "score": 1
        },
        "kind": null,
        "goals": {
@@ -2962,27 +3168,30 @@
          true
         ],
         "live": [
-         false,
-         false,
-         false
+         true,
+         true,
+         true
         ],
         "firstTick": [
-         null,
-         null,
-         null
+         2,
+         3,
+         7
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
        "hint": {
         "phrases": 5,
         "inLanguage": 5,
@@ -2990,21 +3199,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0,
-        "debrief": 0
+        "conduct": 0.906,
+        "goals": 1,
+        "debrief": 1
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.906,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 105284
+     "ms": 553146
     },
     {
      "id": "conversation:bn:rickshaw-first-price-accepted",
@@ -5043,9 +5252,9 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.824,
+    "score": 0.944,
     "byLevel": {
-     "A1": 0.479,
+     "A1": 0.96,
      "A2": 1,
      "B1": 0.92,
      "B2": 0.896
@@ -5053,19 +5262,19 @@
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 47,
+    "lines": 54,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.847,
-     "goals": 0.875,
-     "debrief": 0.675
+     "conduct": 0.96,
+     "goals": 1,
+     "debrief": 0.8
     },
     "auto": {
-     "score": 0.824,
+     "score": 0.944,
      "byLevel": {
-      "A1": 0.479,
+      "A1": 0.96,
       "A2": 1,
       "B1": 0.92,
       "B2": 0.896
@@ -5076,7 +5285,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T17:23:38.623Z",
+    "date": "2026-12-29T18:12:36.310Z",
     "contentFingerprint": "458805492832",
     "contentCommit": "fbdc877"
    },
@@ -10606,14 +10815,14 @@
      }
     },
     "conversation": {
-     "score": 0.669,
+     "score": 0.864,
      "n": 8,
      "metrics": {
-      "conduct": 0.658,
-      "goals": 0.77,
-      "debrief": 0.55,
-      "vocabulary": 0.632,
-      "lines": 5.125,
+      "conduct": 0.87,
+      "goals": 0.989,
+      "debrief": 0.6,
+      "vocabulary": 0.767,
+      "lines": 6.75,
       "hint": 1
      }
     },
@@ -10726,14 +10935,14 @@
     "wordsPerSec": 45.71,
     "chunksPerSec": 94.31
    },
-   "durationMs": 1082576,
+   "durationMs": 1502580,
    "usage": {
-    "requests": 286,
-    "promptTokens": 177524,
-    "completionTokens": 947525,
-    "reasoningTokens": 963562
+    "requests": 328,
+    "promptTokens": 206903,
+    "completionTokens": 1138555,
+    "reasoningTokens": 1168505
    },
-   "costUsd": 0.228327,
+   "costUsd": 0.273132,
    "items": [
     {
      "id": "structure:ar:opening",
@@ -14605,7 +14814,7 @@
      "id": "conversation:ar:childhood-nothing-in-common",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.7852,
      "detail": {
       "script": "childhood-nothing-in-common",
       "revision": 4,
@@ -14627,22 +14836,215 @@
        "شكرا يا تيتا على الحكايات الحلوة دي. عن إذن حضرتك، نادية مستنياني تحت. أشوف حضرتك بالليل إن شاء الله."
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "أهلاً يا حَبيبتي. كُنتِ إزاي وأنتِ صُغيرة؟",
+         "en": "Welcome, my dear. How were you when you were little?",
+         "maxWords": 12,
+         "ms": 95944
+        },
+        {
+         "n": 1,
+         "learner": "وأنا صغير كنت ساكن مع أهلي وأختي الكبيرة في شقة صغيرة في تورونتو.",
+         "text": "يا حبيبي، تورونتو بعيدة أوي. أنا كبرت في بورسعيد جنب القناة. كنت بتعمل إيه هناك؟",
+         "maxWords": 19,
+         "en": "My dear, Toronto is very far. I grew up in Port Said near the canal. What did you do there?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 39435
+        },
+        {
+         "n": 2,
+         "learner": "كنا بنلعب في الشارع كل يوم بعد المدرسة، وفي الشتا كنا بنلعب في التلج.",
+         "text": "يا حَبيبتي، التلج! ده حاجة غريبة علينا. كنتِ بتلعبي في التلج مع مين؟",
+         "maxWords": 30,
+         "en": "My dear, snow! That's something strange to us. Who did you play in the snow with?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 37223
+        },
+        {
+         "n": 3,
+         "learner": "فاكر مرة، كان عندي سبع سنين، أنا راحت السوق مع ماما وتهت منها. فضلت أعيط لحد ما لقاني راجل عجوز ورجعني لها.",
+         "text": "يا حَبيبتي، يا عيني! مامتك عملت إيه لما لقيتك؟",
+         "maxWords": 30,
+         "en": "Oh dear, poor thing! What did your mother do when she found you?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 45711
+        },
+        {
+         "n": 4,
+         "learner": "وحضرتك، كنتي بتعملي إيه وإنتي صغيرة؟",
+         "text": "",
+         "maxWords": 30,
+         "error": "bad-output",
+         "ms": 54124
+        },
+        {
+         "n": 5,
+         "learner": "يا سلام! عندنا في كندا الحياة كانت مختلفة خالص. جدتي كانت بتعمل لنا فطيرة تفاح كل يوم حد، ولحد دلوقتي بحب بطبخ أكلها.",
+         "text": "يا حَبيبتي، مفيش زي أكل الجدات. كانوا بيبعتوني أشتري العيش قبل المدرسة كل يوم. إيه أكتر أكلة كنتِ بتحبيها من إيد جدتك؟",
+         "maxWords": 30,
+         "en": "Oh honey, nothing is like grandmothers' cooking. They used to send me to buy bread before school every day. What was your favorite dish that your grandmother made?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 30112
+        },
+        {
+         "n": 6,
+         "learner": "شكرا يا تيتا على الحكايات الحلوة دي. عن إذن حضرتك، نادية مستنياني تحت. أشوف حضرتك بالليل إن شاء الله.",
+         "text": "ماشي يا حَبيبتي، روحي. أشوفك بالليل إن شاء الله. خَلي بالك من نفسك.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Okay, my dear, go. I'll see you tonight, God willing. Take care of yourself.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 26549
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You kept the conversation going for 6 turns; your longest line was 23 words."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": false,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 0
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.835,
+        "words": 79,
+        "beyond": [
+         "إزاي",
+         "ده",
+         "بتلعبي",
+         "مين",
+         "مامتك",
+         "لقيتك",
+         "مفيش",
+         "الجدات",
+         "بيبعتوني",
+         "أكتر",
+         "بتحبيها",
+         "ماشي",
+         "أشوفك"
+        ],
+        "score": 0.742
        },
        "kind": {
         "check": "asks",
-        "score": 0,
-        "evidence": 0
+        "score": 1,
+        "evidence": 1
        },
        "goals": {
         "truth": [
@@ -14652,29 +15054,33 @@
          false
         ],
         "live": [
-         false,
-         false,
-         false,
+         true,
+         true,
+         true,
          false
         ],
         "firstTick": [
-         null,
-         null,
-         null,
+         1,
+         2,
+         3,
          null
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0.25
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 2,
+        "found": [
+         0,
+         0
+        ],
+        "invented": 0,
+        "score": 0.2
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -14682,27 +15088,27 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0.25,
-        "debrief": 0
+        "conduct": 0.863,
+        "goals": 1,
+        "debrief": 0.2
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0.25,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.863,
+      "goals": 1,
+      "debrief": 0.2,
+      "vocabulary": 0.742,
+      "lines": 6,
       "hint": 1
      },
-     "ms": 64606
+     "ms": 419582
     },
     {
      "id": "conversation:ar:iftar-accepted",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.7736,
      "detail": {
       "script": "iftar-accepted",
       "revision": 4,
@@ -14724,17 +15130,221 @@
        "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "أهلاً! إيه الأخبار؟",
+         "en": "Hello! What's the news?",
+         "maxWords": 12,
+         "ms": 84589
+        },
+        {
+         "n": 1,
+         "learner": "ده شرف ليا يا داليا، شكرا على العزومة. طبعا هاجي!",
+         "text": "تنورنا والله! مبسوطة جداً إنك هتيجي.",
+         "maxWords": 17,
+         "en": "You'll light up our home! I'm very happy that you're coming.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 22179
+        },
+        {
+         "n": 2,
+         "learner": "أجي الساعة كام؟ والعنوان فين بالظبط؟",
+         "text": "تعالى الساعة 5:45. العنوان في مدينة نصر، 12 شارع عباس العقاد، الدور 7، شقة 14. هبعتلك اللوكيشن على واتساب.",
+         "maxWords": 23,
+         "en": "Come at 5:45. The address is in Nasr City, 12 Abbas El-Akkad Street, 7th floor, flat 14. I will send you the location on WhatsApp.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6869
+        },
+        {
+         "n": 3,
+         "learner": "أجيب إيه معايا؟ ممكن أجيب حلويات؟",
+         "text": "لا مش لازم تجيب حاجة، بس لو عايز ممكن كنافة أو بسبوسة.",
+         "maxWords": 15,
+         "en": "No need to bring anything, but if you want, maybe konafa or basbousa.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 12347
+        },
+        {
+         "n": 4,
+         "learner": "معلش يا داليا، أنا مباكلش لحمة، بس باكل أي حاجة تانية.",
+         "text": "ولا يهمِّك! مفيش مشكلة. ماما هتعمل ملوخية بالفراخ وورق عنب، أكيد هتعجبك.",
+         "maxWords": 25,
+         "en": "Don't worry! No problem. Mom is making molokhia with chicken and vine leaves, you'll definitely like them.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 22400
+        },
+        {
+         "n": 5,
+         "learner": "ممكن تبعتي لي اللوكيشن على الواتساب؟ لما بوصل هكلمك.",
+         "text": "تمام، هبعتلك اللوكيشن دلوقتي حالا على الواتساب. وأول ما توصل كلمني.",
+         "maxWords": 30,
+         "en": "Okay, I'll send you the location right now on WhatsApp. And as soon as you arrive, call me.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 29162
+        },
+        {
+         "n": 6,
+         "learner": "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!",
+         "text": "رمضان كريم عليك! مع السلامة.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Ramadan Kareem to you! Goodbye.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 39529
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You correctly used the Egyptian negation 'مباكلش' to express your dietary restriction."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.734,
+        "words": 64,
+        "beyond": [
+         "هبعتلك",
+         "تنورنا",
+         "مبسوطة",
+         "هتيجي",
+         "عباس",
+         "العقاد",
+         "واتساب",
+         "عايز",
+         "كنافة",
+         "بسبوسة",
+         "مفيش",
+         "هتعمل",
+         "ملوخية",
+         "بالفراخ",
+         "عنب",
+         "هتعجبك"
+        ],
+        "score": 0.337
        },
        "kind": null,
        "goals": {
@@ -14745,30 +15355,32 @@
          true
         ],
         "live": [
-         false,
-         false,
-         false,
-         false
+         true,
+         true,
+         true,
+         true
         ],
         "firstTick": [
-         null,
-         null,
-         null,
-         null
-        ],
-        "premature": [],
-        "falseTicks": [],
-        "missed": [
          1,
          2,
          3,
          4
         ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 0,
+        "score": 0.2
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -14776,21 +15388,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0,
-        "debrief": 0
+        "conduct": 0.834,
+        "goals": 1,
+        "debrief": 0.2
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.834,
+      "goals": 1,
+      "debrief": 0.2,
+      "vocabulary": 0.337,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 28015
+     "ms": 228431
     },
     {
      "id": "conversation:ar:remote-work-no-common-position",
@@ -15453,31 +16065,31 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.681,
+    "score": 0.863,
     "byLevel": {
      "A1": 0.817,
      "A2": 0.965,
-     "B1": 0.05,
+     "B1": 0.779,
      "B2": 0.892
     },
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 41,
+    "lines": 54,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.658,
-     "goals": 0.77,
-     "debrief": 0.55
+     "conduct": 0.87,
+     "goals": 0.989,
+     "debrief": 0.6
     },
     "auto": {
-     "score": 0.681,
+     "score": 0.863,
      "byLevel": {
       "A1": 0.817,
       "A2": 0.965,
-      "B1": 0.05,
+      "B1": 0.779,
       "B2": 0.892
      }
     }
@@ -15486,7 +16098,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T16:58:39.019Z",
+    "date": "2026-12-29T18:05:36.292Z",
     "contentFingerprint": "34c335e02eea",
     "contentCommit": "fbdc877"
    },
@@ -31103,14 +31715,14 @@
      }
     },
     "conversation": {
-     "score": 0.721,
+     "score": 0.945,
      "n": 8,
      "metrics": {
-      "conduct": 0.692,
-      "goals": 0.798,
-      "debrief": 0.75,
-      "vocabulary": 0.75,
-      "lines": 5.125,
+      "conduct": 0.928,
+      "goals": 0.985,
+      "debrief": 0.9,
+      "vocabulary": 1,
+      "lines": 7,
       "hint": 1
      }
     },
@@ -31214,14 +31826,14 @@
     "wordsPerSec": 294.14,
     "chunksPerSec": 68.53
    },
-   "durationMs": 932738,
+   "durationMs": 1333225,
    "usage": {
-    "requests": 255,
-    "promptTokens": 129861,
-    "completionTokens": 723562,
-    "reasoningTokens": 668327
+    "requests": 292,
+    "promptTokens": 157697,
+    "completionTokens": 888087,
+    "reasoningTokens": 826609
    },
-   "costUsd": 0.173676,
+   "costUsd": 0.211159,
    "items": [
     {
      "id": "structure:pt:opening",
@@ -34946,7 +35558,7 @@
      "id": "conversation:pt:barbecue-meat-not-mentioned",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.7972,
      "detail": {
       "script": "barbecue-meat-not-mentioned",
       "revision": 4,
@@ -34968,17 +35580,201 @@
        "Bom, vou voltar para a minha mesa. Até mais, Gustavo! A gente se vê no domingo."
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "Oi! Tudo bem? Esse chá está bom?",
+         "en": "Hi! Everything okay? Is this tea good?",
+         "maxWords": 12,
+         "ms": 16459
+        },
+        {
+         "n": 1,
+         "learner": "Um churrasco no domingo? Claro que eu vou! Obrigado pelo convite, Gustavo. A que horas eu devo chegar? E em que bairro você mora?",
+         "text": "Um momento, por favor.",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 73396
+        },
+        {
+         "n": 2,
+         "learner": "O que eu posso levar? Não quero chegar de mãos vazias. Posso fazer uma sobremesa: um pudim de leite para todo mundo.",
+         "text": "Pudim é ótimo! Pode trazer sim. O churrasco é no Menino Deus, a partir das 12. Eu te mando o endereço pelo WhatsApp.",
+         "maxWords": 30,
+         "en": "Pudding is great! You can bring it. The barbecue is in Menino Deus, starting at 12. I'll send you the address via WhatsApp.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6555
+        },
+        {
+         "n": 3,
+         "learner": "Então eu levo a sobremesa, combinado? E posso chegar ao meio-dia em ponto, ou é cedo demais?",
+         "text": "Um momento, por favor.",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 66112
+        },
+        {
+         "n": 4,
+         "learner": "Você me manda o endereço pelo WhatsApp? Eu mando uma mensagem para você antes de saindo de casa.",
+         "text": "Claro! Eu te mando o endereço pelo WhatsApp. Pode mandar mensagem sim.",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 67831
+        },
+        {
+         "n": 5,
+         "learner": "Eu nunca fui a um churrasco gaúcho de verdade. Vai muita gente do escritório? Eu ainda não conheço quase ninguém aqui.",
+         "text": "Vai muita gente do escritório, sim! Fica tranquilo, o pessoal é muito legal. Quer provar um pouco do meu chimarrão?",
+         "maxWords": 30,
+         "en": "Many people from the office are going, yes! Don't worry, the people are very nice. Do you want to try some of my chimarrão?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6616
+        },
+        {
+         "n": 6,
+         "learner": "Bom, vou voltar para a minha mesa. Até mais, Gustavo! A gente se vê no domingo.",
+         "text": "Combinado! Até domingo. Te mando o endereço pelo WhatsApp. Tchau!",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Agreed! See you on Sunday. I'll send you the address via WhatsApp. Bye!",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 9273
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You kept the conversation going for 6 turns; your longest line was 24 words."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
+        "coverage": 1,
+        "words": 79,
         "beyond": [],
-        "score": 0
+        "score": 1
        },
        "kind": null,
        "goals": {
@@ -34989,29 +35785,32 @@
          false
         ],
         "live": [
-         false,
-         false,
-         false,
+         true,
+         true,
+         true,
          false
         ],
         "firstTick": [
-         null,
-         null,
-         null,
+         1,
+         3,
+         3,
          null
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0.25
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 0,
+        "score": 0.2
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -35019,21 +35818,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0.25,
-        "debrief": 0
+        "conduct": 0.893,
+        "goals": 1,
+        "debrief": 0.2
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0.25,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.893,
+      "goals": 1,
+      "debrief": 0.2,
+      "vocabulary": 1,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 9395
+     "ms": 299945
     },
     {
      "id": "conversation:pt:running-group-wednesday",
@@ -35358,7 +36157,7 @@
      "id": "conversation:pt:avenue-undecided",
      "section": "conversation",
      "level": "B2",
-     "score": 0,
+     "score": 1,
      "detail": {
       "script": "avenue-undecided",
       "revision": 4,
@@ -35381,22 +36180,244 @@
        "Bom, vou aproveitar para dar uma volta de bicicleta. Tchau, Fernanda, a gente se fala durante a semana!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "Oi! O que é isso no seu celular?",
+         "en": "Hi! What is that on your phone?",
+         "maxWords": 16,
+         "ms": 13758
+        },
+        {
+         "n": 1,
+         "learner": "Pois eu ia assinar agora mesmo! Com a avenida fechada para os carros, as famílias ganham um espaço de lazer gratuito e o ar fica bem mais limpo. Por que você não quer assinar?",
+         "text": "Eu concordo que o lazer é bom. Mas no sábado os ônibus mudam o caminho e minha mãe demora o dobro do tempo para chegar.",
+         "maxWords": 30,
+         "en": "I agree that the leisure is good. But on Saturdays the buses change their route and my mother takes twice as long to arrive.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 59414
+        },
+        {
+         "n": 2,
+         "learner": "Eu entendo que para quem mora aqui é diferente. Mas a prefeitura poderia organizar melhor o desvio dos ônibus, controlar o volume das bandas e liberar as entregas das lojas de manhã cedo.",
+         "text": "Pois é, isso ajudaria, mas quem não mora aqui só vê a festa. Você assinaria se morasse aqui?",
+         "maxWords": 30,
+         "en": "That's true, that would help, but people who don't live here only see the party. Would you sign if you lived here?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 67756
+        },
+        {
+         "n": 3,
+         "learner": "Eu também tenho um motivo pessoal. Minha rotina mudou este ano. Passei trabalhar de casa. Por isso, no fim de semana, eu preciso sair, caminhar e ver gente, e só o domingo é pouco para mim.",
+         "text": "Eu entendo o seu lado, mas o barulho das bandas o dia todo é um problema para nós. O que você acha?",
+         "maxWords": 30,
+         "en": "I understand your side, but the noise from the bands all day is a problem for us. What do you think?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 67444
+        },
+        {
+         "n": 4,
+         "learner": "Uma coisa eu reconheço: quem só vem passear, como eu, não vê os problemas de quem mora aqui. Eu nunca tinha pensado por esse lado.",
+         "text": "É verdade. Mas tem também o problema das entregas para as lojas das ruas laterais. O que você acha?",
+         "maxWords": 30,
+         "en": "It's true. But there is also the problem of deliveries for the shops on the side streets. What do you think?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 25480
+        },
+        {
+         "n": 5,
+         "learner": "Mesmo assim, deve existir um meio-termo. O que faria você mudar de ideia?",
+         "text": "Eu assinaria se fosse apenas 1 sábado por mês.",
+         "maxWords": 30,
+         "en": "I would sign if it were only 1 Saturday a month.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 28534
+        },
+        {
+         "n": 6,
+         "learner": "Sinceramente, agora eu não sei mais se assino ou não. Vou pensar melhor durante a semana e decido depois.",
+         "text": "Tudo bem. Mas você acha que o lazer compensa o barulho?",
+         "maxWords": 30,
+         "en": "Fine. But do you think the leisure compensates for the noise?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 83428
+        },
+        {
+         "n": 7,
+         "learner": "Bom, vou aproveitar para dar uma volta de bicicleta. Tchau, Fernanda, a gente se fala durante a semana!",
+         "text": "Tchau! Aproveite o passeio de bicicleta. A gente se fala!",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Bye! Enjoy your bike ride. We'll talk!",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5638
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "passei trabalhar",
+          "corrected": "passei a trabalhar",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You used cohesive devices like 'por isso' and 'mesmo assim' to connect your arguments naturally."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.992,
+        "words": 121,
+        "beyond": [
+         "laterais"
+        ],
+        "score": 1
        },
        "kind": {
         "check": "position",
-        "score": 0,
-        "evidence": null
+        "score": 1,
+        "evidence": "eu assinaria"
        },
        "goals": {
         "truth": [
@@ -35406,29 +36427,32 @@
          false
         ],
         "live": [
-         false,
-         false,
-         false,
+         true,
+         true,
+         true,
          false
         ],
         "firstTick": [
-         null,
-         null,
-         null,
+         1,
+         2,
+         5,
          null
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0.25
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -35436,21 +36460,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0.25,
-        "debrief": 0
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0.25,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
       "hint": 1
      },
-     "ms": 77200
+     "ms": 400133
     },
     {
      "id": "conversation:pt:deposit-worktop-settled",
@@ -35812,32 +36836,32 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.746,
+    "score": 0.946,
     "byLevel": {
      "A1": 0.909,
      "A2": 0.974,
-     "B1": 0.55,
-     "B2": 0.55
+     "B1": 0.899,
+     "B2": 1
     },
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 41,
+    "lines": 56,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.692,
-     "goals": 0.798,
-     "debrief": 0.75
+     "conduct": 0.928,
+     "goals": 0.985,
+     "debrief": 0.9
     },
     "auto": {
-     "score": 0.746,
+     "score": 0.946,
      "byLevel": {
       "A1": 0.909,
       "A2": 0.974,
-      "B1": 0.55,
-      "B2": 0.55
+      "B1": 0.899,
+      "B2": 1
      }
     }
    },
@@ -35845,7 +36869,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T17:34:22.518Z",
+    "date": "2026-12-29T18:21:49.828Z",
     "contentFingerprint": "c044e43383bd",
     "contentCommit": "fbdc877"
    },
@@ -35855,5 +36879,5 @@
    }
   }
  },
- "updatedAt": "2026-12-29T17:44:55.613Z"
+ "updatedAt": "2026-12-29T18:28:30.275Z"
 }
