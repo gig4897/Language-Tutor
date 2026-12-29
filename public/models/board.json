@@ -1,6 +1,6 @@
 {
  "examVersion": "2026-12-29.1",
- "generatedAt": "2026-12-29T18:49:29.151Z",
+ "generatedAt": "2026-12-29T18:55:20.785Z",
  "thresholds": {
   "fit": 90,
   "usable": 85
@@ -474,6 +474,41 @@
      "verdict": "poor",
      "basic": 70,
      "intermediate": 54,
+     "recommended": false
+    },
+    "es": {
+     "score": 82,
+     "verdict": "poor",
+     "basic": 83,
+     "intermediate": 77,
+     "recommended": false
+    },
+    "ar": {
+     "score": 62,
+     "verdict": "poor",
+     "basic": 61,
+     "intermediate": 54,
+     "recommended": false
+    },
+    "fr": {
+     "score": 79,
+     "verdict": "poor",
+     "basic": 84,
+     "intermediate": 68,
+     "recommended": false
+    },
+    "bn": {
+     "score": 59,
+     "verdict": "poor",
+     "basic": 61,
+     "intermediate": 47,
+     "recommended": false
+    },
+    "pt": {
+     "score": 76,
+     "verdict": "poor",
+     "basic": 73,
+     "intermediate": 74,
      "recommended": false
     }
    },
@@ -983,10 +1018,23 @@
    "results": {
     "zh": {
      "score": 88,
-     "verdict": "marginal",
+     "verdict": "poor",
      "basic": 92,
      "intermediate": 80,
-     "recommended": false
+     "conversation": {
+      "score": 76,
+      "byLevel": {
+       "A1": 75,
+       "A2": 67,
+       "B1": 79,
+       "B2": 84
+      },
+      "read": false
+     },
+     "recommended": false,
+     "notes": [
+      "Held back by the conversation test (76)."
+     ]
     },
     "hi": {
      "score": 78,
@@ -1000,8 +1048,21 @@
      "verdict": "good",
      "basic": 89,
      "intermediate": 89,
+     "conversation": {
+      "score": 93,
+      "byLevel": {
+       "A1": 85,
+       "A2": 99,
+       "B1": 95,
+       "B2": 91
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     },
     "ar": {
      "score": 73,
@@ -1012,11 +1073,25 @@
     },
     "fr": {
      "score": 92,
-     "verdict": "good",
+     "verdict": "marginal",
      "basic": 96,
      "intermediate": 87,
+     "conversation": {
+      "score": 85,
+      "byLevel": {
+       "A1": 90,
+       "A2": 71,
+       "B1": 80,
+       "B2": 98
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "notes": [
+      "Held back by the conversation test (85).",
+      "Conversation: 85.",
+      "Conversation at A2: 71."
+     ]
     },
     "bn": {
      "score": 80,
@@ -1675,6 +1750,25 @@
      "intermediate": 99,
      "recommended": false,
      "provisional": true
+    }
+   },
+   "recommendedAll": false
+  },
+  {
+   "id": "prism-ml/ternary-bonsai-2-27b#reasoning-off",
+   "name": "Ternary Bonsai 2 27B (2-bit) (reasoning off)",
+   "family": "Bonsai",
+   "open": true,
+   "paramsB": 27,
+   "hardware": "A graphics card with 24 GB, or a Mac with 32–48 GB",
+   "note": "ternary weights; a build of Qwen 3.8 27B; run with reasoning off",
+   "results": {
+    "zh": {
+     "score": 87,
+     "verdict": "marginal",
+     "basic": 84,
+     "intermediate": 86,
+     "recommended": false
     }
    },
    "recommendedAll": false
@@ -3017,26 +3111,66 @@
    "results": {
     "zh": {
      "score": 91,
-     "verdict": "good",
+     "verdict": "poor",
      "basic": 90,
      "intermediate": 89,
+     "conversation": {
+      "score": 83,
+      "byLevel": {
+       "A1": 82,
+       "A2": 83,
+       "B1": 83,
+       "B2": 85
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "notes": [
+      "Held back by the conversation test (83).",
+      "Conversation: 83.",
+      "Conversation at A1: 82."
+     ]
     },
     "hi": {
      "score": 86,
-     "verdict": "marginal",
+     "verdict": "poor",
      "basic": 93,
      "intermediate": 73,
-     "recommended": false
+     "conversation": {
+      "score": 81,
+      "byLevel": {
+       "A1": 72,
+       "A2": 71,
+       "B1": 86,
+       "B2": 93
+      },
+      "read": false
+     },
+     "recommended": false,
+     "notes": [
+      "Held back by the conversation test (81)."
+     ]
     },
     "es": {
      "score": 96,
      "verdict": "good",
      "basic": 99,
      "intermediate": 92,
+     "conversation": {
+      "score": 94,
+      "byLevel": {
+       "A1": 98,
+       "A2": 99,
+       "B1": 90,
+       "B2": 90
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     },
     "ar": {
      "score": 84,
@@ -3050,21 +3184,57 @@
      "verdict": "good",
      "basic": 97,
      "intermediate": 95,
+     "conversation": {
+      "score": 93,
+      "byLevel": {
+       "A1": 100,
+       "A2": 93,
+       "B1": 91,
+       "B2": 86
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     },
     "bn": {
      "score": 85,
-     "verdict": "marginal",
+     "verdict": "poor",
      "basic": 90,
      "intermediate": 75,
-     "recommended": false
+     "conversation": {
+      "score": 76,
+      "byLevel": {
+       "A1": 64,
+       "A2": 75,
+       "B1": 91,
+       "B2": 74
+      },
+      "read": false
+     },
+     "recommended": false,
+     "notes": [
+      "Held back by the conversation test (76)."
+     ]
     },
     "pt": {
      "score": 87,
      "verdict": "marginal",
      "basic": 87,
      "intermediate": 83,
+     "conversation": {
+      "score": 91,
+      "byLevel": {
+       "A1": 90,
+       "A2": 89,
+       "B1": 87,
+       "B2": 97
+      },
+      "read": false
+     },
      "recommended": false
     }
    },
@@ -3110,8 +3280,21 @@
      "verdict": "good",
      "basic": 96,
      "intermediate": 92,
+     "conversation": {
+      "score": 95,
+      "byLevel": {
+       "A1": 89,
+       "A2": 98,
+       "B1": 98,
+       "B2": 95
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     },
     "ar": {
      "score": 84,
@@ -3125,8 +3308,21 @@
      "verdict": "good",
      "basic": 96,
      "intermediate": 95,
+     "conversation": {
+      "score": 93,
+      "byLevel": {
+       "A1": 93,
+       "A2": 86,
+       "B1": 97,
+       "B2": 97
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     },
     "bn": {
      "score": 82,
@@ -3431,11 +3627,24 @@
     },
     "es": {
      "score": 93,
-     "verdict": "good",
+     "verdict": "marginal",
      "basic": 86,
      "intermediate": 98,
+     "conversation": {
+      "score": 87,
+      "byLevel": {
+       "A1": 85,
+       "A2": 86,
+       "B1": 91,
+       "B2": 85
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "notes": [
+      "Held back by the conversation test (87).",
+      "Conversation: 87."
+     ]
     },
     "ar": {
      "score": 70,
@@ -3449,11 +3658,25 @@
     },
     "fr": {
      "score": 95,
-     "verdict": "good",
+     "verdict": "poor",
      "basic": 97,
      "intermediate": 91,
+     "conversation": {
+      "score": 83,
+      "byLevel": {
+       "A1": 90,
+       "A2": 65,
+       "B1": 83,
+       "B2": 94
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "notes": [
+      "Held back by the conversation test (83).",
+      "Conversation: 83.",
+      "Conversation at A2: 65."
+     ]
     },
     "bn": {
      "score": 83,
