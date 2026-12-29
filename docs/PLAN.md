@@ -160,7 +160,7 @@ Directory ownership is exclusive; teams meet only through `src/contracts`.
 | Model harness | `src/llm` |
 | Tutor brain | `src/tutor` |
 | Speech | `src/speech` |
-| Backend + sync | `server`, `netlify`, `src/data` |
+| Backend + sync | `server`, `cloudflare`, `src/data` |
 | Data pipeline | `scripts/packs`, `scripts/images`, `public/packs`, `src/lang`, `src/content` |
 | Design system + shell | `src/ui`, `src/app` |
 | Content × 7 languages | `content/<lang>` |

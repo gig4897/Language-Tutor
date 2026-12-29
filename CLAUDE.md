@@ -14,7 +14,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `src/speech/` | TTS / STT providers and hub | Speech |
 | `src/lang/`, `src/content/` | Tokenising, romanising, answer checking; pack loading | Data pipeline |
 | `src/data/` | IndexedDB event store, sync client, auth client | Backend + sync |
-| `server/`, `netlify/` | Hono API, Better Auth, SQL | Backend + sync |
+| `server/` | Hono API, Better Auth, SQL | Backend + sync |
 | `cloudflare/`, `wrangler.jsonc` | The public site on Cloudflare Workers: static files, the "no server here" stub and the Workers AI relay | Backend + sync |
 | `scripts/packs/`, `scripts/images/`, `public/packs/`, `public/media/` | Build-time data pipeline and its output | Data pipeline |
 | `content/<lang>/` | Authored JSON content | Content teams |
@@ -32,7 +32,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 - Dependencies are pre-installed (see `package.json`). If you truly need another, `pnpm add` it and name it in your report.
 - Other teams' code may be half-written while you work. Check only your own:
   `pnpm exec vitest run <your dir>` and `pnpm exec tsc --noEmit -p tsconfig.json 2>&1 | grep <your dir>`
-  (use `tsconfig.node.json` for `server/`, `netlify/`, `scripts/`).
+  (use `tsconfig.node.json` for `server/`, `cloudflare/`, `scripts/`).
 - Import other modules through their contract interfaces, not their internals. Take collaborators
   as constructor/function parameters so they can be faked in tests.
 - Each module exports its public surface from its `index.ts`.

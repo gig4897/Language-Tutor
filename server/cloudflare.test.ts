@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { relayedUrl } from '@/llm/reach';
-import edge, { config as edgeConfig } from '../netlify/edge-functions/cloudflare.ts';
+import { handle as publicSite } from '../cloudflare/worker';
 import { CLOUDFLARE_MOUNT, relayToCloudflare } from './cloudflare';
 import type { CloudflareRelayOptions } from './cloudflare';
 
@@ -194,9 +194,11 @@ describe('Cloudflare relay', () => {
   it('is where the app sends these requests, on the public site and on a server of one’s own', async () => {
     const real = `https://api.cloudflare.com/client/v4/accounts${CHAT}`;
     expect(relayedUrl(real, SITE)).toBe(`${SITE}${CLOUDFLARE_MOUNT}${CHAT}`);
-    expect(edgeConfig.path).toBe(`${CLOUDFLARE_MOUNT}/*`);
-    // The public site's function answers for itself what is not to be passed on.
-    const res = await edge(new Request(`${SITE}${CLOUDFLARE_MOUNT}/x`));
+    // The public site's script answers for itself what is not to be passed on.
+    const res = await publicSite(new Request(`${SITE}${CLOUDFLARE_MOUNT}/x`), {
+      ASSETS: { fetch },
+    });
     expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe('not_found');
   });
 });

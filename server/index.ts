@@ -1,4 +1,4 @@
-/** Public surface of the API server. Entrypoints: dev.ts, selfhost.ts, netlify/functions/api.ts. */
+/** Public surface of the API server. Entrypoints: dev.ts, selfhost.ts. */
 export { createApp } from './app';
 export type { App, AppDeps } from './app';
 export { envFromProcess, readConfig, ConfigError } from './env';
