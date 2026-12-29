@@ -74,8 +74,6 @@ Steps, following [`SELF-HOSTING.md`](SELF-HOSTING.md) section 2:
 ```sh
 git clone https://github.com/gig4897/Language-Tutor.git
 cd Language-Tutor
-# Until pull request #1 is merged, the code is on a branch:
-#   git checkout claude/eager-hamilton-c5auj6
 time docker compose up -d
 docker compose ps
 docker compose logs app --tail 30
