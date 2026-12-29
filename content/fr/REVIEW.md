@@ -377,3 +377,56 @@ for recognition).
 - The "Files" table at the top of `README.md` and its sentence "`images.json` is intentionally absent
   and no `imageId` is set" describe the pack before the expansion and before the images were added.
 - `kind` is not yet read anywhere in `src/`.
+
+# Task variations, second reading (2026-12-29)
+
+A second AI reader who had not written them read the goal steps, facts, roles, twists and phrases of
+all 303 variations. No human teacher has read them yet, and nothing was looked up on the web for this
+reading.
+
+## What was checked
+
+- Every new phrase (284 of them): grammar, agreement, subjunctive, tu / vous against the register of the
+  task, local usage (Québec, Belgium, Switzerland, West Africa), who is speaking, the English, and by
+  script the no-break spaces and typewriter apostrophes.
+- Every variation against its own twist, facts and role and, where the task's own facts still apply,
+  against those too; prices, dates and times were added up again.
+- Every list of steps: spoken by the learner, visible in a transcript, in order, not repeated.
+
+Gendered phrases are in the masculine, as in the rest of `tasks.json`. The phrases of a task have no
+`note` field, so the feminine (*désolée*, *arrivée*, *tombée*) is not shown there.
+
+## Changes
+
+| Where | Before | After | Why |
+| --- | --- | --- | --- |
+| `discuss-pedestrian-street-montreal/his-daughter`, phrase | *Et les anciens clients, tu y as pensé ?* | *Et les clients de longue date, tu as pensé à eux ?* | *Les anciens clients* are former customers, not long-standing ones; and `gram:fr:pronoun-y` teaches that *y* is not used for people. |
+| `choose-series-flatmate-brussels/playlist`, phrase | *Après le dîner, …* | *Après le repas, …* | In Belgium *le dîner* is often the midday meal. |
+| `deposit-inspection-aix/previous-flatmate`, twist | The damage dates from the first six months | The broken blind dates from the first six months | The facts and the phrases say that the carpet stain was there before the tenants. |
+| `directions-brussels/not-from-here`, fact | "Désolé, je ne suis pas d'ici." | "Désolée, …" | The passer-by is a woman in the new role. |
+| `order-coffee-paris/in-a-hurry`, step 3 | Pays straight away instead of waiting for the bill | Pays straight away, or asks for the bill at once | The twist tells the learner to ask for the bill, which the step did not count. |
+| `weekend-plans-neighbour-namur/invitation`, fact | barbecue in the courtyard from 13 h to 17 h | the same, moving indoors when the rain comes | The task's own facts forecast rain from 15 h. |
+| `discuss-how-to-learn-a-language-brussels/twenty-minutes-a-day`, fact | A colleague in Antwerp … at lunch | A future colleague in Antwerp … on the phone at lunchtime | Chloé starts that job only in six months. |
+| `bad-line-lodge-saloum/voicemail`, role | a curly apostrophe | a typewriter apostrophe | Pack convention. |
+
+`hotel-complaint-montreux/noise-from-next-door` was read and left alone; no fault was found in it.
+
+## What remains uncertain
+
+- `seasonal-job-chamonix/restaurant-instead` offered 2 000 € gross a month for about forty hours a week.
+  That is under the French minimum (about 2 136 € for 39 hours in hotels and restaurants since
+  1 December 2026); it is now 2 250 €.
+- *J'attends depuis quatre heures* (`emergency-triage-annecy/long-wait`) is correct and usual, but it can
+  also mean "since four o'clock".
+- *Une place sur la croisière* (`refund-refused-tadoussac/leaving-tonight`) and *deux liqueurs*
+  (`poutine-quebec/eat-in-for-two`) should be heard by a Québec speaker.
+- *Je ne trouve plus mon téléphone depuis que j'ai pris le tramway* (`stolen-phone-nice/lost-or-stolen`)
+  is natural in speech; a teacher might prefer *Je n'ai plus mon téléphone depuis …*
+
+## For the maintainers (outside this directory, not changed here)
+
+- A variation can replace `tutorRole` but not `learnerRole`, and the prompt still gives the task's own.
+  It is wrong in a few variations, among them `emergency-triage-annecy/for-a-friend` ("An injured
+  cyclist"), `water-leak-neighbour-clermont/you-are-the-victim` ("The tenant of the flat where the leak
+  started") and `discuss-train-or-car-dakar/switch-sides` ("A colleague who comes to work by train").
+- `public/packs/fr/authored/` has to be rebuilt with `pnpm packs:authored`.

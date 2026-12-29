@@ -281,3 +281,46 @@ How, beyond reading every string against its romanisation and its English:
   تيتة for a friend's grandmother, cultural radio programmes in Standard Arabic.
 - Medical, banking, airline and visa details in `tutorFacts` are scenario values, as the README says.
 - The Saint Catherine drive time and the 8-pound metro fare are date- and operator-dependent.
+
+## Task variations, second reading (2026-12-29)
+
+A second AI reader, not the author, read the goal steps, facts, roles, reworded twists and new
+phrases written for the variations on this date. Still not read by a native speaker.
+
+### What was checked
+
+- All 160 new phrases: variety and register, vowels, case endings and shadda (the MSA ones), gender of
+  the speaker and of the person addressed and its "(man speaking)" / "(to a woman)" note, the English,
+  and the romanisation word by word against the rest of the pack.
+- All 226 sets of steps, 86 `factsReplace` sets, 18 `tutorRole`s and the reworded twists, each against its
+  own twist and goal. Where the base facts still apply, those were read with the variation's own.
+- By script: one variety per task, no vowel marks in `egy`, no unvowelled `msa` phrase, and no phrase
+  given two different romanisations (apart from عندك, which differs by gender).
+
+### Changes (`tasks.json`)
+
+- `screen-time-children-heliopolis#switch-sides` — المنع خالص صعب: خالص cannot qualify a noun, so it read
+  as "banning is completely hard" — now المنع التام صعب, il-manʿ it-tāmm ṣaʿb.
+- `buy-fruit-market#no-mangoes-today`, `pharmacy-aswan#sunburn` — معايا مية جنيه بس was spelt with the
+  free form but romanised mīt — now ميت جنيه, the form used before a noun (as in ميت ألف نسمة).
+- `car-or-metro-traffic-jam#switch-sides` — مش وحشاك → مش واحشاك: the participle keeps its alif in the
+  pack's spelling (واحشني). Romanisation unchanged.
+- `visa-extension-cairo#passport-not-ready`, and the older phrase in `reschedule-meeting-work#slides-not-ready`
+  — مخلصش makhiliṣsh → makhliṣsh: the unstressed i drops, as in mafhimtish, masmiʿtish.
+- `city-or-countryside-fayoum#switch-sides` — الوحدة "loneliness" il-waḥda → il-wiḥda, the Cairo form.
+- `buy-fruit-market#no-mangoes-today` — عايز كيلو جوافة… lacked "(man speaking)" — added.
+- `cancelled-flight-sharm#medicine-in-checked-bag` — the last step asks whether the bag can be checked in
+  again, and no fact answered it — the fact now says until 10:30 pm, with the seat kept (a scenario value).
+
+No step, role or twist needed changing. `job-interview-abu-dhabi#a-gap-in-the-cv` was read and left alone;
+no fault was found in it.
+
+### What remains uncertain
+
+- **il-wiḥda** for loneliness: changed from knowledge of Cairo speech, not from a dictionary opened today.
+- **sakanti** (سكنتي) in `flat-share-interview-agouza#you-choose-the-flatmate`: sikinti is also said.
+- **nīliyya** (رحلة نيلية) keeps a long first vowel that the README's shortening rule would make niliyya
+  (cf. mizaniyya, tagribiyya). It copies the base task's phrase, so both were left.
+- **mabiyiʾdarsh, mabiyiwṣalsh**: the pack writes both i's (mabiyiʾfilsh); in fast speech the first drops.
+- Seven base phrases with عايز (koshari, ahwa, fruit, kiosk, train tickets, SIM card, clinic) carried no
+  "(man speaking)"; the mark has been added.
