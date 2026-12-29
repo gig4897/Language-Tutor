@@ -1,0 +1,30 @@
+{
+  // The public site on Cloudflare Workers: the built app as static files, plus a small script
+  // for the requests that match no file (see cloudflare/worker.ts). No database, no accounts.
+  // Response headers come from public/_headers, which Cloudflare reads as well.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "continuo",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Lets the script see that a learner has left, so their model stops working (and costing them).
+  "compatibility_flags": ["enable_request_signal"],
+  // One address only: learners' progress is stored per address, in their browser.
+  // Deploying your own copy? Put your own domain here, or remove "routes" and set "workers_dev" to true.
+  "routes": [{ "pattern": "continuo.vcodeworks.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Learners' own Workers AI requests pass through here (server/cloudflare.ts), and the app promises
+  // that no copy is kept: request logs stay off.
+  "observability": { "enabled": false },
+  // Per visitor address and minute: far above what one household's lessons need.
+  "ratelimits": [
+    { "name": "RELAY_LIMIT", "namespace_id": "20261229", "simple": { "limit": 180, "period": 60 } },
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // "none": a request that matches no file goes to the script, which decides between the API
+    // stub, a real 404 and the app's own page.
+    "not_found_handling": "none",
+  },
+}
