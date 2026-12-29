@@ -425,8 +425,6 @@ Gendered phrases are in the masculine, as in the rest of `tasks.json`. The phras
 
 ## For the maintainers (outside this directory, not changed here)
 
-- A variation can replace `tutorRole` but not `learnerRole`, and the prompt still gives the task's own.
-  It is wrong in a few variations, among them `emergency-triage-annecy/for-a-friend` ("An injured
-  cyclist"), `water-leak-neighbour-clermont/you-are-the-victim` ("The tenant of the flat where the leak
-  started") and `discuss-train-or-car-dakar/switch-sides` ("A colleague who comes to work by train").
+- A variation could replace `tutorRole` but not `learnerRole`, so the tutor was told untrue things about
+  the learner in some of them. Variations now have a `learnerRole`, set on 14 of them here.
 - `public/packs/fr/authored/` has to be rebuilt with `pnpm packs:authored`.

@@ -90,6 +90,16 @@ function scene(brief: TaskBrief): string {
 const TWO_VOICES =
   'If YOUR CHARACTER describes more than one person, be only one of them in each turn, in the order given. Never write a name or a label in front of a line: when someone else starts to speak, let it show from what they say.';
 
+/**
+ * A learner may act on what a chemist tells them, scene or not. Where medicine is the subject the
+ * character gives only the doses it was given.
+ */
+const MEDICAL = /pharmac|chemist|medicine|\bdoctor|\bnurse|clinic|hospital|paramedic|symptom/i;
+const NO_INVENTED_DOSES =
+  'Never state a dose, a strength or how often to take a medicine unless it is in THINGS YOUR CHARACTER KNOWS. Otherwise say to follow the leaflet or ask a doctor.';
+const isMedical = (s: TaskScenario): boolean =>
+  MEDICAL.test([s.title, s.tutorRole, s.setting.place, ...s.tutorFacts].join(' '));
+
 /** A variation's twist, stated once more on its own: it outranks whatever it contradicts. */
 function thisTime(brief: TaskBrief): string {
   return brief.twist
@@ -205,6 +215,7 @@ export const taskSystemPrompt = {
         'If you cannot tell what they mean, say so in character and ask them to say it another way.',
         'Do not end the conversation or wrap things up yourself.',
         ...(brief.twist ? [TWO_VOICES] : []),
+        ...(isMedical(s) ? [NO_INVENTED_DOSES] : []),
       ])}`,
       `THE LEARNER'S GOAL (never mention it): ${s.goal}\nGOAL STEPS — you keep track of which have happened:\n${steps}`,
     ]

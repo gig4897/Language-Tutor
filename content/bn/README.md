@@ -299,11 +299,12 @@ speaker would really say there (listed in `REVIEW.md`).
 Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
 sentence. They are now written out. As it stands, of 228 variations:
 
-- **175 have their own `successCriteria`**: things the learner does, which an observer could tick from
+- **176 have their own `successCriteria`**: things the learner does, which an observer could tick from
   the transcript, in the order they would happen. The other 53 have no goal of their own and use the task’s.
 - **61 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
   `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
 - **39 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
   twist reverses the person’s attitude.
+- **15 set `learnerRole`**: the twist makes the task’s own description of the learner untrue.
 
 A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

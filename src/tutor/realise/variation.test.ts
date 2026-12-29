@@ -57,6 +57,7 @@ const COFFEE: TaskScenario = {
       id: 'two-people',
       twist: 'A new waiter cannot help you, and has to fetch the owner.',
       tutorRole: 'First a waiter who is new; then Doña Carmen, the owner.',
+      learnerRole: ' A regular  who has come to complain ',
     },
   ],
 };
@@ -127,7 +128,9 @@ const DEBATE: TaskScenario = {
   tutorFacts: ['Elena loved the ending', 'She admits the middle drags'],
 };
 
-function setup(model: FakeModel | null, tasks: TaskScenario[] = [COFFEE, PARTY, DEBATE]) {
+const PHARMACY: TaskScenario = { ...COFFEE, id: 'task:es:ask-a-pharmacist', title: 'Ask for something for a headache', tutorRole: 'The pharmacist, calm and exact', variations: [] };
+
+function setup(model: FakeModel | null, tasks: TaskScenario[] = [COFFEE, PARTY, DEBATE, PHARMACY]) {
   return createTutor(
     {
       model,
@@ -292,10 +295,21 @@ describe('a variation is merged into the scenario that is played', () => {
     expect(party.model.last('task_opening')!.prompt).not.toContain('They are the one who needs something');
   });
 
+  it('a character who deals in medicines gives only the doses it was given', async () => {
+    const { content } = await realise(PHARMACY.id);
+    expect(content.systemPrompt).toContain('Never state a dose, a strength or how often to take a medicine unless it is in THINGS YOUR CHARACTER KNOWS');
+    expect((await realise(COFFEE.id)).content.systemPrompt).not.toContain('Never state a dose');
+  });
+
   it('a role that is two people is given as written, and they are played without name labels', async () => {
     const { content, model } = await realise(COFFEE.id, 'two-people');
     const opening = model.last('task_opening')!.prompt;
     expect(content.systemPrompt).toContain('YOUR CHARACTER: First a waiter who is new; then Doña Carmen, the owner.');
+    // Who the learner is can change as well; the task's own description would then be untrue.
+    expect(content.scenario.learnerRole).toBe('A regular who has come to complain');
+    expect(content.systemPrompt).toContain('THE LEARNER PLAYS: A regular who has come to complain');
+    expect(content.systemPrompt).not.toContain(COFFEE.learnerRole);
+    expect(opening).toContain('The person you are talking to is A regular who has come to complain.');
     expect(opening).toContain('You play more than one person, one at a time: First a waiter who is new; then Doña Carmen, the owner. The person');
     for (const prompt of [content.systemPrompt, opening]) {
       expect(prompt).toContain('be only one of them in each turn');

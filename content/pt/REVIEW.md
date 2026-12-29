@@ -312,3 +312,60 @@ Older material was not re-reviewed. `pnpm validate:content pt` ends with 0 error
 - In `subjunctive-in-relative-clauses`, drills 1, 4 and 6 have the subjunctive as the only
   standard answer; a learner who writes the colloquial indicative is marked wrong.
 - The grammar works named in the README were again not re-opened.
+
+## Task variations, second reading (2026-12-29)
+
+An independent AI reader, not the author, read all 295 variations in `tasks.json` against their
+base tasks: 440 new phrases, the steps, the facts, the roles and the twists. No human teacher has
+read them.
+
+**Checked.** Each phrase for correctness, variety (Brazilian for `br` tasks, the European norm for
+Portugal, Angola, Mozambique and Cape Verde), register, gender marking, object pronouns, future
+subjunctive, and whether it fits its own variation. Sums, prices and times were added up again.
+No Brazilian and European mix was found inside a phrase.
+
+**Changed** (5 phrases, 5 steps, 6 facts, 1 twist; 4 roles added):
+
+- Phrases
+  - `lost-phone-metro` / `handed-in`: *O que eu preciso para levar?* dropped the *de* that
+    *precisar* needs before a noun or pronoun. Now *O que mais eu preciso fazer para levar o
+    celular?*
+  - `deposit-dispute-landlord-sao-paulo` / `the-agency`: *Até quando eu vou ter uma resposta?* reads
+    as “until when”. Now *Até quando vocês me dão uma resposta?*
+  - `tailor-capulana-maputo` / `my-own-request`: *Fui eu que pedi justa* left out the object, as
+    Brazilian speech does; the task is set in Mozambique. Now *Fui eu que a pedi justa*.
+  - `pharmacy-headache` / `upset-stomach`: *Comi na rua* means “I ate out”; the English said street
+    food. Now *Comi comida de rua ontem.*
+  - `order-at-padaria` / `no-dairy`: the English “I don’t have milk” (and the same wording in the
+    twist) could be read as having none left. Now “I don’t drink milk”.
+- Roles. Four variations turn the character round, but the base role still applied and contradicted
+  them: `he-criticised-you` (Domingos was still “hurt”, the author of a report), `you-follow` (Dona
+  Graça still “writes everything down”), `roles-reversed` (Thiago “taken by surprise” at his own
+  complaint) and `leo-interrupts` (“a good listener”). Each now has its own `tutorRole`.
+- Steps
+  - `pharmacy-headache`: three steps began “Understands…”, which nobody can tick from a transcript.
+    They now say what the learner asks or finds out.
+  - `typical-day` (“Gets her verdict”) and `passport-too` (“Obtains the report”) were things only the
+    other person can do. The learner now asks for them.
+- Facts
+  - `collect-parcel-from-doorman` / `tomorrow`: the learner says they will come in the evening, but
+    the doorman goes off duty at 7 p.m. The night doorman now hands parcels out.
+  - `right-model-damaged`, `bar-cancelled`, `you-follow`: a phrase asks about something the character
+    had no fact for (the display model’s guarantee, the price of a pizza, the alarm going off).
+  - `leaving-soon`: collection by a friend contradicted the base rule of collection in person; it is
+    now stated as the exception.
+  - `return-too`: “a return ticket” means a round trip in British English; now “the ticket back”.
+
+`cracked-worktop` was read and not touched. No fault was found in it.
+
+**Uncertain, for a native speaker**
+
+- `wrong-level` (Coimbra): *fácil demais* is used in Portugal, but *demasiado fácil* may be the more
+  expected form. Kept.
+- `run-out` (Mindelo): *O que há mais para o pequeno-almoço?* or *Que mais há…?* Kept.
+- `very-fit` (Lençóis): *Estou bem em forma* is colloquial; *em ótima forma* is the set phrase. Kept.
+- `card-swallowed` (Faro): *uma caixa multibanco*, feminine. Kept.
+- `cannot-come` (Porto Alegre): some Brazilians think it unlucky to wish someone a happy birthday
+  early. Kept, as the learner will not see him on the day.
+- `for-a-child`: the facts give no dose on purpose, so the character has to refer to the leaflet or
+  make up a figure. Whoever owns the task should decide whether that is acceptable.

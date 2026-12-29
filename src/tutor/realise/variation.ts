@@ -11,6 +11,7 @@
  *   factsReplace     → the variation's facts are the whole truth: the task's own are dropped
  *   tutorRole        → who the character is this time; the facts about the person who is not
  *                      there go with them
+ *   learnerRole      → who the learner is this time
  *   goal             → replaces the task's
  *   successCriteria  → replace the task's; a variation that changes the goal without giving its
  *                      own gets its steps cut from the new goal (`goalSteps`), never the old ones
@@ -54,6 +55,8 @@ export function playScenario(base: TaskScenario, variationId?: string | null): P
       (variation.goal?.trim() ? goalSteps(variation.goal) : base.successCriteria),
     usefulChunks: variation.usefulChunks ?? base.usefulChunks,
   };
+  const learner = variation.learnerRole?.replace(/\s+/g, ' ').trim();
+  if (learner) scenario.learnerRole = learner;
   if (role) scenario.tutorRole = role;
   else if (replaced) scenario.tutorRole = replaced.name;
   return { scenario, variationId: variation.id, twist };

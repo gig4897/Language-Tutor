@@ -137,9 +137,10 @@ sentence. They are now written out. As it stands, of 242 variations:
 
 - **242 have their own `successCriteria`**: things the learner does, which an observer could tick from
   the transcript, in the order they would happen.
-- **86 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+- **87 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
   `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
 - **12 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
   twist reverses the person’s attitude.
+- **10 set `learnerRole`**: the twist makes the task’s own description of the learner untrue.
 
 A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

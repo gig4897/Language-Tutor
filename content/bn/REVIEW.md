@@ -360,3 +360,51 @@ West Bengal words sit on the right side in every task.
   personal. Not changed: outside the scope of this review.
 - **The 58 new variation goals** were written by the reviewer and checked against the facts, but not
   played.
+
+## Task variations, second reading (2026-12-29)
+
+An independent AI reader went through every goal step, fact, role, reworded twist and hint phrase
+that had been added to the task variations that day: 139 new phrases, and the steps, facts and
+roles of all 76 tasks against their own twist and against the task facts that stay in force. The
+romanisation of the new phrases was also compared word by word with the rest of the pack: every
+word that occurs elsewhere is written the same way here. **Still not read by a native speaker.**
+
+Changed:
+
+- `bargain-at-new-market` / it-does-not-fit, fact: the tailor "shortens sleeves", which does not
+  help with a panjabi that is tight in one size and loose in the other; he now takes in a loose one
+  (still 100 taka, one hour).
+- `scooter-or-shared-auto-siliguri` / switch-sides: had no goal of its own, so it kept "persuade
+  Pritam to wait", although here the learner is the one who wants to buy. Given its own goal and
+  three steps.
+- `english-coaching-or-music-school-agartala` / your-own-choice: একটা জিনিস শেখারই সময় (stress on
+  "learning") → একটাই জিনিস শেখার সময় ("only one thing", as the English says).
+- `cook-at-home-or-eat-out-kolkata` / switch-sides: যে সপ্তাহে … তখন → যে সপ্তাহে … সেই সপ্তাহে, the
+  matching pair.
+- `talk-through-a-decision-prinsep-ghat` / her-dilemma: চাকরিটা → প্রোমোশনটা; she already has the job.
+  The English ("in your heart") was corrected too.
+- Three variations fell back on the task's phrases although these contradict the twist, and now have
+  their own: `interview-at-shaheed-minar` / schoolchildren (যেমন ধরুন → যেমন ধরো, since the step asks
+  for তুমি / তোমরা), `buy-a-sim-card` / data-used-up (the first hint asked for a SIM card), and
+  `see-a-doctor-in-salt-lake` / a-rash (the hints described the stomach upset).
+
+`recover-a-rental-deposit` / no-photographs was read and not touched. Its phrase, facts and steps are
+sound. One fault lies outside it: the task's `learnerRole` ("who has photographs from the day you
+moved in") still reaches the tutor and contradicts the twist. A variation has no `learnerRole` of its
+own, so the same happens wherever the learner changes places: `for-your-flatmate`,
+`speaking-for-a-friend`, `you-do-the-choosing`, `as-a-witness` and several `switch-sides`.
+(Settled afterwards: variations now have a `learnerRole`, set on 15 of them here.)
+
+What remains uncertain, for a native speaker:
+
+- The phrases written in this reading: ওষুধটা খাওয়ার পর গায়ে লাল লাল দাগ বেরিয়েছে; খুব চুলকোচ্ছে;
+  ওষুধটা কি বন্ধ করে দেব? (Kolkata); আমার ইন্টারনেট প্যাকেজ শেষ হয়ে গেছে; ব্যালেন্স কীভাবে দেখব?
+  (Dhaka); প্রোমোশনটা তুমি মন থেকে চাও? (Kolkata).
+- Correct, but perhaps not the first choice in speech: ওই বয়সের ছোটরা (or বাচ্চারা); ওখানে কেমন কাটছে?
+  without দিন; নগদ দিলে কিছু ছাড় আছে? (or ক্যাশে); পুরো ভাড়া দেওয়া আমার কাছে ন্যায্য মনে হচ্ছে না
+  (a little formal); তাহলে কী ঠিক হলো, একবার বলুন and না হলে কারণটা পরিষ্কার করে বলুন (perhaps curt to
+  a hotel manager).
+- Kin term: মাসিমা for a friend's mother in Kolkata (কাকিমা is as common).
+- Romanisation of loanwords: প্রবলেম prôblem (the ra-phala rule would give o) and অফিস ôphis.
+- `choose-an-eid-holiday-trip` / tickets-sold-out: the tickets have sold out, but the scene is two
+  weeks before the holiday and the task's facts say that they go on sale ten days before travel.

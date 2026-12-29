@@ -339,6 +339,8 @@ export const zTaskScenario = z.object({
         factsReplace: z.boolean().optional(),
         /** Who the tutor plays this time, when the twist changes the other person. */
         tutorRole: z.string().optional(),
+        /** Who the learner is this time, when the twist makes the task's own description untrue. */
+        learnerRole: z.string().optional(),
         /** The outcome to reach this time, when the twist changes it. */
         goal: z.string().optional(),
         /**
