@@ -12,16 +12,16 @@ rows and never interpreted: learner state is derived on the device.
 
 ## Routes
 
-| Route                                                                            | What                                                                                                                                                                                                                  |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`                                                                | `{ ok, sync, model, speech, relays, signup, version }` — what this server offers; `signup` is whether an account could be created right now. The app asks at start-up; a static host answers 404 and the app runs device-only |
-| `POST /api/auth/sign-up/email`, `sign-in/email`, `sign-out`, `GET …/get-session` | Email + password, cookie session                                                                                                                                                                                      |
-| `POST /api/auth/change-password`                                                 | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                                                                              |
-| `POST /api/sync`                                                                 | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else                                                       |
-| `DELETE /api/account`                                                            | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is always required (403 `reauth_required` without it); 5 wrong passwords lock it for 15 minutes                                       |
-| `GET\|POST /api/model/v1/*`                                                      | Pass-through to `MODEL_UPSTREAM` (`/api/model/v1/chat/completions` → `<upstream>/v1/chat/completions`), streamed. Signed-in only                                                                                      |
-| `GET\|POST /api/speech/v1/*`                                                     | The same for `SPEECH_UPSTREAM`                                                                                                                                                                                        |
-| `POST /api/cloudflare/<account>/ai/v1/chat/completions`, `GET …/ai/models/search` | A learner’s own Workers AI requests, passed on to `api.cloudflare.com` with the token they carry. No sign-in |
+| Route                                                                             | What                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                                                                 | `{ ok, sync, model, speech, relays, signup, version }` — what this server offers; `signup` is whether an account could be created right now. The app asks at start-up; a static host answers 404 and the app runs device-only |
+| `POST /api/auth/sign-up/email`, `sign-in/email`, `sign-out`, `GET …/get-session`  | Email + password, cookie session                                                                                                                                                                                              |
+| `POST /api/auth/change-password`                                                  | `{ currentPassword, newPassword, revokeOtherSessions? }`                                                                                                                                                                      |
+| `POST /api/sync`                                                                  | Push + pull events (`src/contracts/sync-protocol.ts`). Optional header `X-Sync-Account: <account id>`: answered with 409 if the session belongs to someone else                                                               |
+| `DELETE /api/account`                                                             | Delete the account, its sessions and all its events. Body `{ "password": "…" }` is always required (403 `reauth_required` without it); 5 wrong passwords lock it for 15 minutes                                               |
+| `GET\|POST /api/model/v1/*`                                                       | Pass-through to `MODEL_UPSTREAM` (`/api/model/v1/chat/completions` → `<upstream>/v1/chat/completions`), streamed. Signed-in only                                                                                              |
+| `GET\|POST /api/speech/v1/*`                                                      | The same for `SPEECH_UPSTREAM`                                                                                                                                                                                                |
+| `POST /api/cloudflare/<account>/ai/v1/chat/completions`, `GET …/ai/models/search` | A learner’s own Workers AI requests, passed on to `api.cloudflare.com` with the token they carry. No sign-in                                                                                                                  |
 
 Nothing else under `/api/auth` is reachable. Errors are always
 `{ "error": { "code", "message" } }`. Every request that changes something must carry an
@@ -61,7 +61,7 @@ The Cloudflare relay (`cloudflare.ts`) exists because Cloudflare's API answers n
 preflight, so no web page can call it. It holds no token: each request brings the learner's own.
 It reaches one fixed host on two fixed paths, follows no redirect, passes on no cookie or
 address, answers only this site's own pages, and stores and logs nothing. The public site runs
-the same file as an edge function (`netlify/edge-functions/cloudflare.ts`).
+the same file in its Worker (`cloudflare/worker.ts`).
 
 ## Files
 

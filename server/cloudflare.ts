@@ -16,8 +16,9 @@
  * token required, no redirects followed, no cookie or address passed on, and only pages of this
  * same site may use it.
  *
- * Used by the self-hosted server (server/app.ts) and by the public site
- * (netlify/edge-functions/cloudflare.ts). The second runs on Deno, so this file imports nothing.
+ * Used by the self-hosted server (server/app.ts) and by the public site (cloudflare/worker.ts,
+ * and netlify/edge-functions/cloudflare.ts for the old address). Those run outside Node, so this
+ * file imports nothing.
  */
 
 /** Where the app sends these requests on its own origin. `src/llm/reach.ts` holds the same path. */
