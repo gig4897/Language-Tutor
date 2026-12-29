@@ -1,6 +1,6 @@
 {
  "examVersion": "2026-12-29.1",
- "generatedAt": "2026-12-29T18:55:20.785Z",
+ "generatedAt": "2026-12-29T18:57:59.133Z",
  "thresholds": {
   "fit": 90,
   "usable": 85
@@ -420,6 +420,16 @@
      "verdict": "marginal",
      "basic": 84,
      "intermediate": 83,
+     "conversation": {
+      "score": 86,
+      "byLevel": {
+       "A1": 77,
+       "A2": 96,
+       "B1": 84,
+       "B2": 87
+      },
+      "read": false
+     },
      "recommended": false
     },
     "ar": {
@@ -431,10 +441,23 @@
     },
     "fr": {
      "score": 86,
-     "verdict": "marginal",
+     "verdict": "poor",
      "basic": 84,
      "intermediate": 84,
-     "recommended": false
+     "conversation": {
+      "score": 82,
+      "byLevel": {
+       "A1": 83,
+       "A2": 75,
+       "B1": 78,
+       "B2": 91
+      },
+      "read": false
+     },
+     "recommended": false,
+     "notes": [
+      "Held back by the conversation test (82)."
+     ]
     },
     "bn": {
      "score": 74,
@@ -445,10 +468,23 @@
     },
     "pt": {
      "score": 89,
-     "verdict": "marginal",
+     "verdict": "poor",
      "basic": 87,
      "intermediate": 88,
-     "recommended": false
+     "conversation": {
+      "score": 77,
+      "byLevel": {
+       "A1": 74,
+       "A2": 92,
+       "B1": 69,
+       "B2": 74
+      },
+      "read": false
+     },
+     "recommended": false,
+     "notes": [
+      "Held back by the conversation test (77)."
+     ]
     }
    },
    "recommendedAll": false
@@ -1704,6 +1740,16 @@
      "verdict": "marginal",
      "basic": 94,
      "intermediate": 81,
+     "conversation": {
+      "score": 91,
+      "byLevel": {
+       "A1": 91,
+       "A2": 91,
+       "B1": 98,
+       "B2": 83
+      },
+      "read": false
+     },
      "recommended": false
     },
     "hi": {
@@ -1768,6 +1814,20 @@
      "verdict": "marginal",
      "basic": 84,
      "intermediate": 86,
+     "recommended": false
+    },
+    "hi": {
+     "score": 81,
+     "verdict": "poor",
+     "basic": 86,
+     "intermediate": 71,
+     "recommended": false
+    },
+    "es": {
+     "score": 89,
+     "verdict": "marginal",
+     "basic": 81,
+     "intermediate": 94,
      "recommended": false
     }
    },
@@ -1900,6 +1960,25 @@
       "Conversation: 77.",
       "Conversation at A1: 80."
      ]
+    }
+   },
+   "recommendedAll": false
+  },
+  {
+   "id": "meta/muse-glimmer-1.5",
+   "name": "Muse Glimmer 1.5 30B",
+   "family": "Muse",
+   "open": true,
+   "paramsB": 29.8,
+   "hardware": "A graphics card with 24 GB, or a Mac with 32–48 GB",
+   "results": {
+    "zh": {
+     "score": 91,
+     "verdict": "good",
+     "basic": 91,
+     "intermediate": 89,
+     "recommended": false,
+     "provisional": true
     }
    },
    "recommendedAll": false
@@ -2829,6 +2908,25 @@
    "recommendedAll": false
   },
   {
+   "id": "qwen/qwen3-next-80b-a3b-instruct",
+   "name": "Qwen 3 Next 80B (A3B)",
+   "family": "Qwen",
+   "open": true,
+   "paramsB": 80,
+   "hardware": "Two 24 GB graphics cards, or a Mac with 64 GB",
+   "note": "mixture-of-experts, ~3B active",
+   "results": {
+    "zh": {
+     "score": 81,
+     "verdict": "poor",
+     "basic": 81,
+     "intermediate": 74,
+     "recommended": false
+    }
+   },
+   "recommendedAll": false
+  },
+  {
    "id": "mistralai/mistral-5-nano",
    "name": "Mistral 5 Nano 95B (A7B)",
    "family": "Mistral",
@@ -3336,8 +3434,21 @@
      "verdict": "good",
      "basic": 92,
      "intermediate": 91,
+     "conversation": {
+      "score": 93,
+      "byLevel": {
+       "A1": 98,
+       "A2": 93,
+       "B1": 92,
+       "B2": 91
+      },
+      "read": false
+     },
      "recommended": false,
-     "provisional": true
+     "provisional": true,
+     "notes": [
+      "Conversation test sat; its lines have not been read yet."
+     ]
     }
    },
    "recommendedAll": false
@@ -3779,6 +3890,14 @@
      "basic": 88,
      "intermediate": 87,
      "recommended": false
+    },
+    "pt": {
+     "score": 94,
+     "verdict": "good",
+     "basic": 93,
+     "intermediate": 94,
+     "recommended": false,
+     "provisional": true
     }
    },
    "recommendedAll": false

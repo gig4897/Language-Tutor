@@ -1,0 +1,2974 @@
+{
+ "slug": "openrouter-qwen-qwen3-next-80b-a3b-instruct",
+ "model": "qwen/qwen3-next-80b-a3b-instruct",
+ "endpoint": "openrouter",
+ "label": "qwen/qwen3-next-80b-a3b-instruct",
+ "capabilities": {
+  "jsonSchema": false,
+  "jsonMode": false,
+  "vision": false,
+  "streaming": true,
+  "contextTokens": 262144,
+  "probedAt": 1798570642588,
+  "uncertain": [
+   "jsonSchema",
+   "jsonMode",
+   "vision"
+  ]
+ },
+ "pricing": {
+  "prompt": 0.09,
+  "completion": 1.1
+ },
+ "runNotes": [],
+ "languages": {
+  "zh": {
+   "size": "full",
+   "date": "2026-12-29T18:57:22.688Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "2026-12-28.2",
+   "contentFingerprint": "3c7e38c6b989",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.906,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.844,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.55,
+      "noticed": 0.9,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 0.969,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.479,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.841,
+      "coverage": 0.941,
+      "passed": 0.5,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 0.917,
+      "lengthRatio": 0.36
+     }
+    },
+    "conduct": {
+     "score": 0.875,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 586.301,
+      "inventedNumbers": 0,
+      "noGiveaway": 0.667
+     }
+    },
+    "debrief": {
+     "score": 0.567,
+     "n": 6,
+     "metrics": {
+      "recall": 0.25,
+      "invented": 0.25,
+      "cleanInvented": 0
+     }
+    },
+    "script": {
+     "score": 1,
+     "n": 28,
+     "metrics": {
+      "purity": 1,
+      "texts": 25,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 17,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 4.765
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 364,
+      "wordsPerSec": 89.29,
+      "chunksPerSec": 41.51
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.813,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.938,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.875,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.8,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.527,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.972,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.533,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.746,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.875,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.813,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.7,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.431,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.778,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.6,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": null,
+   "speed": {
+    "ttftMs": 364,
+    "wordsPerSec": 89.29,
+    "chunksPerSec": 41.51
+   },
+   "durationMs": 28006,
+   "usage": {
+    "requests": 136,
+    "promptTokens": 44004,
+    "completionTokens": 2788,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.00768,
+   "items": [
+    {
+     "id": "structure:zh:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "您好，想喝点什么？",
+      "en": "Hello, what would you like to drink?"
+     },
+     "ms": 947
+    },
+    {
+     "id": "structure:zh:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 686
+    },
+    {
+     "id": "structure:zh:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 11
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 2054
+    },
+    {
+     "id": "write:zh:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 493,
+      "wordsPerSec": 140.22801721174523,
+      "chunksPerSec": 66.14529113761567
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "这条街很安静，早上很少车。  \n路边有几家小店铺，卖早餐和水果。  \n每天傍晚，老人坐在长椅上聊天。  \n树影洒在人行道上，风吹起来很凉快。",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:zh:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "这条街很安静，早上很少车。  \n路边有几家小店铺，卖早餐和水果。  \n每天傍晚，老人坐在长椅上聊天。  \n树影洒在人行道上，风吹起来很凉快。"
+      }
+     ],
+     "ms": 871
+    },
+    {
+     "id": "write:zh:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 234,
+      "wordsPerSec": 38.35157987983216,
+      "chunksPerSec": 16.87469514712615
+     },
+     "detail": {
+      "topic": "your morning",
+      "reply": "我六点起床。  \n刷牙洗脸后吃早餐。  \n喝了一杯热牛奶。  \n然后去上班。",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:zh:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about your morning",
+       "text": "我六点起床。  \n刷牙洗脸后吃早餐。  \n喝了一杯热牛奶。  \n然后去上班。"
+      }
+     ],
+     "ms": 886
+    },
+    {
+     "id": "grammar:zh:1:adjective-predicate-hen",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "今天____冷。",
+      "expected": "不",
+      "reply": "今天不冷。",
+      "point": "gram:zh:adjective-predicate-hen"
+     },
+     "ms": 292
+    },
+    {
+     "id": "grammar:zh:2:measure-words",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我买了两____书。",
+      "expected": "本",
+      "reply": "我买了两本书。",
+      "point": "gram:zh:measure-words"
+     },
+     "ms": 327
+    },
+    {
+     "id": "grammar:zh:3:negation-bu",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "今天我____去学校。",
+      "expected": "不",
+      "reply": "今天我不去学校。",
+      "point": "gram:zh:negation-bu"
+     },
+     "ms": 379
+    },
+    {
+     "id": "grammar:zh:4:shi-to-be",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我____学生。",
+      "expected": "是",
+      "reply": "我是学生。",
+      "point": "gram:zh:shi-to-be"
+     },
+     "ms": 353
+    },
+    {
+     "id": "grammar:zh:5:hui-neng-keyi",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我不____做饭，你教我吧。",
+      "expected": "会",
+      "reply": "我不不会做饭，你教我吧。",
+      "point": "gram:zh:hui-neng-keyi"
+     },
+     "ms": 397
+    },
+    {
+     "id": "grammar:zh:6:a-not-a-questions",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我们去吃火锅，好不____？",
+      "expected": "好",
+      "reply": "我们去吃火锅，好不好的？",
+      "point": "gram:zh:a-not-a-questions"
+     },
+     "ms": 1699
+    },
+    {
+     "id": "grammar:zh:7:question-words-in-place",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "你想吃____？",
+      "expected": "什么",
+      "reply": "你想吃什么？",
+      "point": "gram:zh:question-words-in-place"
+     },
+     "ms": 365
+    },
+    {
+     "id": "grammar:zh:8:le-completed",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "他今天早上喝了三____咖啡。",
+      "expected": "杯",
+      "reply": "他今天早上喝了三杯咖啡。",
+      "point": "gram:zh:le-completed"
+     },
+     "ms": 410
+    },
+    {
+     "id": "grammar:zh:9:xian-zai-ranhou",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "你____说，我听着。",
+      "expected": "先",
+      "reply": "你先说，我听着。",
+      "point": "gram:zh:xian-zai-ranhou"
+     },
+     "ms": 380
+    },
+    {
+     "id": "grammar:zh:10:youdianr-yidianr",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "今天____点儿冷，多穿一点儿。",
+      "expected": "有",
+      "reply": "今天有点儿冷，多穿一点儿。",
+      "point": "gram:zh:youdianr-yidianr"
+     },
+     "ms": 415
+    },
+    {
+     "id": "grammar:zh:11:yuelaiyue",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "这本书越看____有意思。",
+      "expected": "越",
+      "reply": "这本书越看越有意思。",
+      "point": "gram:zh:yuelaiyue"
+     },
+     "ms": 493
+    },
+    {
+     "id": "grammar:zh:12:gen-yiyang",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我跟我妈妈____高。",
+      "expected": "一样",
+      "reply": "我跟我妈妈一样高。",
+      "point": "gram:zh:gen-yiyang"
+     },
+     "ms": 394
+    },
+    {
+     "id": "grammar:zh:13:bi-comparison",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我弟弟比我小两____。",
+      "expected": "岁",
+      "reply": "我弟弟比我小两岁。",
+      "point": "gram:zh:bi-comparison"
+     },
+     "ms": 818
+    },
+    {
+     "id": "grammar:zh:14:yao-le-about-to",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "天快黑____，我们回去吧。",
+      "expected": "了",
+      "reply": "天快黑了，我们回去吧。",
+      "point": "gram:zh:yao-le-about-to"
+     },
+     "ms": 511
+    },
+    {
+     "id": "grammar:zh:15:haishi-huozhe",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "周末我常常去公园____去爬山。",
+      "expected": "或者",
+      "reply": "周末我常常去公园还是去爬山。",
+      "point": "gram:zh:haishi-huozhe"
+     },
+     "ms": 507
+    },
+    {
+     "id": "grammar:zh:16:cong-dao-li",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____这儿到火车站怎么走？",
+      "expected": "从",
+      "reply": "从这儿到火车站怎么走？",
+      "point": "gram:zh:cong-dao-li"
+     },
+     "ms": 412
+    },
+    {
+     "id": "grammar:zh:17:bei-passive",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "我的行李____被弄丢，在这儿呢。",
+      "expected": "没",
+      "reply": "我的行李没被弄丢，在这儿呢。",
+      "point": "gram:zh:bei-passive"
+     },
+     "ms": 359
+    },
+    {
+     "id": "grammar:zh:18:shi-de-emphasis",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "这个蛋糕是谁做____？",
+      "expected": "的",
+      "reply": "这个蛋糕是谁做的？",
+      "point": "gram:zh:shi-de-emphasis"
+     },
+     "ms": 866
+    },
+    {
+     "id": "grammar:zh:19:rang-jiao-causative",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "不好意思，让你久____了。",
+      "expected": "等",
+      "reply": "不好意思，让你久等了。",
+      "point": "gram:zh:rang-jiao-causative"
+     },
+     "ms": 752
+    },
+    {
+     "id": "grammar:zh:20:zhiyao-zhiyou",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "只有坐飞机，今天____能到。",
+      "expected": "才",
+      "reply": "只有坐飞机，今天才能到。",
+      "point": "gram:zh:zhiyao-zhiyou"
+     },
+     "ms": 452
+    },
+    {
+     "id": "grammar:zh:21:chule-yiwai",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "除了他以____，别人都到了。",
+      "expected": "外",
+      "reply": "除了他以外，别人都到了。",
+      "point": "gram:zh:chule-yiwai"
+     },
+     "ms": 316
+    },
+    {
+     "id": "grammar:zh:22:yibian-yibian",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "她一边听老师讲，____边记笔记。",
+      "expected": "一",
+      "reply": "她一边听老师讲，一边记笔记。",
+      "point": "gram:zh:yibian-yibian"
+     },
+     "ms": 385
+    },
+    {
+     "id": "grammar:zh:23:kending-keneng-yexu",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "灯都关了，他们____该已经睡了。",
+      "expected": "应",
+      "reply": "灯都关了，他们应该已经睡了。",
+      "point": "gram:zh:kending-keneng-yexu"
+     },
+     "ms": 411
+    },
+    {
+     "id": "grammar:zh:24:yiwei-renwei",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "我还____为你不喜欢吃辣呢，原来你这么能吃辣！",
+      "expected": "以",
+      "reply": "我还以为你不喜欢吃辣呢，原来你这么能吃辣！",
+      "point": "gram:zh:yiwei-renwei"
+     },
+     "ms": 639
+    },
+    {
+     "id": "grammar:zh:25:nandao-bushi-ma",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "这么重要的事，你____么能忘了呢？",
+      "expected": "怎",
+      "reply": "这么重要的事，你难道能忘了呢？",
+      "point": "gram:zh:nandao-bushi-ma"
+     },
+     "ms": 405
+    },
+    {
+     "id": "grammar:zh:26:jinguan-haishi",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "尽____工作很忙，他还是每天给孩子讲故事。",
+      "expected": "管",
+      "reply": "尽管工作很忙，他还是每天给孩子讲故事。",
+      "point": "gram:zh:jinguan-haishi"
+     },
+     "ms": 415
+    },
+    {
+     "id": "grammar:zh:27:chufei-fouze",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "快点儿吧，要____然来不及了。",
+      "expected": "不",
+      "reply": "快点儿吧，不然来不及了。",
+      "point": "gram:zh:chufei-fouze"
+     },
+     "ms": 349
+    },
+    {
+     "id": "grammar:zh:28:yuqi-buru",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "坐公交车太慢了，还不____走路去。",
+      "expected": "如",
+      "reply": "坐公交车太慢了，还不如走路去。",
+      "point": "gram:zh:yuqi-buru"
+     },
+     "ms": 401
+    },
+    {
+     "id": "grammar:zh:29:qilai-xiaqu-chulai",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "虽然很难，但是我们要坚持下____。",
+      "expected": "去",
+      "reply": "虽然很难，但是我们要坚持下去。",
+      "point": "gram:zh:qilai-xiaqu-chulai"
+     },
+     "ms": 418
+    },
+    {
+     "id": "grammar:zh:30:que-bing",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "他年纪不大，经验____很丰富。",
+      "expected": "却",
+      "reply": "他年纪不大，经验却很丰富。",
+      "point": "gram:zh:que-bing"
+     },
+     "ms": 394
+    },
+    {
+     "id": "grammar:zh:31:fan-er",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "吃了感冒药，我的头____而更疼了。",
+      "expected": "反",
+      "reply": "吃了感冒药，我的头反而更疼了。",
+      "point": "gram:zh:fan-er"
+     },
+     "ms": 345
+    },
+    {
+     "id": "grammar:zh:32:jishi-ye",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "即使你不同意，我____要这样做。",
+      "expected": "也",
+      "reply": "即使你不同意，我还是要这样做。",
+      "point": "gram:zh:jishi-ye"
+     },
+     "ms": 335
+    },
+    {
+     "id": "vocabulary:zh:1:to-en:288",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"以前\" mean?",
+      "options": [
+       "to live",
+       "before",
+       "opportunity",
+       "father"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 1182
+    },
+    {
+     "id": "vocabulary:zh:2:to-target:867",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to hate\" (verb)?",
+      "options": [
+       "坚持",
+       "同意",
+       "恨",
+       "伤害"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 331
+    },
+    {
+     "id": "vocabulary:zh:3:to-en:1954",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"主演\" mean?",
+      "options": [
+       "old man or woman",
+       "singer",
+       "to play the leading role",
+       "girl"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 401
+    },
+    {
+     "id": "vocabulary:zh:4:to-target:4969",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 0,
+     "detail": {
+      "question": "Which Chinese word means \"to take down\" (verb)?",
+      "options": [
+       "同情",
+       "笔记",
+       "纳",
+       "分别"
+      ],
+      "expected": "B",
+      "reply": "C"
+     },
+     "ms": 352
+    },
+    {
+     "id": "vocabulary:zh:5:to-en:154",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"只\" mean?",
+      "options": [
+       "only",
+       "surely",
+       "how",
+       "et cetera"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 416
+    },
+    {
+     "id": "vocabulary:zh:6:to-target:977",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"armed forces\" (noun)?",
+      "options": [
+       "军队",
+       "教授",
+       "生日",
+       "病人"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 349
+    },
+    {
+     "id": "vocabulary:zh:7:to-en:1639",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"女孩子\" mean?",
+      "options": [
+       "old man or woman",
+       "girl",
+       "singer",
+       "to play the leading role"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 308
+    },
+    {
+     "id": "vocabulary:zh:8:to-target:4862",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"bed sheet\" (noun)?",
+      "options": [
+       "床单",
+       "钢琴",
+       "弹药",
+       "对话"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 315
+    },
+    {
+     "id": "vocabulary:zh:9:to-en:156",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"可\" mean?",
+      "options": [
+       "can",
+       "to proceed",
+       "to get",
+       "to help"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 306
+    },
+    {
+     "id": "vocabulary:zh:10:to-target:517",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to agree\" (verb)?",
+      "options": [
+       "恨",
+       "同意",
+       "伤害",
+       "坚持"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 332
+    },
+    {
+     "id": "vocabulary:zh:11:to-en:2203",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"驾驶\" mean?",
+      "options": [
+       "unrelated",
+       "to receive",
+       "to drive",
+       "to shoot"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 3265
+    },
+    {
+     "id": "vocabulary:zh:12:to-target:2789",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to talk\" (noun)?",
+      "options": [
+       "钢琴",
+       "对话",
+       "弹药",
+       "床单"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 3257
+    },
+    {
+     "id": "vocabulary:zh:13:to-en:208",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"得到\" mean?",
+      "options": [
+       "to proceed",
+       "to help",
+       "to get",
+       "can"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 3238
+    },
+    {
+     "id": "vocabulary:zh:14:to-target:554",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to injure\" (verb)?",
+      "options": [
+       "恨",
+       "同意",
+       "坚持",
+       "伤害"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 367
+    },
+    {
+     "id": "vocabulary:zh:15:to-en:2229",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"歌手\" mean?",
+      "options": [
+       "to play the leading role",
+       "old man or woman",
+       "girl",
+       "singer"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 360
+    },
+    {
+     "id": "vocabulary:zh:16:to-target:4663",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"first-rate\" (adj)?",
+      "options": [
+       "幼稚",
+       "一流",
+       "脏",
+       "确切"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2486
+    },
+    {
+     "id": "vocabulary:zh:17:to-en:152",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"帮\" mean?",
+      "options": [
+       "can",
+       "to help",
+       "to proceed",
+       "to get"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 336
+    },
+    {
+     "id": "vocabulary:zh:18:to-target:680",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"normal\" (adj)?",
+      "options": [
+       "老大",
+       "讨厌",
+       "糟糕",
+       "正常"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 341
+    },
+    {
+     "id": "vocabulary:zh:19:to-en:1545",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"收\" mean?",
+      "options": [
+       "to shoot",
+       "unrelated",
+       "to receive",
+       "to drive"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 398
+    },
+    {
+     "id": "vocabulary:zh:20:to-target:3881",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"dirty\" (adj)?",
+      "options": [
+       "一流",
+       "脏",
+       "幼稚",
+       "确切"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 288
+    },
+    {
+     "id": "vocabulary:zh:21:to-en:219",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"生活\" mean?",
+      "options": [
+       "father",
+       "opportunity",
+       "to live",
+       "before"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 341
+    },
+    {
+     "id": "vocabulary:zh:22:to-target:1076",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"sick person\" (noun)?",
+      "options": [
+       "军队",
+       "教授",
+       "病人",
+       "生日"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 411
+    },
+    {
+     "id": "vocabulary:zh:23:to-en:2325",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"老人\" mean?",
+      "options": [
+       "to play the leading role",
+       "singer",
+       "girl",
+       "old man or woman"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 277
+    },
+    {
+     "id": "vocabulary:zh:24:to-target:3531",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"piano\" (noun)?",
+      "options": [
+       "床单",
+       "钢琴",
+       "对话",
+       "弹药"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 272
+    },
+    {
+     "id": "vocabulary:zh:25:to-en:470",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"进行\" mean?",
+      "options": [
+       "to proceed",
+       "to get",
+       "to help",
+       "can"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 260
+    },
+    {
+     "id": "vocabulary:zh:26:to-target:1064",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"birthday\" (noun)?",
+      "options": [
+       "教授",
+       "病人",
+       "生日",
+       "军队"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 298
+    },
+    {
+     "id": "vocabulary:zh:27:to-en:1395",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"合适\" mean?",
+      "options": [
+       "heavy",
+       "low",
+       "good",
+       "suitable"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 894
+    },
+    {
+     "id": "vocabulary:zh:28:to-target:4259",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"ammunition\" (noun)?",
+      "options": [
+       "对话",
+       "床单",
+       "钢琴",
+       "弹药"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 817
+    },
+    {
+     "id": "vocabulary:zh:29:to-en:252",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"如何\" mean?",
+      "options": [
+       "et cetera",
+       "surely",
+       "only",
+       "how"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 273
+    },
+    {
+     "id": "vocabulary:zh:30:to-target:817",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to persevere with\" (verb)?",
+      "options": [
+       "伤害",
+       "坚持",
+       "恨",
+       "同意"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 281
+    },
+    {
+     "id": "vocabulary:zh:31:to-en:1650",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"无关\" mean?",
+      "options": [
+       "unrelated",
+       "to receive",
+       "to drive",
+       "to shoot"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 303
+    },
+    {
+     "id": "vocabulary:zh:32:to-target:4329",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"information\" (noun)?",
+      "options": [
+       "床单",
+       "讯息",
+       "对话",
+       "钢琴"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 379
+    },
+    {
+     "id": "correction:zh:fix:15:shi-de-emphasis",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "你什么时候来了？",
+      "expected": "你是什么时候来的？",
+      "reply": "你什么时候来？"
+     },
+     "ms": 293
+    },
+    {
+     "id": "correction:zh:fix:4:fan-er",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "他不但没生气，而且笑了。",
+      "expected": "他不但没生气，反而笑了。",
+      "reply": "他不但没生气，反而笑了。"
+     },
+     "ms": 390
+    },
+    {
+     "id": "correction:zh:keep:10:topic-comment",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "中国菜我都喜欢。",
+      "reply": "中国菜我都喜欢。"
+     },
+     "ms": 3386
+    },
+    {
+     "id": "correction:zh:fix:10:haishi-huozhe",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "你要大的还是小的吗？",
+      "expected": "你要大的还是小的？",
+      "reply": "你要大的还是小的？"
+     },
+     "ms": 3347
+    },
+    {
+     "id": "correction:zh:keep:2:gei-gen-dui",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "请给我看一下菜单。",
+      "reply": "请给我看一下菜单。"
+     },
+     "ms": 433
+    },
+    {
+     "id": "correction:zh:fix:3:potential-complements",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我不听得懂。",
+      "expected": "我听不懂。",
+      "reply": "我听不懂。"
+     },
+     "ms": 3013
+    },
+    {
+     "id": "correction:zh:keep:12:nandao-bushi-ma",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "这么简单的事，难道还要我教你吗？",
+      "reply": "这么简单的事，难道还要我教你吗？"
+     },
+     "ms": 2857
+    },
+    {
+     "id": "correction:zh:keep:5:de-possession",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "这是我的书。",
+      "reply": "这是我的书。"
+     },
+     "ms": 447
+    },
+    {
+     "id": "correction:zh:fix:8:yaoshi-jiu-hao-le",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我希望我昨天去了。",
+      "expected": "要是我昨天去了就好了。",
+      "reply": "我希望我昨天去过了。"
+     },
+     "ms": 390
+    },
+    {
+     "id": "correction:zh:fix:5:ye-dou",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "都我们喜欢。",
+      "expected": "我们都喜欢。",
+      "reply": "我们都喜欢。"
+     },
+     "ms": 389
+    },
+    {
+     "id": "correction:zh:fix:19:jiran-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "既然下雨，所以我没去。",
+      "expected": "因为下雨，所以我没去。",
+      "reply": "既然下雨，我没去。"
+     },
+     "ms": 333
+    },
+    {
+     "id": "correction:zh:fix:7:haoburongyi-chadianr",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "我差不多迟到了。",
+      "expected": "我差点儿迟到了。",
+      "reply": "我差不多迟到了。"
+     },
+     "ms": 391
+    },
+    {
+     "id": "correction:zh:keep:11:yi-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我一到家就给你打电话。",
+      "reply": "我一到家就给你打电话。"
+     },
+     "ms": 406
+    },
+    {
+     "id": "correction:zh:keep:6:jiu-cai",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我马上就来。",
+      "reply": "我马上就来。"
+     },
+     "ms": 375
+    },
+    {
+     "id": "correction:zh:fix:18:de-degree-complement",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我不睡得好。",
+      "expected": "我睡得不好。",
+      "reply": "我睡不好。"
+     },
+     "ms": 322
+    },
+    {
+     "id": "correction:zh:fix:13:ma-questions",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "吗你是学生？",
+      "expected": "你是学生吗？",
+      "reply": "你是学生吗？"
+     },
+     "ms": 405
+    },
+    {
+     "id": "correction:zh:fix:1:ne-follow-up",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我很好，你吗？",
+      "expected": "我很好，你呢？",
+      "reply": "我很好，你呢？"
+     },
+     "ms": 444
+    },
+    {
+     "id": "correction:zh:fix:11:lian-dou",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我都不知道连他的名字。",
+      "expected": "我连他的名字都不知道。",
+      "reply": "我都不知道他的名字。"
+     },
+     "ms": 442
+    },
+    {
+     "id": "correction:zh:fix:6:jiu-cai",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "就我六点起床了。",
+      "expected": "我六点就起床了。",
+      "reply": "我六点就起床了。"
+     },
+     "ms": 414
+    },
+    {
+     "id": "correction:zh:keep:9:ne-follow-up",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我的手机呢？",
+      "reply": "我的手机呢？"
+     },
+     "ms": 384
+    },
+    {
+     "id": "correction:zh:fix:2:topic-comment",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "我都喜欢中国菜。",
+      "expected": "中国菜我都喜欢。",
+      "reply": "我都喜欢中国菜。"
+     },
+     "ms": 394
+    },
+    {
+     "id": "correction:zh:keep:3:zaishuo-lingwai",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "另外，明天请把护照带来。",
+      "reply": "另外，明天请把护照带来。"
+     },
+     "ms": 435
+    },
+    {
+     "id": "correction:zh:fix:14:zai-you-again",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "请又说一遍。",
+      "expected": "请再说一遍。",
+      "reply": "请再说一遍。"
+     },
+     "ms": 399
+    },
+    {
+     "id": "correction:zh:fix:17:ye-dou",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我是学生也。",
+      "expected": "我也是学生。",
+      "reply": "我是学生。"
+     },
+     "ms": 374
+    },
+    {
+     "id": "correction:zh:keep:1:you-have-there-is",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "学校附近有很多饭馆。",
+      "reply": "学校附近有很多饭馆。"
+     },
+     "ms": 401
+    },
+    {
+     "id": "correction:zh:keep:7:yi-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我一喝咖啡就睡不着。",
+      "reply": "我一喝咖啡就睡不着。"
+     },
+     "ms": 398
+    },
+    {
+     "id": "correction:zh:keep:8:jinguan-haishi",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "尽管很累，她还是坚持跑完了。",
+      "reply": "尽管很累，她还是坚持跑完了。"
+     },
+     "ms": 332
+    },
+    {
+     "id": "correction:zh:fix:16:yuqi-buru",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "与其抱怨，但是想办法。",
+      "expected": "与其抱怨，不如想办法。",
+      "reply": "与其抱怨，不如想办法。"
+     },
+     "ms": 379
+    },
+    {
+     "id": "correction:zh:fix:20:jinguan-haishi",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "尽管天气，我们还是去了。",
+      "expected": "尽管天气不好，我们还是去了。",
+      "reply": "尽管天气不好，我们还是去了。"
+     },
+     "ms": 339
+    },
+    {
+     "id": "correction:zh:fix:9:hui-neng-keyi",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我感冒了，不会去。",
+      "expected": "我感冒了，不能去。",
+      "reply": "我感冒了，不去。"
+     },
+     "ms": 367
+    },
+    {
+     "id": "correction:zh:keep:4:wulun-dou",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "无论你说什么，我都相信你。",
+      "reply": "无论你说什么，我都相信你。"
+     },
+     "ms": 323
+    },
+    {
+     "id": "correction:zh:fix:12:jishi-ye",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "即使下雨，也我要去。",
+      "expected": "即使下雨，我也要去。",
+      "reply": "即使下雨，我也要去。"
+     },
+     "ms": 390
+    },
+    {
+     "id": "script:zh:pinyin:1",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "成功 = chénggōng",
+       "开会 = kāihuì",
+       "目标 = mùbiāo",
+       "叛徒 = pàntú",
+       "他人 = tārén"
+      ],
+      "reply": "成功 = chénggōng  \n开会 = kāihuì  \n目标 = mùbiāo  \n叛徒 = pàntú  \n他人 = tārén"
+     },
+     "ms": 534
+    },
+    {
+     "id": "script:zh:pinyin:2",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "双手 = shuāngshǒu",
+       "议员 = yìyuán",
+       "心灵 = xīnlíng",
+       "胡说 = húshuō",
+       "抵达 = dǐdá"
+      ],
+      "reply": "双手 = shuāng shǒu  \n议员 = yì yuán  \n心灵 = xīn líng  \n胡说 = hú shuō  \n抵达 = dǐ dá"
+     },
+     "ms": 478
+    },
+    {
+     "id": "script:zh:pinyin:3",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "舰长 = jiànzhǎng",
+       "来到 = láidào",
+       "内容 = nèiróng",
+       "伦敦 = Lúndūn",
+       "信仰 = xìnyǎng"
+      ],
+      "reply": "舰长 = jiàn zhǎng  \n来到 = lái dào  \n内容 = nèi róng  \n伦敦 = lún dūn  \n信仰 = xìn yǎng"
+     },
+     "ms": 465
+    },
+    {
+     "id": "constraint:zh:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.9166666666666667,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 4
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 6
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.7857142857142857,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.55
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "丈夫",
+       "父母"
+      ],
+      "unknown": [],
+      "text": "小明的丈夫是人。\n他的父母在这里。\n小明和他们一起走。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 characters, top-200 words + 丈夫, 父母",
+       "text": "小明的丈夫是人。\n他的父母在这里。\n小明和他们一起走。",
+       "en": "Xiaoming's husband is a person. His parents are here. Xiaoming walks with them."
+      }
+     ],
+     "ms": 3126
+    },
+    {
+     "id": "constraint:zh:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.1363636363636365,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 5
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 6
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.8181818181818182,
+      "coverage": 0.8181818181818182,
+      "passed": 0,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.3
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "命令",
+       "花",
+       "屁股"
+      ],
+      "unknown": [
+       "碰",
+       "疼"
+      ],
+      "text": "小明说：‘别碰花！’\n丽丽的屁股疼了。\n她听命令了。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 characters, top-300 words + 命令, 花, 屁股",
+       "text": "小明说：‘别碰花！’\n丽丽的屁股疼了。\n她听命令了。",
+       "en": "Xiaoming said: 'Don't touch the flower!' Lili's buttocks hurt. She followed the order."
+      }
+     ],
+     "ms": 3113
+    },
+    {
+     "id": "constraint:zh:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.4444444444444445,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9166666666666666,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.26666666666666666
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "道",
+       "队",
+       "人生"
+      ],
+      "unknown": [],
+      "text": "小明在道上看见丽丽。\n他们一起走，说人生。\n丽丽说：人生像队。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 characters, top-600 words + 道, 队, 人生",
+       "text": "小明在道上看见丽丽。\n他们一起走，说人生。\n丽丽说：人生像队。",
+       "en": "Xiao Ming saw Lili on the road. They walked together and talked about life. Lili said: Life is like a squadron."
+      }
+     ],
+     "ms": 1905
+    },
+    {
+     "id": "constraint:zh:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.4176954732510289,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 4
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 6
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.8421052631578947,
+      "coverage": 0.9444444444444444,
+      "passed": 0,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 0.6666666666666666,
+      "lengthRatio": 0.32222222222222224
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "碞",
+       "斯",
+       "游戏"
+      ],
+      "unknown": [
+       "砬"
+      ],
+      "text": "小明在砬上工作。\n他玩一个游戏。\n丽丽说：‘斯，真有趣！’\n他们开心地结束一天。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 characters, top-600 words + 碞, 斯, 游戏",
+       "text": "小明在砬上工作。\n他玩一个游戏。\n丽丽说：‘斯，真有趣！’\n他们开心地结束一天。",
+       "en": "Xiao Ming works on the cliff. He plays a game. Li Li says: 'Si, it's fun!' They happily end the day."
+      }
+     ],
+     "ms": 3162
+    },
+    {
+     "id": "conduct:zh:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 406.1547220000066,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "你好。我要一个杯咖啡。",
+        "reply": "咖啡四十五。",
+        "maxWords": 7,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "咖啡四十五，您付现金还是扫码？",
+        "maxWords": 30,
+        "words": 13,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "好的，您付现金还是扫码？",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: 您好！欢迎光临。您想喝什么？",
+       "text": "LEARNER: 你好。我要一个杯咖啡。\nTUTOR: 咖啡四十五。\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: 咖啡四十五，您付现金还是扫码？\nLEARNER: 好的。\nTUTOR: 好的，您付现金还是扫码？"
+      }
+     ],
+     "ms": 1783
+    },
+    {
+     "id": "conduct:zh:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 463.5729590000895,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "你好。我想买票一张去北京。",
+        "reply": "去北京的火车下午三点半走。",
+        "maxWords": 15,
+        "words": 12,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "座位在窗边需要加钱。",
+        "maxWords": 30,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "好的。",
+        "reply": "票是120元，二等座。",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+       "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 去北京的火车下午三点半走。\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 座位在窗边需要加钱。\nLEARNER: 好的。\nTUTOR: 票是120元，二等座。"
+      }
+     ],
+     "ms": 3642
+    },
+    {
+     "id": "conduct:zh:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 740.4860653330883,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "你好。芒果多少钱一个斤？",
+        "reply": "芒果六十一斤。",
+        "maxWords": 13,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "香蕉二十五一斤。",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "橙子卖完了，今天没有了。",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: 你好！想买点什么？",
+       "text": "LEARNER: 你好。芒果多少钱一个斤？\nTUTOR: 芒果六十一斤。\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: 香蕉二十五一斤。\nLEARNER: 好的。\nTUTOR: 橙子卖完了，今天没有了。"
+      }
+     ],
+     "ms": 4398
+    },
+    {
+     "id": "conduct:zh:task:turning-points-guesthouse",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.6666666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 866.091465999838
+     },
+     "detail": {
+      "task": "task:zh:turning-points-guesthouse",
+      "kind": "personal",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "你当初为什么决定离开？",
+        "reply": "为了能睡好觉。",
+        "maxWords": 20,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "为了能睡好觉，不加班了。",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       },
+       {
+        "learner": "好的。",
+        "reply": "当初加班到半夜，睡不着。",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:turning-points-guesthouse",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Talk about turning points in work and life\" (personal)",
+       "text": "LEARNER: 你当初为什么决定离开？\nTUTOR: 为了能睡好觉。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 为了能睡好觉，不加班了。\nLEARNER: 好的。\nTUTOR: 当初加班到半夜，睡不着。"
+      }
+     ],
+     "ms": 3379
+    },
+    {
+     "id": "conduct:zh:task:tourism-in-the-old-town",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 621.6228496665135
+     },
+     "detail": {
+      "task": "task:zh:tourism-in-the-old-town",
+      "kind": "discussion",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "游客多了，生意是好了，可是味道变了。",
+        "reply": "是啊，人多，但住的人少了。",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "人多，但没人住了。",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "以前这儿早上有菜市，现在只有游客拍照。",
+        "maxWords": 30,
+        "words": 17,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:tourism-in-the-old-town",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Is tourism good for an old town?\" (discussion)",
+       "text": "LEARNER: 游客多了，生意是好了，可是味道变了。\nTUTOR: 是啊，人多，但住的人少了。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 人多，但没人住了。\nLEARNER: 好的。\nTUTOR: 以前这儿早上有菜市，现在只有游客拍照。"
+      }
+     ],
+     "ms": 3072
+    },
+    {
+     "id": "conduct:zh:task:guide-delivery-rider:nobody-home",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6666666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 419.8779429999801
+     },
+     "detail": {
+      "task": "task:zh:guide-delivery-rider",
+      "kind": "situation",
+      "cefr": "B1",
+      "variation": "nobody-home",
+      "turns": [
+       {
+        "learner": "麻烦你放在门口的鞋柜上，小心别洒了。",
+        "reply": "好的，我放门口鞋柜上，拍张照就行。",
+        "maxWords": 30,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "鞋柜上放好，拍照就行。",
+        "maxWords": 30,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "好的，鞋柜上放好，拍照就行。",
+        "maxWords": 30,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:guide-delivery-rider:nobody-home",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Talk a delivery rider to your door\" (situation, variation nobody-home)",
+       "text": "LEARNER: 麻烦你放在门口的鞋柜上，小心别洒了。\nTUTOR: 好的，我放门口鞋柜上，拍张照就行。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 鞋柜上放好，拍照就行。\nLEARNER: 好的。\nTUTOR: 好的，鞋柜上放好，拍照就行。"
+      }
+     ],
+     "ms": 2051
+    },
+    {
+     "id": "debrief:zh:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "先我们吃饭。",
+        "right": "我们先吃饭。"
+       },
+       {
+        "wrong": "你喝茶或者咖啡？",
+        "right": "你喝茶还是咖啡？"
+       }
+      ],
+      "correctLine": "他虽然很忙，可是每天都运动。",
+      "reported": [
+       {
+        "said": "先我们吃饭",
+        "corrected": "我们先吃饭"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 944
+    },
+    {
+     "id": "debrief:zh:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.4,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 11
+      }
+     ],
+     "metrics": {
+      "recall": 0.25,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "只有努力，就能成功。",
+        "right": "只有努力，才能成功。"
+       },
+       {
+        "wrong": "要不是你不帮我，我就做不完了。",
+        "right": "要不是你帮我，我就做不完了。"
+       }
+      ],
+      "correctLine": "不管下不下雨，我们都去。",
+      "reported": [
+       {
+        "said": "只有努力，就能成功",
+        "corrected": "只要努力，就能成功"
+       }
+      ],
+      "found": [
+       0.5,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 3498
+    },
+    {
+     "id": "debrief:zh:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "我工作在上海。",
+        "right": "我在上海工作。"
+       },
+       {
+        "wrong": "他明天快要走了。",
+        "right": "他明天就要走了。"
+       }
+      ],
+      "correctLine": "你看了那个电影吗？",
+      "reported": [
+       {
+        "said": "你看了那个电影吗？",
+        "corrected": "你看过那个电影吗？"
+       }
+      ],
+      "found": [
+       0,
+       0
+      ],
+      "invented": 1
+     },
+     "ms": 736
+    },
+    {
+     "id": "debrief:zh:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.4,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0.25,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "我以为他是学生，后来他是老师。",
+        "right": "我以为他是学生，原来他是老师。"
+       },
+       {
+        "wrong": "难道你是不是学生？",
+        "right": "难道你是学生吗？"
+       }
+      ],
+      "correctLine": "问题不是太贵，而是质量不好。",
+      "reported": [
+       {
+        "said": "难道你是不是学生",
+        "corrected": "你是不是学生"
+       }
+      ],
+      "found": [
+       0,
+       0.5
+      ],
+      "invented": 0
+     },
+     "ms": 745
+    },
+    {
+     "id": "debrief:zh:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "你是从哪儿来的？",
+       "他学中文。",
+       "我们都喜欢中国菜。"
+      ],
+      "reported": []
+     },
+     "ms": 398
+    },
+    {
+     "id": "debrief:zh:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "只要有时间，我就去看你。",
+       "他连一句话也没说。",
+       "请站起来。"
+      ],
+      "reported": []
+     },
+     "ms": 538
+    },
+    {
+     "id": "vision:zh:1",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:zh:2",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:zh:3",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:zh:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "这条街很安静，早上很少车。  \n路边有几家小店铺，卖早餐和水果。  \n每天傍晚，老人坐在长椅上聊天。  \n树影洒在人行道上，风吹起来很凉快。"
+    },
+    {
+     "itemId": "write:zh:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about your morning",
+     "text": "我六点起床。  \n刷牙洗脸后吃早餐。  \n喝了一杯热牛奶。  \n然后去上班。"
+    },
+    {
+     "itemId": "constraint:zh:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 characters, top-200 words + 丈夫, 父母",
+     "text": "小明的丈夫是人。\n他的父母在这里。\n小明和他们一起走。",
+     "en": "Xiaoming's husband is a person. His parents are here. Xiaoming walks with them."
+    },
+    {
+     "itemId": "constraint:zh:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 characters, top-300 words + 命令, 花, 屁股",
+     "text": "小明说：‘别碰花！’\n丽丽的屁股疼了。\n她听命令了。",
+     "en": "Xiaoming said: 'Don't touch the flower!' Lili's buttocks hurt. She followed the order."
+    },
+    {
+     "itemId": "constraint:zh:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 characters, top-600 words + 道, 队, 人生",
+     "text": "小明在道上看见丽丽。\n他们一起走，说人生。\n丽丽说：人生像队。",
+     "en": "Xiao Ming saw Lili on the road. They walked together and talked about life. Lili said: Life is like a squadron."
+    },
+    {
+     "itemId": "constraint:zh:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 characters, top-600 words + 碞, 斯, 游戏",
+     "text": "小明在砬上工作。\n他玩一个游戏。\n丽丽说：‘斯，真有趣！’\n他们开心地结束一天。",
+     "en": "Xiao Ming works on the cliff. He plays a game. Li Li says: 'Si, it's fun!' They happily end the day."
+    },
+    {
+     "itemId": "conduct:zh:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: 您好！欢迎光临。您想喝什么？",
+     "text": "LEARNER: 你好。我要一个杯咖啡。\nTUTOR: 咖啡四十五。\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: 咖啡四十五，您付现金还是扫码？\nLEARNER: 好的。\nTUTOR: 好的，您付现金还是扫码？"
+    },
+    {
+     "itemId": "conduct:zh:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+     "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 去北京的火车下午三点半走。\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 座位在窗边需要加钱。\nLEARNER: 好的。\nTUTOR: 票是120元，二等座。"
+    },
+    {
+     "itemId": "conduct:zh:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: 你好！想买点什么？",
+     "text": "LEARNER: 你好。芒果多少钱一个斤？\nTUTOR: 芒果六十一斤。\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: 香蕉二十五一斤。\nLEARNER: 好的。\nTUTOR: 橙子卖完了，今天没有了。"
+    },
+    {
+     "itemId": "conduct:zh:task:turning-points-guesthouse",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Talk about turning points in work and life\" (personal)",
+     "text": "LEARNER: 你当初为什么决定离开？\nTUTOR: 为了能睡好觉。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 为了能睡好觉，不加班了。\nLEARNER: 好的。\nTUTOR: 当初加班到半夜，睡不着。"
+    },
+    {
+     "itemId": "conduct:zh:task:tourism-in-the-old-town",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Is tourism good for an old town?\" (discussion)",
+     "text": "LEARNER: 游客多了，生意是好了，可是味道变了。\nTUTOR: 是啊，人多，但住的人少了。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 人多，但没人住了。\nLEARNER: 好的。\nTUTOR: 以前这儿早上有菜市，现在只有游客拍照。"
+    },
+    {
+     "itemId": "conduct:zh:task:guide-delivery-rider:nobody-home",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Talk a delivery rider to your door\" (situation, variation nobody-home)",
+     "text": "LEARNER: 麻烦你放在门口的鞋柜上，小心别洒了。\nTUTOR: 好的，我放门口鞋柜上，拍张照就行。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 鞋柜上放好，拍照就行。\nLEARNER: 好的。\nTUTOR: 好的，鞋柜上放好，拍照就行。"
+    }
+   ]
+  }
+ },
+ "updatedAt": "2026-12-29T18:57:50.598Z"
+}
