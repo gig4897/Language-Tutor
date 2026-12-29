@@ -68,7 +68,7 @@ import type { Bank, ConversationDeps, ConversationFile, ExamCheckpoint, ExamResu
 import { createTutor } from '../../src/tutor';
 import { loadConversationFile } from './conversations/tool';
 import {
-  CONVERSATION_SNAPSHOT_DIR, PARTIAL_DIR, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, describeContent, freezeContent, hasSnapshot, isOpenRouter,
+  CONVERSATION_SNAPSHOT_DIR, PARTIAL_DIR, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, describeContent, freezeContent, hasSnapshot, neverOpened, isOpenRouter,
   openRouterPrice, openRouterUsage, renderTextPng, restoreSnapshot, slugOf, snapshotDate,
 } from './lib';
 import type { SnapshotInfo } from './lib';
@@ -350,6 +350,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     const done = file.languages[lang];
     // With --sections, "done" means the result already holds every one of those sections.
     const held = new Set((done?.items ?? []).map((item) => item.section));
+    if (done?.items.some(neverOpened)) held.delete('conversation');
     if (flag('skip-done') && done && !done.error && done.items.length && done.examVersion === EXAM_VERSION && done.size === size && (!sections || sections.every((section) => held.has(section)))) {
       say(`[${stamp()}] ${lang} already done; skipped`);
       continue;
@@ -375,7 +376,13 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
       }
     }
     const partialPath = join(PARTIAL_DIR, `${slug}.${lang}.${size}.json`);
-    const resume: ExamCheckpoint | undefined = flag('resume') && existsSync(partialPath) ? (JSON.parse(readFileSync(partialPath, 'utf8')) as ExamCheckpoint) : undefined;
+    let resume: ExamCheckpoint | undefined = flag('resume') && existsSync(partialPath) ? (JSON.parse(readFileSync(partialPath, 'utf8')) as ExamCheckpoint) : undefined;
+    // Only the conversations that never began are sat again; the others were played on the same content and stand.
+    if (flag('resume') && flag('merge') && !resume && done && !done.error && done.examVersion === EXAM_VERSION && done.size === size && done.items.some(neverOpened)
+      && done.conversationContent?.fingerprint === contentFingerprint(lang, talkSnapshot, CONVERSATION_SNAPSHOT_DIR)) {
+      resume = { version: done.examVersion, lang, size, seed: done.seed, items: done.items.filter((item) => item.section === 'conversation' && !neverOpened(item)) };
+      say(`[${stamp()}] ${lang}: ${done.items.filter(neverOpened).length} conversation(s) that never opened are sat again`);
+    }
     const usageStart = meter.usage();
     const started = Date.now();
     let lastShown = 0;
