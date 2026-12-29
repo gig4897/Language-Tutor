@@ -1,0 +1,18 @@
+{
+  // The public site on Cloudflare Workers: the built app as static files, plus a small script
+  // for the requests that match no file (see cloudflare/worker.ts). No database, no accounts.
+  // Response headers come from public/_headers, which Cloudflare reads as well.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "continuo",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // "none": a request that matches no file goes to the script, which decides between the API
+    // stub, a real 404 and the app's own page.
+    "not_found_handling": "none"
+  }
+}
