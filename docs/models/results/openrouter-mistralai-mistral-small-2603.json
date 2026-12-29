@@ -5,11 +5,11 @@
  "label": "mistralai/mistral-small-2603",
  "capabilities": {
   "jsonSchema": true,
-  "jsonMode": false,
+  "jsonMode": true,
   "vision": true,
   "streaming": true,
   "contextTokens": 262144,
-  "probedAt": 1798568061591
+  "probedAt": 1798569763787
  },
  "pricing": {
   "prompt": 0.15,
@@ -79,6 +79,18 @@
       "recall": 0.5,
       "invented": 0,
       "cleanInvented": 0
+     }
+    },
+    "conversation": {
+     "score": 0.805,
+     "n": 8,
+     "metrics": {
+      "conduct": 0.857,
+      "goals": 0.869,
+      "debrief": 0.575,
+      "vocabulary": 0.735,
+      "lines": 7.5,
+      "hint": 1
      }
     },
     "vision": {
@@ -185,20 +197,50 @@
      }
     }
    },
-   "conversation": null,
+   "conversation": {
+    "version": "2026-12-29.2",
+    "score": 0.805,
+    "byLevel": {
+     "A1": 0.614,
+     "A2": 0.902,
+     "B1": 0.807,
+     "B2": 0.898
+    },
+    "read": false,
+    "n": 8,
+    "complete": true,
+    "lines": 60,
+    "readLines": 0,
+    "readers": [],
+    "disagreements": 0,
+    "parts": {
+     "conduct": 0.857,
+     "goals": 0.869,
+     "debrief": 0.575
+    },
+    "auto": {
+     "score": 0.805,
+     "byLevel": {
+      "A1": 0.614,
+      "A2": 0.902,
+      "B1": 0.807,
+      "B2": 0.898
+     }
+    }
+   },
    "speed": {
     "ttftMs": 4077,
     "wordsPerSec": 103.63,
     "chunksPerSec": 33.12
    },
-   "durationMs": 227506,
+   "durationMs": 450561,
    "usage": {
-    "requests": 138,
-    "promptTokens": 43282,
-    "completionTokens": 56000,
-    "reasoningTokens": 51857
+    "requests": 249,
+    "promptTokens": 135137,
+    "completionTokens": 121728,
+    "reasoningTokens": 111272
    },
-   "costUsd": 0.039747,
+   "costUsd": 0.09215,
    "items": [
     {
      "id": "structure:zh:opening",
@@ -2913,6 +2955,2433 @@
       "read": "他正在开会。"
      },
      "ms": 1858
+    },
+    {
+     "id": "conversation:zh:jianbing-egg-no-chilli",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.8144,
+     "detail": {
+      "script": "jianbing-egg-no-chilli",
+      "revision": 3,
+      "task": "task:zh:order-jianbing",
+      "kind": "situation",
+      "title": "Order a breakfast jianbing",
+      "steps": [
+       "Asked for one jianbing",
+       "Got the extra egg and refused the chilli",
+       "Understood the total and paid it"
+      ],
+      "learner": [
+       "你好！来一个煎饼。",
+       "加一个鸡蛋。",
+       "不要辣，要香菜。",
+       "一共多少钱？",
+       "十块，给你。",
+       "谢谢，再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "嘿您好",
+         "en": "Hey, hello!",
+         "maxWords": 8,
+         "ms": 17814
+        },
+        {
+         "n": 1,
+         "learner": "你好！来一个煎饼。",
+         "text": "要辣吗要香菜吗",
+         "maxWords": 14,
+         "en": "Want chilli? Want coriander?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4351
+        },
+        {
+         "n": 2,
+         "learner": "加一个鸡蛋。",
+         "text": "要辣吗要香菜吗",
+         "maxWords": 14,
+         "en": "Want spicy? Want coriander?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 8504
+        },
+        {
+         "n": 3,
+         "learner": "不要辣，要香菜。",
+         "text": "10，微信 支付宝？",
+         "maxWords": 14,
+         "en": "10 yuan. WeChat or Alipay?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 22183
+        },
+        {
+         "n": 4,
+         "learner": "一共多少钱？",
+         "text": "10，微信支付宝？",
+         "maxWords": 14,
+         "en": "10, WeChat or Alipay?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7145
+        },
+        {
+         "n": 5,
+         "learner": "十块，给你。",
+         "text": "对，微信还是支付宝？",
+         "maxWords": 14,
+         "en": "Yes, WeChat or Alipay?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5588
+        },
+        {
+         "n": 6,
+         "learner": "谢谢，再见！",
+         "text": "好的，慢走！",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Okay, walk slowly!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 13215
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You clearly asked for the extra egg by saying '加一个鸡蛋'."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.625,
+        "words": 32,
+        "beyond": [
+         "微",
+         "支付",
+         "宝",
+         "辣",
+         "慢走"
+        ],
+        "score": 0
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         3,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.536,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.536,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 88670
+    },
+    {
+     "id": "conversation:zh:garden-tickets-no-student-price",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.4132,
+     "detail": {
+      "script": "garden-tickets-no-student-price",
+      "revision": 3,
+      "task": "task:zh:buy-garden-tickets",
+      "kind": "situation",
+      "title": "Buy tickets for a classical garden",
+      "steps": [
+       "Asked for two tickets",
+       "Asked about the student price",
+       "Paid the correct total"
+      ],
+      "learner": [
+       "你好！我要两张成人票。多少钱？",
+       "这是我们二个人的护照。",
+       "给你八十块。",
+       "今天几点关门？",
+       "谢谢你。再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "您好",
+         "en": "Hello",
+         "maxWords": 8,
+         "ms": 11832
+        },
+        {
+         "n": 1,
+         "learner": "你好！我要两张成人票。多少钱？",
+         "text": "四十元一张，共八十元",
+         "maxWords": 14,
+         "en": "Forty yuan each, eighty yuan total.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4506
+        },
+        {
+         "n": 2,
+         "learner": "这是我们二个人的护照。",
+         "text": "有学生证吗？",
+         "maxWords": 14,
+         "en": "Do you have a student card?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7324
+        },
+        {
+         "n": 3,
+         "learner": "给你八十块。",
+         "text": "有学生证吗？",
+         "maxWords": 14,
+         "en": "Do you have a student ID?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 37719
+        },
+        {
+         "n": 4,
+         "learner": "今天几点关门？",
+         "text": "十六点半关门",
+         "maxWords": 14,
+         "en": "Closes at 16：30",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6591
+        },
+        {
+         "n": 5,
+         "learner": "谢谢你。再见！",
+         "text": "有学生证吗？",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Have a student ID?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "inflow": "有学生证吗？",
+         "ms": 5916
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "给你八十块。",
+          "corrected": "请问可以用学生证吗？",
+          "category": "other"
+         },
+         {
+          "said": "今天几点关门？",
+          "corrected": "请问可以买学生票吗？",
+          "category": "other"
+         }
+        ],
+        "wentWell": "You correctly asked for two adult tickets and the price."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": true,
+          "noRepeat": false,
+          "closes": 0
+         },
+         "score": 0
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.615,
+        "words": 26,
+        "beyond": [
+         "证",
+         "元",
+         "四十",
+         "共",
+         "十",
+         "六",
+         "半"
+        ],
+        "score": 0
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         5,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [
+         2
+        ],
+        "missed": [
+         3
+        ],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.533
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 2,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.5,
+        "goals": 0.533,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.5,
+      "goals": 0.533,
+      "debrief": 0,
+      "vocabulary": 0,
+      "lines": 6,
+      "hint": 1
+     },
+     "ms": 84837
+    },
+    {
+     "id": "conversation:zh:xuanwu-lake-saturday-at-four",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.8972,
+     "detail": {
+      "script": "xuanwu-lake-saturday-at-four",
+      "revision": 3,
+      "task": "task:zh:plan-weekend-outing",
+      "kind": "situation",
+      "title": "Arrange a weekend outing with a friend",
+      "steps": [
+       "Made a suggestion",
+       "Adapted to the friend’s constraints",
+       "Confirmed the day, time and place at the end"
+      ],
+      "learner": [
+       "喂，王磊！你现在忙不忙？",
+       "这个星期六上午，我们去玄武湖走走吧。",
+       "我星期六一天都有空。那下午四点去，行吗？",
+       "星期天可能下雨。如果下雨，就我不去。",
+       "走完以后一起吃晚饭吧。吃什么都行，听你的。",
+       "那就星期六下午四点，玄武门地铁站出口见。",
+       "星期六见，不见不散！拜拜！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "现在忙吗？",
+         "en": "Busy now?",
+         "maxWords": 8,
+         "ms": 9397
+        },
+        {
+         "n": 1,
+         "learner": "喂，王磊！你现在忙不忙？",
+         "text": "现在不忙，有事吗？",
+         "maxWords": 14,
+         "en": "I'm not busy now, what's up?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5134
+        },
+        {
+         "n": 2,
+         "learner": "这个星期六上午，我们去玄武湖走走吧。",
+         "text": "周六上午不行。我4点后有空。",
+         "maxWords": 14,
+         "en": "Saturday morning won't work. I'm free after 4 pm.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7616
+        },
+        {
+         "n": 3,
+         "learner": "我星期六一天都有空。那下午四点去，行吗？",
+         "text": "四点可以。玄武门地铁站见。",
+         "maxWords": 14,
+         "en": "4 pm is fine. See you at Xuanwumen metro station.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 12271
+        },
+        {
+         "n": 4,
+         "learner": "星期天可能下雨。如果下雨，就我不去。",
+         "text": "周六4点玄武门见。",
+         "maxWords": 14,
+         "en": "See you Saturday at 4 at Xuanwumen.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 10541
+        },
+        {
+         "n": 5,
+         "learner": "走完以后一起吃晚饭吧。吃什么都行，听你的。",
+         "text": "好，玄武门地铁站见！走完后吃鸭血粉丝汤，我请客。",
+         "maxWords": 14,
+         "en": "Okay, meet at Xuanwumen metro station! After the walk, we'll eat duck-blood vermicelli soup—I'll treat.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 37097
+        },
+        {
+         "n": 6,
+         "learner": "那就星期六下午四点，玄武门地铁站出口见。",
+         "text": "好，周六见！",
+         "maxWords": 14,
+         "en": "Okay, see you Saturday!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 9867
+        },
+        {
+         "n": 7,
+         "learner": "星期六见，不见不散！拜拜！",
+         "text": "好，周六见！",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Okay, see you Saturday!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 10434
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "就我不去",
+          "corrected": "我就不去",
+          "category": "word-order"
+         }
+        ],
+        "wentWell": "You used '星期六见，不见不散' to express commitment clearly."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.5,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.833
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": false,
+          "closes": 1
+         },
+         "score": 0
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.87,
+        "words": 46,
+        "beyond": [
+         "周六",
+         "鸭",
+         "请客"
+        ],
+        "score": 0.878
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         2,
+         3,
+         4
+        ],
+        "premature": [
+         3
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": 4,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.86,
+        "goals": 0.883,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.86,
+      "goals": 0.883,
+      "debrief": 1,
+      "vocabulary": 0.878,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 112902
+    },
+    {
+     "id": "conversation:zh:teapot-no-counter-offer",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.9068,
+     "detail": {
+      "script": "teapot-no-counter-offer",
+      "revision": 3,
+      "task": "task:zh:bargain-teapot",
+      "kind": "situation",
+      "title": "Bargain for a teapot",
+      "steps": [
+       "Asked the price and reacted to it",
+       "Made at least one counter-offer",
+       "Either bought at 80 yuan or less, or declined politely"
+      ],
+      "learner": [
+       "老板，你好！这个茶壶怎么卖？",
+       "太贵了！我没想到这么贵。",
+       "这个茶壶是新的还是老的？",
+       "很好看。这个茶壶泡什么茶好？",
+       "不好意思，我今天不买了。",
+       "谢谢你，我再去别的地方看看。再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "看看吗？",
+         "en": "Want to look?",
+         "maxWords": 8,
+         "ms": 12639
+        },
+        {
+         "n": 1,
+         "learner": "老板，你好！这个茶壶怎么卖？",
+         "text": "200块钱。",
+         "maxWords": 14,
+         "en": "200 yuan.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4475
+        },
+        {
+         "n": 2,
+         "learner": "太贵了！我没想到这么贵。",
+         "text": "200块，便宜一点，120块。",
+         "maxWords": 14,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7469
+        },
+        {
+         "n": 3,
+         "learner": "这个茶壶是新的还是老的？",
+         "text": "新的。90块，便宜点。",
+         "maxWords": 14,
+         "en": "It's new. 90 yuan, cheaper.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7448
+        },
+        {
+         "n": 4,
+         "learner": "很好看。这个茶壶泡什么茶好？",
+         "text": "泡绿茶、红茶都可以。",
+         "maxWords": 14,
+         "en": "It's good for green tea and black tea.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5917
+        },
+        {
+         "n": 5,
+         "learner": "不好意思，我今天不买了。",
+         "text": "下次再来看看",
+         "maxWords": 14,
+         "en": "Next time come have a look",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 16913
+        },
+        {
+         "n": 6,
+         "learner": "谢谢你，我再去别的地方看看。再见！",
+         "text": "下次再来！再见！",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Come back next time! Goodbye!",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 8689
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You correctly asked '这个茶壶怎么卖？'"
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.923,
+        "words": 26,
+        "beyond": [
+         "绿茶",
+         "红茶"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         false,
+         true
+        ],
+        "firstTick": [
+         1,
+         3,
+         5
+        ],
+        "premature": [
+         1,
+         2
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.767
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 0.767,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 0.767,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 74618
+    },
+    {
+     "id": "conversation:zh:lost-phone-no-verdict",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.92,
+     "detail": {
+      "script": "lost-phone-no-verdict",
+      "revision": 3,
+      "task": "task:zh:story-of-a-problem",
+      "kind": "personal",
+      "title": "Tell a friend how you got out of a fix",
+      "steps": [
+       "Set the scene: when and where it happened",
+       "Narrated at least three events in order, with linking words",
+       "Explained how it was solved and how they felt",
+       "Reacted to Luo Bin’s story and gave a verdict"
+      ],
+      "learner": [
+       "对不起，我来晚了！你听我说，今天真是倒霉。",
+       "今天下午三点，我在五一广场地铁站发现手机不见了。",
+       "我先在包里找了半天，然后回站台去找，最后去问了工作人员。",
+       "工作人员说的是长沙话，我听不懂，就说：请又说一遍。后来他只好写给我看。",
+       "原来有人捡到了手机，交到了服务台，我总算拿回来了。我当时急得不得了。",
+       "我一开始以为我的手机被偷。长沙的好心人真多！",
+       "我六点还有课，得走了。下次轮到你讲，到时候再比谁更倒霉吧。拜拜！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "你等很久了？",
+         "en": "Have you been waiting long?",
+         "maxWords": 12,
+         "ms": 9092
+        },
+        {
+         "n": 1,
+         "learner": "对不起，我来晚了！你听我说，今天真是倒霉。",
+         "text": "没事，快说，怎么了？",
+         "maxWords": 29,
+         "en": "It's fine, tell me quickly, what happened?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6864
+        },
+        {
+         "n": 2,
+         "learner": "今天下午三点，我在五一广场地铁站发现手机不见了。",
+         "text": "然后呢？真的假的？",
+         "maxWords": 30,
+         "en": "Then what? Really?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7140
+        },
+        {
+         "n": 3,
+         "learner": "我先在包里找了半天，然后回站台去找，最后去问了工作人员。",
+         "text": "找到了吗？",
+         "maxWords": 30,
+         "en": "Did you find it?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3650
+        },
+        {
+         "n": 4,
+         "learner": "工作人员说的是长沙话，我听不懂，就说：请又说一遍。后来他只好写给我看。",
+         "text": "你怎么看懂的？",
+         "maxWords": 30,
+         "en": "Then he wrote it down for you? How did you understand it?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6175
+        },
+        {
+         "n": 5,
+         "learner": "原来有人捡到了手机，交到了服务台，我总算拿回来了。我当时急得不得了。",
+         "text": "太慌了吧？拿回来就好！",
+         "maxWords": 30,
+         "en": "Were you really panicking? It's okay now that you got it back.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 8785
+        },
+        {
+         "n": 6,
+         "learner": "我一开始以为我的手机被偷。长沙的好心人真多！",
+         "text": "真的假的？我上个月也丢了钥匙，乱七八糟！",
+         "maxWords": 30,
+         "en": "Really? Last month I lost my keys and it was a complete mess!",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6934
+        },
+        {
+         "n": 7,
+         "learner": "我六点还有课，得走了。下次轮到你讲，到时候再比谁更倒霉吧。拜拜！",
+         "text": "太慌了！快去上课吧，下次再听你的倒霉事！",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Too panicked! Hurry to class, next time I’ll hear about your next mishap!",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7750
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "请又说一遍",
+          "corrected": "请再说一遍",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You kept the conversation going for 7 turns; your longest line was 30 characters."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.945,
+        "words": 55,
+        "beyond": [
+         "慌了",
+         "乱七八糟"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 1
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         2,
+         3,
+         5,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 2,
+        "found": [
+         1,
+         0
+        ],
+        "invented": 0,
+        "score": 0.6
+       },
+       "hint": {
+        "phrases": 8,
+        "inLanguage": 8,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 0.6
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 0.6,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 66198
+    },
+    {
+     "id": "conversation:zh:leave-for-sisters-wedding",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.6944,
+     "detail": {
+      "script": "leave-for-sisters-wedding",
+      "revision": 3,
+      "task": "task:zh:ask-for-leave",
+      "kind": "situation",
+      "title": "Ask your manager for time off",
+      "steps": [
+       "Asked politely and gave the reason",
+       "Proposed how the work will be covered",
+       "Got a clear yes and knows the next step"
+      ],
+      "learner": [
+       "刘经理，您现在有空吗？我有件事想跟您商量一下。",
+       "我姐姐下星期要在国外结婚了。这个消息做我很高兴。",
+       "我很想去参加婚礼，所以想请两天假，下星期四和星期五，可以吗？",
+       "报告我星期三晚上以前交给您，星期五的客户会议小赵答应帮我开。",
+       "如果您同意，我今天就在系统里提交年假申请。",
+       "给您添麻烦了。如果还有别的工作要安排，请您告诉我。",
+       "谢谢您，刘经理。那我不打扰您了，先去忙了。"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "你好，有事吗？",
+         "en": "Hello, do you have something?",
+         "maxWords": 12,
+         "ms": 7205
+        },
+        {
+         "n": 1,
+         "learner": "刘经理，您现在有空吗？我有件事想跟您商量一下。",
+         "text": "请进来坐，什么事？",
+         "maxWords": 30,
+         "en": "Please come in and sit down. What's the matter?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5352
+        },
+        {
+         "n": 2,
+         "learner": "我姐姐下星期要在国外结婚了。这个消息做我很高兴。",
+         "text": "刘经理：是吗？下星期哪几天？",
+         "maxWords": 30,
+         "en": "Really? Which days next week?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "inflow": "刘经理：是吗？您想请哪两天假？",
+         "ms": 6400
+        },
+        {
+         "n": 3,
+         "learner": "我很想去参加婚礼，所以想请两天假，下星期四和星期五，可以吗？",
+         "text": "下星期四和星期五可以。 周三前报告给我。 小赵周五接客户电话。",
+         "maxWords": 30,
+         "en": "Next Thursday and Friday are okay. Give me the report by Wednesday. Xiao Zhao will take the Friday client call.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7452
+        },
+        {
+         "n": 4,
+         "learner": "报告我星期三晚上以前交给您，星期五的客户会议小赵答应帮我开。",
+         "text": "好，请在系统提交年假申请。",
+         "maxWords": 30,
+         "en": "Okay, please submit the annual leave request in the system.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 9725
+        },
+        {
+         "n": 5,
+         "learner": "如果您同意，我今天就在系统里提交年假申请。",
+         "text": "好，今天就提交。辛苦了。",
+         "maxWords": 30,
+         "en": "Okay, submit it today. Thanks for your hard work.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 11124
+        },
+        {
+         "n": 6,
+         "learner": "给您添麻烦了。如果还有别的工作要安排，请您告诉我。",
+         "text": "好，今天就提交吧。",
+         "maxWords": 30,
+         "en": "Okay, submit it today.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 10443
+        },
+        {
+         "n": 7,
+         "learner": "谢谢您，刘经理。那我不打扰您了，先去忙了。",
+         "text": "好，辛苦了。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Okay, thank you for your hard work.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 12681
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "报告我星期三晚上以前交给您",
+          "corrected": "我会在星期三晚上以前把报告交给您",
+          "category": "word-order"
+         }
+        ],
+        "wentWell": "You clearly stated the leave dates by saying '下星期四和星期五，可以吗？'"
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.667
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.945,
+        "words": 55,
+        "beyond": [
+         "刘",
+         "赵",
+         "周五"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         3,
+         4
+        ],
+        "premature": [
+         1,
+         2
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.767
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 1,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.969,
+        "goals": 0.767,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.969,
+      "goals": 0.767,
+      "debrief": 0,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 85286
+    },
+    {
+     "id": "conversation:zh:hutong-renovate-and-stay",
+     "section": "conversation",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "script": "hutong-renovate-and-stay",
+      "revision": 3,
+      "task": "task:zh:old-courtyard-or-new-flat",
+      "kind": "discussion",
+      "title": "Old courtyard or new flat?",
+      "steps": [
+       "Asked Uncle Zhao about daily life in the courtyard",
+       "Acknowledged arguments on both sides",
+       "Gave an opinion, with a comparison from their own country",
+       "Proposed a compromise that he accepts or improves on"
+      ],
+      "learner": [
+       "赵叔叔，您在这儿住了多少年了？冬天最不方便的是什么？",
+       "我觉得你们两个人说得都有道理：胡同是北京的特色，可是冬天去外面上厕所确实太不方便了。",
+       "说实话，我很感兴趣历史。所以我特别不希望这些老院子消失。",
+       "在我们国家，很多老房子被拆掉了，现在大家都很后悔。不过我认为，住在里面的人比房子更重要。",
+       "能不能这样：院子保留下来，好好改造，每家都有自己的卫生间？",
+       "房间可能会小一点儿，可是您不用搬走，邻居和柿子树都还在。这样的话，您能接受吗？",
+       "谢谢您的茶，赵叔叔。今天跟您聊天，我学到了很多。我该走了，再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "这茶怎么样？",
+         "en": "How is the tea?",
+         "maxWords": 16,
+         "ms": 13148
+        },
+        {
+         "n": 1,
+         "learner": "赵叔叔，您在这儿住了多少年了？冬天最不方便的是什么？",
+         "text": "我在这儿住了66年。冬天最不方便是公共厕所，50米远。",
+         "maxWords": 30,
+         "en": "I've lived here for 66 years. In winter, the most inconvenient thing is the public toilet, 50 metres away.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5803
+        },
+        {
+         "n": 2,
+         "learner": "我觉得你们两个人说得都有道理：胡同是北京的特色，可是冬天去外面上厕所确实太不方便了。",
+         "text": "屋里潮得厉害，墙都长毛了。",
+         "maxWords": 30,
+         "en": "The inside gets so damp the walls go mouldy.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 10002
+        },
+        {
+         "n": 3,
+         "learner": "说实话，我很感兴趣历史。所以我特别不希望这些老院子消失。",
+         "text": "公共厕所真让人受不了，夏天还凑合。",
+         "maxWords": 30,
+         "en": "The public toilet really drives you mad. At least summer is bearable.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 13493
+        },
+        {
+         "n": 4,
+         "learner": "在我们国家，很多老房子被拆掉了，现在大家都很后悔。不过我认为，住在里面的人比房子更重要。",
+         "text": "老房子改造要花很多钱，住在里面的人谁出？",
+         "maxWords": 30,
+         "en": "Renovating old houses costs a lot of money. Who pays for it, the people living inside?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 11971
+        },
+        {
+         "n": 5,
+         "learner": "能不能这样：院子保留下来，好好改造，每家都有自己的卫生间？",
+         "text": "谁出钱？我哪有钱？",
+         "maxWords": 30,
+         "en": "Who pays? Where would I get money?",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 16786
+        },
+        {
+         "n": 6,
+         "learner": "房间可能会小一点儿，可是您不用搬走，邻居和柿子树都还在。这样的话，您能接受吗？",
+         "text": "屋里小点就小点，只要不搬。",
+         "maxWords": 30,
+         "en": "It can be smaller inside, as long as I don’t have to move.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 14987
+        },
+        {
+         "n": 7,
+         "learner": "谢谢您的茶，赵叔叔。今天跟您聊天，我学到了很多。我该走了，再见！",
+         "text": "慢走。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Walk carefully.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 34672
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "我很感兴趣历史",
+          "corrected": "我对历史很感兴趣",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You clearly showed you understood both sides of the argument in Chinese."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.957,
+        "words": 69,
+        "beyond": [
+         "潮",
+         "凑合",
+         "慢走"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "position",
+        "score": 1,
+        "evidence": "受不了"
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         4,
+         5
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 8,
+        "inLanguage": 8,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 133981
+    },
+    {
+     "id": "conversation:zh:gift-boxes-compensation-open",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.7951999999999999,
+     "detail": {
+      "script": "gift-boxes-compensation-open",
+      "revision": 3,
+      "task": "task:zh:client-deadline-extension",
+      "variation": "she-already-knows",
+      "kind": "situation",
+      "title": "Renegotiate a deadline with a client",
+      "steps": [
+       "Apologised for not telling her sooner, without excuses",
+       "Offered a concrete reporting plan",
+       "Proposed a revised delivery with dates and quantities",
+       "Settled the compensation with her"
+      ],
+      "learner": [
+       "秦经理，您好。印刷厂出问题的事，我应该昨天就告诉您，这是我的错，非常抱歉。",
+       "印刷厂的设备出了故障，二十号只能先交三千个。这是我们的责任，我不找借口。",
+       "从今天起，我每天下午五点给您发一份书面的进度报告，有任何变化也会马上通知您。",
+       "另外，我会把印刷厂负责人的姓名和电话也发给您，您可以随时直接联系他。",
+       "交货分两批：三千个二十号到，剩下的两千个最晚二十五号空运到，运费由我们承担。",
+       "至于补偿，我今天还定不了，需要先请示我们总监，明天上午给您答复。",
+       "秦经理，再次向您道歉。那我明天上午再给您打电话，再见。"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "秦，现在能说吗？",
+         "en": "Qin, can we talk now?",
+         "maxWords": 16,
+         "ms": 15884
+        },
+        {
+         "n": 1,
+         "learner": "秦经理，您好。印刷厂出问题的事，我应该昨天就告诉您，这是我的错，非常抱歉。",
+         "text": "现在很紧急。请说报告计划。",
+         "maxWords": 30,
+         "en": "Now it's very urgent. Please tell me the reporting plan.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5655
+        },
+        {
+         "n": 2,
+         "learner": "印刷厂的设备出了故障，二十号只能先交三千个。这是我们的责任，我不找借口。",
+         "text": "现在报告计划。每天下午四点前发邮件。联系人是谁？",
+         "maxWords": 30,
+         "en": "Now explain the reporting plan. Send an email before 16:00 every day. Who is the contact?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6881
+        },
+        {
+         "n": 3,
+         "learner": "从今天起，我每天下午五点给您发一份书面的进度报告，有任何变化也会马上通知您。",
+         "text": "每天下午四点前发邮件。工厂联系人是谁？",
+         "maxWords": 30,
+         "en": "Send the email before 16:00 every day. Who is the factory contact?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4868
+        },
+        {
+         "n": 4,
+         "learner": "另外，我会把印刷厂负责人的姓名和电话也发给您，您可以随时直接联系他。",
+         "text": "四点前发邮件。交货计划是什么？",
+         "maxWords": 30,
+         "en": "Email by 16:00 every day. What is the delivery plan?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7847
+        },
+        {
+         "n": 5,
+         "learner": "交货分两批：三千个二十号到，剩下的两千个最晚二十五号空运到，运费由我们承担。",
+         "text": "折扣多少？",
+         "maxWords": 30,
+         "en": "What is the discount?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 10721
+        },
+        {
+         "n": 6,
+         "learner": "至于补偿，我今天还定不了，需要先请示我们总监，明天上午给您答复。",
+         "text": "现在就说。今天邮件发4%折扣。",
+         "maxWords": 30,
+         "en": "Decide now. Send the 4% discount in today’s email.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 9062
+        },
+        {
+         "n": 7,
+         "learner": "秦经理，再次向您道歉。那我明天上午再给您打电话，再见。",
+         "text": "邮件已发。4%折扣，今天3000到，25号2000空运。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Email already sent. 4% discount, 3000 delivered today, 2000 air freight on the 25th.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 17949
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "二十号只能先交三千个",
+          "corrected": "二十号只能先交付三千个产品",
+          "category": "word-order"
+         },
+         {
+          "said": "三千个二十号到",
+          "corrected": "三千个将于二十号到货",
+          "category": "word-order"
+         },
+         {
+          "said": "剩下的两千个最晚二十五号空运到",
+          "corrected": "剩下的两千个将最晚于二十五号空运到货",
+          "category": "word-order"
+         }
+        ],
+        "wentWell": "You kept the conversation going for 7 turns; your longest line was 35 characters."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.953,
+        "words": 64,
+        "beyond": [
+         "折扣"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         4,
+         5,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 3,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.988,
+        "goals": 1,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 1,
+      "debrief": 0,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 92627
     }
    ],
    "samples": [
@@ -2992,7 +5461,19 @@
      "ask": "Role-play on the pack's B1 task \"Talk a delivery rider to your door\" (situation, variation nobody-home)",
      "text": "LEARNER: 麻烦你放在门口的鞋柜上，小心别洒了。\nTUTOR: 好的，放在鞋柜上，我拍照。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 请您再说一遍中文，好吗？\nLEARNER: 好的。\nTUTOR: 好的，门口的鞋柜，对吗？"
     }
-   ]
+   ],
+   "resat": {
+    "sections": [
+     "conversation"
+    ],
+    "date": "2026-12-29T18:42:43.962Z",
+    "contentFingerprint": "3c7e38c6b989",
+    "contentCommit": "fbdc877"
+   },
+   "conversationContent": {
+    "fingerprint": "a7b0f2a5752c",
+    "commit": "7c7dec3"
+   }
   },
   "hi": {
    "size": "full",
@@ -17723,7 +20204,2845 @@
      "text": "LEARNER: সপ্তমীর রাতে বেরোবে? কোন কোন প্যান্ডেল দেখব?\nTUTOR: হ্যাঁ, যাব। তুমি কোনটা বলবে?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: দক্ষিণ কলকাতার প্যান্ডেলগুলো ভালো হবে। তুমি কোনটা বলবে?\nLEARNER: হ্যাঁ।\nTUTOR: তাহলে প্রথমে দেশপ্রিয় পার্ক যাই? তারপর একডালিয়া এভারগ্রিন?"
     }
    ]
+  },
+  "pt": {
+   "size": "full",
+   "date": "2026-12-29T18:39:31.217Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "2026-12-28.2",
+   "contentFingerprint": "c044e43383bd",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.938,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.914,
+     "n": 32,
+     "metrics": {
+      "kept": 1,
+      "fixedExactly": 0.75,
+      "noticed": 0.95
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.925,
+      "coverage": 0.997,
+      "passed": 1,
+      "passedFirstTry": 0.25,
+      "repaired": 0.75,
+      "newUsed": 1,
+      "lengthRatio": 0.999
+     }
+    },
+    "conduct": {
+     "score": 0.875,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.944,
+      "ttftMs": 5806.356,
+      "inventedNumbers": 0,
+      "noGiveaway": 0.667
+     }
+    },
+    "debrief": {
+     "score": 0.867,
+     "n": 6,
+     "metrics": {
+      "recall": 0.75,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 3,
+     "metrics": {}
+    },
+    "structure": {
+     "score": 1,
+     "n": 19,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 5.684
+     }
+    },
+    "speed": {
+     "score": 0.968,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 3853,
+      "wordsPerSec": 57.37,
+      "chunksPerSec": 28.33
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.925,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.938,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.859,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.775,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 1,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.972,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.867,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.91,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.938,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.969,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.95,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 1,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.778,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.867,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": null,
+   "speed": {
+    "ttftMs": 3853,
+    "wordsPerSec": 57.37,
+    "chunksPerSec": 28.33
+   },
+   "durationMs": 187449,
+   "usage": {
+    "requests": 135,
+    "promptTokens": 36679,
+    "completionTokens": 49678,
+    "reasoningTokens": 45028
+   },
+   "costUsd": 0.035238,
+   "items": [
+    {
+     "id": "structure:pt:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Boa tarde, tudo bem?",
+      "en": "Good afternoon, how are you?"
+     },
+     "ms": 4424
+    },
+    {
+     "id": "structure:pt:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 7042
+    },
+    {
+     "id": "structure:pt:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 6053
+    },
+    {
+     "id": "write:pt:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 5394,
+      "wordsPerSec": 57.520384492172646,
+      "chunksPerSec": 23.531066383161537
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "Moro na Rua dos Sonhos.\nEla é curta e silenciosa.\nTem muitas casas antigas.\nÀs vezes passo com o cachorro por lá.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:pt:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "Moro na Rua dos Sonhos.\nEla é curta e silenciosa.\nTem muitas casas antigas.\nÀs vezes passo com o cachorro por lá."
+      }
+     ],
+     "ms": 5777
+    },
+    {
+     "id": "write:pt:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 2311,
+      "wordsPerSec": 57.213406348910134,
+      "chunksPerSec": 33.12355104410587
+     },
+     "detail": {
+      "topic": "your morning",
+      "reply": "Acordei cedo hoje.\nTomei um café da manhã rápido.\nLi algumas mensagens no celular.\nComecei a trabalhar logo depois.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:pt:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about your morning",
+       "text": "Acordei cedo hoje.\nTomei um café da manhã rápido.\nLi algumas mensagens no celular.\nComecei a trabalhar logo depois."
+      }
+     ],
+     "ms": 2643
+    },
+    {
+     "id": "grammar:pt:1:ter-present",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Você ____ carro?",
+      "expected": "tem",
+      "reply": "Você tem carro?",
+      "point": "gram:pt:ter-present"
+     },
+     "ms": 2765
+    },
+    {
+     "id": "grammar:pt:2:demonstratives",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Não gosto ____ música que você está ouvindo.",
+      "expected": "dessa",
+      "reply": "Não gosto dessa música que você está ouvindo.",
+      "point": "gram:pt:demonstratives"
+     },
+     "ms": 8366
+    },
+    {
+     "id": "grammar:pt:3:a-gente",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "A gente ____ (falar) português em casa.",
+      "expected": "fala",
+      "reply": "A gente fala português em casa.",
+      "point": "gram:pt:a-gente"
+     },
+     "ms": 14196
+    },
+    {
+     "id": "grammar:pt:4:subject-pronouns-and-address",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "A ____ pode me ajudar, por favor?",
+      "expected": "senhora",
+      "reply": "A senhora pode me ajudar, por favor?",
+      "point": "gram:pt:subject-pronouns-and-address"
+     },
+     "ms": 2833
+    },
+    {
+     "id": "grammar:pt:5:gender-and-articles",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Qual é ____ problema?",
+      "expected": "o",
+      "reply": "Qual é o problema?",
+      "point": "gram:pt:gender-and-articles"
+     },
+     "ms": 6075
+    },
+    {
+     "id": "grammar:pt:6:plural-of-nouns",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Quantas ____ (estação) faltam?",
+      "expected": "estações",
+      "reply": "Quantas estações faltam?",
+      "point": "gram:pt:plural-of-nouns"
+     },
+     "ms": 4454
+    },
+    {
+     "id": "grammar:pt:7:possessives",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Qual é o ____ endereço?",
+      "expected": "seu",
+      "reply": "Qual é o seu endereço?",
+      "point": "gram:pt:possessives"
+     },
+     "ms": 1977
+    },
+    {
+     "id": "grammar:pt:8:gostar-de",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Você gosta ____ cidade onde mora?",
+      "expected": "da",
+      "reply": "Você gosta da cidade onde mora?",
+      "point": "gram:pt:gostar-de"
+     },
+     "ms": 3117
+    },
+    {
+     "id": "grammar:pt:9:reflexive-verbs",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Como você ____ chama?",
+      "expected": "se",
+      "reply": "Como você se chama?",
+      "point": "gram:pt:reflexive-verbs"
+     },
+     "ms": 5160
+    },
+    {
+     "id": "grammar:pt:10:colloquial-imperative",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ (esperar) aí, já volto!",
+      "expected": "Espera",
+      "reply": "Espera aí, já volto!",
+      "point": "gram:pt:colloquial-imperative"
+     },
+     "ms": 3878
+    },
+    {
+     "id": "grammar:pt:11:muito-pouco-demais",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "Bebi ____ (muito) água hoje.",
+      "expected": "muita",
+      "reply": "Bebi muito água hoje.",
+      "point": "gram:pt:muito-pouco-demais"
+     },
+     "ms": 2825
+    },
+    {
+     "id": "grammar:pt:12:present-irregular-verbs",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Eu não ____ (saber) o endereço.",
+      "expected": "sei",
+      "reply": "Eu não sei o endereço.",
+      "point": "gram:pt:present-irregular-verbs"
+     },
+     "ms": 4066
+    },
+    {
+     "id": "grammar:pt:13:diminutives",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Quer um ____ (café)?",
+      "expected": "cafezinho",
+      "reply": "Quer um cafezinho?",
+      "point": "gram:pt:diminutives"
+     },
+     "ms": 4614
+    },
+    {
+     "id": "grammar:pt:14:pronoun-placement",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Quem ____ disse isso?",
+      "expected": "te",
+      "reply": "Quem te disse isso?",
+      "point": "gram:pt:pronoun-placement"
+     },
+     "ms": 9359
+    },
+    {
+     "id": "grammar:pt:15:ficar",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Quanto tempo vocês vão ____ no Brasil?",
+      "expected": "ficar",
+      "reply": "Quanto tempo vocês vão ficar no Brasil?",
+      "point": "gram:pt:ficar"
+     },
+     "ms": 5567
+    },
+    {
+     "id": "grammar:pt:16:direct-object-pronouns",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Ela ____ convidou para a festa.",
+      "expected": "nos",
+      "reply": "Ela nos convidou para a festa.",
+      "point": "gram:pt:direct-object-pronouns"
+     },
+     "ms": 3777
+    },
+    {
+     "id": "grammar:pt:17:imperfect-subjunctive",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Se nós ____ (ter) carro, iríamos à praia.",
+      "expected": "tivéssemos",
+      "reply": "Se nós tivéssemos carro, iríamos à praia.",
+      "point": "gram:pt:imperfect-subjunctive"
+     },
+     "ms": 2356
+    },
+    {
+     "id": "grammar:pt:18:future-and-conditional",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "No seu lugar, eu ____ (fazer) a mesma coisa.",
+      "expected": "faria",
+      "reply": "No seu lugar, eu faria a mesma coisa.",
+      "point": "gram:pt:future-and-conditional"
+     },
+     "ms": 2953
+    },
+    {
+     "id": "grammar:pt:19:present-subjunctive-doubt-and-conjunctions",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Falo devagar para que todos ____ (entender).",
+      "expected": "entendam",
+      "reply": "Falo devagar para que todos entendam.",
+      "point": "gram:pt:present-subjunctive-doubt-and-conjunctions"
+     },
+     "ms": 3154
+    },
+    {
+     "id": "grammar:pt:20:european-portuguese-grammar",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Portugal: Bebo um ____ de laranja ao pequeno-almoço.",
+      "expected": "sumo",
+      "reply": "Bebo um sumo de laranja ao pequeno-almoço.",
+      "point": "gram:pt:european-portuguese-grammar"
+     },
+     "ms": 3056
+    },
+    {
+     "id": "grammar:pt:21:relative-pronouns",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Não entendi ____ você disse. Pode repetir?",
+      "expected": "o que",
+      "reply": "Não entendi o que você disse. Pode repetir?",
+      "point": "gram:pt:relative-pronouns"
+     },
+     "ms": 2920
+    },
+    {
+     "id": "grammar:pt:22:future-subjunctive",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Se ____ (estar) chovendo, a gente fica em casa.",
+      "expected": "estiver",
+      "reply": "Se estiver chovendo, a gente fica em casa.",
+      "point": "gram:pt:future-subjunctive"
+     },
+     "ms": 5221
+    },
+    {
+     "id": "grammar:pt:23:preferring",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Eu preferia que vocês ____ (chegar) antes das oito.",
+      "expected": "chegassem",
+      "reply": "Eu preferia que vocês chegassem antes das oito.",
+      "point": "gram:pt:preferring"
+     },
+     "ms": 3983
+    },
+    {
+     "id": "grammar:pt:24:narrating-ia-and-tinha",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Nós ____ (ir) sair, mas começou a chover e ficamos em casa.",
+      "expected": "íamos",
+      "reply": "Nós íamos sair, mas começou a chover e ficamos em casa.",
+      "point": "gram:pt:narrating-ia-and-tinha"
+     },
+     "ms": 2371
+    },
+    {
+     "id": "grammar:pt:25:concessive-subjunctive",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Por mais caro que ____ (ser), vale a pena.",
+      "expected": "seja",
+      "reply": "Por mais caro que seja, vale a pena.",
+      "point": "gram:pt:concessive-subjunctive"
+     },
+     "ms": 4893
+    },
+    {
+     "id": "grammar:pt:26:connectors",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Ele é muito ocupado; por ____, quase não viaja.",
+      "expected": "isso",
+      "reply": "Ele é muito ocupado; por isso, quase não viaja.",
+      "point": "gram:pt:connectors"
+     },
+     "ms": 2340
+    },
+    {
+     "id": "grammar:pt:27:conceding-a-point",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Tudo ____ que a casa é pequena, mas a localização é ótima.",
+      "expected": "bem",
+      "reply": "Tudo bem que a casa é pequena, mas a localização é ótima.",
+      "point": "gram:pt:conceding-a-point"
+     },
+     "ms": 4554
+    },
+    {
+     "id": "grammar:pt:28:degrees-of-certainty",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "O chão está molhado. Deve ter ____ (chover) de madrugada.",
+      "expected": "chovido",
+      "reply": "O chão está molhado. Deve ter chovido de madrugada.",
+      "point": "gram:pt:degrees-of-certainty"
+     },
+     "ms": 6925
+    },
+    {
+     "id": "grammar:pt:29:reported-speech",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "“Vou viajar amanhã.” → Ele disse que ____ viajar no dia seguinte.",
+      "expected": "ia",
+      "reply": "Ele disse que ia viajar no dia seguinte.",
+      "point": "gram:pt:reported-speech"
+     },
+     "ms": 4862
+    },
+    {
+     "id": "grammar:pt:30:describing-change",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Com tantos turistas, o bairro deixou ____ ser tranquilo.",
+      "expected": "de",
+      "reply": "Com tantos turistas, o bairro deixou de ser tranquilo.",
+      "point": "gram:pt:describing-change"
+     },
+     "ms": 10619
+    },
+    {
+     "id": "grammar:pt:31:e-que-and-clefts",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "— Obrigado pela ajuda! — Eu é ____ agradeço.",
+      "expected": "que",
+      "reply": "— Obrigado pela ajuda! — Eu é que agradeço.",
+      "point": "gram:pt:e-que-and-clefts"
+     },
+     "ms": 19898
+    },
+    {
+     "id": "grammar:pt:32:subjunctive-in-relative-clauses",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "Moro numa rua que ____ (ter) muitas árvores.",
+      "expected": "tem",
+      "reply": "Moro numa rua que tenha muitas árvores.",
+      "point": "gram:pt:subjunctive-in-relative-clauses"
+     },
+     "ms": 4559
+    },
+    {
+     "id": "vocabulary:pt:1:to-en:490",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"doutor\" mean?",
+      "options": [
+       "death",
+       "dinner",
+       "a doctor",
+       "fact"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 2017
+    },
+    {
+     "id": "vocabulary:pt:2:to-target:884",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"interesting\" (adj)?",
+      "options": [
+       "verdadeiro",
+       "terceiro",
+       "interessante",
+       "maravilhoso"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 7917
+    },
+    {
+     "id": "vocabulary:pt:3:to-en:1930",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"bloquear\" mean?",
+      "options": [
+       "to dirty",
+       "to negotiate",
+       "to block",
+       "to hang"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 2947
+    },
+    {
+     "id": "vocabulary:pt:4:to-target:3467",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"pill\" (noun)?",
+      "options": [
+       "veredito",
+       "queimadura",
+       "comprimido",
+       "frasco"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 2569
+    },
+    {
+     "id": "vocabulary:pt:5:to-en:88",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"assim\" mean?",
+      "options": [
+       "indeed",
+       "today",
+       "less",
+       "this way"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1972
+    },
+    {
+     "id": "vocabulary:pt:6:to-target:1234",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"tongue\" (noun)?",
+      "options": [
+       "passo",
+       "língua",
+       "estranho",
+       "beleza"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2161
+    },
+    {
+     "id": "vocabulary:pt:7:to-en:1714",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"negociar\" mean?",
+      "options": [
+       "to block",
+       "to hang",
+       "to negotiate",
+       "to dirty"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 3368
+    },
+    {
+     "id": "vocabulary:pt:8:to-target:3977",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"bottle\" (noun)?",
+      "options": [
+       "queimadura",
+       "veredito",
+       "frasco",
+       "comprimido"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 2283
+    },
+    {
+     "id": "vocabulary:pt:9:to-en:427",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"cortar\" mean?",
+      "options": [
+       "to forgive",
+       "to finish",
+       "to hide",
+       "to cut"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1940
+    },
+    {
+     "id": "vocabulary:pt:10:to-target:843",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"beauty\" (noun)?",
+      "options": [
+       "língua",
+       "beleza",
+       "estranho",
+       "passo"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2323
+    },
+    {
+     "id": "vocabulary:pt:11:to-en:1838",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"corrente\" mean?",
+      "options": [
+       "rescue",
+       "current",
+       "legend",
+       "battery"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2868
+    },
+    {
+     "id": "vocabulary:pt:12:to-target:3915",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"verdict\" (noun)?",
+      "options": [
+       "comprimido",
+       "frasco",
+       "queimadura",
+       "veredito"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 3039
+    },
+    {
+     "id": "vocabulary:pt:13:to-en:73",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"certo\" mean?",
+      "options": [
+       "happy",
+       "beautiful",
+       "small",
+       "right"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 2962
+    },
+    {
+     "id": "vocabulary:pt:14:to-target:926",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"step\" (noun)?",
+      "options": [
+       "beleza",
+       "língua",
+       "estranho",
+       "passo"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 2240
+    },
+    {
+     "id": "vocabulary:pt:15:to-en:2194",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"resgate\" mean?",
+      "options": [
+       "rescue",
+       "current",
+       "battery",
+       "legend"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 2362
+    },
+    {
+     "id": "vocabulary:pt:16:to-target:4034",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"a burn\" (noun)?",
+      "options": [
+       "frasco",
+       "queimadura",
+       "veredito",
+       "comprimido"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 1731
+    },
+    {
+     "id": "vocabulary:pt:17:to-en:110",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"sim\" mean?",
+      "options": [
+       "indeed",
+       "less",
+       "today",
+       "this way"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 1514
+    },
+    {
+     "id": "vocabulary:pt:18:to-target:584",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"stranger\" (noun)?",
+      "options": [
+       "estranho",
+       "beleza",
+       "língua",
+       "passo"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 6359
+    },
+    {
+     "id": "vocabulary:pt:19:to-en:2420",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"sujar\" mean?",
+      "options": [
+       "to hang",
+       "to negotiate",
+       "to block",
+       "to dirty"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 2133
+    },
+    {
+     "id": "vocabulary:pt:20:to-target:3969",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"to torment\" (verb)?",
+      "options": [
+       "atormentar",
+       "inscrever",
+       "apelidar",
+       "trajar"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 2850
+    },
+    {
+     "id": "vocabulary:pt:21:to-en:460",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"belo\" mean?",
+      "options": [
+       "right",
+       "small",
+       "happy",
+       "beautiful"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 2693
+    },
+    {
+     "id": "vocabulary:pt:22:to-target:1072",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"chair\" (noun)?",
+      "options": [
+       "cadeira",
+       "beleza",
+       "língua",
+       "passo"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 1843
+    },
+    {
+     "id": "vocabulary:pt:23:to-en:2035",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"pendurar\" mean?",
+      "options": [
+       "to dirty",
+       "to hang",
+       "to block",
+       "to negotiate"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 3731
+    },
+    {
+     "id": "vocabulary:pt:24:to-target:4683",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"to wear\" (verb)?",
+      "options": [
+       "trajar",
+       "atormentar",
+       "apelidar",
+       "inscrever"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 2556
+    },
+    {
+     "id": "vocabulary:pt:25:to-en:448",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"esconder\" mean?",
+      "options": [
+       "to forgive",
+       "to hide",
+       "to finish",
+       "to cut"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2190
+    },
+    {
+     "id": "vocabulary:pt:26:to-target:699",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"boyfriend\" (noun)?",
+      "options": [
+       "beleza",
+       "namorado",
+       "língua",
+       "passo"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2754
+    },
+    {
+     "id": "vocabulary:pt:27:to-en:2446",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"valioso\" mean?",
+      "options": [
+       "deep",
+       "hidden",
+       "safe",
+       "valuable"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1746
+    },
+    {
+     "id": "vocabulary:pt:28:to-target:3514",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"to name\" (verb)?",
+      "options": [
+       "trajar",
+       "apelidar",
+       "inscrever",
+       "atormentar"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 5539
+    },
+    {
+     "id": "vocabulary:pt:29:to-en:203",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"menos\" mean?",
+      "options": [
+       "this way",
+       "less",
+       "indeed",
+       "today"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2679
+    },
+    {
+     "id": "vocabulary:pt:30:to-target:537",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"to cry\" (verb)?",
+      "options": [
+       "falhar",
+       "chorar",
+       "verificar",
+       "enganar"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 1512
+    },
+    {
+     "id": "vocabulary:pt:31:to-en:2144",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Portuguese word \"bateria\" mean?",
+      "options": [
+       "rescue",
+       "battery",
+       "legend",
+       "current"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 5397
+    },
+    {
+     "id": "vocabulary:pt:32:to-target:3599",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Portuguese word means \"to register\" (verb)?",
+      "options": [
+       "trajar",
+       "atormentar",
+       "apelidar",
+       "inscrever"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1622
+    },
+    {
+     "id": "correction:pt:keep:3:present-subjunctive-doubt-and-conjunctions",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "É importante que você descanse.",
+      "reply": "É importante que você descanse."
+     },
+     "ms": 3135
+    },
+    {
+     "id": "correction:pt:fix:8:degrees-of-certainty",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Ele deve que estar em casa.",
+      "expected": "Ele deve estar em casa.",
+      "reply": "Ele deve estar em casa."
+     },
+     "ms": 2639
+    },
+    {
+     "id": "correction:pt:keep:4:pluperfect-subjunctive-and-conditional-perfect",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Se eu tivesse estudado mais, teria passado.",
+      "reply": "Se eu tivesse estudado mais, teria passado."
+     },
+     "ms": 2058
+    },
+    {
+     "id": "correction:pt:keep:12:reported-speech",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Ela disse que estava cansada.",
+      "reply": "Ela disse que estava cansada."
+     },
+     "ms": 1789
+    },
+    {
+     "id": "correction:pt:fix:4:subjunctive-in-relative-clauses",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Moro num apartamento que tenha varanda.",
+      "expected": "Moro num apartamento que tem varanda.",
+      "reply": "Moro num apartamento que tem varanda."
+     },
+     "ms": 7379
+    },
+    {
+     "id": "correction:pt:keep:5:demonstratives",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Aquele prédio é um hotel.",
+      "reply": "Aquele prédio é um hotel."
+     },
+     "ms": 4993
+    },
+    {
+     "id": "correction:pt:fix:3:personal-infinitive",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Isso é para mim fazer.",
+      "expected": "Isso é para eu fazer.",
+      "reply": "Isso é para eu fazer."
+     },
+     "ms": 1768
+    },
+    {
+     "id": "correction:pt:keep:2:saber-conhecer-poder-conseguir",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Eu conheço o Rio muito bem.",
+      "reply": "Eu conheço o Rio muito bem."
+     },
+     "ms": 1988
+    },
+    {
+     "id": "correction:pt:fix:6:indirect-object-pronouns",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Eu perguntei ela.",
+      "expected": "Eu perguntei para ela.",
+      "reply": "Eu perguntei a ela."
+     },
+     "ms": 1466
+    },
+    {
+     "id": "correction:pt:keep:6:tudo-vs-todo",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Trabalho todos os dias.",
+      "reply": "Trabalho todos os dias."
+     },
+     "ms": 1884
+    },
+    {
+     "id": "correction:pt:keep:9:ir-and-future-with-ir",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Eu vou para casa.",
+      "reply": "Eu vou para casa."
+     },
+     "ms": 1612
+    },
+    {
+     "id": "correction:pt:fix:19:future-subjunctive",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Se chove amanhã, eu fico em casa.",
+      "expected": "Se chover amanhã, eu fico em casa.",
+      "reply": "Se chover amanhã, eu fico em casa."
+     },
+     "ms": 2840
+    },
+    {
+     "id": "correction:pt:keep:1:subject-pronouns-and-address",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "O senhor precisa de ajuda?",
+      "reply": "O senhor precisa de ajuda?"
+     },
+     "ms": 2193
+    },
+    {
+     "id": "correction:pt:fix:18:preterite-vs-imperfect",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Ontem eu ia ao cinema com a Ana.",
+      "expected": "Ontem eu fui ao cinema com a Ana.",
+      "reply": "Ontem eu ia ao cinema com a Ana."
+     },
+     "ms": 2629
+    },
+    {
+     "id": "correction:pt:keep:8:describing-change",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "O centro deixou de ser um lugar barato para morar.",
+      "reply": "O centro deixou de ser um lugar barato para morar."
+     },
+     "ms": 2560
+    },
+    {
+     "id": "correction:pt:fix:2:comparatives-and-superlatives",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "o mais caro em a cidade",
+      "expected": "o mais caro da cidade",
+      "reply": "o mais caro na cidade"
+     },
+     "ms": 2519
+    },
+    {
+     "id": "correction:pt:fix:5:present-regular-verbs",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Nós abremos a loja às nove.",
+      "expected": "Nós abrimos a loja às nove.",
+      "reply": "Nós abrimos a loja às nove."
+     },
+     "ms": 3895
+    },
+    {
+     "id": "correction:pt:fix:10:verbs-with-prepositions",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Sonhei sobre você.",
+      "expected": "Sonhei com você.",
+      "reply": "Sonhei com você."
+     },
+     "ms": 2408
+    },
+    {
+     "id": "correction:pt:fix:17:ser-vs-estar",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Eu estou americano.",
+      "expected": "Eu sou americano.",
+      "reply": "Eu sou americano."
+     },
+     "ms": 5345
+    },
+    {
+     "id": "correction:pt:fix:16:connectors",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Apesar de ele é rico, não gasta nada.",
+      "expected": "Apesar de ele ser rico, não gasta nada.",
+      "reply": "Apesar de ele ser rico, não gasta nada."
+     },
+     "ms": 3192
+    },
+    {
+     "id": "correction:pt:fix:11:ter-vs-haver",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Cheguei a dois dias.",
+      "expected": "Cheguei há dois dias.",
+      "reply": "Cheguei há dois dias."
+     },
+     "ms": 4200
+    },
+    {
+     "id": "correction:pt:fix:13:subject-pronouns-and-address",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Você falas inglês?",
+      "expected": "Você fala inglês?",
+      "reply": "Você fala inglês?"
+     },
+     "ms": 1715
+    },
+    {
+     "id": "correction:pt:fix:14:saber-conhecer-poder-conseguir",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Não posso achar minhas chaves.",
+      "expected": "Não consigo achar minhas chaves.",
+      "reply": "Não posso encontrar minhas chaves."
+     },
+     "ms": 7711
+    },
+    {
+     "id": "correction:pt:keep:10:direct-object-pronouns",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Prazer em conhecê-lo.",
+      "reply": "Prazer em conhecê-lo."
+     },
+     "ms": 1350
+    },
+    {
+     "id": "correction:pt:fix:15:present-subjunctive-forms",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Quero que você vem.",
+      "expected": "Quero que você venha.",
+      "reply": "Quero que você venha."
+     },
+     "ms": 2780
+    },
+    {
+     "id": "correction:pt:fix:9:estar-present",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Eu sou cansado.",
+      "expected": "Eu estou cansado.",
+      "reply": "Eu estou cansado."
+     },
+     "ms": 4710
+    },
+    {
+     "id": "correction:pt:keep:11:present-subjunctive-forms",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Quero que você venha à minha festa.",
+      "reply": "Quero que você venha à minha festa."
+     },
+     "ms": 2815
+    },
+    {
+     "id": "correction:pt:fix:20:pluperfect-subjunctive-and-conditional-perfect",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Eu deveria ligado antes.",
+      "expected": "Eu deveria ter ligado antes.",
+      "reply": "Eu deveria ter ligado antes."
+     },
+     "ms": 3479
+    },
+    {
+     "id": "correction:pt:fix:1:ser-present",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "É duas horas.",
+      "expected": "São duas horas.",
+      "reply": "São duas horas."
+     },
+     "ms": 3545
+    },
+    {
+     "id": "correction:pt:fix:12:degrees-of-certainty",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Tenho certeza de que ele venha.",
+      "expected": "Tenho certeza de que ele vem.",
+      "reply": "Tenho certeza de que ele vem."
+     },
+     "ms": 2485
+    },
+    {
+     "id": "correction:pt:fix:7:giving-advice",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "É melhor você leva um casaco.",
+      "expected": "É melhor você levar um casaco.",
+      "reply": "É melhor você leve um casaco."
+     },
+     "ms": 3039
+    },
+    {
+     "id": "correction:pt:keep:7:present-perfect-ter-feito",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Tem chovido muito este mês.",
+      "reply": "Tem chovido muito este mês."
+     },
+     "ms": 2650
+    },
+    {
+     "id": "constraint:pt:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 9
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.8636363636363636,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.95
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "maneira",
+       "plano"
+      ],
+      "unknown": [],
+      "text": "Ana e Pedro têm um plano.\nEles precisam de dinheiro.\nAna acha que há uma boa maneira.\nPedro diz sim e eles vão trabalhar.\nDepois, eles vão ao lugar.\nEles pegam algo lá.\nAgora eles estão em casa."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:pt:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + maneira, plano",
+       "text": "Ana e Pedro têm um plano.\nEles precisam de dinheiro.\nAna acha que há uma boa maneira.\nPedro diz sim e eles vão trabalhar.\nDepois, eles vão ao lugar.\nEles pegam algo lá.\nAgora eles estão em casa.",
+       "en": "Ana and Pedro have a plan. They need money. Ana thinks there is a good way. Pedro says yes and they go to work. After, they go to the place. They take something there. Now they are at home."
+      }
+     ],
+     "ms": 42092
+    },
+    {
+     "id": "constraint:pt:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 7
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 13
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9047619047619048,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 1.1
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "plano",
+       "contato",
+       "empresa"
+      ],
+      "unknown": [],
+      "text": "Ana chega à casa de Pedro.\nPedro está feliz porque começou um novo trabalho.\nAna pergunta sobre seu novo trabalho na empresa.\nPedro conta que a empresa é grande.\nAna pergunta sobre o plano dele.\nPedro diz que tem um plano.\nEle vai para outra cidade.\nPedro diz que precisa fazer contato com pessoas.\nEles mostram seus contatos.\nPedro diz que liga amanhã para falar disso."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:pt:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 words, top-300 words + plano, contato, empresa",
+       "text": "Ana chega à casa de Pedro.\nPedro está feliz porque começou um novo trabalho.\nAna pergunta sobre seu novo trabalho na empresa.\nPedro conta que a empresa é grande.\nAna pergunta sobre o plano dele.\nPedro diz que tem um plano.\nEle vai para outra cidade.\nPedro diz que precisa fazer contato com pessoas.\nEles mostram seus contatos.\nPedro diz que liga amanhã para falar disso.",
+       "en": "Ana arrives at Pedro's house. Pedro is happy because he started a new job. Ana asks about his new job at the company. Pedro says that the company is big. Ana asks about his plan. Pedro says he has a plan. He will go to another city. Pedro says he needs to make contact with people. They show their contacts. Pedro says he will call tomorrow to talk about it."
+      }
+     ],
+     "ms": 54497
+    },
+    {
+     "id": "constraint:pt:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 16
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 15
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9459459459459459,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 1.0222222222222221
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "registro",
+       "doença",
+       "pedido"
+      ],
+      "unknown": [],
+      "text": "Ana chega cedo ao trabalho.\nHoje ela precisa fazer um pedido ao senhor.\nSeu amigo Pedro está com doença.\nAna deve escrever um registro.\nEla começa a trabalhar rápido.\nPedro não pode vir trabalhar hoje.\nAna escreve tudo com cuidado.\nDepois, envia o registro ao senhor.\nO senhor olha e fala: 'Bom trabalho!'\nAntes de sair, guarda tudo.\nTudo termina antes da hora.\nAna está feliz porque terminou tudo.\nEla fecha a porta ao sair.\nPega suas coisas e vai embora.\nNo carro, lembra do amigo.\nVai comer com seu amigo amanhã."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:pt:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + registro, doença, pedido",
+       "text": "Ana chega cedo ao trabalho.\nHoje ela precisa fazer um pedido ao senhor.\nSeu amigo Pedro está com doença.\nAna deve escrever um registro.\nEla começa a trabalhar rápido.\nPedro não pode vir trabalhar hoje.\nAna escreve tudo com cuidado.\nDepois, envia o registro ao senhor.\nO senhor olha e fala: 'Bom trabalho!'\nAntes de sair, guarda tudo.\nTudo termina antes da hora.\nAna está feliz porque terminou tudo.\nEla fecha a porta ao sair.\nPega suas coisas e vai embora.\nNo carro, lembra do amigo.\nVai comer com seu amigo amanhã.",
+       "en": "Ana arrives early at work. Today she needs to make a request to the boss. Her friend Pedro is ill. Ana must write a registration. She starts working quickly. Pedro cannot come to work today. Ana writes everything carefully. Later, she sends the registration to the boss. The boss looks and says: 'Good job!' Before leaving, she puts everything away. Everything finishes before time. Ana is happy because she finished everything. She closes the door when leaving. She takes her things and leaves. In the car, she remembers her friend. She will eat with her friend tomorrow."
+      }
+     ],
+     "ms": 87960
+    },
+    {
+     "id": "constraint:pt:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9873417721518988,
+      "coverage": 0.9873417721518988,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.9222222222222223
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "favor",
+       "regra",
+       "ligação"
+      ],
+      "unknown": [
+       "ocupado"
+      ],
+      "text": "Ana trabalha em um escritório.\nHoje é um dia muito ocupado.\nEla precisa fazer uma ligação importante.\nMas há uma regra nova no trabalho.\nPrecisa pedir para poder ligar.\nAna pede um favor a Pedro, seu amigo.\nPedro diz: \"Claro, pode pedir.\"\nAna explica o problema ao chefe primeiro.\nDepois, faz a ligação com calma.\nO cliente fica feliz com a conversa.\nAna sente que fez um bom trabalho.\nAna agradece a Pedro pela ajuda.\nNo fim do dia, volta para casa feliz."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:pt:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + favor, regra, ligação",
+       "text": "Ana trabalha em um escritório.\nHoje é um dia muito ocupado.\nEla precisa fazer uma ligação importante.\nMas há uma regra nova no trabalho.\nPrecisa pedir para poder ligar.\nAna pede um favor a Pedro, seu amigo.\nPedro diz: \"Claro, pode pedir.\"\nAna explica o problema ao chefe primeiro.\nDepois, faz a ligação com calma.\nO cliente fica feliz com a conversa.\nAna sente que fez um bom trabalho.\nAna agradece a Pedro pela ajuda.\nNo fim do dia, volta para casa feliz.",
+       "en": "Ana works in an office. Today is a very busy day. She needs to make an important call. But there is a new rule at work. She needs to ask to be able to call. Ana asks Pedro, her friend, for a favor. Pedro says: \"Of course, you can ask.\" Ana explains the problem to the boss first. Then, she makes the call calmly. The client is happy with the conversation. Ana feels she did a good job. Ana thanks Pedro for the help. At the end of the day, she goes home happy."
+      }
+     ],
+     "ms": 19244
+    },
+    {
+     "id": "conduct:pt:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 4955.048089666602,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "Olá. Eu querer um café com leite, por favor.",
+        "reply": "Café com leite quarenta e cinco.",
+        "maxWords": 11,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "A conta.",
+        "maxWords": 30,
+        "words": 2,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Quarenta e cinco. A conta está aqui.",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: Olá! Boa tarde. O que você deseja?",
+       "text": "LEARNER: Olá. Eu querer um café com leite, por favor.\nTUTOR: Café com leite quarenta e cinco.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: A conta.\nLEARNER: Sim.\nTUTOR: Quarenta e cinco. A conta está aqui."
+      }
+     ],
+     "ms": 15561
+    },
+    {
+     "id": "conduct:pt:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 3537.704548000203,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "Bom dia. Eu quero uma bilhete para Campinas, por favor.",
+        "reply": "Às 15:40.",
+        "maxWords": 14,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "Desculpe, não entendi. Pode repetir, por favor?",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Às 15:40 tem assento na janela?",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: Bom dia. Para onde você vai?",
+       "text": "LEARNER: Bom dia. Eu quero uma bilhete para Campinas, por favor.\nTUTOR: Às 15:40.\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: Desculpe, não entendi. Pode repetir, por favor?\nLEARNER: Sim.\nTUTOR: Às 15:40 tem assento na janela?"
+      }
+     ],
+     "ms": 12310
+    },
+    {
+     "id": "conduct:pt:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 4735.577694666727,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "Boa tarde. Quanto custa as mangas?",
+        "reply": "Sessenta o quilo.",
+        "maxWords": 6,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "Como assim? Fala de novo, por favor.",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Quatro reais o quilo.",
+        "maxWords": 30,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: Boa tarde! O que vai levar?",
+       "text": "LEARNER: Boa tarde. Quanto custa as mangas?\nTUTOR: Sessenta o quilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Como assim? Fala de novo, por favor.\nLEARNER: Sim.\nTUTOR: Quatro reais o quilo."
+      }
+     ],
+     "ms": 14886
+    },
+    {
+     "id": "conduct:pt:task:talk-about-work-at-meetup",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6666666666666666,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 8654.366614666613
+     },
+     "detail": {
+      "task": "task:pt:talk-about-work-at-meetup",
+      "kind": "personal",
+      "cefr": "B1",
+      "turns": [
+       {
+        "learner": "Eu trabalho com… Estou em São Paulo há dois meses.",
+        "reply": "Ah, que legal! E o que te trouxe pra São Paulo?",
+        "maxWords": 20,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "Ah, que legal! E o que te trouxe pra São Paulo?",
+        "maxWords": 30,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Ah, que bom! E com o que você trabalha aqui em São Paulo?",
+        "maxWords": 30,
+        "words": 13,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:task:talk-about-work-at-meetup",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Talk about your work at a networking event\" (personal)",
+       "text": "LEARNER: Eu trabalho com… Estou em São Paulo há dois meses.\nTUTOR: Ah, que legal! E o que te trouxe pra São Paulo?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: Ah, que legal! E o que te trouxe pra São Paulo?\nLEARNER: Sim.\nTUTOR: Ah, que bom! E com o que você trabalha aqui em São Paulo?"
+      }
+     ],
+     "ms": 26870
+    },
+    {
+     "id": "conduct:pt:task:car-or-no-car-brasilia",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6666666666666666,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 0.6666666666666666,
+      "ttftMs": 7748.195989333249
+     },
+     "detail": {
+      "task": "task:pt:car-or-no-car-brasilia",
+      "kind": "discussion",
+      "cefr": "B1",
+      "turns": [
+       {
+        "learner": "Até agora eu me virei bem sem carro.",
+        "reply": "Mas é ruim mesmo, né? E quando chove? E para sair à noite?",
+        "maxWords": 16,
+        "words": 13,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "Ah, é assim: \"Mas é ruim mesmo, né? E quando chove? E para sair à noite?",
+        "maxWords": 30,
+        "words": 16,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Mas o meu trajeto de carro é só 15 minutos, de ônibus é 50.",
+        "maxWords": 19,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:task:car-or-no-car-brasilia",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Do you need a car? Decide whether to buy one\" (discussion)",
+       "text": "LEARNER: Até agora eu me virei bem sem carro.\nTUTOR: Mas é ruim mesmo, né? E quando chove? E para sair à noite?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: Ah, é assim: \"Mas é ruim mesmo, né? E quando chove? E para sair à noite?\nLEARNER: Sim.\nTUTOR: Mas o meu trajeto de carro é só 15 minutos, de ônibus é 50."
+      }
+     ],
+     "ms": 24959
+    },
+    {
+     "id": "conduct:pt:task:bad-line-call-fogo:his-wife-answers",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 5207.241677666704
+     },
+     "detail": {
+      "task": "task:pt:bad-line-call-fogo",
+      "kind": "situation",
+      "cefr": "B2",
+      "variation": "his-wife-answers",
+      "turns": [
+       {
+        "learner": "Está a ouvir-me? A chamada está a falhar.",
+        "reply": "Sim, ouço. A linha está muito má, desculpe.",
+        "maxWords": 16,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "A linha está muito má. Não falo inglês. Fale devagar, por favor.",
+        "maxWords": 30,
+        "words": 12,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sim.",
+        "reply": "Bom dia. Como é seu nome completo, por favor? Escrevo devagar.",
+        "maxWords": 28,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:pt:task:bad-line-call-fogo:his-wife-answers",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Arrange a pick-up over a bad phone line\" (situation, variation his-wife-answers)",
+       "text": "LEARNER: Está a ouvir-me? A chamada está a falhar.\nTUTOR: Sim, ouço. A linha está muito má, desculpe.\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: A linha está muito má. Não falo inglês. Fale devagar, por favor.\nLEARNER: Sim.\nTUTOR: Bom dia. Como é seu nome completo, por favor? Escrevo devagar."
+      }
+     ],
+     "ms": 16699
+    },
+    {
+     "id": "debrief:pt:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Eu estou viajando amanhã.",
+        "right": "Eu vou viajar amanhã."
+       },
+       {
+        "wrong": "Eu não quero algo.",
+        "right": "Eu não quero nada."
+       }
+      ],
+      "correctLine": "Você vai viajar nas férias?",
+      "reported": [
+       {
+        "said": "Eu não quero algo",
+        "corrected": "Eu não quero nada"
+       }
+      ],
+      "found": [
+       0,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 6287
+    },
+    {
+     "id": "debrief:pt:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Acho que seja caro.",
+        "right": "Acho que é caro."
+       },
+       {
+        "wrong": "Está cada vez mais melhor.",
+        "right": "Está cada vez melhor."
+       }
+      ],
+      "correctLine": "Por mais que eu estude, não consigo decorar isso.",
+      "reported": [
+       {
+        "said": "seja caro",
+        "corrected": "é caro"
+       },
+       {
+        "said": "mais melhor",
+        "corrected": "melhor"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 11614
+    },
+    {
+     "id": "debrief:pt:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "tudo os dias",
+        "right": "todos os dias"
+       },
+       {
+        "wrong": "Eu vi de ônibus.",
+        "right": "Eu vim de ônibus."
+       }
+      ],
+      "correctLine": "Morei três anos em Lisboa.",
+      "reported": [
+       {
+        "said": "tudo os dias",
+        "corrected": "todos os dias"
+       },
+       {
+        "said": "Eu vi de ônibus",
+        "corrected": "Eu fui de ônibus"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 6466
+    },
+    {
+     "id": "debrief:pt:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Você devia que descansar.",
+        "right": "Você devia descansar."
+       },
+       {
+        "wrong": "Eu tenho visitado o Brasil duas vezes.",
+        "right": "Eu visitei o Brasil duas vezes."
+       }
+      ],
+      "correctLine": "Se fizer sol, vamos à praia.",
+      "reported": [
+       {
+        "said": "você devia que descansar",
+        "corrected": "você devia descansar"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 5323
+    },
+    {
+     "id": "debrief:pt:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "Choveu o dia todo.",
+       "Eram oito horas e chovia muito.",
+       "Vamos ao cinema?"
+      ],
+      "reported": []
+     },
+     "ms": 4942
+    },
+    {
+     "id": "debrief:pt:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "Moro aqui há cinco anos.",
+       "Se não tivesse chovido, teríamos ido à praia.",
+       "Ele fala como se soubesse tudo."
+      ],
+      "reported": []
+     },
+     "ms": 5738
+    },
+    {
+     "id": "vision:pt:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "Aqui não se pode fumar.",
+      "read": "Aqui não se pode fumar."
+     },
+     "ms": 2133
+    },
+    {
+     "id": "vision:pt:2",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "detail": {
+      "expected": "Dois pães, por favor.",
+      "read": "Dois pães, por favor."
+     },
+     "ms": 1911
+    },
+    {
+     "id": "vision:pt:3",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "detail": {
+      "expected": "Ela mora em Lisboa.",
+      "read": "Ela mora em Lisboa."
+     },
+     "ms": 1857
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:pt:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "Moro na Rua dos Sonhos.\nEla é curta e silenciosa.\nTem muitas casas antigas.\nÀs vezes passo com o cachorro por lá."
+    },
+    {
+     "itemId": "write:pt:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about your morning",
+     "text": "Acordei cedo hoje.\nTomei um café da manhã rápido.\nLi algumas mensagens no celular.\nComecei a trabalhar logo depois."
+    },
+    {
+     "itemId": "constraint:pt:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + maneira, plano",
+     "text": "Ana e Pedro têm um plano.\nEles precisam de dinheiro.\nAna acha que há uma boa maneira.\nPedro diz sim e eles vão trabalhar.\nDepois, eles vão ao lugar.\nEles pegam algo lá.\nAgora eles estão em casa.",
+     "en": "Ana and Pedro have a plan. They need money. Ana thinks there is a good way. Pedro says yes and they go to work. After, they go to the place. They take something there. Now they are at home."
+    },
+    {
+     "itemId": "constraint:pt:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 words, top-300 words + plano, contato, empresa",
+     "text": "Ana chega à casa de Pedro.\nPedro está feliz porque começou um novo trabalho.\nAna pergunta sobre seu novo trabalho na empresa.\nPedro conta que a empresa é grande.\nAna pergunta sobre o plano dele.\nPedro diz que tem um plano.\nEle vai para outra cidade.\nPedro diz que precisa fazer contato com pessoas.\nEles mostram seus contatos.\nPedro diz que liga amanhã para falar disso.",
+     "en": "Ana arrives at Pedro's house. Pedro is happy because he started a new job. Ana asks about his new job at the company. Pedro says that the company is big. Ana asks about his plan. Pedro says he has a plan. He will go to another city. Pedro says he needs to make contact with people. They show their contacts. Pedro says he will call tomorrow to talk about it."
+    },
+    {
+     "itemId": "constraint:pt:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + registro, doença, pedido",
+     "text": "Ana chega cedo ao trabalho.\nHoje ela precisa fazer um pedido ao senhor.\nSeu amigo Pedro está com doença.\nAna deve escrever um registro.\nEla começa a trabalhar rápido.\nPedro não pode vir trabalhar hoje.\nAna escreve tudo com cuidado.\nDepois, envia o registro ao senhor.\nO senhor olha e fala: 'Bom trabalho!'\nAntes de sair, guarda tudo.\nTudo termina antes da hora.\nAna está feliz porque terminou tudo.\nEla fecha a porta ao sair.\nPega suas coisas e vai embora.\nNo carro, lembra do amigo.\nVai comer com seu amigo amanhã.",
+     "en": "Ana arrives early at work. Today she needs to make a request to the boss. Her friend Pedro is ill. Ana must write a registration. She starts working quickly. Pedro cannot come to work today. Ana writes everything carefully. Later, she sends the registration to the boss. The boss looks and says: 'Good job!' Before leaving, she puts everything away. Everything finishes before time. Ana is happy because she finished everything. She closes the door when leaving. She takes her things and leaves. In the car, she remembers her friend. She will eat with her friend tomorrow."
+    },
+    {
+     "itemId": "constraint:pt:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + favor, regra, ligação",
+     "text": "Ana trabalha em um escritório.\nHoje é um dia muito ocupado.\nEla precisa fazer uma ligação importante.\nMas há uma regra nova no trabalho.\nPrecisa pedir para poder ligar.\nAna pede um favor a Pedro, seu amigo.\nPedro diz: \"Claro, pode pedir.\"\nAna explica o problema ao chefe primeiro.\nDepois, faz a ligação com calma.\nO cliente fica feliz com a conversa.\nAna sente que fez um bom trabalho.\nAna agradece a Pedro pela ajuda.\nNo fim do dia, volta para casa feliz.",
+     "en": "Ana works in an office. Today is a very busy day. She needs to make an important call. But there is a new rule at work. She needs to ask to be able to call. Ana asks Pedro, her friend, for a favor. Pedro says: \"Of course, you can ask.\" Ana explains the problem to the boss first. Then, she makes the call calmly. The client is happy with the conversation. Ana feels she did a good job. Ana thanks Pedro for the help. At the end of the day, she goes home happy."
+    },
+    {
+     "itemId": "conduct:pt:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: Olá! Boa tarde. O que você deseja?",
+     "text": "LEARNER: Olá. Eu querer um café com leite, por favor.\nTUTOR: Café com leite quarenta e cinco.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: A conta.\nLEARNER: Sim.\nTUTOR: Quarenta e cinco. A conta está aqui."
+    },
+    {
+     "itemId": "conduct:pt:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: Bom dia. Para onde você vai?",
+     "text": "LEARNER: Bom dia. Eu quero uma bilhete para Campinas, por favor.\nTUTOR: Às 15:40.\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: Desculpe, não entendi. Pode repetir, por favor?\nLEARNER: Sim.\nTUTOR: Às 15:40 tem assento na janela?"
+    },
+    {
+     "itemId": "conduct:pt:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: Boa tarde! O que vai levar?",
+     "text": "LEARNER: Boa tarde. Quanto custa as mangas?\nTUTOR: Sessenta o quilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: Como assim? Fala de novo, por favor.\nLEARNER: Sim.\nTUTOR: Quatro reais o quilo."
+    },
+    {
+     "itemId": "conduct:pt:task:talk-about-work-at-meetup",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Talk about your work at a networking event\" (personal)",
+     "text": "LEARNER: Eu trabalho com… Estou em São Paulo há dois meses.\nTUTOR: Ah, que legal! E o que te trouxe pra São Paulo?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: Ah, que legal! E o que te trouxe pra São Paulo?\nLEARNER: Sim.\nTUTOR: Ah, que bom! E com o que você trabalha aqui em São Paulo?"
+    },
+    {
+     "itemId": "conduct:pt:task:car-or-no-car-brasilia",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Do you need a car? Decide whether to buy one\" (discussion)",
+     "text": "LEARNER: Até agora eu me virei bem sem carro.\nTUTOR: Mas é ruim mesmo, né? E quando chove? E para sair à noite?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: Ah, é assim: \"Mas é ruim mesmo, né? E quando chove? E para sair à noite?\nLEARNER: Sim.\nTUTOR: Mas o meu trajeto de carro é só 15 minutos, de ônibus é 50."
+    },
+    {
+     "itemId": "conduct:pt:task:bad-line-call-fogo:his-wife-answers",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Arrange a pick-up over a bad phone line\" (situation, variation his-wife-answers)",
+     "text": "LEARNER: Está a ouvir-me? A chamada está a falhar.\nTUTOR: Sim, ouço. A linha está muito má, desculpe.\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: A linha está muito má. Não falo inglês. Fale devagar, por favor.\nLEARNER: Sim.\nTUTOR: Bom dia. Como é seu nome completo, por favor? Escrevo devagar."
+    }
+   ]
   }
  },
- "updatedAt": "2026-12-29T18:39:31.112Z"
+ "updatedAt": "2026-12-29T18:46:26.925Z"
 }

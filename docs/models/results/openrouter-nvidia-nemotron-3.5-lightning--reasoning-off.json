@@ -10,7 +10,7 @@
   "vision": false,
   "streaming": true,
   "contextTokens": 262144,
-  "probedAt": 1798562879934,
+  "probedAt": 1798570160498,
   "uncertain": [
    "jsonSchema",
    "jsonMode",
@@ -6099,14 +6099,14 @@
      }
     },
     "conversation": {
-     "score": 0.629,
+     "score": 0.687,
      "n": 8,
      "metrics": {
-      "conduct": 0.781,
-      "goals": 0.559,
-      "debrief": 0.463,
-      "vocabulary": 0.875,
-      "lines": 6.25,
+      "conduct": 0.892,
+      "goals": 0.581,
+      "debrief": 0.488,
+      "vocabulary": 1,
+      "lines": 7.125,
       "hint": 1
      }
     },
@@ -6202,31 +6202,31 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.629,
+    "score": 0.687,
     "byLevel": {
      "A1": 0.679,
      "A2": 0.737,
-     "B1": 0.397,
+     "B1": 0.631,
      "B2": 0.701
     },
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 50,
+    "lines": 57,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.781,
-     "goals": 0.559,
-     "debrief": 0.463
+     "conduct": 0.892,
+     "goals": 0.581,
+     "debrief": 0.488
     },
     "auto": {
-     "score": 0.629,
+     "score": 0.687,
      "byLevel": {
       "A1": 0.679,
       "A2": 0.737,
-      "B1": 0.397,
+      "B1": 0.631,
       "B2": 0.701
      }
     }
@@ -6236,14 +6236,14 @@
     "wordsPerSec": 287.77,
     "chunksPerSec": 94.44
    },
-   "durationMs": 38337,
+   "durationMs": 46338,
    "usage": {
-    "requests": 217,
-    "promptTokens": 108575,
-    "completionTokens": 9684,
+    "requests": 229,
+    "promptTokens": 119346,
+    "completionTokens": 10512,
     "reasoningTokens": 0
    },
-   "costUsd": 0.003901,
+   "costUsd": 0.004248,
    "items": [
     {
      "id": "structure:es:opening",
@@ -9978,7 +9978,7 @@
      "id": "conversation:es:childhood-something-in-common",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.4672,
      "detail": {
       "script": "childhood-something-in-common",
       "revision": 3,
@@ -10000,22 +10000,208 @@
        "Gracias para la comida. Estaba todo riquísimo. ¡Hasta la próxima, Hugo!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "¡Hola! ¿Cómo te llamas?",
+         "en": "Hi! What's your name?",
+         "maxWords": 12,
+         "ms": 789
+        },
+        {
+         "n": 1,
+         "learner": "Cuando fui niño, vivía en Texas. Mi barrio era tranquilo: casas bajas, mucho calor y una calle ancha donde casi no pasaban autos.",
+         "text": "¡Qué bueno! Texas... ¿era en el norte? ¿O más al oeste?",
+         "maxWords": 30,
+         "en": "How nice! Texas... was that in the north? Or more to the west?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 672
+        },
+        {
+         "n": 2,
+         "learner": "Todas las tardes jugábamos al béisbol en la calle con los otros chicos. Un día mi hermano se cayó de un árbol y se rompió el brazo.",
+         "text": "¡Ah, Texas! ¿Qué parte? ¿Cerca de la frontera o más adentro? ¿Jugaban todos los días o solo en las tardes?",
+         "maxWords": 30,
+         "en": "Ah, Texas! What part? Near the border or further in?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 802
+        },
+        {
+         "n": 3,
+         "learner": "Hugo, ¿y cuál es tu mejor recuerdo de cuando eras chico?",
+         "text": "¿Creciste en Texas o en otro lugar?",
+         "maxWords": 30,
+         "en": "What about you? Did you grow up in Texas or somewhere else?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 592
+        },
+        {
+         "n": 4,
+         "learner": "¡Qué buen recuerdo! Me lo imagino perfectamente. ¿Y con quién jugabas?",
+         "text": "¡Ah! Texas. ¿Y con quién jugabas al béisbol? ¿Con tu hermano o con otros niños?",
+         "maxWords": 30,
+         "en": "Ah! Texas. And who did you play baseball with? With your brother or other children?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 654
+        },
+        {
+         "n": 5,
+         "learner": "Me encanta escuchar tus historias. Creo que tenemos algo en común: los dos pasábamos las tardes jugando a la pelota con los chicos del barrio.",
+         "text": "¡Ah, muy bien! ¿Y con quién jugaban al béisbol? ¿Con tu hermano o con otros niños del barrio?",
+         "maxWords": 30,
+         "en": "Ah, very good! And who played baseball? With your brother or with other children from the neighbourhood?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 679
+        },
+        {
+         "n": 6,
+         "learner": "Gracias para la comida. Estaba todo riquísimo. ¡Hasta la próxima, Hugo!",
+         "text": "¡No te vayas todavía! Queda un postre. Cuéntame: ¿tu barrio en Texas tenía una plaza grande o solo casas?",
+         "maxWords": 30,
+         "closing": true,
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1241
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You successfully described your childhood neighborhood and connected it to Hugo's experience, showing good vocabulary use."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
+        "coverage": 1,
+        "words": 94,
         "beyond": [],
-        "score": 0
+        "score": 1
        },
        "kind": {
         "check": "asks",
-        "score": 0,
-        "evidence": 0
+        "score": 1,
+        "evidence": 1
        },
        "goals": {
         "truth": [
@@ -10025,13 +10211,13 @@
          true
         ],
         "live": [
-         false,
+         true,
          false,
          false,
          false
         ],
         "firstTick": [
-         null,
+         5,
          null,
          null,
          null
@@ -10039,16 +10225,23 @@
         "premature": [],
         "falseTicks": [],
         "missed": [
-         1,
          2,
          3,
          4
         ],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0
+        "finalRight": false,
+        "score": 0.175
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 2,
+        "found": [
+         0,
+         0
+        ],
+        "invented": 0,
+        "score": 0.2
+       },
        "hint": {
         "phrases": 7,
         "inLanguage": 7,
@@ -10056,21 +10249,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0,
-        "debrief": 0
+        "conduct": 0.893,
+        "goals": 0.175,
+        "debrief": 0.2
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.893,
+      "goals": 0.175,
+      "debrief": 0.2,
+      "vocabulary": 1,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 932
+     "ms": 7634
     },
     {
      "id": "conversation:es:tour-refund-not-agreed",
@@ -11033,7 +11226,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T16:48:00.024Z",
+    "date": "2026-12-29T18:49:20.606Z",
     "contentFingerprint": "1ccd93e2bd58",
     "contentCommit": "fbdc877"
    },
@@ -22768,5 +22961,5 @@
    ]
   }
  },
- "updatedAt": "2026-12-29T16:48:19.286Z"
+ "updatedAt": "2026-12-29T18:49:28.553Z"
 }
