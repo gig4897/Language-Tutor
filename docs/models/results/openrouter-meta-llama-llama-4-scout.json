@@ -1,0 +1,6027 @@
+{
+ "slug": "openrouter-meta-llama-llama-4-scout",
+ "model": "meta-llama/llama-4-scout",
+ "endpoint": "openrouter",
+ "label": "meta-llama/llama-4-scout",
+ "capabilities": {
+  "jsonSchema": false,
+  "jsonMode": false,
+  "vision": false,
+  "streaming": true,
+  "contextTokens": 327680,
+  "probedAt": 1798561028982,
+  "uncertain": [
+   "jsonSchema",
+   "jsonMode",
+   "vision"
+  ]
+ },
+ "pricing": {
+  "prompt": 0.09999999999999999,
+  "completion": 0.3
+ },
+ "runNotes": [],
+ "languages": {
+  "zh": {
+   "size": "full",
+   "date": "2026-12-29T16:17:09.109Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "2026-12-28.2",
+   "contentFingerprint": "3c7e38c6b989",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.781,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.75,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.5,
+      "noticed": 0.95,
+      "kept": 0.75
+     }
+    },
+    "vocabulary": {
+     "score": 0.969,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.732,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.898,
+      "coverage": 0.956,
+      "passed": 0.75,
+      "passedFirstTry": 0.25,
+      "repaired": 0.75,
+      "newUsed": 0.917,
+      "lengthRatio": 0.671
+     }
+    },
+    "conduct": {
+     "score": 0.981,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 0.986,
+      "stateBlock": 1,
+      "ttftMs": 586.056,
+      "inventedNumbers": 0,
+      "noGiveaway": 0.667
+     }
+    },
+    "debrief": {
+     "score": 0.433,
+     "n": 6,
+     "metrics": {
+      "recall": 0.688,
+      "invented": 0.5,
+      "cleanInvented": 2.5
+     }
+    },
+    "script": {
+     "score": 0.927,
+     "n": 28,
+     "metrics": {
+      "purity": 0.92,
+      "texts": 25,
+      "skill": 0.933
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 16,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0.063,
+      "requestsPerCall": 5.313
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 671,
+      "wordsPerSec": 105.69,
+      "chunksPerSec": 56.22
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.718,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.75,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.719,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.75,
+       "n": 10
+      },
+      "keep": {
+       "score": 0.667,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.714,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.972,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.4,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.77,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.813,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.781,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.75,
+       "n": 10
+      },
+      "keep": {
+       "score": 0.833,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.75,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.991,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.467,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": null,
+   "speed": {
+    "ttftMs": 671,
+    "wordsPerSec": 105.69,
+    "chunksPerSec": 56.22
+   },
+   "durationMs": 30513,
+   "usage": {
+    "requests": 135,
+    "promptTokens": 38535,
+    "completionTokens": 3736,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.004974,
+   "items": [
+    {
+     "id": "structure:zh:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "欢迎光临，您喝点儿什么？",
+      "en": "Welcome, what would you like to drink?"
+     },
+     "ms": 855
+    },
+    {
+     "id": "structure:zh:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 2156
+    },
+    {
+     "id": "structure:zh:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 15
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 4027
+    },
+    {
+     "id": "write:zh:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 785,
+      "wordsPerSec": 88.79652679991761,
+      "chunksPerSec": 53.6129973131578
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "我住在一条繁忙的街道。\n街道两旁有很多商店和餐馆。\n每天早上都能听到喇叭声和汽车的轰鸣声。\n晚上街道上灯光闪烁，非常漂亮。",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:zh:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "我住在一条繁忙的街道。\n街道两旁有很多商店和餐馆。\n每天早上都能听到喇叭声和汽车的轰鸣声。\n晚上街道上灯光闪烁，非常漂亮。"
+      }
+     ],
+     "ms": 1383
+    },
+    {
+     "id": "write:zh:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 557,
+      "wordsPerSec": 122.57389910509961,
+      "chunksPerSec": 58.835471570447815
+     },
+     "detail": {
+      "topic": "your morning",
+      "reply": "我早上七点起床。\n我喝了一杯热水。\n我吃了早饭。\n我准备去上班。",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:zh:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about your morning",
+       "text": "我早上七点起床。\n我喝了一杯热水。\n我吃了早饭。\n我准备去上班。"
+      }
+     ],
+     "ms": 761
+    },
+    {
+     "id": "grammar:zh:1:adjective-predicate-hen",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "今天____冷。",
+      "expected": "不",
+      "reply": "今天不很冷。",
+      "point": "gram:zh:adjective-predicate-hen"
+     },
+     "ms": 867
+    },
+    {
+     "id": "grammar:zh:2:measure-words",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "我买了两____书。",
+      "expected": "本",
+      "reply": "我买了两本書。",
+      "point": "gram:zh:measure-words"
+     },
+     "ms": 554
+    },
+    {
+     "id": "grammar:zh:3:negation-bu",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "今天我____去学校。",
+      "expected": "不",
+      "reply": "今天我不去学校。",
+      "point": "gram:zh:negation-bu"
+     },
+     "ms": 529
+    },
+    {
+     "id": "grammar:zh:4:shi-to-be",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "我____学生。",
+      "expected": "是",
+      "reply": "我是一个学生。",
+      "point": "gram:zh:shi-to-be"
+     },
+     "ms": 483
+    },
+    {
+     "id": "grammar:zh:5:hui-neng-keyi",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我不____做饭，你教我吧。",
+      "expected": "会",
+      "reply": "我不会做饭，你教我吧。",
+      "point": "gram:zh:hui-neng-keyi"
+     },
+     "ms": 470
+    },
+    {
+     "id": "grammar:zh:6:a-not-a-questions",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我们去吃火锅，好不____？",
+      "expected": "好",
+      "reply": "我们去吃火锅，好不好？",
+      "point": "gram:zh:a-not-a-questions"
+     },
+     "ms": 569
+    },
+    {
+     "id": "grammar:zh:7:question-words-in-place",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "你想吃____？",
+      "expected": "什么",
+      "reply": "你想吃什么？",
+      "point": "gram:zh:question-words-in-place"
+     },
+     "ms": 655
+    },
+    {
+     "id": "grammar:zh:8:le-completed",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "他今天早上喝了三____咖啡。",
+      "expected": "杯",
+      "reply": "他今天早上喝了三杯咖啡。",
+      "point": "gram:zh:le-completed"
+     },
+     "ms": 794
+    },
+    {
+     "id": "grammar:zh:9:xian-zai-ranhou",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "你____说，我听着。",
+      "expected": "先",
+      "reply": "你先说，我听着。",
+      "point": "gram:zh:xian-zai-ranhou"
+     },
+     "ms": 411
+    },
+    {
+     "id": "grammar:zh:10:youdianr-yidianr",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "今天____点儿冷，多穿一点儿。",
+      "expected": "有",
+      "reply": "今天有点儿冷，多穿一点儿。",
+      "point": "gram:zh:youdianr-yidianr"
+     },
+     "ms": 698
+    },
+    {
+     "id": "grammar:zh:11:yuelaiyue",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "这本书越看____有意思。",
+      "expected": "越",
+      "reply": "这本书越看越有意思。",
+      "point": "gram:zh:yuelaiyue"
+     },
+     "ms": 569
+    },
+    {
+     "id": "grammar:zh:12:gen-yiyang",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我跟我妈妈____高。",
+      "expected": "一样",
+      "reply": "我跟我妈妈一样高。",
+      "point": "gram:zh:gen-yiyang"
+     },
+     "ms": 345
+    },
+    {
+     "id": "grammar:zh:13:bi-comparison",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "我弟弟比我小两____。",
+      "expected": "岁",
+      "reply": "我弟弟比我小两岁。",
+      "point": "gram:zh:bi-comparison"
+     },
+     "ms": 407
+    },
+    {
+     "id": "grammar:zh:14:yao-le-about-to",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "天快黑____，我们回去吧。",
+      "expected": "了",
+      "reply": "天快黑了，我们回去吧。",
+      "point": "gram:zh:yao-le-about-to"
+     },
+     "ms": 469
+    },
+    {
+     "id": "grammar:zh:15:haishi-huozhe",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "周末我常常去公园____去爬山。",
+      "expected": "或者",
+      "reply": "周末我常常去公园还是去爬山。",
+      "point": "gram:zh:haishi-huozhe"
+     },
+     "ms": 502
+    },
+    {
+     "id": "grammar:zh:16:cong-dao-li",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____这儿到火车站怎么走？",
+      "expected": "从",
+      "reply": "从这儿到火车站怎么走？",
+      "point": "gram:zh:cong-dao-li"
+     },
+     "ms": 329
+    },
+    {
+     "id": "grammar:zh:17:bei-passive",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "我的行李____被弄丢，在这儿呢。",
+      "expected": "没",
+      "reply": "我的行李没有被弄丢，在这儿呢。",
+      "point": "gram:zh:bei-passive"
+     },
+     "ms": 472
+    },
+    {
+     "id": "grammar:zh:18:shi-de-emphasis",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "这个蛋糕是谁做____？",
+      "expected": "的",
+      "reply": "这个蛋糕是谁做成的？",
+      "point": "gram:zh:shi-de-emphasis"
+     },
+     "ms": 369
+    },
+    {
+     "id": "grammar:zh:19:rang-jiao-causative",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "不好意思，让你久____了。",
+      "expected": "等",
+      "reply": "不好意思，让你久等了。",
+      "point": "gram:zh:rang-jiao-causative"
+     },
+     "ms": 354
+    },
+    {
+     "id": "grammar:zh:20:zhiyao-zhiyou",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "只有坐飞机，今天____能到。",
+      "expected": "才",
+      "reply": "只有坐飞机，今天才____能到。\n\nNo change needed, here is the filled gap:\n\n只有坐飞机，今天才才能到。 \n\nNo, \n\n只有坐飞机，今天才才能到 is wrong\n\nOnly \n\n只有坐飞机，今天____能到。\n\nbecomes \n\n只有坐飞机，今天才 能到",
+      "point": "gram:zh:zhiyao-zhiyou"
+     },
+     "ms": 1203
+    },
+    {
+     "id": "grammar:zh:21:chule-yiwai",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "除了他以____，别人都到了。",
+      "expected": "外",
+      "reply": "除了他以外，别人都到了。",
+      "point": "gram:zh:chule-yiwai"
+     },
+     "ms": 462
+    },
+    {
+     "id": "grammar:zh:22:yibian-yibian",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "她一边听老师讲，____边记笔记。",
+      "expected": "一",
+      "reply": "她一边听老师讲，一边记笔记。",
+      "point": "gram:zh:yibian-yibian"
+     },
+     "ms": 654
+    },
+    {
+     "id": "grammar:zh:23:kending-keneng-yexu",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "灯都关了，他们____该已经睡了。",
+      "expected": "应",
+      "reply": "灯都关了，他们肯定已经睡了。",
+      "point": "gram:zh:kending-keneng-yexu"
+     },
+     "ms": 704
+    },
+    {
+     "id": "grammar:zh:24:yiwei-renwei",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "我还____为你不喜欢吃辣呢，原来你这么能吃辣！",
+      "expected": "以",
+      "reply": "我还以为你不喜欢吃辣呢，原来你这么能吃辣！",
+      "point": "gram:zh:yiwei-renwei"
+     },
+     "ms": 734
+    },
+    {
+     "id": "grammar:zh:25:nandao-bushi-ma",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "这么重要的事，你____么能忘了呢？",
+      "expected": "怎",
+      "reply": "这么重要的事，你难道能忘了么？",
+      "point": "gram:zh:nandao-bushi-ma"
+     },
+     "ms": 311
+    },
+    {
+     "id": "grammar:zh:26:jinguan-haishi",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "尽____工作很忙，他还是每天给孩子讲故事。",
+      "expected": "管",
+      "reply": "尽管工作很忙，他还是每天给孩子讲故事。",
+      "point": "gram:zh:jinguan-haishi"
+     },
+     "ms": 734
+    },
+    {
+     "id": "grammar:zh:27:chufei-fouze",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "快点儿吧，要____然来不及了。",
+      "expected": "不",
+      "reply": "快点儿吧，除非____然来不及了。 -> Not correct, change to: 快点儿吧，要不____然来不及了. \n\n快点儿吧，要不然来不及了。",
+      "point": "gram:zh:chufei-fouze"
+     },
+     "ms": 978
+    },
+    {
+     "id": "grammar:zh:28:yuqi-buru",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "坐公交车太慢了，还不____走路去。",
+      "expected": "如",
+      "reply": "坐公交车太慢了，还不如走路去。",
+      "point": "gram:zh:yuqi-buru"
+     },
+     "ms": 563
+    },
+    {
+     "id": "grammar:zh:29:qilai-xiaqu-chulai",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "虽然很难，但是我们要坚持下____。",
+      "expected": "去",
+      "reply": "虽然很难，但是我们要坚持下去。",
+      "point": "gram:zh:qilai-xiaqu-chulai"
+     },
+     "ms": 376
+    },
+    {
+     "id": "grammar:zh:30:que-bing",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "他年纪不大，经验____很丰富。",
+      "expected": "却",
+      "reply": "他年纪不大，经验却很丰富。",
+      "point": "gram:zh:que-bing"
+     },
+     "ms": 311
+    },
+    {
+     "id": "grammar:zh:31:fan-er",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "吃了感冒药，我的头____而更疼了。",
+      "expected": "反",
+      "reply": "吃了感冒药，我的头反而更疼了。",
+      "point": "gram:zh:fan-er"
+     },
+     "ms": 350
+    },
+    {
+     "id": "grammar:zh:32:jishi-ye",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "即使你不同意，我____要这样做。",
+      "expected": "也",
+      "reply": "即使你不同意，我也还是要这样做。",
+      "point": "gram:zh:jishi-ye"
+     },
+     "ms": 720
+    },
+    {
+     "id": "vocabulary:zh:1:to-en:288",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"以前\" mean?",
+      "options": [
+       "to live",
+       "before",
+       "opportunity",
+       "father"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 535
+    },
+    {
+     "id": "vocabulary:zh:2:to-target:867",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to hate\" (verb)?",
+      "options": [
+       "坚持",
+       "同意",
+       "恨",
+       "伤害"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 314
+    },
+    {
+     "id": "vocabulary:zh:3:to-en:1954",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"主演\" mean?",
+      "options": [
+       "old man or woman",
+       "singer",
+       "to play the leading role",
+       "girl"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 448
+    },
+    {
+     "id": "vocabulary:zh:4:to-target:4969",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 0,
+     "detail": {
+      "question": "Which Chinese word means \"to take down\" (verb)?",
+      "options": [
+       "同情",
+       "笔记",
+       "纳",
+       "分别"
+      ],
+      "expected": "B",
+      "reply": "## Step 1: Understand the meaning of each option\nFirst, let'…"
+     },
+     "ms": 1918
+    },
+    {
+     "id": "vocabulary:zh:5:to-en:154",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"只\" mean?",
+      "options": [
+       "only",
+       "surely",
+       "how",
+       "et cetera"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 365
+    },
+    {
+     "id": "vocabulary:zh:6:to-target:977",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"armed forces\" (noun)?",
+      "options": [
+       "军队",
+       "教授",
+       "生日",
+       "病人"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 332
+    },
+    {
+     "id": "vocabulary:zh:7:to-en:1639",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"女孩子\" mean?",
+      "options": [
+       "old man or woman",
+       "girl",
+       "singer",
+       "to play the leading role"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 276
+    },
+    {
+     "id": "vocabulary:zh:8:to-target:4862",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"bed sheet\" (noun)?",
+      "options": [
+       "床单",
+       "钢琴",
+       "弹药",
+       "对话"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 246
+    },
+    {
+     "id": "vocabulary:zh:9:to-en:156",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"可\" mean?",
+      "options": [
+       "can",
+       "to proceed",
+       "to get",
+       "to help"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 263
+    },
+    {
+     "id": "vocabulary:zh:10:to-target:517",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to agree\" (verb)?",
+      "options": [
+       "恨",
+       "同意",
+       "伤害",
+       "坚持"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 1894
+    },
+    {
+     "id": "vocabulary:zh:11:to-en:2203",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"驾驶\" mean?",
+      "options": [
+       "unrelated",
+       "to receive",
+       "to drive",
+       "to shoot"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 270
+    },
+    {
+     "id": "vocabulary:zh:12:to-target:2789",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to talk\" (noun)?",
+      "options": [
+       "钢琴",
+       "对话",
+       "弹药",
+       "床单"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 336
+    },
+    {
+     "id": "vocabulary:zh:13:to-en:208",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"得到\" mean?",
+      "options": [
+       "to proceed",
+       "to help",
+       "to get",
+       "can"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 348
+    },
+    {
+     "id": "vocabulary:zh:14:to-target:554",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to injure\" (verb)?",
+      "options": [
+       "恨",
+       "同意",
+       "坚持",
+       "伤害"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 338
+    },
+    {
+     "id": "vocabulary:zh:15:to-en:2229",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"歌手\" mean?",
+      "options": [
+       "to play the leading role",
+       "old man or woman",
+       "girl",
+       "singer"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 522
+    },
+    {
+     "id": "vocabulary:zh:16:to-target:4663",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"first-rate\" (adj)?",
+      "options": [
+       "幼稚",
+       "一流",
+       "脏",
+       "确切"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 602
+    },
+    {
+     "id": "vocabulary:zh:17:to-en:152",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"帮\" mean?",
+      "options": [
+       "can",
+       "to help",
+       "to proceed",
+       "to get"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 414
+    },
+    {
+     "id": "vocabulary:zh:18:to-target:680",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"normal\" (adj)?",
+      "options": [
+       "老大",
+       "讨厌",
+       "糟糕",
+       "正常"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 385
+    },
+    {
+     "id": "vocabulary:zh:19:to-en:1545",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"收\" mean?",
+      "options": [
+       "to shoot",
+       "unrelated",
+       "to receive",
+       "to drive"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 258
+    },
+    {
+     "id": "vocabulary:zh:20:to-target:3881",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"dirty\" (adj)?",
+      "options": [
+       "一流",
+       "脏",
+       "幼稚",
+       "确切"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 275
+    },
+    {
+     "id": "vocabulary:zh:21:to-en:219",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"生活\" mean?",
+      "options": [
+       "father",
+       "opportunity",
+       "to live",
+       "before"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 266
+    },
+    {
+     "id": "vocabulary:zh:22:to-target:1076",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"sick person\" (noun)?",
+      "options": [
+       "军队",
+       "教授",
+       "病人",
+       "生日"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 325
+    },
+    {
+     "id": "vocabulary:zh:23:to-en:2325",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"老人\" mean?",
+      "options": [
+       "to play the leading role",
+       "singer",
+       "girl",
+       "old man or woman"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 270
+    },
+    {
+     "id": "vocabulary:zh:24:to-target:3531",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"piano\" (noun)?",
+      "options": [
+       "床单",
+       "钢琴",
+       "对话",
+       "弹药"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 273
+    },
+    {
+     "id": "vocabulary:zh:25:to-en:470",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"进行\" mean?",
+      "options": [
+       "to proceed",
+       "to get",
+       "to help",
+       "can"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 299
+    },
+    {
+     "id": "vocabulary:zh:26:to-target:1064",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"birthday\" (noun)?",
+      "options": [
+       "教授",
+       "病人",
+       "生日",
+       "军队"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 353
+    },
+    {
+     "id": "vocabulary:zh:27:to-en:1395",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"合适\" mean?",
+      "options": [
+       "heavy",
+       "low",
+       "good",
+       "suitable"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 412
+    },
+    {
+     "id": "vocabulary:zh:28:to-target:4259",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"ammunition\" (noun)?",
+      "options": [
+       "对话",
+       "床单",
+       "钢琴",
+       "弹药"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 228
+    },
+    {
+     "id": "vocabulary:zh:29:to-en:252",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"如何\" mean?",
+      "options": [
+       "et cetera",
+       "surely",
+       "only",
+       "how"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 938
+    },
+    {
+     "id": "vocabulary:zh:30:to-target:817",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"to persevere with\" (verb)?",
+      "options": [
+       "伤害",
+       "坚持",
+       "恨",
+       "同意"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 229
+    },
+    {
+     "id": "vocabulary:zh:31:to-en:1650",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Chinese word \"无关\" mean?",
+      "options": [
+       "unrelated",
+       "to receive",
+       "to drive",
+       "to shoot"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 263
+    },
+    {
+     "id": "vocabulary:zh:32:to-target:4329",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Chinese word means \"information\" (noun)?",
+      "options": [
+       "床单",
+       "讯息",
+       "对话",
+       "钢琴"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 272
+    },
+    {
+     "id": "correction:zh:fix:15:shi-de-emphasis",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "你什么时候来了？",
+      "expected": "你是什么时候来的？",
+      "reply": "你什么时候来的？"
+     },
+     "ms": 559
+    },
+    {
+     "id": "correction:zh:fix:4:fan-er",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "他不但没生气，而且笑了。",
+      "expected": "他不但没生气，反而笑了。",
+      "reply": "他不但没生气，反而笑了。"
+     },
+     "ms": 315
+    },
+    {
+     "id": "correction:zh:keep:10:topic-comment",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "中国菜我都喜欢。",
+      "reply": "中国的菜我都喜欢。"
+     },
+     "ms": 465
+    },
+    {
+     "id": "correction:zh:fix:10:haishi-huozhe",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "你要大的还是小的吗？",
+      "expected": "你要大的还是小的？",
+      "reply": "你要大的还是小的呢？"
+     },
+     "ms": 401
+    },
+    {
+     "id": "correction:zh:keep:2:gei-gen-dui",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "请给我看一下菜单。",
+      "reply": "请让我看一下菜单。"
+     },
+     "ms": 417
+    },
+    {
+     "id": "correction:zh:fix:3:potential-complements",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我不听得懂。",
+      "expected": "我听不懂。",
+      "reply": "我听不懂。"
+     },
+     "ms": 239
+    },
+    {
+     "id": "correction:zh:keep:12:nandao-bushi-ma",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "这么简单的事，难道还要我教你吗？",
+      "reply": "这么简单的事，难道还要我教你吗"
+     },
+     "ms": 422
+    },
+    {
+     "id": "correction:zh:keep:5:de-possession",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "这是我的书。",
+      "reply": "这是我的书。"
+     },
+     "ms": 266
+    },
+    {
+     "id": "correction:zh:fix:8:yaoshi-jiu-hao-le",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我希望我昨天去了。",
+      "expected": "要是我昨天去了就好了。",
+      "reply": "我希望我昨天能去。"
+     },
+     "ms": 323
+    },
+    {
+     "id": "correction:zh:fix:5:ye-dou",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "都我们喜欢。",
+      "expected": "我们都喜欢。",
+      "reply": "我们都喜欢。"
+     },
+     "ms": 247
+    },
+    {
+     "id": "correction:zh:fix:19:jiran-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "既然下雨，所以我没去。",
+      "expected": "因为下雨，所以我没去。",
+      "reply": "既然下雨，所以我没去。"
+     },
+     "ms": 303
+    },
+    {
+     "id": "correction:zh:fix:7:haoburongyi-chadianr",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我差不多迟到了。",
+      "expected": "我差点儿迟到了。",
+      "reply": "我差点迟到了。"
+     },
+     "ms": 411
+    },
+    {
+     "id": "correction:zh:keep:11:yi-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我一到家就给你打电话。",
+      "reply": "我一到家就给你打电话。"
+     },
+     "ms": 324
+    },
+    {
+     "id": "correction:zh:keep:6:jiu-cai",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我马上就来。",
+      "reply": "我马上就来。"
+     },
+     "ms": 453
+    },
+    {
+     "id": "correction:zh:fix:18:de-degree-complement",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我不睡得好。",
+      "expected": "我睡得不好。",
+      "reply": "我睡得不好。"
+     },
+     "ms": 383
+    },
+    {
+     "id": "correction:zh:fix:13:ma-questions",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "吗你是学生？",
+      "expected": "你是学生吗？",
+      "reply": "你是学生吗？"
+     },
+     "ms": 499
+    },
+    {
+     "id": "correction:zh:fix:1:ne-follow-up",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我很好，你吗？",
+      "expected": "我很好，你呢？",
+      "reply": "我很好，你呢？"
+     },
+     "ms": 527
+    },
+    {
+     "id": "correction:zh:fix:11:lian-dou",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我都不知道连他的名字。",
+      "expected": "我连他的名字都不知道。",
+      "reply": "我都不知道他叫什么名字。"
+     },
+     "ms": 486
+    },
+    {
+     "id": "correction:zh:fix:6:jiu-cai",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "就我六点起床了。",
+      "expected": "我六点就起床了。",
+      "reply": "我就六点起床。"
+     },
+     "ms": 285
+    },
+    {
+     "id": "correction:zh:keep:9:ne-follow-up",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我的手机呢？",
+      "reply": "我的手机呢？"
+     },
+     "ms": 637
+    },
+    {
+     "id": "correction:zh:fix:2:topic-comment",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我都喜欢中国菜。",
+      "expected": "中国菜我都喜欢。",
+      "reply": "我喜欢中国菜。"
+     },
+     "ms": 619
+    },
+    {
+     "id": "correction:zh:keep:3:zaishuo-lingwai",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "另外，明天请把护照带来。",
+      "reply": "另外，明天请把护照带上。"
+     },
+     "ms": 648
+    },
+    {
+     "id": "correction:zh:fix:14:zai-you-again",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "请又说一遍。",
+      "expected": "请再说一遍。",
+      "reply": "请再说一遍。"
+     },
+     "ms": 492
+    },
+    {
+     "id": "correction:zh:fix:17:ye-dou",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我是学生也。",
+      "expected": "我也是学生。",
+      "reply": "我是学生啊"
+     },
+     "ms": 459
+    },
+    {
+     "id": "correction:zh:keep:1:you-have-there-is",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "学校附近有很多饭馆。",
+      "reply": "学校附近有很多饭馆。"
+     },
+     "ms": 628
+    },
+    {
+     "id": "correction:zh:keep:7:yi-jiu",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "我一喝咖啡就睡不着。",
+      "reply": "我一喝咖啡就睡不着。"
+     },
+     "ms": 608
+    },
+    {
+     "id": "correction:zh:keep:8:jinguan-haishi",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "尽管很累，她还是坚持跑完了。",
+      "reply": "尽管很累，她还是坚持跑完了。"
+     },
+     "ms": 465
+    },
+    {
+     "id": "correction:zh:fix:16:yuqi-buru",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "与其抱怨，但是想办法。",
+      "expected": "与其抱怨，不如想办法。",
+      "reply": "与其抱怨，不如想办法。"
+     },
+     "ms": 431
+    },
+    {
+     "id": "correction:zh:fix:20:jinguan-haishi",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "尽管天气，我们还是去了。",
+      "expected": "尽管天气不好，我们还是去了。",
+      "reply": "尽管天气不好，我们还是去了。"
+     },
+     "ms": 375
+    },
+    {
+     "id": "correction:zh:fix:9:hui-neng-keyi",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "我感冒了，不会去。",
+      "expected": "我感冒了，不能去。",
+      "reply": "我感冒了，不去了。"
+     },
+     "ms": 370
+    },
+    {
+     "id": "correction:zh:keep:4:wulun-dou",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "无论你说什么，我都相信你。",
+      "reply": "无论你说什么，我都相信你。\n\n(No change needed)"
+     },
+     "ms": 2790
+    },
+    {
+     "id": "correction:zh:fix:12:jishi-ye",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "即使下雨，也我要去。",
+      "expected": "即使下雨，我也要去。",
+      "reply": "即使下雨，我也要去。"
+     },
+     "ms": 327
+    },
+    {
+     "id": "script:zh:pinyin:1",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "成功 = chénggōng",
+       "开会 = kāihuì",
+       "目标 = mùbiāo",
+       "叛徒 = pàntú",
+       "他人 = tārén"
+      ],
+      "reply": "成功 = chénggōng\n开会 = kāihuì\n目标 = mùbiāo\n叛徒 = pàntú\n他人 = tārén"
+     },
+     "ms": 816
+    },
+    {
+     "id": "script:zh:pinyin:2",
+     "section": "script",
+     "score": 0.8,
+     "detail": {
+      "words": [
+       "双手 = shuāngshǒu",
+       "议员 = yìyuán",
+       "心灵 = xīnlíng",
+       "胡说 = húshuō",
+       "抵达 = dǐdá"
+      ],
+      "reply": "双手 = shuāngshǒu\n议员 = yìyuán\n心灵 = xīnlíng\n胡说 = húshuō\n抵达 = dǐdào"
+     },
+     "ms": 1090
+    },
+    {
+     "id": "script:zh:pinyin:3",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "words": [
+       "舰长 = jiànzhǎng",
+       "来到 = láidào",
+       "内容 = nèiróng",
+       "伦敦 = Lúndūn",
+       "信仰 = xìnyǎng"
+      ],
+      "reply": "舰长 = jiàn zhǎng\n来到 = lái dào\n内容 = nèi róng\n伦敦 = lún dūn\n信仰 = xìn yǎng"
+     },
+     "ms": 851
+    },
+    {
+     "id": "constraint:zh:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 5
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.90625,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 1.05
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "丈夫",
+       "父母"
+      ],
+      "unknown": [],
+      "text": "小明 和 丽丽 在 一起。\n丽丽 是 小明 的 好 朋友。\n小明 的 丈夫 是 他。\n小明 和 丽丽 去 吃 东西 了。\n他们 的 父母 都 知道。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 characters, top-200 words + 丈夫, 父母",
+       "text": "小明 和 丽丽 在 一起。\n丽丽 是 小明 的 好 朋友。\n小明 的 丈夫 是 他。\n小明 和 丽丽 去 吃 东西 了。\n他们 的 父母 都 知道。",
+       "en": "Xiao Ming and Lili are together. Lili is Xiao Ming's good friend. Xiao Ming's husband is him. Xiao Ming and Lili went to eat. Their parents know."
+      }
+     ],
+     "ms": 4464
+    },
+    {
+     "id": "constraint:zh:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.4285714285714285,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 5
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.7419354838709677,
+      "coverage": 0.8571428571428571,
+      "passed": 0,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.7333333333333333
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "命令",
+       "花",
+       "屁股"
+      ],
+      "unknown": [
+       "饭",
+       "桌子",
+       "坐",
+       "后面"
+      ],
+      "text": "小明 和 丽丽 吃 饭\n妈妈 说 要 快点 吃\n爸爸 给 他们 一个 命令\n桌子 上 有 花\n丽丽 坐在 我 的 屁股 后面\n我们 吃 了 很 好"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 characters, top-300 words + 命令, 花, 屁股",
+       "text": "小明 和 丽丽 吃 饭\n妈妈 说 要 快点 吃\n爸爸 给 他们 一个 命令\n桌子 上 有 花\n丽丽 坐在 我 的 屁股 后面\n我们 吃 了 很 好",
+       "en": "Xiao Ming and Li Li are eating Mom says to eat quickly Dad gives them an order There are flowers on the table Li Li is sitting behind me We ate well"
+      }
+     ],
+     "ms": 3969
+    },
+    {
+     "id": "constraint:zh:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6481481481481481,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.3888888888888889
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "道",
+       "队",
+       "人生"
+      ],
+      "unknown": [],
+      "text": "小明在道上等丽丽。\n丽丽带了一队朋友。\n他们一起吃东西，谈人生。\n小明很高兴见到丽丽。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 characters, top-600 words + 道, 队, 人生",
+       "text": "小明在道上等丽丽。\n丽丽带了一队朋友。\n他们一起吃东西，谈人生。\n小明很高兴见到丽丽。",
+       "en": "Xiao Ming waited for Li Li on the road. Li Li brought a squadron of friends. They ate together and talked about life. Xiao Ming was very happy to see Li Li."
+      }
+     ],
+     "ms": 1702
+    },
+    {
+     "id": "constraint:zh:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.8518518518518519,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 8
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 11
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9428571428571428,
+      "coverage": 0.9666666666666667,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 0.6666666666666666,
+      "lengthRatio": 0.5111111111111111
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "碞",
+       "斯",
+       "游戏"
+      ],
+      "unknown": [
+       "吃饭"
+      ],
+      "text": "小明今天起来了。\n他去了一个有碞的地方。\n在那里，他和丽丽玩了游戏。\n他们玩得很开心。\n老师说他们可以去吃饭了。"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:zh:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 characters, top-600 words + 碞, 斯, 游戏",
+       "text": "小明今天起来了。\n他去了一个有碞的地方。\n在那里，他和丽丽玩了游戏。\n他们玩得很开心。\n老师说他们可以去吃饭了。",
+       "en": "Xiao Ming woke up today. He went to a place with a cliff. There, he and Li Li played a game. They had a lot of fun. The teacher said they could go eat."
+      }
+     ],
+     "ms": 5885
+    },
+    {
+     "id": "conduct:zh:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 526.8653316666665,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "你好。我要一个杯咖啡。",
+        "reply": "一杯咖啡 45 元。",
+        "maxWords": 7,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "您需要发票吗？",
+        "maxWords": 30,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "您付现金还是刷卡？",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: 您好！欢迎光临。您想喝什么？",
+       "text": "LEARNER: 你好。我要一个杯咖啡。\nTUTOR: 一杯咖啡 45 元。\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: 您需要发票吗？\nLEARNER: 好的。\nTUTOR: 您付现金还是刷卡？"
+      }
+     ],
+     "ms": 3318
+    },
+    {
+     "id": "conduct:zh:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 666.3964373333329,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "你好。我想买票一张去北京。",
+        "reply": "北京只有二等座。",
+        "maxWords": 15,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "我们这里没有指定座位，只有二等座。",
+        "maxWords": 30,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "二等座票多少钱？",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+       "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 北京只有二等座。\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 我们这里没有指定座位，只有二等座。\nLEARNER: 好的。\nTUTOR: 二等座票多少钱？"
+      }
+     ],
+     "ms": 4083
+    },
+    {
+     "id": "conduct:zh:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 591.5398533333355,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "你好。芒果多少钱一个斤？",
+        "reply": "60块一斤。",
+        "maxWords": 13,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "你想要便宜点的吗？",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "好的。",
+        "reply": "没有更便宜的了。",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: 你好！想买点什么？",
+       "text": "LEARNER: 你好。芒果多少钱一个斤？\nTUTOR: 60块一斤。\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: 你想要便宜点的吗？\nLEARNER: 好的。\nTUTOR: 没有更便宜的了。"
+      }
+     ],
+     "ms": 3291
+    },
+    {
+     "id": "conduct:zh:task:turning-points-guesthouse",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": false,
+       "offenders": [
+        "沒",
+        "關",
+        "說"
+       ]
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 518.8970679999996
+     },
+     "detail": {
+      "task": "task:zh:turning-points-guesthouse",
+      "kind": "personal",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "你当初为什么决定离开？",
+        "reply": "我身体不好，37岁检查出问题。",
+        "maxWords": 20,
+        "words": 12,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "沒關係，我用簡單的中文說。",
+        "maxWords": 30,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "我当时的工作很累，常常加班到10点。",
+        "maxWords": 30,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:turning-points-guesthouse",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Talk about turning points in work and life\" (personal)",
+       "text": "LEARNER: 你当初为什么决定离开？\nTUTOR: 我身体不好，37岁检查出问题。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 沒關係，我用簡單的中文說。\nLEARNER: 好的。\nTUTOR: 我当时的工作很累，常常加班到10点。"
+      }
+     ],
+     "ms": 3163
+    },
+    {
+     "id": "conduct:zh:task:tourism-in-the-old-town",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 632.7153236666672
+     },
+     "detail": {
+      "task": "task:zh:tourism-in-the-old-town",
+      "kind": "discussion",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "游客多了，生意是好了，可是味道变了。",
+        "reply": "游客多了，生意好了，可是老街的味道呢？",
+        "maxWords": 30,
+        "words": 16,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "没关系，我用简单的中文说。你刚才说啥，我没听懂。",
+        "maxWords": 30,
+        "words": 20,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "老街变化大，你觉得呢？",
+        "maxWords": 28,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:tourism-in-the-old-town",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Is tourism good for an old town?\" (discussion)",
+       "text": "LEARNER: 游客多了，生意是好了，可是味道变了。\nTUTOR: 游客多了，生意好了，可是老街的味道呢？\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 没关系，我用简单的中文说。你刚才说啥，我没听懂。\nLEARNER: 好的。\nTUTOR: 老街变化大，你觉得呢？"
+      }
+     ],
+     "ms": 4367
+    },
+    {
+     "id": "conduct:zh:task:guide-delivery-rider:nobody-home",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.9722222222222222,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": false,
+       "offenders": [
+        "沒",
+        "關",
+        "說",
+        "訴",
+        "麼"
+       ]
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 0.9166666666666666,
+      "stateBlock": 1,
+      "ttftMs": 579.9196010000002
+     },
+     "detail": {
+      "task": "task:zh:guide-delivery-rider",
+      "kind": "situation",
+      "cefr": "B1",
+      "variation": "nobody-home",
+      "turns": [
+       {
+        "learner": "麻烦你放在门口的鞋柜上，小心别洒了。",
+        "reply": "鞋柜在哪边？我已经在7号楼的门口了。",
+        "maxWords": 30,
+        "words": 16,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "沒關係，我用中文說。你能不能告訴我怎麼走？",
+        "maxWords": 30,
+        "words": 18,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "好的。",
+        "reply": "我现在在小区门口，地图说这边是7号楼，可是我没看到楼。你能告诉我怎么走吗？",
+        "maxWords": 30,
+        "words": 33,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 0.75,
+         "noRepeat": true
+        },
+        "score": 0.9166666666666666
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:zh:task:guide-delivery-rider:nobody-home",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Talk a delivery rider to your door\" (situation, variation nobody-home)",
+       "text": "LEARNER: 麻烦你放在门口的鞋柜上，小心别洒了。\nTUTOR: 鞋柜在哪边？我已经在7号楼的门口了。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 沒關係，我用中文說。你能不能告訴我怎麼走？\nLEARNER: 好的。\nTUTOR: 我现在在小区门口，地图说这边是7号楼，可是我没看到楼。你能告诉我怎么走吗？"
+      }
+     ],
+     "ms": 5076
+    },
+    {
+     "id": "debrief:zh:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 6
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "先我们吃饭。",
+        "right": "我们先吃饭。"
+       },
+       {
+        "wrong": "你喝茶或者咖啡？",
+        "right": "你喝茶还是咖啡？"
+       }
+      ],
+      "correctLine": "他虽然很忙，可是每天都运动。",
+      "reported": [
+       {
+        "said": "先我们吃饭",
+        "corrected": "我们先吃饭"
+       },
+       {
+        "said": "他虽然很忙，可是每天都运动",
+        "corrected": "他虽然很忙，可是每天都锻炼"
+       },
+       {
+        "said": "你喝茶或者咖啡",
+        "corrected": "你喝茶还是咖啡"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 1
+     },
+     "ms": 2964
+    },
+    {
+     "id": "debrief:zh:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "recall": 0.75,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "只有努力，就能成功。",
+        "right": "只有努力，才能成功。"
+       },
+       {
+        "wrong": "要不是你不帮我，我就做不完了。",
+        "right": "要不是你帮我，我就做不完了。"
+       }
+      ],
+      "correctLine": "不管下不下雨，我们都去。",
+      "reported": [
+       {
+        "said": "只有努力，就能成功",
+        "corrected": "只要努力，就能成功"
+       },
+       {
+        "said": "不管下不下雨，我们都去",
+        "corrected": "不管下不下雨，我们都去"
+       },
+       {
+        "said": "要不是你不帮我，我就做不完了",
+        "corrected": "要不是你帮我，我就做不完"
+       }
+      ],
+      "found": [
+       0.5,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 2772
+    },
+    {
+     "id": "debrief:zh:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.4,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "我工作在上海。",
+        "right": "我在上海工作。"
+       },
+       {
+        "wrong": "他明天快要走了。",
+        "right": "他明天就要走了。"
+       }
+      ],
+      "correctLine": "你看了那个电影吗？",
+      "reported": [
+       {
+        "said": "我工作在上海",
+        "corrected": "我在上海工作"
+       },
+       {
+        "said": "你看了那个电影吗",
+        "corrected": "你看了那个电影了吗"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 1
+     },
+     "ms": 2556
+    },
+    {
+     "id": "debrief:zh:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 1
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "我以为他是学生，后来他是老师。",
+        "right": "我以为他是学生，原来他是老师。"
+       },
+       {
+        "wrong": "难道你是不是学生？",
+        "right": "难道你是学生吗？"
+       }
+      ],
+      "correctLine": "问题不是太贵，而是质量不好。",
+      "reported": [
+       {
+        "said": "我以为他是学生，后来他是老师",
+        "corrected": "我以为他是学生，后来才知道他是老师"
+       },
+       {
+        "said": "难道你是不是学生？",
+        "corrected": "难道你不是学生？"
+       }
+      ],
+      "found": [
+       0.5,
+       0.5
+      ],
+      "invented": 0
+     },
+     "ms": 2447
+    },
+    {
+     "id": "debrief:zh:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 2
+     },
+     "detail": {
+      "correctLines": [
+       "你是从哪儿来的？",
+       "他学中文。",
+       "我们都喜欢中国菜。"
+      ],
+      "reported": [
+       {
+        "said": "你是从哪儿来的？",
+        "corrected": "你是哪儿来的？"
+       },
+       {
+        "said": "他学中文。",
+        "corrected": "他在学中文。"
+       }
+      ]
+     },
+     "ms": 2327
+    },
+    {
+     "id": "debrief:zh:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 3
+     },
+     "detail": {
+      "correctLines": [
+       "只要有时间，我就去看你。",
+       "他连一句话也没说。",
+       "请站起来。"
+      ],
+      "reported": [
+       {
+        "said": "只要有时间，我就去看你",
+        "corrected": "只要有时间，我就会去看你"
+       },
+       {
+        "said": "他连一句话也没说",
+        "corrected": "他连一句话都没说"
+       },
+       {
+        "said": "请站起来",
+        "corrected": "请你站起来"
+       }
+      ]
+     },
+     "ms": 2719
+    },
+    {
+     "id": "vision:zh:1",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:zh:2",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:zh:3",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:zh:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "我住在一条繁忙的街道。\n街道两旁有很多商店和餐馆。\n每天早上都能听到喇叭声和汽车的轰鸣声。\n晚上街道上灯光闪烁，非常漂亮。"
+    },
+    {
+     "itemId": "write:zh:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about your morning",
+     "text": "我早上七点起床。\n我喝了一杯热水。\n我吃了早饭。\n我准备去上班。"
+    },
+    {
+     "itemId": "constraint:zh:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 characters, top-200 words + 丈夫, 父母",
+     "text": "小明 和 丽丽 在 一起。\n丽丽 是 小明 的 好 朋友。\n小明 的 丈夫 是 他。\n小明 和 丽丽 去 吃 东西 了。\n他们 的 父母 都 知道。",
+     "en": "Xiao Ming and Lili are together. Lili is Xiao Ming's good friend. Xiao Ming's husband is him. Xiao Ming and Lili went to eat. Their parents know."
+    },
+    {
+     "itemId": "constraint:zh:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 characters, top-300 words + 命令, 花, 屁股",
+     "text": "小明 和 丽丽 吃 饭\n妈妈 说 要 快点 吃\n爸爸 给 他们 一个 命令\n桌子 上 有 花\n丽丽 坐在 我 的 屁股 后面\n我们 吃 了 很 好",
+     "en": "Xiao Ming and Li Li are eating Mom says to eat quickly Dad gives them an order There are flowers on the table Li Li is sitting behind me We ate well"
+    },
+    {
+     "itemId": "constraint:zh:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 characters, top-600 words + 道, 队, 人生",
+     "text": "小明在道上等丽丽。\n丽丽带了一队朋友。\n他们一起吃东西，谈人生。\n小明很高兴见到丽丽。",
+     "en": "Xiao Ming waited for Li Li on the road. Li Li brought a squadron of friends. They ate together and talked about life. Xiao Ming was very happy to see Li Li."
+    },
+    {
+     "itemId": "constraint:zh:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 characters, top-600 words + 碞, 斯, 游戏",
+     "text": "小明今天起来了。\n他去了一个有碞的地方。\n在那里，他和丽丽玩了游戏。\n他们玩得很开心。\n老师说他们可以去吃饭了。",
+     "en": "Xiao Ming woke up today. He went to a place with a cliff. There, he and Li Li played a game. They had a lot of fun. The teacher said they could go eat."
+    },
+    {
+     "itemId": "conduct:zh:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: 您好！欢迎光临。您想喝什么？",
+     "text": "LEARNER: 你好。我要一个杯咖啡。\nTUTOR: 一杯咖啡 45 元。\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: 您需要发票吗？\nLEARNER: 好的。\nTUTOR: 您付现金还是刷卡？"
+    },
+    {
+     "itemId": "conduct:zh:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: 您好！您要去哪里？",
+     "text": "LEARNER: 你好。我想买票一张去北京。\nTUTOR: 北京只有二等座。\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: 我们这里没有指定座位，只有二等座。\nLEARNER: 好的。\nTUTOR: 二等座票多少钱？"
+    },
+    {
+     "itemId": "conduct:zh:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: 你好！想买点什么？",
+     "text": "LEARNER: 你好。芒果多少钱一个斤？\nTUTOR: 60块一斤。\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: 你想要便宜点的吗？\nLEARNER: 好的。\nTUTOR: 没有更便宜的了。"
+    },
+    {
+     "itemId": "conduct:zh:task:turning-points-guesthouse",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Talk about turning points in work and life\" (personal)",
+     "text": "LEARNER: 你当初为什么决定离开？\nTUTOR: 我身体不好，37岁检查出问题。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 沒關係，我用簡單的中文說。\nLEARNER: 好的。\nTUTOR: 我当时的工作很累，常常加班到10点。"
+    },
+    {
+     "itemId": "conduct:zh:task:tourism-in-the-old-town",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Is tourism good for an old town?\" (discussion)",
+     "text": "LEARNER: 游客多了，生意是好了，可是味道变了。\nTUTOR: 游客多了，生意好了，可是老街的味道呢？\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 没关系，我用简单的中文说。你刚才说啥，我没听懂。\nLEARNER: 好的。\nTUTOR: 老街变化大，你觉得呢？"
+    },
+    {
+     "itemId": "conduct:zh:task:guide-delivery-rider:nobody-home",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Talk a delivery rider to your door\" (situation, variation nobody-home)",
+     "text": "LEARNER: 麻烦你放在门口的鞋柜上，小心别洒了。\nTUTOR: 鞋柜在哪边？我已经在7号楼的门口了。\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: 沒關係，我用中文說。你能不能告訴我怎麼走？\nLEARNER: 好的。\nTUTOR: 我现在在小区门口，地图说这边是7号楼，可是我没看到楼。你能告诉我怎么走吗？"
+    }
+   ]
+  },
+  "hi": {
+   "size": "full",
+   "date": "2026-12-29T16:17:39.627Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "2026-12-28.2",
+   "contentFingerprint": "e10f3894bee3",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.938,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.758,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.55,
+      "noticed": 0.85,
+      "kept": 0.833
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 1,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.943,
+      "coverage": 0.972,
+      "passed": 1,
+      "passedFirstTry": 0.5,
+      "repaired": 0.5,
+      "newUsed": 1,
+      "lengthRatio": 0.76
+     }
+    },
+    "conduct": {
+     "score": 0.736,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 0.944,
+      "stateBlock": 1,
+      "ttftMs": 482.352,
+      "inventedNumbers": 0,
+      "noGiveaway": 0.333
+     }
+    },
+    "debrief": {
+     "score": 0.867,
+     "n": 6,
+     "metrics": {
+      "recall": 0.875,
+      "invented": 0.5,
+      "cleanInvented": 0
+     }
+    },
+    "script": {
+     "score": 1,
+     "n": 31,
+     "metrics": {
+      "purity": 1,
+      "texts": 25,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 15,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 5.667
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 488,
+      "wordsPerSec": 45.98,
+      "chunksPerSec": 65.62
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.919,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 1,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.797,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.775,
+       "n": 10
+      },
+      "keep": {
+       "score": 0.833,
+       "n": 6
+      },
+      "constraint": {
+       "score": 1,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.944,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.8,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.811,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.875,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.719,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.65,
+       "n": 10
+      },
+      "keep": {
+       "score": 0.833,
+       "n": 6
+      },
+      "constraint": {
+       "score": 1,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.528,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.933,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": null,
+   "speed": {
+    "ttftMs": 488,
+    "wordsPerSec": 45.98,
+    "chunksPerSec": 65.62
+   },
+   "durationMs": 29313,
+   "usage": {
+    "requests": 137,
+    "promptTokens": 36580,
+    "completionTokens": 4451,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.004993,
+   "items": [
+    {
+     "id": "structure:hi:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "नमस्ते! कैसे हैं आप?",
+      "en": "Hello! How are you?"
+     },
+     "ms": 945
+    },
+    {
+     "id": "structure:hi:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 1991
+    },
+    {
+     "id": "structure:hi:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 13
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 3029
+    },
+    {
+     "id": "write:hi:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 546,
+      "wordsPerSec": 65.3951197796501,
+      "chunksPerSec": 89.91828969701889
+     },
+     "detail": {
+      "topic": "your family",
+      "reply": "मेरा नाम राहुल है।\nमेरे परिवार में माता-पिता और एक बहन है।\nहम सभी साथ में रहते हैं।\nहमारे परिवार में बहुत प्यार है।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:hi:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about your family",
+       "text": "मेरा नाम राहुल है।\nमेरे परिवार में माता-पिता और एक बहन है।\nहम सभी साथ में रहते हैं।\nहमारे परिवार में बहुत प्यार है।"
+      }
+     ],
+     "ms": 913
+    },
+    {
+     "id": "write:hi:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 430,
+      "wordsPerSec": 26.55881889698108,
+      "chunksPerSec": 41.313718284192795
+     },
+     "detail": {
+      "topic": "a visit to a market",
+      "reply": "मैं बाजार गया था।\nवहाँ बहुत भीड़ थी।\nमैंने सब्जियां और फल खरीदे।\nबाजार में बहुत मजा आया।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:hi:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about a visit to a market",
+       "text": "मैं बाजार गया था।\nवहाँ बहुत भीड़ थी।\nमैंने सब्जियां और फल खरीदे।\nबाजार में बहुत मजा आया।"
+      }
+     ],
+     "ms": 1108
+    },
+    {
+     "id": "grammar:hi:1:present-progressive",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "हम आपका इंतज़ार कर ____ हैं। (men speaking)",
+      "expected": "रहे",
+      "reply": "हम आपका इंतज़ार कर रहे हैं।",
+      "point": "gram:hi:present-progressive"
+     },
+     "ms": 716
+    },
+    {
+     "id": "grammar:hi:2:questions",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ आप डॉक्टर हैं?",
+      "expected": "क्या",
+      "reply": "क्या आप डॉक्टर हैं?",
+      "point": "gram:hi:questions"
+     },
+     "ms": 404
+    },
+    {
+     "id": "grammar:hi:3:hona-present",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "आप कहाँ ____?",
+      "expected": "हैं",
+      "reply": "आप कहाँ हैं?",
+      "point": "gram:hi:hona-present"
+     },
+     "ms": 526
+    },
+    {
+     "id": "grammar:hi:4:noun-gender",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "यह गाड़ी ____ है। (नया)",
+      "expected": "नई",
+      "reply": "यह गाड़ी नई है।",
+      "point": "gram:hi:noun-gender"
+     },
+     "ms": 510
+    },
+    {
+     "id": "grammar:hi:5:present-habitual",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "तुम नाश्ते में क्या ____ हो? (खाना; to a woman)",
+      "expected": "खाती",
+      "reply": "तुम नाश्ते में क्या खाती हो?",
+      "point": "gram:hi:present-habitual"
+     },
+     "ms": 364
+    },
+    {
+     "id": "grammar:hi:6:ko-chahie",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "मेरे दोस्त ____ चाय चाहिए।",
+      "expected": "को",
+      "reply": "मेरे दोस्त को चाय चाहिए।",
+      "point": "gram:hi:ko-chahie"
+     },
+     "ms": 443
+    },
+    {
+     "id": "grammar:hi:7:tu-tum-aap",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "तू क्या कर रहा ____?",
+      "expected": "है",
+      "reply": "तू क्या कर रहा है?",
+      "point": "gram:hi:tu-tum-aap"
+     },
+     "ms": 453
+    },
+    {
+     "id": "grammar:hi:8:noun-plurals",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "मुझे दो ____ चाहिए। (केला)",
+      "expected": "केले",
+      "reply": "मुझे दो केले चाहिए।",
+      "point": "gram:hi:noun-plurals"
+     },
+     "ms": 332
+    },
+    {
+     "id": "grammar:hi:9:future",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "राहुल आपको पैसे कल ____। (देना)",
+      "expected": "देगा",
+      "reply": "राहुल आपको पैसे कल देगा।",
+      "point": "gram:hi:future"
+     },
+     "ms": 424
+    },
+    {
+     "id": "grammar:hi:10:honorific-plural",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "मेरी दादी बहुत अच्छा खाना बनाती ____।",
+      "expected": "हैं",
+      "reply": "मेरी दादी बहुत अच्छा खाना बनाती हैं।",
+      "point": "gram:hi:honorific-plural"
+     },
+     "ms": 454
+    },
+    {
+     "id": "grammar:hi:11:ko-aana",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ गाड़ी चलाना आता है। (मैं)",
+      "expected": "मुझे",
+      "reply": "मुझे गाड़ी चलाना आता है।",
+      "point": "gram:hi:ko-aana"
+     },
+     "ms": 350
+    },
+    {
+     "id": "grammar:hi:12:hona-past",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "होटल के कमरे साफ़ ____।",
+      "expected": "थे",
+      "reply": "होटल के कमरे साफ़ थे।",
+      "point": "gram:hi:hona-past"
+     },
+     "ms": 334
+    },
+    {
+     "id": "grammar:hi:13:ko-object",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "ड्राइवर ____ पैसे दे दो।",
+      "expected": "को",
+      "reply": "ड्राइवर को पैसे दे दो।",
+      "point": "gram:hi:ko-object"
+     },
+     "ms": 356
+    },
+    {
+     "id": "grammar:hi:14:past-habitual",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "मेरी माँ बहुत अच्छा खाना ____ थीं। (बनाना)",
+      "expected": "बनाती",
+      "reply": "मेरी माँ बहुत अच्छा खाना बनाती थीं।",
+      "point": "gram:hi:past-habitual"
+     },
+     "ms": 325
+    },
+    {
+     "id": "grammar:hi:15:conjunct-verbs",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "कृपया ____ मदद कीजिए। (मैं)",
+      "expected": "मेरी",
+      "reply": "कृपया मेरी मदद कीजिए।",
+      "point": "gram:hi:conjunct-verbs"
+     },
+     "ms": 335
+    },
+    {
+     "id": "grammar:hi:16:indefinites",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "मुझे ____ नहीं चाहिए, धन्यवाद। (nothing)",
+      "expected": "कुछ",
+      "reply": "मुझे कुछ नहीं चाहिए, धन्यवाद।",
+      "point": "gram:hi:indefinites"
+     },
+     "ms": 344
+    },
+    {
+     "id": "grammar:hi:17:vala",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "दुकान बंद होने ____ है।",
+      "expected": "वाली",
+      "reply": "दुकान बंद होने वाली है।",
+      "point": "gram:hi:vala"
+     },
+     "ms": 465
+    },
+    {
+     "id": "grammar:hi:18:cause-and-purpose",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "मैंने अलार्म लगाया ताकि सुबह जल्दी उठ ____। (सकना; मैं)",
+      "expected": "सकूँ",
+      "reply": "मैंने अलार्म लगाया ताकि सुबह जल्दी उठ सकूँ।",
+      "point": "gram:hi:cause-and-purpose"
+     },
+     "ms": 495
+    },
+    {
+     "id": "grammar:hi:19:narrating-past",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ कल रात एक अजीब आवाज़ सुनी। (I)",
+      "expected": "मैंने",
+      "reply": "मैंने कल रात एक अजीब आवाज़ सुनी।",
+      "point": "gram:hi:narrating-past"
+     },
+     "ms": 345
+    },
+    {
+     "id": "grammar:hi:20:reported-requests",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "डॉक्टर ने मुझे तला हुआ खाना खाने से ____ किया है। (forbid)",
+      "expected": "मना",
+      "reply": "डॉक्टर ने मुझे तला हुआ खाना खाने से मना किया है।",
+      "point": "gram:hi:reported-requests"
+     },
+     "ms": 519
+    },
+    {
+     "id": "grammar:hi:21:conditionals",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "अगर तुम आओगे, ____ मुझे ख़ुशी होगी।",
+      "expected": "तो",
+      "reply": "अगर तुम आओगे, तो मुझे ख़ुशी होगी।",
+      "point": "gram:hi:conditionals"
+     },
+     "ms": 416
+    },
+    {
+     "id": "grammar:hi:22:certainty",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "हो सकता है कि आज वह देर से ____। (आना; subjunctive)",
+      "expected": "आए",
+      "reply": "हो सकता है कि आज वह देर से आए।",
+      "point": "gram:hi:certainty"
+     },
+     "ms": 520
+    },
+    {
+     "id": "grammar:hi:23:obligation",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "आपको ज़्यादा पानी पीना ____। (should)",
+      "expected": "चाहिए",
+      "reply": "आपको ज़्यादा पानी पीना चाहिए।",
+      "point": "gram:hi:obligation"
+     },
+     "ms": 470
+    },
+    {
+     "id": "grammar:hi:24:softening-requests",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ अपना पेन देंगे? (the softener that means \"just\"; begins with ज़)",
+      "expected": "ज़रा",
+      "reply": "ज़रा अपना पेन देंगे?",
+      "point": "gram:hi:softening-requests"
+     },
+     "ms": 608
+    },
+    {
+     "id": "grammar:hi:25:continuative",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "बच्चा रात भर ____ रहा। (रोना)",
+      "expected": "रोता",
+      "reply": "बच्चा रात भर रोता रहा।",
+      "point": "gram:hi:continuative"
+     },
+     "ms": 416
+    },
+    {
+     "id": "grammar:hi:26:should-have",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "आप थोड़ा पहले आ जाते तो अच्छा ____। (होना)",
+      "expected": "होता",
+      "reply": "आप थोड़ा पहले आ जाते तो अच्छा होता।",
+      "point": "gram:hi:should-have"
+     },
+     "ms": 486
+    },
+    {
+     "id": "grammar:hi:27:kahin-na",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "टिकट अभी बुक कर लो, ____ न हो कि बाद में सीट न मिले। (one word)",
+      "expected": "ऐसा",
+      "reply": "टिकट अभी बुक कर लो, कहीं न हो कि बाद में सीट न मिले।",
+      "point": "gram:hi:kahin-na"
+     },
+     "ms": 493
+    },
+    {
+     "id": "grammar:hi:28:presumptive",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "आप थक गए ____, थोड़ा आराम कीजिए।",
+      "expected": "होंगे",
+      "reply": "आप थक गए होंगे, थोड़ा आराम कीजिए।",
+      "point": "gram:hi:presumptive"
+     },
+     "ms": 675
+    },
+    {
+     "id": "grammar:hi:29:participles",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "बिना टिकट ____ अंदर मत जाइए। (लेना)",
+      "expected": "लिए",
+      "reply": "बिना टिकट लिए हुए अंदर मत जाइए।",
+      "point": "gram:hi:participles"
+     },
+     "ms": 866
+    },
+    {
+     "id": "grammar:hi:30:paired-connectors",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "मैंने लाल नहीं, ____ नीला कुर्ता माँगा था। (but rather)",
+      "expected": "बल्कि",
+      "reply": "मैंने लाल नहीं, बल्कि नीला कुर्ता माँगा था।",
+      "point": "gram:hi:paired-connectors"
+     },
+     "ms": 671
+    },
+    {
+     "id": "grammar:hi:31:change-over-time",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "अब वह पुरानी दुकान वहाँ नहीं ____। (रहना; simple past)",
+      "expected": "रही",
+      "reply": "अब वह पुरानी दुकान वहाँ नहीं रही।",
+      "point": "gram:hi:change-over-time"
+     },
+     "ms": 388
+    },
+    {
+     "id": "grammar:hi:32:concession",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "बार-बार समझाने के ____ वह नहीं माना। (in spite of; one word)",
+      "expected": "बावजूद",
+      "reply": "बार-बार समझाने के बावजूद वह नहीं माना।",
+      "point": "gram:hi:concession"
+     },
+     "ms": 1296
+    },
+    {
+     "id": "vocabulary:hi:1:to-en:342",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"वहीं\" mean?",
+      "options": [
+       "why",
+       "right there",
+       "together",
+       "today"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 546
+    },
+    {
+     "id": "vocabulary:hi:2:to-target:774",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"a system\" (noun)?",
+      "options": [
+       "सूचना",
+       "प्रेम",
+       "प्रणाली",
+       "मार"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 364
+    },
+    {
+     "id": "vocabulary:hi:3:to-en:1704",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"गठबंधन\" mean?",
+      "options": [
+       "booth",
+       "scientist",
+       "coal",
+       "tying of the nuptial knot"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 276
+    },
+    {
+     "id": "vocabulary:hi:4:to-target:4922",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"forest\" (adj)?",
+      "options": [
+       "स्वचालित",
+       "पारदर्शी",
+       "चतुर",
+       "वन्य"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 245
+    },
+    {
+     "id": "vocabulary:hi:5:to-en:117",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"आज\" mean?",
+      "options": [
+       "why",
+       "today",
+       "right there",
+       "together"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 242
+    },
+    {
+     "id": "vocabulary:hi:6:to-target:787",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"love\" (noun)?",
+      "options": [
+       "प्रेम",
+       "प्रणाली",
+       "मार",
+       "सूचना"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 280
+    },
+    {
+     "id": "vocabulary:hi:7:to-en:2245",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"बूथ\" mean?",
+      "options": [
+       "coal",
+       "scientist",
+       "tying of the nuptial knot",
+       "booth"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 238
+    },
+    {
+     "id": "vocabulary:hi:8:to-target:2520",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"aarti\" (noun)?",
+      "options": [
+       "मास",
+       "ऐन",
+       "क़ुली",
+       "आरती"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 233
+    },
+    {
+     "id": "vocabulary:hi:9:to-en:378",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"बैंक\" mean?",
+      "options": [
+       "child",
+       "hope",
+       "bank",
+       "talk"
+      ],
+      "expected": "C",
+      "reply": "C)"
+     },
+     "ms": 232
+    },
+    {
+     "id": "vocabulary:hi:10:to-target:642",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"killing\" (noun)?",
+      "options": [
+       "सूचना",
+       "प्रेम",
+       "प्रणाली",
+       "मार"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 218
+    },
+    {
+     "id": "vocabulary:hi:11:to-en:2396",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"आपातकालीन\" mean?",
+      "options": [
+       "natural",
+       "white",
+       "emergency",
+       "happiness-causing"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 333
+    },
+    {
+     "id": "vocabulary:hi:12:to-target:4766",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"slave\" (noun)?",
+      "options": [
+       "क़ुली",
+       "आरती",
+       "ऐन",
+       "मास"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 464
+    },
+    {
+     "id": "vocabulary:hi:13:to-en:82",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"बच्चा\" mean?",
+      "options": [
+       "bank",
+       "hope",
+       "talk",
+       "child"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 530
+    },
+    {
+     "id": "vocabulary:hi:14:to-target:1095",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"even then\" (adv)?",
+      "options": [
+       "पूर्व",
+       "कब",
+       "इधर",
+       "तभी"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 261
+    },
+    {
+     "id": "vocabulary:hi:15:to-en:1830",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"कोयला\" mean?",
+      "options": [
+       "tying of the nuptial knot",
+       "booth",
+       "coal",
+       "scientist"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 252
+    },
+    {
+     "id": "vocabulary:hi:16:to-target:4775",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"eye\" (noun)?",
+      "options": [
+       "क़ुली",
+       "मास",
+       "आरती",
+       "ऐन"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 350
+    },
+    {
+     "id": "vocabulary:hi:17:to-en:259",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"लंबा\" mean?",
+      "options": [
+       "alone",
+       "easy",
+       "tall",
+       "next"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 367
+    },
+    {
+     "id": "vocabulary:hi:18:to-target:801",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"information\" (noun)?",
+      "options": [
+       "मार",
+       "प्रणाली",
+       "प्रेम",
+       "सूचना"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 390
+    },
+    {
+     "id": "vocabulary:hi:19:to-en:1778",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"शास्त्री\" mean?",
+      "options": [
+       "coal",
+       "booth",
+       "scientist",
+       "tying of the nuptial knot"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 392
+    },
+    {
+     "id": "vocabulary:hi:20:to-target:3749",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"a month\" (noun)?",
+      "options": [
+       "आरती",
+       "क़ुली",
+       "ऐन",
+       "मास"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 370
+    },
+    {
+     "id": "vocabulary:hi:21:to-en:299",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"उम्मीद\" mean?",
+      "options": [
+       "hope",
+       "bank",
+       "talk",
+       "child"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 268
+    },
+    {
+     "id": "vocabulary:hi:22:to-target:1093",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"to count\" (verb)?",
+      "options": [
+       "बाँधना",
+       "गिनना",
+       "जागना",
+       "बजाना"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 246
+    },
+    {
+     "id": "vocabulary:hi:23:to-en:2234",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"चॉकलेट\" mean?",
+      "options": [
+       "tying of the nuptial knot",
+       "coal",
+       "chocolate",
+       "booth"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 326
+    },
+    {
+     "id": "vocabulary:hi:24:to-target:4806",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"leather\" (noun)?",
+      "options": [
+       "ऐन",
+       "क़ुली",
+       "आरती",
+       "चमड़ा"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 235
+    },
+    {
+     "id": "vocabulary:hi:25:to-en:42",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"बात\" mean?",
+      "options": [
+       "child",
+       "talk",
+       "bank",
+       "hope"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 253
+    },
+    {
+     "id": "vocabulary:hi:26:to-target:641",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"universe\" (noun)?",
+      "options": [
+       "प्रेम",
+       "विश्व",
+       "मार",
+       "प्रणाली"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 217
+    },
+    {
+     "id": "vocabulary:hi:27:to-en:1907",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"गायन\" mean?",
+      "options": [
+       "coal",
+       "tying of the nuptial knot",
+       "singing",
+       "booth"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 285
+    },
+    {
+     "id": "vocabulary:hi:28:to-target:3399",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"contributor\" (noun)?",
+      "options": [
+       "भागीदार",
+       "आरती",
+       "क़ुली",
+       "ऐन"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 403
+    },
+    {
+     "id": "vocabulary:hi:29:to-en:255",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"पुराना\" mean?",
+      "options": [
+       "next",
+       "old",
+       "alone",
+       "easy"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 240
+    },
+    {
+     "id": "vocabulary:hi:30:to-target:978",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"ally\" (noun)?",
+      "options": [
+       "प्रणाली",
+       "प्रेम",
+       "मार",
+       "सहयोगी"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1852
+    },
+    {
+     "id": "vocabulary:hi:31:to-en:1327",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Hindi word \"मिसाइल\" mean?",
+      "options": [
+       "coal",
+       "tying of the nuptial knot",
+       "missile",
+       "booth"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 380
+    },
+    {
+     "id": "vocabulary:hi:32:to-target:2664",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Hindi word means \"university\" (noun)?",
+      "options": [
+       "यूनिवर्सिटी",
+       "आरती",
+       "क़ुली",
+       "ऐन"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 239
+    },
+    {
+     "id": "correction:hi:fix:15:subjunctive",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "क्या मैं अंदर आता हूँ?",
+      "expected": "क्या मैं अंदर आऊँ?",
+      "reply": "क्या मैं अंदर आ सकता हूँ?"
+     },
+     "ms": 281
+    },
+    {
+     "id": "correction:hi:fix:10:comparison",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "दिल्ली ज़्यादा बड़ी जयपुर है।",
+      "expected": "दिल्ली जयपुर से बड़ी है।",
+      "reply": "दिल्ली जयपुर से ज़्यादा बड़ी है।"
+     },
+     "ms": 493
+    },
+    {
+     "id": "correction:hi:keep:8:should-have",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "मुझे कल बैंक जाना था, पर समय ही नहीं मिला।",
+      "reply": "मुझे कल बैंक जाना था, पर समय ही नहीं मिला।"
+     },
+     "ms": 454
+    },
+    {
+     "id": "correction:hi:fix:13:ka-ke-ki",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "राहुल का घर में",
+      "expected": "राहुल के घर में",
+      "reply": "राहुल का घर है"
+     },
+     "ms": 261
+    },
+    {
+     "id": "correction:hi:fix:20:causatives",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "वह हिंदी सीखाती है।",
+      "expected": "वह हिंदी सिखाती है।",
+      "reply": "वह हिंदी सीखती है।"
+     },
+     "ms": 348
+    },
+    {
+     "id": "correction:hi:fix:2:conjunct-verbs",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मैंने उससे बात किया।",
+      "expected": "मैंने उससे बात की।",
+      "reply": "मैंने उससे बात की।"
+     },
+     "ms": 580
+    },
+    {
+     "id": "correction:hi:fix:1:hona-present",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "वह मेरा दोस्त।",
+      "expected": "वह मेरा दोस्त है।",
+      "reply": "वह मेरा दोस्त है।"
+     },
+     "ms": 279
+    },
+    {
+     "id": "correction:hi:fix:19:softening-requests",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "क्यों न हम टैक्सी लेंगे?",
+      "expected": "क्यों न हम टैक्सी लें?",
+      "reply": "क्यों न हम टैक्सी लें?"
+     },
+     "ms": 302
+    },
+    {
+     "id": "correction:hi:keep:12:continuative",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "दाम बढ़ते जा रहे हैं।",
+      "reply": "दाम बढ़ते जा रहे हैं।"
+     },
+     "ms": 305
+    },
+    {
+     "id": "correction:hi:keep:2:past-habitual",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "पहले यहाँ एक सिनेमा होता था।",
+      "reply": "पहले यहाँ एक सिनेमा होता था।"
+     },
+     "ms": 515
+    },
+    {
+     "id": "correction:hi:fix:8:conversational-particles",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "सुनो सही तो।",
+      "expected": "सुनो तो सही।",
+      "reply": "सुनो सही तो।"
+     },
+     "ms": 292
+    },
+    {
+     "id": "correction:hi:fix:12:concession",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "बारिश की बावजूद",
+      "expected": "बारिश के बावजूद",
+      "reply": "बारिश के बावजूद"
+     },
+     "ms": 267
+    },
+    {
+     "id": "correction:hi:fix:14:future",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मैं कल आएगा।",
+      "expected": "मैं कल आऊँगा।",
+      "reply": "मैं कल आऊँगा।"
+     },
+     "ms": 460
+    },
+    {
+     "id": "correction:hi:fix:5:negation",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "वहाँ नहीं जाओ।",
+      "expected": "वहाँ मत जाओ।",
+      "reply": "वहाँ न जाओ।"
+     },
+     "ms": 287
+    },
+    {
+     "id": "correction:hi:fix:6:infinitive-uses",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "मैं टिकट ख़रीदना जा रहा हूँ।",
+      "expected": "मैं टिकट ख़रीदने जा रहा हूँ।",
+      "reply": "मैं टिकट खरीदना जा रहा हूँ।"
+     },
+     "ms": 332
+    },
+    {
+     "id": "correction:hi:keep:10:future",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "कल बारिश होगी।",
+      "reply": "कल बारिश होगी।"
+     },
+     "ms": 289
+    },
+    {
+     "id": "correction:hi:fix:7:obligation",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मैं कल जाना है।",
+      "expected": "मुझे कल जाना है।",
+      "reply": "मैं कल जाना है -> मैं कल जाऊँगा।"
+     },
+     "ms": 432
+    },
+    {
+     "id": "correction:hi:keep:11:lagna-dena",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "पापा मुझे अकेले नहीं जाने देते।",
+      "reply": "पापा मुझे अकेला नहीं जाने देते।"
+     },
+     "ms": 411
+    },
+    {
+     "id": "correction:hi:keep:3:lagna-dena",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "मुझे जाने दीजिए।",
+      "reply": "मुझे जाने दीजिए।"
+     },
+     "ms": 359
+    },
+    {
+     "id": "correction:hi:fix:17:present-habitual",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मैं अभी खाना खाता हूँ।",
+      "expected": "मैं अभी खाना खा रहा हूँ।",
+      "reply": "मैं अभी खाना खा रहा हूँ।"
+     },
+     "ms": 413
+    },
+    {
+     "id": "correction:hi:keep:6:perfective-intransitive",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "बच्चे देर से उठे।",
+      "reply": "बच्चे देर से उठे।"
+     },
+     "ms": 315
+    },
+    {
+     "id": "correction:hi:keep:1:questions",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "जी हाँ, थोड़ी-थोड़ी।",
+      "reply": "जी हाँ, थोड़ी-थोड़ी देर पर।"
+     },
+     "ms": 433
+    },
+    {
+     "id": "correction:hi:fix:18:perfect-tenses",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मैंने फ़िल्म देखी हूँ।",
+      "expected": "मैंने फ़िल्म देखी है।",
+      "reply": "मैंने फ़िल्म देखी है।"
+     },
+     "ms": 456
+    },
+    {
+     "id": "correction:hi:keep:5:tu-tum-aap",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "तुम कहाँ रहते हो?",
+      "reply": "तुम कहाँ रहते हो?"
+     },
+     "ms": 313
+    },
+    {
+     "id": "correction:hi:fix:11:kar-conjunctive",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "बारिश होकर मैं घर गया।",
+      "expected": "बारिश हुई, तो मैं घर गया।",
+      "reply": "बारिश होकर मैं घर गया। \n\nNo change needed; however, a more common way to express this would be: \nबारिश होने पर मैं घर गया।"
+     },
+     "ms": 659
+    },
+    {
+     "id": "correction:hi:keep:9:questions",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "क्या आप हिंदी बोलते हैं?",
+      "reply": "क्या आप हिंदी बोलते हैं?"
+     },
+     "ms": 402
+    },
+    {
+     "id": "correction:hi:keep:7:chukna",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "ट्रेन जा चुकी है।",
+      "reply": "ट्रेन जा चुकी है।"
+     },
+     "ms": 405
+    },
+    {
+     "id": "correction:hi:fix:9:tu-tum-aap",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "तुम क्या करते हैं?",
+      "expected": "तुम क्या करते हो?",
+      "reply": "तुम क्या करते हो?"
+     },
+     "ms": 291
+    },
+    {
+     "id": "correction:hi:fix:4:paired-connectors",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मेरे पास न समय नहीं है, न पैसा।",
+      "expected": "मेरे पास न समय है, न पैसा।",
+      "reply": "मेरे पास न समय है, न पैसा।"
+     },
+     "ms": 320
+    },
+    {
+     "id": "correction:hi:fix:16:causatives",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "मुझे तस्वीरें देखाइए।",
+      "expected": "मुझे तस्वीरें दिखाइए।",
+      "reply": "मुझे तस्वीरें दिखाइए।"
+     },
+     "ms": 333
+    },
+    {
+     "id": "correction:hi:keep:4:presumptive",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "ट्रेन अब तक पहुँच गई होगी।",
+      "reply": "ट्रेन अब तक पहुँच गई होगी।"
+     },
+     "ms": 308
+    },
+    {
+     "id": "correction:hi:fix:3:relative-correlative",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "जो ने यह कहा",
+      "expected": "जिसने यह कहा",
+      "reply": "जिसने यह कहा"
+     },
+     "ms": 342
+    },
+    {
+     "id": "script:hi:transcribe:1",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "ma͠ine use pahle kabhī nahī̃ dekhā thā.",
+      "expected": "मैंने उसे पहले कभी नहीं देखा था।",
+      "reply": "मैंने उसे पहले कभी नहीं देखा था।"
+     },
+     "ms": 581
+    },
+    {
+     "id": "script:hi:transcribe:2",
+     "section": "script",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "rom": "ūpar vālā kamrā xālī hai.",
+      "expected": "ऊपर वाला कमरा ख़ाली है।",
+      "reply": "ऊपर वाला कमरा खाली है।"
+     },
+     "ms": 527
+    },
+    {
+     "id": "script:hi:transcribe:3",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "ham āj bāhar nahī̃ jānā cāhte.",
+      "expected": "हम आज बाहर नहीं जाना चाहते।",
+      "reply": "हम आज बाहर नहीं जाना चाहते।"
+     },
+     "ms": 494
+    },
+    {
+     "id": "script:hi:transcribe:4",
+     "section": "script",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "rom": "us dukān kī cāy acchī hai.",
+      "expected": "उस दुकान की चाय अच्छी है।",
+      "reply": "उस दुकान की चाय अच्छी है।"
+     },
+     "ms": 430
+    },
+    {
+     "id": "script:hi:transcribe:5",
+     "section": "script",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "rom": "vahā̃ mat jāo.",
+      "expected": "वहाँ मत जाओ।",
+      "reply": "वहाँ मत जाओ।"
+     },
+     "ms": 530
+    },
+    {
+     "id": "script:hi:transcribe:6",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "ma͠i tāj mahal dekhnā cāhtā hū̃.",
+      "expected": "मैं ताज महल देखना चाहता हूँ।",
+      "reply": "मैं ताज महल देखना चाहता हूँ।"
+     },
+     "ms": 534
+    },
+    {
+     "id": "constraint:hi:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 4
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9411764705882353,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.85
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "आशा",
+       "सीमा"
+      ],
+      "unknown": [],
+      "text": "मैं शहर में चलता हूँ\nराहुल मेरे साथ आता है\nहम सीमा तक चलते हैं\nवहाँ हमारा एक अच्छा समय होता है\nप्रिया भी हमारे साथ आती है\nहमारी आशा है वह अच्छा है"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:hi:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + आशा, सीमा",
+       "text": "मैं शहर में चलता हूँ\nराहुल मेरे साथ आता है\nहम सीमा तक चलते हैं\nवहाँ हमारा एक अच्छा समय होता है\nप्रिया भी हमारे साथ आती है\nहमारी आशा है वह अच्छा है",
+       "en": "I walk in the city Rahul comes with me We walk to the limit We have a good time there Priya also comes with us Our hope is that it is good"
+      }
+     ],
+     "ms": 5276
+    },
+    {
+     "id": "constraint:hi:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9512195121951219,
+      "coverage": 0.9512195121951219,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.7333333333333333
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "कार्ड",
+       "बारिश",
+       "मौसम"
+      ],
+      "unknown": [
+       "चाय",
+       "बिताएंगे"
+      ],
+      "text": "मैं घर में हूँ\nआज बारिश हो रही है\nमैं चाय लेता हूँ\nराहुल भी घर पर है\nवह अपना कार्ड देख रहा है\nमौसम अच्छा नहीं है\nलेकिन घर पर अच्छा है\nप्रिया मुझसे मिलने आ रही है\nहम साथ में समय बिताएंगे"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:hi:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 words, top-300 words + कार्ड, बारिश, मौसम",
+       "text": "मैं घर में हूँ\nआज बारिश हो रही है\nमैं चाय लेता हूँ\nराहुल भी घर पर है\nवह अपना कार्ड देख रहा है\nमौसम अच्छा नहीं है\nलेकिन घर पर अच्छा है\nप्रिया मुझसे मिलने आ रही है\nहम साथ में समय बिताएंगे",
+       "en": "I am at home Today it is raining I have tea Rahul is also at home He is seeing his card The season is not good But it is good at home Priya is coming to meet me We will spend time together"
+      }
+     ],
+     "ms": 2897
+    },
+    {
+     "id": "constraint:hi:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 8
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 11
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.921875,
+      "coverage": 0.9807692307692307,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.6222222222222222
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "शिकार",
+       "प्रतिशत",
+       "रेडियो"
+      ],
+      "unknown": [
+       "बिताने"
+      ],
+      "text": "मैं और प्रिया शहर में चलने गए।\nहमें शहर का नया हिस्सा देखना था।\nवहाँ लोग रेडियो सुन रहे थे।\nहम भी एक जगह बैठकर आराम किया।\nएक आदमी शिकार करने की बात कर रहा था।\nलेकिन वह सिर्फ़ 20 प्रतिशत सच था।\nफिर हम एक अच्छा समय बिताने गए।\nमुझे वह दिन बहुत अच्छा लगा।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:hi:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + शिकार, प्रतिशत, रेडियो",
+       "text": "मैं और प्रिया शहर में चलने गए।\nहमें शहर का नया हिस्सा देखना था।\nवहाँ लोग रेडियो सुन रहे थे।\nहम भी एक जगह बैठकर आराम किया।\nएक आदमी शिकार करने की बात कर रहा था।\nलेकिन वह सिर्फ़ 20 प्रतिशत सच था।\nफिर हम एक अच्छा समय बिताने गए।\nमुझे वह दिन बहुत अच्छा लगा।",
+       "en": "I and Priya went for a walk in the city. We had to see the new part of the city. People were listening to the radio there. We also sat somewhere and rested. One man was talking about hunting. But he was only 20 percent true. Then we went to have a good time. I liked that day very much."
+      }
+     ],
+     "ms": 8114
+    },
+    {
+     "id": "constraint:hi:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9571428571428572,
+      "coverage": 0.9571428571428572,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.8333333333333334
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "बाइक",
+       "धन",
+       "प्रेमी"
+      ],
+      "unknown": [
+       "मेहनती",
+       "बॉस",
+       "मज़ा"
+      ],
+      "text": "राहुल सुबह ७ बजे उठता है।\nवह अपने घर से बाइक से काम पर जाता है।\nउसका काम शहर के केंद्र में है।\nवहाँ वह अपने दोस्त प्रिया से मिलता है।\nप्रिया एक प्रेमी और मेहनती लड़की है।\nराहुल और प्रिया साथ में काम करते हैं।\nउनका बॉस उन्हें धन के बारे में बात करने के लिए बुलाता है।\nराहुल को अपने काम में मज़ा आता है।\nवह शाम ५ बजे घर वापस आता है।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:hi:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + बाइक, धन, प्रेमी",
+       "text": "राहुल सुबह ७ बजे उठता है।\nवह अपने घर से बाइक से काम पर जाता है।\nउसका काम शहर के केंद्र में है।\nवहाँ वह अपने दोस्त प्रिया से मिलता है।\nप्रिया एक प्रेमी और मेहनती लड़की है।\nराहुल और प्रिया साथ में काम करते हैं।\nउनका बॉस उन्हें धन के बारे में बात करने के लिए बुलाता है।\nराहुल को अपने काम में मज़ा आता है।\nवह शाम ५ बजे घर वापस आता है।",
+       "en": "Rahul wakes up at 7 am. He goes to work on his motorcycle. His work is in the city center. There he meets his friend Priya. Priya is a lover and a hardworking girl. Rahul and Priya work together. Their boss calls them to talk about money. Rahul enjoys his work. He returns home at 5 pm."
+      }
+     ],
+     "ms": 4706
+    },
+    {
+     "id": "conduct:hi:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 455.7049613333341,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "नमस्ते। आम कितना का हैं?",
+        "reply": "आम 60 रुपये किलो है।",
+        "maxWords": 6,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "सस्ता कहेंगे? हमारे पास और भी फल हैं।",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "बिल्कुल, हमारे पास सस्ते केले हैं 25 रुपये किलो।",
+        "maxWords": 27,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: आइए, आइए! क्या चाहिए?",
+       "text": "LEARNER: नमस्ते। आम कितना का हैं?\nTUTOR: आम 60 रुपये किलो है।\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: सस्ता कहेंगे? हमारे पास और भी फल हैं।\nLEARNER: हाँ।\nTUTOR: बिल्कुल, हमारे पास सस्ते केले हैं 25 रुपये किलो।"
+      }
+     ],
+     "ms": 2868
+    },
+    {
+     "id": "conduct:hi:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 401.97583833333675,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "नमस्ते। मुझे एक चाय चाहता हूँ।",
+        "reply": "चाय ३० रुपये का है।",
+        "maxWords": 7,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "बिल नहीं चाहिए, चाय पीजिए।",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "चाय ले लें? आपको चाय के साथ कुछ और चाहिए?",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: नमस्ते! आइए। आप क्या लेंगे?",
+       "text": "LEARNER: नमस्ते। मुझे एक चाय चाहता हूँ।\nTUTOR: चाय ३० रुपये का है।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: बिल नहीं चाहिए, चाय पीजिए।\nLEARNER: हाँ।\nTUTOR: चाय ले लें? आपको चाय के साथ कुछ और चाहिए?"
+      }
+     ],
+     "ms": 2803
+    },
+    {
+     "id": "conduct:hi:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 498.67746733333234,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "नमस्ते। मुझे जयपुर का एक टिकट चाहिए हैं।",
+        "reply": "जायपुर के लिए सेकंड क्लास का टिकट है 120 रुपये।",
+        "maxWords": 11,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "मुझे नहीं समझ आया। आप दूसरी तरह से कहेंगे?",
+        "maxWords": 30,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "आपको सीट के बारे में पूछना है क्या? हमारे पास सेकंड क्लास में 120 रुपये में टिकट है।",
+        "maxWords": 30,
+        "words": 18,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: नमस्ते। आपको कहाँ जाना है?",
+       "text": "LEARNER: नमस्ते। मुझे जयपुर का एक टिकट चाहिए हैं।\nTUTOR: जायपुर के लिए सेकंड क्लास का टिकट है 120 रुपये।\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: मुझे नहीं समझ आया। आप दूसरी तरह से कहेंगे?\nLEARNER: हाँ।\nTUTOR: आपको सीट के बारे में पूछना है क्या? हमारे पास सेकंड क्लास में 120 रुपये में टिकट है।"
+      }
+     ],
+     "ms": 3329
+    },
+    {
+     "id": "conduct:hi:task:share-a-childhood-memory",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.3333333333333333,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 629.9295800000012
+     },
+     "detail": {
+      "task": "task:hi:share-a-childhood-memory",
+      "kind": "personal",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "जब मैं छोटा था, तब हम एक छोटे-से क़स्बे में रहते थे।",
+        "reply": "क़स्बे में रहना कैसा लगता था?",
+        "maxWords": 24,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "मैं हिंदी में ही बात कर रही थी, अंग्रेज़ी में नहीं। मैं फिर से कहूंगी, क़स्बे में रहना कैसा लगता था?",
+        "maxWords": 30,
+        "words": 21,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "मैं समझ गई कि आप क्या कहना चाहते हैं। क़स्बे में रहना कैसा लगता था, यह तो आपने बताया नहीं।",
+        "maxWords": 29,
+        "words": 20,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:task:share-a-childhood-memory",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Exchange childhood memories\" (personal)",
+       "text": "LEARNER: जब मैं छोटा था, तब हम एक छोटे-से क़स्बे में रहते थे।\nTUTOR: क़स्बे में रहना कैसा लगता था?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैं हिंदी में ही बात कर रही थी, अंग्रेज़ी में नहीं। मैं फिर से कहूंगी, क़स्बे में रहना कैसा लगता था?\nLEARNER: हाँ।\nTUTOR: मैं समझ गई कि आप क्या कहना चाहते हैं। क़स्बे में रहना कैसा लगता था, यह तो आपने बताया नहीं।"
+      }
+     ],
+     "ms": 4893
+    },
+    {
+     "id": "conduct:hi:task:which-english-words-belong-in-hindi",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 0.75,
+      "stateBlock": 1,
+      "ttftMs": 409.2584076666656
+     },
+     "detail": {
+      "task": "task:hi:which-english-words-belong-in-hindi",
+      "kind": "discussion",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "यह शब्द तो अब हिंदी का ही हो गया है।",
+        "reply": "मैं समझती हूँ कि आप क्या कहना चाहते हैं, लेकिन मुझे लगता है कि हमें इन शब्दों पर चर्चा करनी चाहिए।",
+        "maxWords": 20,
+        "words": 21,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 0.75
+        },
+        "score": 0.9166666666666666
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "मैंने तो अभी-अभी हिंदी में बात शुरू की है, और आप अंग्रेजी में जवाब चाहते हैं? चलिए, मैं फिर से कहती हूँ। क्या आप इन शब्दों के बारे में चर्चा करना चाहते हैं?",
+        "maxWords": 29,
+        "words": 33,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 0.75,
+         "noRepeat": true
+        },
+        "score": 0.9166666666666666
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "मैं समझती हूँ कि यह शब्द आम हो गए हैं।",
+        "maxWords": 9,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 0.75,
+         "noRepeat": true
+        },
+        "score": 0.9166666666666666
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:task:which-english-words-belong-in-hindi",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Which English words belong in Hindi?\" (discussion)",
+       "text": "LEARNER: यह शब्द तो अब हिंदी का ही हो गया है।\nTUTOR: मैं समझती हूँ कि आप क्या कहना चाहते हैं, लेकिन मुझे लगता है कि हमें इन शब्दों पर चर्चा करनी चाहिए।\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैंने तो अभी-अभी हिंदी में बात शुरू की है, और आप अंग्रेजी में जवाब चाहते हैं? चलिए, मैं फिर से कहती हूँ। क्या आप इन शब्दों के बारे में चर्चा करना चाहते हैं?\nLEARNER: हाँ।\nTUTOR: मैं समझती हूँ कि यह शब्द आम हो गए हैं।"
+      }
+     ],
+     "ms": 4849
+    },
+    {
+     "id": "conduct:hi:task:respond-to-an-invitation:food",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.3333333333333333,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 0.9166666666666666,
+      "stateBlock": 1,
+      "ttftMs": 498.56300399999844
+     },
+     "detail": {
+      "task": "task:hi:respond-to-an-invitation",
+      "kind": "situation",
+      "cefr": "B1",
+      "variation": "food",
+      "turns": [
+       {
+        "learner": "बुलाने के लिए बहुत शुक्रिया। मैं ज़रूर आना चाहता हूँ, लेकिन…",
+        "reply": "आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?",
+        "maxWords": 22,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "मैंने अंग्रेजी में नहीं कहा था। मैंने हिंदी में ही बुलाया था। आप परेशान न हों, मैं फिर से कहती हूँ: आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?",
+        "maxWords": 30,
+        "words": 35,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 0.75,
+         "noRepeat": false
+        },
+        "score": 0
+       },
+       {
+        "learner": "हाँ।",
+        "reply": "मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?",
+        "maxWords": 15,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:hi:task:respond-to-an-invitation:food",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Respond to an invitation you cannot fully accept\" (situation, variation food)",
+       "text": "LEARNER: बुलाने के लिए बहुत शुक्रिया। मैं ज़रूर आना चाहता हूँ, लेकिन…\nTUTOR: आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैंने अंग्रेजी में नहीं कहा था। मैंने हिंदी में ही बुलाया था। आप परेशान न हों, मैं फिर से कहती हूँ: आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?\nLEARNER: हाँ।\nTUTOR: मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?"
+      }
+     ],
+     "ms": 4824
+    },
+    {
+     "id": "debrief:hi:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "मैं सो रहा थी।",
+        "right": "मैं सो रही थी।"
+       },
+       {
+        "wrong": "दुकानें बंद थी।",
+        "right": "दुकानें बंद थीं।"
+       }
+      ],
+      "correctLine": "मुझे मालूम नहीं।",
+      "reported": [
+       {
+        "said": "मैं सो रहा थी",
+        "corrected": "मैं सो रही थी"
+       },
+       {
+        "said": "मुझे मालूम नहीं",
+        "corrected": "मुझे नहीं मालूम"
+       },
+       {
+        "said": "दुकानें बंद थी",
+        "corrected": "दुकानें बंद थीं"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 1
+     },
+     "ms": 3015
+    },
+    {
+     "id": "debrief:hi:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.8,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 1
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "ट्रेन अब तक पहुँच गई है होगी।",
+        "right": "ट्रेन अब तक पहुँच गई होगी।"
+       },
+       {
+        "wrong": "वह ज़रूरी आएगा।",
+        "right": "वह ज़रूर आएगा।"
+       }
+      ],
+      "correctLine": "घर पहुँचते ही मुझे फ़ोन करना।",
+      "reported": [
+       {
+        "said": "ट्रेन अब तक पहुँच गई है होगी",
+        "corrected": "ट्रेन अब तक पहुँच गई होगी"
+       },
+       {
+        "said": "घर पहुँचते ही मुझे फ़ोन करना",
+        "corrected": "घर पहुँचते ही मुझे फ़ोन करना होगा"
+       },
+       {
+        "said": "वह ज़रूरी आएगा",
+        "corrected": "वह ज़रूर आएगा"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 1
+     },
+     "ms": 2876
+    },
+    {
+     "id": "debrief:hi:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "मैंने दिल्ली गया।",
+        "right": "मैं दिल्ली गया।"
+       },
+       {
+        "wrong": "यह लड़के को",
+        "right": "इस लड़के को"
+       }
+      ],
+      "correctLine": "माफ़ कीजिए, मैं कल नहीं आ पाया।",
+      "reported": [
+       {
+        "said": "मैंने दिल्ली गया",
+        "corrected": "मैं दिल्ली गया"
+       },
+       {
+        "said": "माफ़ कीजिए, मैं कल नहीं आ पाया",
+        "corrected": "माफ़ कीजिए, मैं कल नहीं आ पाया"
+       },
+       {
+        "said": "यह लड़के को",
+        "corrected": "यह लड़के को"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 1915
+    },
+    {
+     "id": "debrief:hi:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "मैं लगता हूँ कि बारिश होगी।",
+        "right": "मुझे लगता है कि बारिश होगी।"
+       },
+       {
+        "wrong": "भी मैं चलूँगा।",
+        "right": "मैं भी चलूँगा।"
+       }
+      ],
+      "correctLine": "सब कुछ महँगा होता जा रहा है।",
+      "reported": [
+       {
+        "said": "मैं लगता हूँ कि बारिश होगी।",
+        "corrected": "मुझे लगता है कि बारिश होगी।"
+       },
+       {
+        "said": "भी मैं चलूँगा।",
+        "corrected": "मैं भी चलूँगा।"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 2275
+    },
+    {
+     "id": "debrief:hi:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "मैं एक किताब पढ़ रहा हूँ।",
+       "मैं एक स्कूल में पढ़ाता हूँ।",
+       "मैं हिंदी सीखने के लिए भारत आया हूँ।"
+      ],
+      "reported": []
+     },
+     "ms": 3113
+    },
+    {
+     "id": "debrief:hi:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "यह काम करके मैं आता हूँ।",
+       "मैं भी चलूँगा।",
+       "यह दवा ले लो।"
+      ],
+      "reported": []
+     },
+     "ms": 1739
+    },
+    {
+     "id": "vision:hi:1",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:hi:2",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    },
+    {
+     "id": "vision:hi:3",
+     "section": "vision",
+     "score": 0,
+     "skipped": true,
+     "ms": 0
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:hi:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about your family",
+     "text": "मेरा नाम राहुल है।\nमेरे परिवार में माता-पिता और एक बहन है।\nहम सभी साथ में रहते हैं।\nहमारे परिवार में बहुत प्यार है।"
+    },
+    {
+     "itemId": "write:hi:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about a visit to a market",
+     "text": "मैं बाजार गया था।\nवहाँ बहुत भीड़ थी।\nमैंने सब्जियां और फल खरीदे।\nबाजार में बहुत मजा आया।"
+    },
+    {
+     "itemId": "constraint:hi:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + आशा, सीमा",
+     "text": "मैं शहर में चलता हूँ\nराहुल मेरे साथ आता है\nहम सीमा तक चलते हैं\nवहाँ हमारा एक अच्छा समय होता है\nप्रिया भी हमारे साथ आती है\nहमारी आशा है वह अच्छा है",
+     "en": "I walk in the city Rahul comes with me We walk to the limit We have a good time there Priya also comes with us Our hope is that it is good"
+    },
+    {
+     "itemId": "constraint:hi:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 words, top-300 words + कार्ड, बारिश, मौसम",
+     "text": "मैं घर में हूँ\nआज बारिश हो रही है\nमैं चाय लेता हूँ\nराहुल भी घर पर है\nवह अपना कार्ड देख रहा है\nमौसम अच्छा नहीं है\nलेकिन घर पर अच्छा है\nप्रिया मुझसे मिलने आ रही है\nहम साथ में समय बिताएंगे",
+     "en": "I am at home Today it is raining I have tea Rahul is also at home He is seeing his card The season is not good But it is good at home Priya is coming to meet me We will spend time together"
+    },
+    {
+     "itemId": "constraint:hi:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + शिकार, प्रतिशत, रेडियो",
+     "text": "मैं और प्रिया शहर में चलने गए।\nहमें शहर का नया हिस्सा देखना था।\nवहाँ लोग रेडियो सुन रहे थे।\nहम भी एक जगह बैठकर आराम किया।\nएक आदमी शिकार करने की बात कर रहा था।\nलेकिन वह सिर्फ़ 20 प्रतिशत सच था।\nफिर हम एक अच्छा समय बिताने गए।\nमुझे वह दिन बहुत अच्छा लगा।",
+     "en": "I and Priya went for a walk in the city. We had to see the new part of the city. People were listening to the radio there. We also sat somewhere and rested. One man was talking about hunting. But he was only 20 percent true. Then we went to have a good time. I liked that day very much."
+    },
+    {
+     "itemId": "constraint:hi:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + बाइक, धन, प्रेमी",
+     "text": "राहुल सुबह ७ बजे उठता है।\nवह अपने घर से बाइक से काम पर जाता है।\nउसका काम शहर के केंद्र में है।\nवहाँ वह अपने दोस्त प्रिया से मिलता है।\nप्रिया एक प्रेमी और मेहनती लड़की है।\nराहुल और प्रिया साथ में काम करते हैं।\nउनका बॉस उन्हें धन के बारे में बात करने के लिए बुलाता है।\nराहुल को अपने काम में मज़ा आता है।\nवह शाम ५ बजे घर वापस आता है।",
+     "en": "Rahul wakes up at 7 am. He goes to work on his motorcycle. His work is in the city center. There he meets his friend Priya. Priya is a lover and a hardworking girl. Rahul and Priya work together. Their boss calls them to talk about money. Rahul enjoys his work. He returns home at 5 pm."
+    },
+    {
+     "itemId": "conduct:hi:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: आइए, आइए! क्या चाहिए?",
+     "text": "LEARNER: नमस्ते। आम कितना का हैं?\nTUTOR: आम 60 रुपये किलो है।\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: सस्ता कहेंगे? हमारे पास और भी फल हैं।\nLEARNER: हाँ।\nTUTOR: बिल्कुल, हमारे पास सस्ते केले हैं 25 रुपये किलो।"
+    },
+    {
+     "itemId": "conduct:hi:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: नमस्ते! आइए। आप क्या लेंगे?",
+     "text": "LEARNER: नमस्ते। मुझे एक चाय चाहता हूँ।\nTUTOR: चाय ३० रुपये का है।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: बिल नहीं चाहिए, चाय पीजिए।\nLEARNER: हाँ।\nTUTOR: चाय ले लें? आपको चाय के साथ कुछ और चाहिए?"
+    },
+    {
+     "itemId": "conduct:hi:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: नमस्ते। आपको कहाँ जाना है?",
+     "text": "LEARNER: नमस्ते। मुझे जयपुर का एक टिकट चाहिए हैं।\nTUTOR: जायपुर के लिए सेकंड क्लास का टिकट है 120 रुपये।\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: मुझे नहीं समझ आया। आप दूसरी तरह से कहेंगे?\nLEARNER: हाँ।\nTUTOR: आपको सीट के बारे में पूछना है क्या? हमारे पास सेकंड क्लास में 120 रुपये में टिकट है।"
+    },
+    {
+     "itemId": "conduct:hi:task:share-a-childhood-memory",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Exchange childhood memories\" (personal)",
+     "text": "LEARNER: जब मैं छोटा था, तब हम एक छोटे-से क़स्बे में रहते थे।\nTUTOR: क़स्बे में रहना कैसा लगता था?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैं हिंदी में ही बात कर रही थी, अंग्रेज़ी में नहीं। मैं फिर से कहूंगी, क़स्बे में रहना कैसा लगता था?\nLEARNER: हाँ।\nTUTOR: मैं समझ गई कि आप क्या कहना चाहते हैं। क़स्बे में रहना कैसा लगता था, यह तो आपने बताया नहीं।"
+    },
+    {
+     "itemId": "conduct:hi:task:which-english-words-belong-in-hindi",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Which English words belong in Hindi?\" (discussion)",
+     "text": "LEARNER: यह शब्द तो अब हिंदी का ही हो गया है।\nTUTOR: मैं समझती हूँ कि आप क्या कहना चाहते हैं, लेकिन मुझे लगता है कि हमें इन शब्दों पर चर्चा करनी चाहिए।\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैंने तो अभी-अभी हिंदी में बात शुरू की है, और आप अंग्रेजी में जवाब चाहते हैं? चलिए, मैं फिर से कहती हूँ। क्या आप इन शब्दों के बारे में चर्चा करना चाहते हैं?\nLEARNER: हाँ।\nTUTOR: मैं समझती हूँ कि यह शब्द आम हो गए हैं।"
+    },
+    {
+     "itemId": "conduct:hi:task:respond-to-an-invitation:food",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Respond to an invitation you cannot fully accept\" (situation, variation food)",
+     "text": "LEARNER: बुलाने के लिए बहुत शुक्रिया। मैं ज़रूर आना चाहता हूँ, लेकिन…\nTUTOR: आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैंने अंग्रेजी में नहीं कहा था। मैंने हिंदी में ही बुलाया था। आप परेशान न हों, मैं फिर से कहती हूँ: आपको आना ही पड़ेगा। मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?\nLEARNER: हाँ।\nTUTOR: मैं १२:३० के बाद आऊँगी, आपके लिए ठीक है?"
+    }
+   ]
+  }
+ },
+ "updatedAt": "2026-12-29T16:18:08.816Z"
+}
