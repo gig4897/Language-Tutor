@@ -51,7 +51,7 @@ E2E_CLOSED_SERVER_URL=http://127.0.0.1:8091 node e2e/run.mjs own-server/closed
 | `E2E_SHOTS` | `e2e/.shots` | where screenshots go (git-ignored) |
 | `E2E_ACTIVITIES` | `14` | how many activities flow A works through |
 | `OPENROUTER_API_KEY` | — | the key the bridge sends (see below) |
-| `E2E_VIA_NODE` | — | `1`: fetch an `https://` site under test from Node (for sandboxes where only Node has network access), e.g. `E2E_BASE_URL=https://continuo-language-tutor.netlify.app E2E_VIA_NODE=1 node e2e/run.mjs no-model/a-first` |
+| `E2E_VIA_NODE` | — | `1`: fetch an `https://` site under test from Node (for sandboxes where only Node has network access), e.g. `E2E_BASE_URL=https://continuo.vcodeworks.dev E2E_VIA_NODE=1 node e2e/run.mjs no-model/a-first` |
 
 ## The model
 

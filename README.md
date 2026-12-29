@@ -8,10 +8,10 @@ content, memory of what you know, and an honest measure of how far you have come
 There are no chapters. Learning is one continuous stream, and progress is a fluency score that
 moves only when you are scored while learning — never for time spent, and never for time away.
 
-- **Try it:** <https://continuo-language-tutor.netlify.app> (the app only; your data stays in your browser)
+- **Try it:** <https://continuo.vcodeworks.dev> (the app only; your data stays in your browser)
 - **Languages** (for English speakers): Mandarin, Hindi, Spanish, Arabic, French, Bengali, Portuguese
 - **Run your own:** [`docs/SELF-HOSTING.md`](docs/SELF-HOSTING.md)
-- **Which models are good enough:** <https://continuo-language-tutor.netlify.app/models> (what we recommend, boxed; every result shown) and the full method in [`docs/models/README.md`](docs/models/README.md)
+- **Which models are good enough:** <https://continuo.vcodeworks.dev/models> (what we recommend, boxed; every result shown) and the full method in [`docs/models/README.md`](docs/models/README.md)
 - **Method, product rules, architecture:** [`docs/PLAN.md`](docs/PLAN.md)
 
 ## What it does

@@ -59,8 +59,6 @@ So the next stages can be exact. Answer in one message:
 3. Do you already use Tailscale on the box and the phone?
 4. Phone: iPhone or Android, and which browser you normally use.
 5. Which language you will study first, and roughly how much you already know.
-6. Is GitHub sign-in set up on the box (`gh auth status`, or an SSH key)? The repository is
-   private, so cloning needs it.
 
 ## Stage 1 — Install on the Linux box (20–30 minutes)
 
