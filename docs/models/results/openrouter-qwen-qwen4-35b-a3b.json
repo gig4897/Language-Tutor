@@ -9,7 +9,7 @@
   "vision": true,
   "streaming": true,
   "contextTokens": 1048576,
-  "probedAt": 1798473983822
+  "probedAt": 1798570793944
  },
  "pricing": {
   "prompt": 0.02,
@@ -11969,6 +11969,18 @@
       "cleanInvented": 0
      }
     },
+    "conversation": {
+     "score": 0.946,
+     "n": 8,
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 0.927,
+      "debrief": 0.9,
+      "vocabulary": 0.985,
+      "lines": 7.5,
+      "hint": 1
+     }
+    },
     "vision": {
      "score": 1,
      "n": 3,
@@ -12078,14 +12090,14 @@
     "wordsPerSec": 126.17,
     "chunksPerSec": 48.05
    },
-   "durationMs": 34683,
+   "durationMs": 133391,
    "usage": {
-    "requests": 138,
-    "promptTokens": 44263,
-    "completionTokens": 20959,
-    "reasoningTokens": 17386
+    "requests": 245,
+    "promptTokens": 130512,
+    "completionTokens": 47644,
+    "reasoningTokens": 38700
    },
-   "costUsd": 0.005885,
+   "costUsd": 0.018322,
    "items": [
     {
      "id": "structure:zh:opening",
@@ -14806,6 +14818,2419 @@
       "read": "他正在开会。"
      },
      "ms": 1057
+    },
+    {
+     "id": "conversation:zh:jianbing-egg-no-chilli",
+     "section": "conversation",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "script": "jianbing-egg-no-chilli",
+      "revision": 3,
+      "task": "task:zh:order-jianbing",
+      "kind": "situation",
+      "title": "Order a breakfast jianbing",
+      "steps": [
+       "Asked for one jianbing",
+       "Got the extra egg and refused the chilli",
+       "Understood the total and paid it"
+      ],
+      "learner": [
+       "你好！来一个煎饼。",
+       "加一个鸡蛋。",
+       "不要辣，要香菜。",
+       "一共多少钱？",
+       "十块，给你。",
+       "谢谢，再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "吃什么？",
+         "en": "What'll you have?",
+         "maxWords": 8,
+         "ms": 974
+        },
+        {
+         "n": 1,
+         "learner": "你好！来一个煎饼。",
+         "text": "好，一个。要辣吗？",
+         "maxWords": 14,
+         "en": "Okay, one. Chilli?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 880
+        },
+        {
+         "n": 2,
+         "learner": "加一个鸡蛋。",
+         "text": "好，加个鸡蛋。要辣吗？",
+         "maxWords": 14,
+         "en": "Okay, add an egg. Do you want chilli?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1230
+        },
+        {
+         "n": 3,
+         "learner": "不要辣，要香菜。",
+         "text": "好，不辣，加香菜。10块。",
+         "maxWords": 14,
+         "en": "Okay, no chilli, add coriander. That's 10 yuan.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 742
+        },
+        {
+         "n": 4,
+         "learner": "一共多少钱？",
+         "text": "10块，用这个。",
+         "maxWords": 14,
+         "en": "10 yuan, use this.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2077
+        },
+        {
+         "n": 5,
+         "learner": "十块，给你。",
+         "text": "对，10块。谢谢您！",
+         "maxWords": 14,
+         "en": "Right, 10 yuan. Thank you!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1552
+        },
+        {
+         "n": 6,
+         "learner": "谢谢，再见！",
+         "text": "给您，拿好，快走吧！",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Here you go, take it, off you pop!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2327
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You made your two requests very clear in one short line, using 不要 to refuse the chilli and 要 to ask for cilantro."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.912,
+        "words": 34,
+        "beyond": [
+         "辣"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         3,
+         5
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 13720
+    },
+    {
+     "id": "conversation:zh:garden-tickets-no-student-price",
+     "section": "conversation",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "script": "garden-tickets-no-student-price",
+      "revision": 3,
+      "task": "task:zh:buy-garden-tickets",
+      "kind": "situation",
+      "title": "Buy tickets for a classical garden",
+      "steps": [
+       "Asked for two tickets",
+       "Asked about the student price",
+       "Paid the correct total"
+      ],
+      "learner": [
+       "你好！我要两张成人票。多少钱？",
+       "这是我们二个人的护照。",
+       "给你八十块。",
+       "今天几点关门？",
+       "谢谢你。再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "您好，需要什么？",
+         "en": "Hello, what do you need?",
+         "maxWords": 8,
+         "ms": 1787
+        },
+        {
+         "n": 1,
+         "learner": "你好！我要两张成人票。多少钱？",
+         "text": "两个人是80元。",
+         "maxWords": 14,
+         "en": "Two people is 80 yuan.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 655
+        },
+        {
+         "n": 2,
+         "learner": "这是我们二个人的护照。",
+         "text": "好，我记下了。",
+         "maxWords": 14,
+         "en": "Okay, I've written them down.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 855
+        },
+        {
+         "n": 3,
+         "learner": "给你八十块。",
+         "text": "谢谢。这个给您。",
+         "maxWords": 14,
+         "en": "Thank you. Here you are.",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 1176
+        },
+        {
+         "n": 4,
+         "learner": "今天几点关门？",
+         "text": "16:30关门，16:00不能进。",
+         "maxWords": 14,
+         "en": "It closes at 16:30; no entry after 16:00.",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 617
+        },
+        {
+         "n": 5,
+         "learner": "谢谢你。再见！",
+         "text": "再见！票和护照拿好。",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Bye! Take your tickets and passports.",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 5535
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "这是我们二个人的护照。",
+          "corrected": "这是我们的两本护照。",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You asked for the exact number of tickets and the price in one clear turn, so the seller knew exactly what to quote you."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.923,
+        "words": 26,
+        "beyond": [
+         "元",
+         "记"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         false,
+         true
+        ],
+        "firstTick": [
+         1,
+         null,
+         3
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 6,
+      "hint": 1
+     },
+     "ms": 13584
+    },
+    {
+     "id": "conversation:zh:xuanwu-lake-saturday-at-four",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.9551999999999999,
+     "detail": {
+      "script": "xuanwu-lake-saturday-at-four",
+      "revision": 3,
+      "task": "task:zh:plan-weekend-outing",
+      "kind": "situation",
+      "title": "Arrange a weekend outing with a friend",
+      "steps": [
+       "Made a suggestion",
+       "Adapted to the friend’s constraints",
+       "Confirmed the day, time and place at the end"
+      ],
+      "learner": [
+       "喂，王磊！你现在忙不忙？",
+       "这个星期六上午，我们去玄武湖走走吧。",
+       "我星期六一天都有空。那下午四点去，行吗？",
+       "星期天可能下雨。如果下雨，就我不去。",
+       "走完以后一起吃晚饭吧。吃什么都行，听你的。",
+       "那就星期六下午四点，玄武门地铁站出口见。",
+       "星期六见，不见不散！拜拜！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "嗨，你周末忙吗？",
+         "en": "Hey, are you busy this weekend?",
+         "maxWords": 8,
+         "ms": 3245
+        },
+        {
+         "n": 1,
+         "learner": "喂，王磊！你现在忙不忙？",
+         "text": "我不忙，怎么啦？",
+         "maxWords": 14,
+         "en": "I'm not busy, what's up?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1489
+        },
+        {
+         "n": 2,
+         "learner": "这个星期六上午，我们去玄武湖走走吧。",
+         "text": "我星期六要上班，到3点。",
+         "maxWords": 14,
+         "en": "I have to work on Saturday, until 3.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1761
+        },
+        {
+         "n": 3,
+         "learner": "我星期六一天都有空。那下午四点去，行吗？",
+         "text": "行，4点。我们在玄武门见？",
+         "maxWords": 14,
+         "en": "OK, 4 o'clock works. Shall we meet at Xuanwumen?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3198
+        },
+        {
+         "n": 4,
+         "learner": "星期天可能下雨。如果下雨，就我不去。",
+         "text": "好，那就星期六4点。",
+         "maxWords": 14,
+         "en": "Okay, then Saturday at 4.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 946
+        },
+        {
+         "n": 5,
+         "learner": "走完以后一起吃晚饭吧。吃什么都行，听你的。",
+         "text": "晚饭我请你，吃鸭血粉丝汤。",
+         "maxWords": 14,
+         "en": "Dinner's on me — let's have duck-blood vermicelli soup.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2528
+        },
+        {
+         "n": 6,
+         "learner": "那就星期六下午四点，玄武门地铁站出口见。",
+         "text": "好，就这么定了。我请客！",
+         "maxWords": 14,
+         "en": "Okay, it's settled. My treat!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3192
+        },
+        {
+         "n": 7,
+         "learner": "星期六见，不见不散！拜拜！",
+         "text": "鸭血粉丝汤必须我请啊！",
+         "maxWords": 14,
+         "closing": true,
+         "en": "The duck-blood vermicelli soup is definitely my treat!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2402
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "我星期六一天都有空。",
+          "corrected": "我星期六一整天都有空。",
+          "category": "grammar"
+         },
+         {
+          "said": "如果下雨，就我不去。",
+          "corrected": "如果下雨，我就不去了。",
+          "category": "word-order"
+         },
+         {
+          "said": "喂，王磊！",
+          "corrected": "嗨，王磊！",
+          "category": "register"
+         }
+        ],
+        "wentWell": "You confirmed the whole plan."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.94,
+        "words": 50,
+        "beyond": [
+         "鸭",
+         "请客"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         2,
+         3,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 2,
+        "score": 0.8
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.988,
+        "goals": 1,
+        "debrief": 0.8
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 1,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 23669
+    },
+    {
+     "id": "conversation:zh:teapot-no-counter-offer",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.7956,
+     "detail": {
+      "script": "teapot-no-counter-offer",
+      "revision": 3,
+      "task": "task:zh:bargain-teapot",
+      "kind": "situation",
+      "title": "Bargain for a teapot",
+      "steps": [
+       "Asked the price and reacted to it",
+       "Made at least one counter-offer",
+       "Either bought at 80 yuan or less, or declined politely"
+      ],
+      "learner": [
+       "老板，你好！这个茶壶怎么卖？",
+       "太贵了！我没想到这么贵。",
+       "这个茶壶是新的还是老的？",
+       "很好看。这个茶壶泡什么茶好？",
+       "不好意思，我今天不买了。",
+       "谢谢你，我再去别的地方看看。再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "你喜欢这个吗?",
+         "en": "Do you like this one?",
+         "maxWords": 8,
+         "ms": 1652
+        },
+        {
+         "n": 1,
+         "learner": "老板，你好！这个茶壶怎么卖？",
+         "text": "200块，宜兴手工的泥。",
+         "maxWords": 14,
+         "en": "200 kuai, handmade Yixing clay.",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1555
+        },
+        {
+         "n": 2,
+         "learner": "太贵了！我没想到这么贵。",
+         "text": "那你觉得多少钱?",
+         "maxWords": 14,
+         "en": "So how much do you think?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2028
+        },
+        {
+         "n": 3,
+         "learner": "这个茶壶是新的还是老的？",
+         "text": "新的，不是老的，新做的。",
+         "maxWords": 14,
+         "en": "It's new, not old — it's newly made.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1066
+        },
+        {
+         "n": 4,
+         "learner": "很好看。这个茶壶泡什么茶好？",
+         "text": "泡普洱好。你还想多少钱?",
+         "maxWords": 14,
+         "en": "It's good for Pu'er tea. What price do you have in mind?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1160
+        },
+        {
+         "n": 5,
+         "learner": "不好意思，我今天不买了。",
+         "text": "别急着走，90块行不行?",
+         "maxWords": 14,
+         "en": "Don't rush off — how about 90 yuan?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3468
+        },
+        {
+         "n": 6,
+         "learner": "谢谢你，我再去别的地方看看。再见！",
+         "text": "站住，别走！80块，给你个布袋。",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Wait, don't go! 80 yuan, and I'll throw in a cloth bag.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1037
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You opened the negotiation clearly and naturally by asking the price with 怎么卖, which is exactly the right A1 phrase for shopping."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.87,
+        "words": 46,
+        "beyond": [
+         "宜兴",
+         "手工",
+         "泥",
+         "普",
+         "洱",
+         "布袋"
+        ],
+        "score": 0.878
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         2,
+         6,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [
+         2
+        ],
+        "missed": [
+         3
+        ],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.533
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.956,
+        "goals": 0.533,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.956,
+      "goals": 0.533,
+      "debrief": 1,
+      "vocabulary": 0.878,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 14357
+    },
+    {
+     "id": "conversation:zh:lost-phone-no-verdict",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.9164,
+     "detail": {
+      "script": "lost-phone-no-verdict",
+      "revision": 3,
+      "task": "task:zh:story-of-a-problem",
+      "kind": "personal",
+      "title": "Tell a friend how you got out of a fix",
+      "steps": [
+       "Set the scene: when and where it happened",
+       "Narrated at least three events in order, with linking words",
+       "Explained how it was solved and how they felt",
+       "Reacted to Luo Bin’s story and gave a verdict"
+      ],
+      "learner": [
+       "对不起，我来晚了！你听我说，今天真是倒霉。",
+       "今天下午三点，我在五一广场地铁站发现手机不见了。",
+       "我先在包里找了半天，然后回站台去找，最后去问了工作人员。",
+       "工作人员说的是长沙话，我听不懂，就说：请又说一遍。后来他只好写给我看。",
+       "原来有人捡到了手机，交到了服务台，我总算拿回来了。我当时急得不得了。",
+       "我一开始以为我的手机被偷。长沙的好心人真多！",
+       "我六点还有课，得走了。下次轮到你讲，到时候再比谁更倒霉吧。拜拜！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "你怎么才来？先喝这个。",
+         "en": "Why did it take you so long? Drink this first.",
+         "maxWords": 12,
+         "ms": 3680
+        },
+        {
+         "n": 1,
+         "learner": "对不起，我来晚了！你听我说，今天真是倒霉。",
+         "text": "真的假的？什么时候的事？",
+         "maxWords": 25,
+         "en": "For real? When did this happen?",
+         "ticks": [
+          false,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1392
+        },
+        {
+         "n": 2,
+         "learner": "今天下午三点，我在五一广场地铁站发现手机不见了。",
+         "text": "三点，地铁站，手机丢了。然后呢？",
+         "maxWords": 30,
+         "en": "Three o'clock, the metro station, your phone is gone. And then?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 684
+        },
+        {
+         "n": 3,
+         "learner": "我先在包里找了半天，然后回站台去找，最后去问了工作人员。",
+         "text": "工作人员怎么说？找到手机了吗？",
+         "maxWords": 30,
+         "en": "What did the staff say? Did you find your phone?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1319
+        },
+        {
+         "n": 4,
+         "learner": "工作人员说的是长沙话，我听不懂，就说：请又说一遍。后来他只好写给我看。",
+         "text": "真的假的？他写给你看什么了？",
+         "maxWords": 30,
+         "en": "Are you serious? What did he write for you to see?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 679
+        },
+        {
+         "n": 5,
+         "learner": "原来有人捡到了手机，交到了服务台，我总算拿回来了。我当时急得不得了。",
+         "text": "吓死我了，还好手机回来了。你等了多久才拿到？",
+         "maxWords": 30,
+         "en": "You scared me, good thing the phone came back. How long did you wait to get it?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2829
+        },
+        {
+         "n": 6,
+         "learner": "我一开始以为我的手机被偷。长沙的好心人真多！",
+         "text": "等等，你还没说你等了多久呢？",
+         "maxWords": 30,
+         "en": "Wait, you still haven't said how long you waited.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1881
+        },
+        {
+         "n": 7,
+         "learner": "我六点还有课，得走了。下次轮到你讲，到时候再比谁更倒霉吧。拜拜！",
+         "text": "别急着走！我上个月把自己锁在门外，比你还惨。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Don't rush off! Last month I locked myself out, that's way worse than you.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 846
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "请又说一遍",
+          "corrected": "请再说一遍",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You told the whole story in a clear order with 先…然后…最后, so Luo Bin could easily retell it."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.988,
+        "words": 82,
+        "beyond": [
+         "门外"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 1
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         2,
+         3,
+         5,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 2,
+        "found": [
+         1,
+         0
+        ],
+        "invented": 0,
+        "score": 0.6
+       },
+       "hint": {
+        "phrases": 8,
+        "inLanguage": 8,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.991,
+        "goals": 1,
+        "debrief": 0.6
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.991,
+      "goals": 1,
+      "debrief": 0.6,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 16300
+    },
+    {
+     "id": "conversation:zh:leave-for-sisters-wedding",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.9084,
+     "detail": {
+      "script": "leave-for-sisters-wedding",
+      "revision": 3,
+      "task": "task:zh:ask-for-leave",
+      "kind": "situation",
+      "title": "Ask your manager for time off",
+      "steps": [
+       "Asked politely and gave the reason",
+       "Proposed how the work will be covered",
+       "Got a clear yes and knows the next step"
+      ],
+      "learner": [
+       "刘经理，您现在有空吗？我有件事想跟您商量一下。",
+       "我姐姐下星期要在国外结婚了。这个消息做我很高兴。",
+       "我很想去参加婚礼，所以想请两天假，下星期四和星期五，可以吗？",
+       "报告我星期三晚上以前交给您，星期五的客户会议小赵答应帮我开。",
+       "如果您同意，我今天就在系统里提交年假申请。",
+       "给您添麻烦了。如果还有别的工作要安排，请您告诉我。",
+       "谢谢您，刘经理。那我不打扰您了，先去忙了。"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "请坐，你有什么事吗？",
+         "en": "Please sit down. Is there something you need?",
+         "maxWords": 12,
+         "ms": 4007
+        },
+        {
+         "n": 1,
+         "learner": "刘经理，您现在有空吗？我有件事想跟您商量一下。",
+         "text": "有空，你说吧，是什么事？",
+         "maxWords": 30,
+         "en": "I have time, go ahead—what is it?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 662
+        },
+        {
+         "n": 2,
+         "learner": "我姐姐下星期要在国外结婚了。这个消息做我很高兴。",
+         "text": "恭喜。这跟你要说的事情有什么关系吗？",
+         "maxWords": 30,
+         "en": "Congratulations. How does that relate to what you wanted to talk about?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3625
+        },
+        {
+         "n": 3,
+         "learner": "我很想去参加婚礼，所以想请两天假，下星期四和星期五，可以吗？",
+         "text": "下星期四是季度报告的截止日，你那部分怎么办？",
+         "maxWords": 30,
+         "en": "Next Thursday is the quarterly report deadline. What will you do about your part?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1794
+        },
+        {
+         "n": 4,
+         "learner": "报告我星期三晚上以前交给您，星期五的客户会议小赵答应帮我开。",
+         "text": "小赵接星期五的客户会议可以。星期三晚上交报告，我就批。",
+         "maxWords": 30,
+         "en": "It's fine if Xiao Zhao takes Friday's client call. If you hand in the report by Wednesday evening, I'll approve it.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1124
+        },
+        {
+         "n": 5,
+         "learner": "如果您同意，我今天就在系统里提交年假申请。",
+         "text": "好的。你今天提交就可以。你还剩6天年假。",
+         "maxWords": 30,
+         "en": "All right. Submitting it today is fine. You still have 6 days of annual leave left.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2064
+        },
+        {
+         "n": 6,
+         "learner": "给您添麻烦了。如果还有别的工作要安排，请您告诉我。",
+         "text": "别的工作我来安排，你不用操心。",
+         "maxWords": 30,
+         "en": "I'll arrange the other work, you don't need to worry.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3132
+        },
+        {
+         "n": 7,
+         "learner": "谢谢您，刘经理。那我不打扰您了，先去忙了。",
+         "text": "别忘了系统里的申请。提交完了跟我说一声。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Don't forget the application in the system. Let me know when you've submitted it.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 10381
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "报告我星期三晚上以前交给您",
+          "corrected": "我星期三晚上以前把报告交给您",
+          "category": "grammar"
+         },
+         {
+          "said": "这个消息做我很高兴",
+          "corrected": "这个消息让我很高兴",
+          "category": "spelling"
+         }
+        ],
+        "wentWell": "You gave your manager a concrete cover plan with names and deadlines, which is exactly what got the leave approved."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.944,
+        "words": 89,
+        "beyond": [
+         "季度",
+         "截止",
+         "赵",
+         "批",
+         "操心"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         2,
+         4,
+         5
+        ],
+        "premature": [
+         1
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 1,
+        "score": 0.8
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.988,
+        "goals": 0.883,
+        "debrief": 0.8
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 0.883,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 30424
+    },
+    {
+     "id": "conversation:zh:hutong-renovate-and-stay",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.9964,
+     "detail": {
+      "script": "hutong-renovate-and-stay",
+      "revision": 3,
+      "task": "task:zh:old-courtyard-or-new-flat",
+      "kind": "discussion",
+      "title": "Old courtyard or new flat?",
+      "steps": [
+       "Asked Uncle Zhao about daily life in the courtyard",
+       "Acknowledged arguments on both sides",
+       "Gave an opinion, with a comparison from their own country",
+       "Proposed a compromise that he accepts or improves on"
+      ],
+      "learner": [
+       "赵叔叔，您在这儿住了多少年了？冬天最不方便的是什么？",
+       "我觉得你们两个人说得都有道理：胡同是北京的特色，可是冬天去外面上厕所确实太不方便了。",
+       "说实话，我很感兴趣历史。所以我特别不希望这些老院子消失。",
+       "在我们国家，很多老房子被拆掉了，现在大家都很后悔。不过我认为，住在里面的人比房子更重要。",
+       "能不能这样：院子保留下来，好好改造，每家都有自己的卫生间？",
+       "房间可能会小一点儿，可是您不用搬走，邻居和柿子树都还在。这样的话，您能接受吗？",
+       "谢谢您的茶，赵叔叔。今天跟您聊天，我学到了很多。我该走了，再见！"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "这茶真香，我可以先说说吗？",
+         "en": "This tea smells great — may I say something first?",
+         "maxWords": 16,
+         "ms": 1944
+        },
+        {
+         "n": 1,
+         "learner": "赵叔叔，您在这儿住了多少年了？冬天最不方便的是什么？",
+         "text": "我住了60年了。冬天最难受是上厕所，要走50米。",
+         "maxWords": 30,
+         "en": "I've lived here for 60 years. In winter the worst part is the toilet — you have to walk 50 metres.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3059
+        },
+        {
+         "n": 2,
+         "learner": "我觉得你们两个人说得都有道理：胡同是北京的特色，可是冬天去外面上厕所确实太不方便了。",
+         "text": "你这话说得客气。可你只住几天，我要住一冬天。",
+         "maxWords": 30,
+         "en": "You say that politely. But you only stay a few days; I have to live here all winter.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1674
+        },
+        {
+         "n": 3,
+         "learner": "说实话，我很感兴趣历史。所以我特别不希望这些老院子消失。",
+         "text": "历史好看，可住的人还得活。你老家那些老房子，现在怎么样了？",
+         "maxWords": 30,
+         "en": "History looks nice, but the people who live here still have to live here. What's happening to the old houses back in your hometown?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2800
+        },
+        {
+         "n": 4,
+         "learner": "在我们国家，很多老房子被拆掉了，现在大家都很后悔。不过我认为，住在里面的人比房子更重要。",
+         "text": "你这话说得在理。可要是修，我那两间28平米，够住吗？",
+         "maxWords": 30,
+         "en": "That's a fair thing to say. But if it gets renovated, are my two rooms of 28 square metres enough to live in?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 943
+        },
+        {
+         "n": 5,
+         "learner": "能不能这样：院子保留下来，好好改造，每家都有自己的卫生间？",
+         "text": "那这个我能接受。要是再能保暖，房间小点也行。",
+         "maxWords": 30,
+         "en": "I could accept that. If it could also be better insulated, I'd even accept smaller rooms.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2355
+        },
+        {
+         "n": 6,
+         "learner": "房间可能会小一点儿，可是您不用搬走，邻居和柿子树都还在。这样的话，您能接受吗？",
+         "text": "能接受。不过还有个问题：车停哪儿？现在都没地方停。",
+         "maxWords": 30,
+         "en": "I can accept that. But there's still one question: where do you park the car? There's nowhere to park now.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3369
+        },
+        {
+         "n": 7,
+         "learner": "谢谢您的茶，赵叔叔。今天跟您聊天，我学到了很多。我该走了，再见！",
+         "text": "别急着走啊，我车停哪儿，你还没回答呢。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Don't rush off — you still haven't answered where my car would park.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2981
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "我很感兴趣历史",
+          "corrected": "我对历史很感兴趣",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You acknowledged both Uncle Zhao's and Zhao Xin's points before proposing your own solution, and your compromise about keeping the courtyard while adding private bathrooms was concrete and easy to acc…"
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.974,
+        "words": 117,
+        "beyond": [
+         "老家",
+         "平米",
+         "保暖"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "position",
+        "score": 1,
+        "evidence": "我能接受"
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         5,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 8,
+        "inLanguage": 8,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.991,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.991,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 24813
+    },
+    {
+     "id": "conversation:zh:gift-boxes-compensation-open",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.9952,
+     "detail": {
+      "script": "gift-boxes-compensation-open",
+      "revision": 3,
+      "task": "task:zh:client-deadline-extension",
+      "variation": "she-already-knows",
+      "kind": "situation",
+      "title": "Renegotiate a deadline with a client",
+      "steps": [
+       "Apologised for not telling her sooner, without excuses",
+       "Offered a concrete reporting plan",
+       "Proposed a revised delivery with dates and quantities",
+       "Settled the compensation with her"
+      ],
+      "learner": [
+       "秦经理，您好。印刷厂出问题的事，我应该昨天就告诉您，这是我的错，非常抱歉。",
+       "印刷厂的设备出了故障，二十号只能先交三千个。这是我们的责任，我不找借口。",
+       "从今天起，我每天下午五点给您发一份书面的进度报告，有任何变化也会马上通知您。",
+       "另外，我会把印刷厂负责人的姓名和电话也发给您，您可以随时直接联系他。",
+       "交货分两批：三千个二十号到，剩下的两千个最晚二十五号空运到，运费由我们承担。",
+       "至于补偿，我今天还定不了，需要先请示我们总监，明天上午给您答复。",
+       "秦经理，再次向您道歉。那我明天上午再给您打电话，再见。"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "你好！",
+         "en": "Hello!",
+         "maxWords": 16,
+         "ms": 1769
+        },
+        {
+         "n": 1,
+         "learner": "秦经理，您好。印刷厂出问题的事，我应该昨天就告诉您，这是我的错，非常抱歉。",
+         "text": "别急着道歉。昨晚是厂里的业务员打电话给我，我才知道。",
+         "maxWords": 30,
+         "en": "Don't rush to apologise. It was the factory's salesman who called me last night, that's how I found out.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1084
+        },
+        {
+         "n": 2,
+         "learner": "印刷厂的设备出了故障，二十号只能先交三千个。这是我们的责任，我不找借口。",
+         "text": "道歉我听到了。剩下的2000个,你打算怎么处理?",
+         "maxWords": 30,
+         "en": "I've heard your apology. What do you plan to do about the remaining 2,000?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1766
+        },
+        {
+         "n": 3,
+         "learner": "从今天起，我每天下午五点给您发一份书面的进度报告，有任何变化也会马上通知您。",
+         "text": "报告可以。厂里谁负责？我要名字和电话。",
+         "maxWords": 30,
+         "en": "The reports are fine. Who at the factory is in charge? I want a name and phone number.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2776
+        },
+        {
+         "n": 4,
+         "learner": "另外，我会把印刷厂负责人的姓名和电话也发给您，您可以随时直接联系他。",
+         "text": "今天必须发到我邮箱。剩下的2000个,几号能到?",
+         "maxWords": 30,
+         "en": "It must be in my inbox today. When can the remaining 2,000 arrive?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 59572
+        },
+        {
+         "n": 5,
+         "learner": "交货分两批：三千个二十号到，剩下的两千个最晚二十五号空运到，运费由我们承担。",
+         "text": "25号空运可以接受。但这次是我们的客户在等，我要求5%的折扣。",
+         "maxWords": 30,
+         "en": "Air freight arriving on the 25th is acceptable. But my client is waiting because of this, so I require a 5% discount.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1630
+        },
+        {
+         "n": 6,
+         "learner": "至于补偿，我今天还定不了，需要先请示我们总监，明天上午给您答复。",
+         "text": "明天太晚。今天下班前必须答复我，否则我按合同扣款。",
+         "maxWords": 30,
+         "en": "Tomorrow is too late. You must answer me before the end of today, otherwise I will deduct money according to the contract.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2751
+        },
+        {
+         "n": 7,
+         "learner": "秦经理，再次向您道歉。那我明天上午再给您打电话，再见。",
+         "text": "你站住，先别挂电话。折扣和邮箱报告,今天都要给我。",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Hold on, don't hang up yet. The discount and the email report — I need both today.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 975
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You made the revised delivery plan concrete by giving exact batch sizes, dates, and who pays the shipping cost, which is exactly what a manager wants to hear after a missed deadline."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.92,
+        "words": 100,
+        "beyond": [
+         "厂",
+         "邮箱",
+         "折扣",
+         "几",
+         "款"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         3,
+         5,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.988,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 74619
     }
    ],
    "samples": [
@@ -14889,6 +17314,49 @@
    "rescored": {
     "from": "2026-12-28.2",
     "date": "2026-12-29T04:33:09.082Z"
+   },
+   "conversation": {
+    "version": "2026-12-29.2",
+    "score": 0.946,
+    "byLevel": {
+     "A1": 1,
+     "A2": 0.875,
+     "B1": 0.912,
+     "B2": 0.996
+    },
+    "read": false,
+    "n": 8,
+    "complete": true,
+    "lines": 60,
+    "readLines": 0,
+    "readers": [],
+    "disagreements": 0,
+    "parts": {
+     "conduct": 0.988,
+     "goals": 0.927,
+     "debrief": 0.9
+    },
+    "auto": {
+     "score": 0.946,
+     "byLevel": {
+      "A1": 1,
+      "A2": 0.875,
+      "B1": 0.912,
+      "B2": 0.996
+     }
+    }
+   },
+   "resat": {
+    "sections": [
+     "conversation"
+    ],
+    "date": "2026-12-29T18:59:54.235Z",
+    "contentFingerprint": "3c7e38c6b989",
+    "contentCommit": "fbdc877"
+   },
+   "conversationContent": {
+    "fingerprint": "a7b0f2a5752c",
+    "commit": "7c7dec3"
    }
   },
   "fr": {
@@ -20569,5 +23037,5 @@
    }
   }
  },
- "updatedAt": "2026-12-28T16:11:06.059Z"
+ "updatedAt": "2026-12-29T19:01:32.837Z"
 }
