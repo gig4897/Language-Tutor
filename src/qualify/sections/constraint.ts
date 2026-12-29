@@ -266,7 +266,7 @@ export function constraintItems(bank: Bank, specs: readonly ConstraintSpec[], rn
         return {
           score,
           structured,
-          texts: text ? purityOf(lang, text) : [],
+          texts: text ? purityOf(lang, text, bank.latinWords) : [],
           metrics: {
             coverageFirst,
             coverage: report.coverage,

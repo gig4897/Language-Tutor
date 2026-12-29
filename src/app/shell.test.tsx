@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_A11Y } from '@/contracts/learner';
 import { A11yProvider, ToastProvider, useA11yStore } from '@/ui';
 import { useLangStore } from './hooks';
+import { createBoardLoader } from './features/models/board';
+import { SAMPLE_BOARD } from './features/models/fixtures';
 import { routes } from './router';
 import { createSampleServices } from './sample/services';
 import { ServicesProvider } from './services';
@@ -81,6 +83,23 @@ describe('app shell', () => {
     cleanup();
     renderAt('/nowhere');
     expect(await screen.findByText('There is nothing at this address')).toBeInTheDocument();
+  });
+
+  it('the model results are public: reachable before a language is chosen, with no model and no server, outside the shell', async () => {
+    useLangStore.setState({ chosen: null });
+    const services = { ...createSampleServices({ ownServer: false }), modelBoard: createBoardLoader(async () => ({ ok: true, json: async () => SAMPLE_BOARD })) };
+    const router = renderAt('/models', services);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Model results' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/models'); // not sent to the welcome
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'All results' })).toBeInTheDocument();
+    // From the welcome screen it is one tap, and there is a way back.
+    cleanup();
+    const fromWelcome = renderAt('/welcome', services);
+    fireEvent.click(await screen.findByRole('link', { name: 'Model results' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Model results' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await waitFor(() => expect(fromWelcome.state.location.pathname).toBe('/welcome'));
   });
 
   it('sends first-time visitors to the welcome and everyone else to learning', async () => {

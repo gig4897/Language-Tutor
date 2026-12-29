@@ -38,6 +38,15 @@ beforeEach(() => resetDevice(null));
 afterEach(cleanup);
 
 describe('onboarding', () => {
+  it('the first screen links to the model results, before anything has been chosen — and only the first', async () => {
+    setup();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Model results' })).toHaveAttribute('href', '/models');
+    // Once the questions have begun, leaving would lose the answers: the link is not offered there.
+    await chooseFrenchAndContinue();
+    expect(screen.queryByRole('link', { name: 'Model results' })).not.toBeInTheDocument();
+  });
+
   it('a brand-new learner: language, why, interests, goal, starting point → events, then straight on', async () => {
     const { log } = setup();
     expect(screen.getByRole('button', { name: 'Begin' })).toHaveAttribute('aria-disabled', 'true');

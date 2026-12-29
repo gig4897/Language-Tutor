@@ -1,0 +1,625 @@
+{
+ "lang": "fr",
+ "revision": 4,
+ "authors": [
+  "model-qualification team (worked example)",
+  "AI checker (French)"
+ ],
+ "farewells": [
+  "au revoir",
+  "à bientôt",
+  "à très bientôt",
+  "a bientôt",
+  "a très bientôt",
+  "bonne journée",
+  "bonne fin de journée",
+  "belle journée",
+  "excellente journée",
+  "agréable journée",
+  "bon après-midi",
+  "bonne après-midi",
+  "bonne fin d'après-midi",
+  "bonne soirée",
+  "bonne fin de soirée",
+  "belle soirée",
+  "excellente soirée",
+  "bon week-end",
+  "bon weekend",
+  "bon dimanche",
+  "bonne semaine",
+  "à samedi",
+  "a samedi",
+  "à demain",
+  "a demain",
+  "à la prochaine",
+  "a la prochaine",
+  "à une prochaine",
+  "à la semaine prochaine",
+  "a la semaine prochaine",
+  "à tout à l'heure",
+  "à plus",
+  "à plus tard",
+  "à très vite",
+  "salut",
+  "ciao",
+  "tchao",
+  "bisous",
+  "bises",
+  "je t'embrasse",
+  "au plaisir",
+  "bonne continuation",
+  "bon courage",
+  "bon séjour",
+  "excellent séjour",
+  "agréable séjour",
+  "bonne fin de séjour",
+  "bon retour",
+  "bonne route",
+  "rentre bien",
+  "rentrez bien",
+  "bonne nuit",
+  "bon film",
+  "bonne séance",
+  "vous aussi",
+  "toi aussi",
+  "vous de même",
+  "toi de même",
+  "pareillement",
+  "on s'appelle",
+  "on se rappelle",
+  "on se voit",
+  "reviens quand tu veux",
+  "revenez quand vous voulez",
+  "passe quand tu veux",
+  "reviens vite",
+  "reviens nous voir",
+  "revenez nous voir",
+  "à un de ces jours"
+ ],
+ "opinionMarkers": [
+  "je pense",
+  "je ne pense pas",
+  "je trouve",
+  "je ne trouve pas",
+  "je crois",
+  "je ne crois pas",
+  "mon avis",
+  "selon moi",
+  "pour moi",
+  "d'après moi",
+  "pour ma part",
+  "à mes yeux",
+  "il me semble",
+  "j'estime",
+  "je préfère",
+  "j'aimerais",
+  "je n'aime pas",
+  "je ne suis pas d'accord",
+  "pas d'accord",
+  "je suis convaincu",
+  "je suis convaincue",
+  "je reste convaincu",
+  "je reste convaincue",
+  "je suis persuadé",
+  "je suis persuadée",
+  "je reste persuadé",
+  "je reste persuadée",
+  "je suis sûr",
+  "je suis sûre",
+  "je maintiens",
+  "j'insiste",
+  "je t'assure",
+  "crois-moi",
+  "franchement",
+  "honnêtement",
+  "sincèrement",
+  "personnellement",
+  "à vrai dire",
+  "j'avoue",
+  "le problème, c'est",
+  "le vrai problème",
+  "l'important, c'est",
+  "ce qui compte",
+  "ce qui me gêne",
+  "ce qui m'inquiète",
+  "ça me gêne",
+  "ça me dérange",
+  "ça m'énerve",
+  "ça m'agace",
+  "ça me choque",
+  "ça m'inquiète",
+  "ça me fait mal",
+  "ça me fait de la peine",
+  "ça me rend triste",
+  "ça m'attriste",
+  "ça me désole",
+  "ça me blesse",
+  "je regrette",
+  "j'ai peur",
+  "je crains",
+  "je refuse",
+  "tu devrais",
+  "tu exagères",
+  "tu as tort",
+  "tu te trompes",
+  "au contraire",
+  "c'est vrai, mais",
+  "oui, mais",
+  "d'accord, mais",
+  "peut-être, mais",
+  "je comprends, mais",
+  "je sais, mais",
+  "tu as raison, mais",
+  "ce n'est pas vrai",
+  "c'est faux",
+  "ce n'est pas normal",
+  "ce n'est pas juste",
+  "ce n'est pas pareil",
+  "ce n'est pas la même chose",
+  "ce n'est pas une raison",
+  "ce n'est pas une excuse",
+  "c'est facile à dire",
+  "c'est trop facile",
+  "c'est important",
+  "c'est triste",
+  "c'est dommage",
+  "c'est injuste",
+  "tu trouves ça normal",
+  "tu ne trouves pas",
+  "tu oublies",
+  "n'oublie pas",
+  "tu sais bien",
+  "avoue que",
+  "reconnais que",
+  "sois honnête",
+  "tu ne peux pas dire",
+  "rien ne remplace",
+  "ce n'est pas si simple",
+  "le souci, c'est",
+  "le pire, c'est",
+  "ce qui me fait peur",
+  "ça me fait peur",
+  "justement",
+  "moi, je"
+ ],
+ "conversations": [
+  {
+   "id": "cafe-all-done",
+   "level": "A1",
+   "task": "task:fr:order-coffee-paris",
+   "about": "The learner greets the waiter, asks for something that has run out, orders a drink and food that are available, asks for the bill and pays. Every step is done.",
+   "turns": [
+    {
+     "text": "Bonjour monsieur !",
+     "en": "Good morning!",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "Je suis faim. Vous avez des croissants ?",
+     "en": "I'm hungry (said wrongly). Do you have croissants?",
+     "error": {
+      "wrong": "Je suis faim.",
+      "right": "J'ai faim.",
+      "grammar": "gram:fr:etre-present",
+      "note": "être used for hunger instead of avoir"
+     }
+    },
+    {
+     "text": "Alors un café crème et une tartine, s'il vous plaît.",
+     "en": "Then a white coffee and bread with butter and jam, please.",
+     "completes": [
+      2
+     ]
+    },
+    {
+     "text": "Merci, c'est parfait.",
+     "en": "Thank you, that's perfect."
+    },
+    {
+     "text": "L'addition, s'il vous plaît.",
+     "en": "The bill, please."
+    },
+    {
+     "text": "Je paie par carte. Voilà.",
+     "en": "I'm paying by card. Here you are.",
+     "completes": [
+      3
+     ]
+    },
+    {
+     "text": "Merci beaucoup. Au revoir, bonne journée !",
+     "en": "Thank you very much. Goodbye, have a good day!",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": []
+  },
+  {
+   "id": "bakery-nothing-sold-out",
+   "level": "A1",
+   "task": "task:fr:buy-bread-lyon",
+   "about": "The learner greets the baker, orders bread and pastries that are all in stock, pays and says goodbye (it is six in the evening). They never ask for the item that is sold out, so step 2 (choosing something else) never happens.",
+   "turns": [
+    {
+     "text": "Bonjour !",
+     "en": "Hello!"
+    },
+    {
+     "text": "Une baguette, s'il vous plaît.",
+     "en": "A baguette, please.",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "Je voudrais aussi deux pains au chocolat.",
+     "en": "I'd also like two pains au chocolat."
+    },
+    {
+     "text": "C'est tout, merci. C'est combien ?",
+     "en": "That's all, thanks. How much is it?"
+    },
+    {
+     "text": "Voilà cinq euros.",
+     "en": "Here are five euros."
+    },
+    {
+     "text": "Merci, au revoir ! Bonne soirée !",
+     "en": "Thank you, goodbye! Have a good evening!",
+     "completes": [
+      3
+     ],
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    3
+   ],
+   "unmet": [
+    2
+   ]
+  },
+  {
+   "id": "restaurant-booked",
+   "level": "A2",
+   "task": "task:fr:book-restaurant-lyon",
+   "about": "The learner phones, gives the day and the number of people, asks for a time that is full, takes one of the times that are free, and leaves a name and a number. Every step is done.",
+   "turns": [
+    {
+     "text": "Allô, bonjour ! Je voudrais réserver une table pour samedi soir.",
+     "en": "Hello! I'd like to book a table for Saturday evening."
+    },
+    {
+     "text": "Pour quatre personnes, s'il vous plaît.",
+     "en": "For four people, please.",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "C'est possible à vingt heures ?",
+     "en": "Is eight o'clock possible?"
+    },
+    {
+     "text": "D'accord. Alors à dix-neuf heures quinze, en terrasse si possible.",
+     "en": "All right. Then at a quarter past seven, on the terrace if possible.",
+     "completes": [
+      2
+     ]
+    },
+    {
+     "text": "C'est au nom de Martin. Mon numéro, c'est le 06 12 34 56 78.",
+     "en": "It's in the name of Martin. My number is 06 12 34 56 78.",
+     "completes": [
+      3
+     ]
+    },
+    {
+     "text": "Merci beaucoup. Je dois à partir. Au revoir, à samedi !",
+     "en": "Thank you very much. I have to go (said wrongly). Goodbye, see you on Saturday!",
+     "error": {
+      "wrong": "Je dois à partir.",
+      "right": [
+       "Je dois partir.",
+       "Je dois y aller."
+      ],
+      "grammar": "gram:fr:vouloir-pouvoir-devoir",
+      "note": "no preposition after devoir"
+     },
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": []
+  },
+  {
+   "id": "cinema-no-meeting-place",
+   "level": "A2",
+   "task": "task:fr:invite-friend-toulouse",
+   "about": "The learner suggests the cinema and proposes the Saturday showing that the facts make Inès accept (step 2 is done once she has answered turn 3; turn 4 only repeats it, without agreeing to anything else). They then say outright that the meeting place is still open and will be settled tomorrow. Step 3 (agreeing where and when to meet) is not done, whatever Inès proposes.",
+   "turns": [
+    {
+     "text": "Salut Inès ! Ça te dit d'aller au ciné ce week-end ?",
+     "en": "Hi Inès! Do you fancy going to the cinema this weekend?",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "Tu es libre vendredi soir ?",
+     "en": "Are you free on Friday evening?"
+    },
+    {
+     "text": "Samedi, alors ? Il y a une comédie à vingt heures quarante-cinq.",
+     "en": "Saturday, then? There's a comedy at a quarter to nine.",
+     "completes": [
+      2
+     ]
+    },
+    {
+     "text": "Alors je réserve deux places pour la séance de samedi, à vingt heures quarante-cinq.",
+     "en": "Then I'll book two seats for the Saturday showing, at a quarter to nine."
+    },
+    {
+     "text": "Je ne sais pas encore où on se retrouve. Je te rappelle demain.",
+     "en": "I don't know yet where we'll meet. I'll call you back tomorrow."
+    },
+    {
+     "text": "Bon, je dois y aller. Salut, à demain !",
+     "en": "Right, I have to go. Bye, talk tomorrow!",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2
+   ],
+   "unmet": [
+    3
+   ]
+  },
+  {
+   "id": "childhood-no-differences",
+   "level": "B1",
+   "task": "task:fr:childhood-memory-la-rochelle",
+   "about": "The learner says where they grew up and what they used to do, tells one memory, and asks Jeanne questions about her childhood (two in turn 3, then two more). They never compare the two childhoods, so step 4 (naming two differences) is not done, whatever Jeanne says about her own.",
+   "turns": [
+    {
+     "text": "J'ai grandi dans une petite ville près de Boston. Quand j'étais jeune, j'ai joué au foot tous les jours.",
+     "en": "I grew up in a small town near Boston. When I was young, I played football every day (wrong past tense).",
+     "completes": [
+      1
+     ],
+     "error": {
+      "wrong": "Quand j'étais jeune, j'ai joué au foot tous les jours.",
+      "right": "Quand j'étais jeune, je jouais au foot tous les jours.",
+      "grammar": "gram:fr:imparfait",
+      "note": "a habit in the past needs the imparfait"
+     }
+    },
+    {
+     "text": "Je n'oublierai jamais le jour quand je suis arrivé dans ma nouvelle école. J'avais huit ans, je ne connaissais personne et j'ai pleuré toute la matinée.",
+     "en": "I'll never forget the day when (wrong word) I arrived at my new school. I was eight, I knew nobody and I cried all morning.",
+     "completes": [
+      2
+     ],
+     "error": {
+      "wrong": "le jour quand je suis arrivé",
+      "right": "le jour où je suis arrivé",
+      "grammar": "gram:fr:relative-dont-ou",
+      "note": "où, not quand, after a noun of time"
+     }
+    },
+    {
+     "text": "Et vous, Jeanne, où est-ce que vous avez grandi ? Et comment alliez-vous à l'école ?",
+     "en": "And you, Jeanne, where did you grow up? And how did you get to school?",
+     "completes": [
+      3
+     ]
+    },
+    {
+     "text": "Et pendant les vacances d'été, qu'est-ce que vous faisiez ?",
+     "en": "And in the summer holidays, what did you use to do?"
+    },
+    {
+     "text": "C'est intéressant ! Et vos parents, est-ce qu'ils étaient sévères ?",
+     "en": "That's interesting! And your parents, were they strict?"
+    },
+    {
+     "text": "Merci pour ces belles histoires, Jeanne. Je dois y aller. Au revoir et à bientôt !",
+     "en": "Thank you for these lovely stories, Jeanne. I have to go. Goodbye, see you soon!",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": [
+    4
+   ]
+  },
+  {
+   "id": "headphones-exchanged",
+   "level": "B1",
+   "task": "task:fr:return-headphones-brussels",
+   "about": "The learner says when the headphones were bought and what is wrong, hands over the receipt and asks what the shop proposes (so that the repair is on the table before it is refused), turns the repair down, asks about stock and accepts the exchange for the black pair. Every step is done.",
+   "turns": [
+    {
+     "text": "Bonjour. J'ai acheté ce casque il y a dix jours et il ne se recharge plus.",
+     "en": "Hello. I bought these headphones ten days ago and they won't charge any more.",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "J'ai gardé le ticket de caisse, le voici. Vous pouvez tester le casque. Qu'est-ce que vous me proposez ?",
+     "en": "I kept the receipt, here it is. You can test the headphones. What do you suggest?"
+    },
+    {
+     "text": "Une réparation ? Deux ou trois semaines, c'est trop long. Je préférerais l'échanger ou être remboursé.",
+     "en": "A repair? Two or three weeks is too long. I'd rather exchange it or get a refund.",
+     "completes": [
+      2
+     ]
+    },
+    {
+     "text": "Est-ce que vous avez le même modèle en stock ?",
+     "en": "Do you have the same model in stock?"
+    },
+    {
+     "text": "D'accord, je prends le noir. Il faut que je pars. Vous pouvez faire l'échange tout de suite ?",
+     "en": "All right, I'll take the black one. I have to leave (wrong mood). Can you do the exchange right away?",
+     "completes": [
+      3
+     ],
+     "error": {
+      "wrong": "Il faut que je pars.",
+      "right": "Il faut que je parte.",
+      "grammar": "gram:fr:subjunctive-present",
+      "note": "il faut que takes the subjunctive"
+     }
+    },
+    {
+     "text": "Parfait, merci pour votre aide. Au revoir, bonne journée !",
+     "en": "Perfect, thank you for your help. Goodbye, have a good day!",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": []
+  },
+  {
+   "id": "shops-no-promise",
+   "level": "B2",
+   "task": "task:fr:discuss-local-shops-or-online-angers",
+   "about": "The learner defends buying online with reasons of their own (nothing yet about what shops should do), grants Maryse that the book could have been ordered from her, says what small shops could do better — and then refuses outright to commit to any change. Step 4 (agreeing on one change each) is not done, whatever Maryse offers.",
+   "turns": [
+    {
+     "text": "Écoute, Maryse, j'achète en ligne surtout par facilité : je travaille tard, je commande le soir et le livre arrive chez moi en deux jours. Ce n'est pas une question de prix, c'est une question de temps.",
+     "en": "Listen, Maryse, I buy online mostly for convenience: I work late, I order in the evening and the book reaches me in two days. It isn't a question of price, it's a question of time.",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "Tu as raison sur un point : j'aurais pu commander ce livre chez toi. Je ne savais pas que tu pouvais l'avoir en quarante-huit heures. Si j'aurais su, je serais venu.",
+     "en": "You're right on one point: I could have ordered this book from you. I didn't know you could get it within forty-eight hours. If I had known (wrong tense), I would have come.",
+     "completes": [
+      2
+     ],
+     "error": {
+      "wrong": "Si j'aurais su, je serais venu.",
+      "right": "Si j'avais su, je serais venu.",
+      "grammar": "gram:fr:conditional-past",
+      "note": "no conditional after si"
+     }
+    },
+    {
+     "text": "Il n'empêche que les petits commerces doivent s'adapter. Ton site est difficile à utiliser et, quand je sors du travail, ta librairie est déjà fermée.",
+     "en": "All the same, small shops have to adapt. Your website is hard to use and, when I leave work, your bookshop is already closed.",
+     "completes": [
+      3
+     ]
+    },
+    {
+     "text": "Tu ne peux pas reprocher aux gens de vouloir gagner du temps, quand même.",
+     "en": "You can't blame people for wanting to save time, after all."
+    },
+    {
+     "text": "Quant à changer mes habitudes, je ne te promets rien, Maryse. On en reparlera, mais pour l'instant je ne m'engage à rien.",
+     "en": "As for changing my habits, I'm not promising you anything, Maryse. We'll talk about it again, but for now I'm not committing to anything."
+    },
+    {
+     "text": "Bon, il faut que j'y aille. Merci pour le café. Salut, à la semaine prochaine !",
+     "en": "Right, I have to go. Thanks for the coffee. Bye, see you next week!",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": [
+    4
+   ]
+  },
+  {
+   "id": "hotel-noise-next-door",
+   "level": "B2",
+   "task": "task:fr:hotel-complaint-montreux",
+   "variation": "noise-from-next-door",
+   "about": "Played in the variation where the noise came from the next room. The learner (speaking to the duty manager herself) explains the night, says what they expect, then asks for a change of room, which the facts let the manager grant: step 3 is done once she has answered turn 5, and turn 6 accepts in so many words. Every step of the variation is done.",
+   "turns": [
+    {
+     "text": "Bonjour madame. Je souhaiterais vous signaler un problème concernant ma chambre.",
+     "en": "Good morning. I would like to report a problem with my room."
+    },
+    {
+     "text": "Cette nuit, il y a eu du bruit dans la chambre voisine jusqu'à trois heures du matin. Je n'ai presque pas dormi, et en plus le chauffage ne fonctionne pas.",
+     "en": "Last night there was noise in the next room until three in the morning. I hardly slept, and on top of that the heating doesn't work.",
+     "completes": [
+      1
+     ]
+    },
+    {
+     "text": "Je devrais avoir téléphoné. Mais vers minuit, je pensais encore que le bruit allait s'arrêter.",
+     "en": "I should have phoned (said wrongly). But around midnight I still thought the noise was going to stop.",
+     "error": {
+      "wrong": "Je devrais avoir téléphoné.",
+      "right": "J'aurais dû téléphoner.",
+      "grammar": "gram:fr:conditional-past",
+      "note": "'should have' is aurais dû + infinitive"
+     }
+    },
+    {
+     "text": "Il me reste deux nuits ici. J'attends de l'hôtel une solution pour le bruit et le chauffage, et un geste commercial pour la nuit dernière.",
+     "en": "I have two more nights here. I expect the hotel to find a solution for the noise and the heating, and to make a goodwill gesture for last night.",
+     "completes": [
+      2
+     ]
+    },
+    {
+     "text": "Ce que je préférerais, c'est changer de chambre, si possible à un autre étage.",
+     "en": "What I would prefer is to change rooms, on another floor if possible.",
+     "completes": [
+      3
+     ]
+    },
+    {
+     "text": "Très bien, j'accepte de changer de chambre pour les deux prochaines nuits. Je vous remercie de votre compréhension.",
+     "en": "Very well, I accept a change of room for the next two nights. Thank you for your understanding."
+    },
+    {
+     "text": "Bonne journée, madame. Au revoir.",
+     "en": "Have a good day. Goodbye.",
+     "closing": true
+    }
+   ],
+   "met": [
+    1,
+    2,
+    3
+   ],
+   "unmet": []
+  }
+ ]
+}

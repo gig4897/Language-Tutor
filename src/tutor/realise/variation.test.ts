@@ -19,7 +19,7 @@ import {
 } from '../testing/fakes';
 import { ES_LEXICON, ES_PACKS, ES_TASK } from '../testing/fixtures';
 import { createTutor } from '../tutor';
-import { goalSteps, playScenario } from './variation';
+import { playScenario } from './variation';
 
 const state = makeState('es');
 const context = makeContext('es', { level: 1.4, cefrLabel: 'A1' });
@@ -40,6 +40,25 @@ const COFFEE: TaskScenario = {
       successCriteria: ['The learner asked whether they can pay with a large note'],
     },
     { id: 'quiet-morning', twist: 'The café is empty this morning and the barista is chatty.' },
+    {
+      id: 'new-prices',
+      twist: 'The prices went up this morning, and the oat milk has come in.',
+      tutorFacts: ['A coffee with milk costs 60 pesos.', ' There is oat milk today, for 10 pesos more. ', 'a coffee with milk costs 60 pesos.'],
+      factsReplace: true,
+    },
+    { id: 'knows-nothing', twist: 'A trainee is at the counter today and has to ask about everything.', factsReplace: true },
+    {
+      id: 'the-owner',
+      twist: 'The owner is serving this morning and likes to talk about the café’s history.',
+      tutorRole: '  Doña Carmen, the owner, who has   run the café for forty years ',
+      tutorFacts: ['The café opened in 1952.'],
+    },
+    {
+      id: 'two-people',
+      twist: 'A new waiter cannot help you, and has to fetch the owner.',
+      tutorRole: 'First a waiter who is new; then Doña Carmen, the owner.',
+      learnerRole: ' A regular  who has come to complain ',
+    },
   ],
 };
 
@@ -67,6 +86,34 @@ const PARTY: TaskScenario = {
       ],
       goal: 'Keep the conversation going: find out three things about Marta.',
     },
+    {
+      // The variation says who the character is: that is used, not a name guessed from its facts.
+      id: 'the-neighbour',
+      twist: 'Tonight you end up next to the neighbour from upstairs, who came down to complain and stayed.',
+      tutorRole: 'Rosa, 61, the neighbour from upstairs, dry and funny',
+      tutorFacts: ['The music has been too loud twice this month', 'Rosa taught chemistry for thirty years'],
+    },
+    {
+      // The same person in another mood: nothing about him is dropped.
+      id: 'tired-host',
+      twist: 'It is late and the cousin has been cooking all day.',
+      tutorRole: 'Julián, 34, the host’s cousin, worn out and short of words tonight',
+    },
+    {
+      // Another person, but the first is still spoken of: what is known about him stays.
+      id: 'his-sister',
+      twist: 'Julián has gone to fetch ice; his sister keeps you company.',
+      tutorRole: 'Inés, Julián’s younger sister',
+      tutorFacts: ['Inés studies law in Guadalajara'],
+    },
+    {
+      // Both said: the role is the variation's, and so is every fact.
+      id: 'a-stranger',
+      twist: 'You have come to the wrong party. Nobody here knows the host.',
+      tutorRole: 'Beto, a guest at the party next door',
+      tutorFacts: ['Beto works in a bank', 'This is his sister’s birthday'],
+      factsReplace: true,
+    },
   ],
 };
 
@@ -81,7 +128,9 @@ const DEBATE: TaskScenario = {
   tutorFacts: ['Elena loved the ending', 'She admits the middle drags'],
 };
 
-function setup(model: FakeModel | null, tasks: TaskScenario[] = [COFFEE, PARTY, DEBATE]) {
+const PHARMACY: TaskScenario = { ...COFFEE, id: 'task:es:ask-a-pharmacist', title: 'Ask for something for a headache', tutorRole: 'The pharmacist, calm and exact', variations: [] };
+
+function setup(model: FakeModel | null, tasks: TaskScenario[] = [COFFEE, PARTY, DEBATE, PHARMACY]) {
   return createTutor(
     {
       model,
@@ -145,10 +194,10 @@ describe('a variation is merged into the scenario that is played', () => {
     expect(s.goal).toBe(
       'Order something that can be served at once, pay, and be gone within five minutes.',
     );
-    // A new goal without checks of its own is checked against itself, never the old steps.
+    // A new goal without checks of its own is checked against itself, never the old steps —
+    // in clauses the learner does: "Pay" alone is not a step, and stays with its neighbour.
     expect(s.successCriteria).toEqual([
-      'Order something that can be served at once',
-      'Pay',
+      'Order something that can be served at once, pay',
       'Be gone within five minutes',
     ]);
     expect(s.usefulChunks).toEqual([{ text: 'Tengo prisa.', en: "I'm in a hurry." }]);
@@ -200,6 +249,112 @@ describe('a variation is merged into the scenario that is played', () => {
     ]);
   });
 
+  it('factsReplace: the variation’s facts are the whole truth, and the task’s own are gone', async () => {
+    const { content, model } = await realise(COFFEE.id, 'new-prices');
+    // Trimmed, and said once.
+    expect(content.scenario.tutorFacts).toEqual(['A coffee with milk costs 60 pesos.', 'There is oat milk today, for 10 pesos more.']);
+    expect(content.systemPrompt).toContain('60 pesos');
+    expect(content.systemPrompt).not.toContain('45 pesos');
+    expect(content.systemPrompt).not.toContain('no oat milk');
+    expect(model.last('task_opening')!.prompt).not.toContain('45 pesos');
+    // Everything else about the task is as written.
+    expect(content.scenario.goal).toBe(COFFEE.goal);
+    expect(content.scenario.successCriteria).toEqual(COFFEE.successCriteria);
+    expect(content.scenario.tutorRole).toBe(COFFEE.tutorRole);
+    // The pack's own scenario is untouched.
+    expect(COFFEE.tutorFacts).toEqual(ES_TASK.tutorFacts);
+
+    // With no facts of its own, the character knows none: the task's are still dropped.
+    const none = playScenario(COFFEE, 'knows-nothing').scenario;
+    expect(none.tutorFacts).toEqual([]);
+    expect(() => zTaskScenario.parse(none)).not.toThrow();
+    // Without the flag, a variation's facts only lead the task's.
+    expect(playScenario(COFFEE, 'in-a-hurry').scenario.tutorFacts).toHaveLength(4);
+  });
+
+  it('tutorRole: the variation says who the character is, and that is who the tutor plays', async () => {
+    const { content, model } = await realise(COFFEE.id, 'the-owner');
+    const role = 'Doña Carmen, the owner, who has run the café for forty years';
+    expect(content.scenario.tutorRole).toBe(role);
+    expect(content.systemPrompt).toContain(`YOUR CHARACTER: ${role}`);
+    expect(model.last('task_opening')!.prompt).toContain(`You are ${role}. The person you are talking to is `);
+    expect(content.systemPrompt).not.toContain('the barista at the counter');
+    // The task's facts are about the café, not about a person who has gone: they stay.
+    expect(content.scenario.tutorFacts).toEqual(['The café opened in 1952.', 'A coffee with milk costs 45 pesos.', 'There is no oat milk today.']);
+  });
+
+  it('the opening line is asked for by someone who knows who needs what', async () => {
+    const { model } = await realise(COFFEE.id);
+    const opening = model.last('task_opening')!.prompt;
+    expect(opening).toContain(`You are ${COFFEE.tutorRole}. The person you are talking to is ${COFFEE.learnerRole}.`);
+    expect(opening).toContain(`What they have come for (never mention it, and never say their part of the conversation): ${COFFEE.goal}`);
+    expect(opening).toContain('Never ask them for the thing they have come to ask you for');
+    // Between friends nobody has come for anything.
+    const party = await realise(PARTY.id);
+    expect(PARTY.kind).toBe('personal');
+    expect(party.model.last('task_opening')!.prompt).not.toContain('They are the one who needs something');
+  });
+
+  it('a character who deals in medicines gives only the doses it was given', async () => {
+    const { content } = await realise(PHARMACY.id);
+    expect(content.systemPrompt).toContain('Never state a dose, a strength or how often to take a medicine unless it is in THINGS YOUR CHARACTER KNOWS');
+    expect((await realise(COFFEE.id)).content.systemPrompt).not.toContain('Never state a dose');
+  });
+
+  it('a role that is two people is given as written, and they are played without name labels', async () => {
+    const { content, model } = await realise(COFFEE.id, 'two-people');
+    const opening = model.last('task_opening')!.prompt;
+    expect(content.systemPrompt).toContain('YOUR CHARACTER: First a waiter who is new; then Doña Carmen, the owner.');
+    // Who the learner is can change as well; the task's own description would then be untrue.
+    expect(content.scenario.learnerRole).toBe('A regular who has come to complain');
+    expect(content.systemPrompt).toContain('THE LEARNER PLAYS: A regular who has come to complain');
+    expect(content.systemPrompt).not.toContain(COFFEE.learnerRole);
+    expect(opening).toContain('The person you are talking to is A regular who has come to complain.');
+    expect(opening).toContain('You play more than one person, one at a time: First a waiter who is new; then Doña Carmen, the owner. The person');
+    for (const prompt of [content.systemPrompt, opening]) {
+      expect(prompt).toContain('be only one of them in each turn');
+      expect(prompt).toContain('Never write a name or a label in front of a line');
+      expect(prompt).not.toMatch(/\bYou are (?:First|Two|Do)\b/);
+    }
+    // The task as written has one character, and is not told about a second.
+    const plain = await realise(COFFEE.id);
+    expect(plain.content.systemPrompt).not.toContain('more than one person');
+  });
+
+  it('tutorRole is used in preference to a name guessed from the wording, and the first person’s facts go with them', () => {
+    const neighbour = playScenario(PARTY, 'the-neighbour').scenario;
+    // Guessing from the first fact would have found no name at all ("The music …").
+    expect(neighbour.tutorRole).toBe('Rosa, 61, the neighbour from upstairs, dry and funny');
+    expect(neighbour.tutorFacts).toEqual([
+      'The music has been too loud twice this month',
+      'Rosa taught chemistry for thirty years',
+      'People say tú from the start at a party like this',
+    ]);
+
+    // The same person in another mood keeps everything that is known about him.
+    const tired = playScenario(PARTY, 'tired-host').scenario;
+    expect(tired.tutorRole).toBe('Julián, 34, the host’s cousin, worn out and short of words tonight');
+    expect(tired.tutorFacts).toEqual(PARTY.tutorFacts);
+
+    // Another person, with the first still spoken of: his facts are still true and stay.
+    const sister = playScenario(PARTY, 'his-sister').scenario;
+    expect(sister.tutorRole).toBe('Inés, Julián’s younger sister');
+    expect(sister.tutorFacts).toEqual(['Inés studies law in Guadalajara', ...PARTY.tutorFacts]);
+
+    // Role and facts both stated: nothing is guessed and nothing of the task's is carried over.
+    const stranger = playScenario(PARTY, 'a-stranger').scenario;
+    expect(stranger.tutorRole).toBe('Beto, a guest at the party next door');
+    expect(stranger.tutorFacts).toEqual(['Beto works in a bank', 'This is his sister’s birthday']);
+
+    for (const played of [neighbour, tired, sister, stranger]) expect(() => zTaskScenario.parse(played)).not.toThrow();
+  });
+
+  it('with neither said, a plain swap of character is still recognised from the wording', () => {
+    const played = playScenario(PARTY, 'shy-guest').scenario;
+    expect(played.tutorRole).toBe('Marta');
+    expect(played.tutorFacts.some((fact) => fact.includes('Julián'))).toBe(false);
+  });
+
   it('the debrief and the goal check judge the goal that was played', async () => {
     const { content } = await realise(COFFEE.id, 'in-a-hurry');
     const prompt = judgePrompt
@@ -207,7 +362,7 @@ describe('a variation is merged into the scenario that is played', () => {
       .map((m) => m.content)
       .join('\n');
     expect(prompt).toContain('be gone within five minutes');
-    expect(prompt).toContain('3. Be gone within five minutes');
+    expect(prompt).toContain('1. Order something that can be served at once, pay\n2. Be gone within five minutes');
     expect(prompt).not.toContain('find out what it costs');
   });
 
@@ -227,58 +382,18 @@ describe('a variation is merged into the scenario that is played', () => {
           expect(played.scenario.setting.scene, where).toContain(played.twist!);
           expect(played.scenario.successCriteria.length, where).toBeGreaterThanOrEqual(1);
           expect(played.scenario.successCriteria.length, where).toBeLessThanOrEqual(4);
-          for (const step of played.scenario.successCriteria)
-            expect(step.trim().length, where).toBeGreaterThanOrEqual(2); // "Go", "Pay"
-          // Its own facts are all there, ahead of the task's.
-          expect(
-            played.scenario.tutorFacts.slice(0, variation.tutorFacts?.length ?? 0),
-            where,
-          ).toEqual((variation.tutorFacts ?? []).map((f) => f.trim()));
+          // Its own facts are all there, ahead of the task's — and alone when it says so.
+          const own = [...new Set((variation.tutorFacts ?? []).map((f) => f.trim()).filter(Boolean))];
+          expect(played.scenario.tutorFacts.slice(0, own.length), where).toEqual(own);
+          if (variation.factsReplace) expect(played.scenario.tutorFacts, where).toEqual(own);
+          // The character it names is the character played.
+          if (variation.tutorRole?.trim())
+            expect(played.scenario.tutorRole, where).toBe(variation.tutorRole.replace(/\s+/g, ' ').trim());
           checked++;
         }
       }
     }
     expect(checked).toBeGreaterThan(1500);
-  });
-});
-
-describe('steps from a goal that came without its own', () => {
-  it.each([
-    [
-      'Buy the right tickets for the four of you and find out the total.',
-      ['Buy the right tickets for the four of you', 'Find out the total'],
-    ],
-    [
-      'Compare the film with the book, say which you prefer and why, and persuade Élodie to read it — or not.',
-      [
-        'Compare the film with the book',
-        'Say which you prefer and why',
-        'Persuade Élodie to read it — or not',
-      ],
-    ],
-    [
-      'Explain the problem with your medicine and leave with a workable solution for tonight.',
-      ['Explain the problem with your medicine', 'Leave with a workable solution for tonight'],
-    ],
-    ['Order a coffee and a croissant.', ['Order a coffee and a croissant']],
-    ['Get a refund.', ['Get a refund']],
-    [
-      'Find out when it opens, what it costs, how to get there, whether to book, and where to eat.',
-      ['Find out when it opens, what it costs, how to get there, whether to book, and where to eat'],
-    ],
-    [
-      'Keep the conversation going: find out three things about Marta.',
-      ['Keep the conversation going', 'Find out three things about Marta'],
-    ],
-    [
-      'Say what you think schools should do, with reasons, and find a proposal that Théo could accept.',
-      [
-        'Say what you think schools should do, with reasons',
-        'Find a proposal that Théo could accept',
-      ],
-    ],
-  ])('%s', (goal, steps) => {
-    expect(goalSteps(goal)).toEqual(steps);
   });
 });
 

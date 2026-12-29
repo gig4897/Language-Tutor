@@ -10,6 +10,9 @@ import { BRAND } from './brand';
  *   • serves any navigation from the cached shell — except /api/, /packs/, /media/ and /audio/;
  *   • caches content packs (/packs/) stale-while-revalidate, images (/media/) and pre-recorded
  *     speech (/audio/) cache-first, all size-bounded and purged first if the device runs short;
+ *   • keeps the published model results (/models/board.json) stale-while-revalidate, so the
+ *     models page and the connect screen's advice still read offline and catch up when online
+ *     (the page itself, /models, is the app shell like any other screen);
  *   • NEVER handles /api/ — no route matches it, so auth and sync always go straight to the network.
  *
  * Updates are prompted, never forced: see src/app/pwa/register.ts and UpdatePrompt.tsx.
@@ -20,13 +23,15 @@ const DAY = 24 * 60 * 60;
 type RouteMatch = (options: { url: URL; sameOrigin: boolean; request: Request }) => boolean;
 
 /** Exported for tests: the runtime-caching matchers, by cache name. */
-export const RUNTIME_MATCHERS: Record<'packs' | 'media' | 'audioClips' | 'audioManifests' | 'fonts', RouteMatch> = {
+export const RUNTIME_MATCHERS: Record<'packs' | 'media' | 'audioClips' | 'audioManifests' | 'fonts' | 'modelBoard', RouteMatch> = {
   packs: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/packs/'),
   media: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/media/'),
   // Pre-recorded clips (immutable: their URLs carry a version) and the per-language manifests.
   audioClips: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/audio\/.+\.mp3$/.test(url.pathname),
   audioManifests: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/audio\/.+\.json$/.test(url.pathname),
   fonts: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/assets\/.+\.woff2$/.test(url.pathname),
+  // The published model results: data files under /models/ (the page at /models is not one).
+  modelBoard: ({ url, sameOrigin, request }) => sameOrigin && request.method === 'GET' && /^\/models\/.+\.json$/.test(url.pathname),
 };
 
 export const pwaOptions: Partial<VitePWAOptions> = {
@@ -64,7 +69,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
     globIgnores: ['packs/**', 'media/**', 'audio/**', '**/Gallery-*.js', '**/fraunces-latin-ext-*.woff2', '**/fraunces-vietnamese-*.woff2', '**/fraunces-extra-*.woff2'],
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/api\//, /^\/packs\//, /^\/media\//, /^\/audio\//],
+    // (/models is a screen and gets the shell; a file under /models/ is data and must not.)
+    navigateFallbackDenylist: [/^\/api\//, /^\/packs\//, /^\/media\//, /^\/audio\//, /^\/models\/.+\.[a-z0-9]+$/i],
     cleanupOutdatedCaches: true,
     clientsClaim: true,
     skipWaiting: false,
@@ -118,6 +124,19 @@ export const pwaOptions: Partial<VitePWAOptions> = {
           cacheName: 'fonts-v1',
           cacheableResponse: { statuses: [200] },
           expiration: { maxEntries: 12, maxAgeSeconds: 365 * DAY },
+        },
+      },
+      {
+        // Model results. Small, not hashed, republished as models are tested: show the copy we
+        // have at once and fetch the new one behind it. (Whatever is cached is validated against
+        // the contract when it is read — see features/models/board.ts — so a host's HTML
+        // fallback for a missing file reads as "no results", and is replaced on the next visit.)
+        urlPattern: RUNTIME_MATCHERS.modelBoard,
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'model-board-v1',
+          cacheableResponse: { statuses: [200] },
+          expiration: { maxEntries: 4, maxAgeSeconds: 60 * DAY },
         },
       },
     ],

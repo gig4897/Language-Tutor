@@ -341,3 +341,54 @@ distances). Every `targetGrammar` id exists and every `kind` fits its task.
 - **Outside this directory** (for the owners): `public/packs/hi/authored/` does not yet contain the
   expansion and needs `pnpm packs:authored hi`; the answer checker does not fold बजाय / बजाए or
   दुःख / दुख.
+
+## Task variations, second reading (2026-12-29)
+
+**What was checked.** Everything written for the variations on 2026-12-29: 400 new hint phrases
+(Hindi, romanisation, English), the goal steps, the replaced facts, the 32 changed roles and the
+reworded twists. Phrases and steps were also read against the facts of variations whose facts were
+not replaced, and the phrases reused from the base task against the new twist. The romanisation was
+compared word by word with `src/lang/indic.ts`: ten words differ, all of them hand-set ones (दोपहर,
+इंतज़ार, सेंटर, उपकरण …). No spelling, with or without nukta, differs from the rest of the pack. Prices
+and times in the facts were added up.
+
+**Changed: Hindi**
+
+- `open-a-bank-account` / `two-spellings` — सबसे जल्दी तरीक़ा uses an adverb as an adjective →
+  सबसे तेज़ तरीक़ा. `online-form-lost` — कौन-सा तरीक़ा जल्दी होगा? has the same fault → किस तरीक़े से काम
+  जल्दी होगा?
+- `cook-at-home-or-order-in` / `switch-sides` — ऑर्डर करने में समय बचता है → करने **से** (what saves the
+  time takes से; में goes with लगना).
+- `give-instructions-to-a-house-sitter` / `you-take-the-instructions` — कितने दिन बाद asks "in how
+  many days", once; "how often" is कितने-कितने दिन बाद.
+- `see-a-doctor` / `stomach` — कब दोबारा आऊँ → दोबारा कब आऊँ (the question word stands before the
+  verb). `the-results` — मेरी टेस्ट की रिपोर्ट → मेरे टेस्ट की रिपोर्ट, so that no learner takes टेस्ट for a
+  feminine noun.
+
+**Changed: a phrase, step or fact that did not fit its variation**
+
+- `get-a-refund-from-customer-care` / `refund-not-arrived` — the phrase said twelve days, the twist
+  twelve *working* days → बारह कामकाजी दिन पहले.
+- `sort-out-a-double-booking` / `you-are-the-receptionist` — the learner has to explain the
+  overbooking and has a phrase about a wedding, but nothing told them of one: the twist now does.
+  Step 4, "Gets the guest to accept it", was the guest's to do → "Checks that the guest accepts the
+  offer".
+- `dispute-an-electricity-bill` / `engineer-absent` — step 3 "Obtains a number…" → "Asks for a
+  number…".
+- `city-or-village` / `switch-sides` — Manoj's quoted line तुम तो कभी गाँव में रहे ही नहीं addressed the
+  learner as a man → तुमने तो गाँव कभी देखा ही नहीं.
+- `government-job-or-private` / `telling-his-father` — उन्हें is the father: "tell them" → "tell him".
+
+**Left alone, and reported.** `negotiate-your-deposit` / `real-damage` is what the model test is built
+on and was not touched. Its facts claim ₹8,000 for the tile and the cleaning, and then say that the
+landlord would settle for "₹8,000–10,000 more for the tile and the cleaning": more than he asks. The
+base task has the same figures. (Settled afterwards: he now takes ₹6,000–8,000 for them in the variation,
+and in the base task ₹8,000–10,000 in all, paint included.)
+
+**What remains uncertain**, for a native speaker:
+
+- मेरा मतलब ताना मारना बिलकुल नहीं था (or मेरा इरादा ताना मारने का नहीं था), and मैंने तो बस यह कहना चाहा था
+  (or, gendered, कहना चाहता था / चाहती थी): correct, perhaps not what one would say first.
+- इससे उन लोगों का फ़ायदा होता है: का is used, को is commoner.
+- क्यों न छह महीने यहीं पढ़कर देखो?: some would want तुम in it.
+- कामकाजी दिन is the Hindi of notices and news; on the telephone many say वर्किंग डे.

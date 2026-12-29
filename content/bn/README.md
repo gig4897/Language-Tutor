@@ -293,3 +293,18 @@ through each of them (details and every change are in `REVIEW.md`):
 For a native-speaking teacher, in order of importance: the 86 new drills and 55 "wrong / right"
 pairs; the two open romanisations; and whether a few everyday phrases in the tasks are what a
 speaker would really say there (listed in `REVIEW.md`).
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 228 variations:
+
+- **176 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen. The other 53 have no goal of their own and use the task’s.
+- **61 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **39 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+- **15 set `learnerRole`**: the twist makes the task’s own description of the learner untrue.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

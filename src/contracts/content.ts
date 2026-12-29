@@ -330,12 +330,24 @@ export const zTaskScenario = z.object({
         id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
         /** One or two sentences in English: what is different this time. */
         twist: z.string().min(10),
-        /** Facts for the tutor character that replace or add to the task's own. */
+        /** Facts for the tutor character: they lead the task's own unless `factsReplace` is set. */
         tutorFacts: z.array(z.string()).optional(),
+        /**
+         * True when `tutorFacts` are the whole truth for this replay: the task's own facts are
+         * dropped. Set it whenever one of the task's facts contradicts the twist.
+         */
+        factsReplace: z.boolean().optional(),
         /** Who the tutor plays this time, when the twist changes the other person. */
         tutorRole: z.string().optional(),
+        /** Who the learner is this time, when the twist makes the task's own description untrue. */
+        learnerRole: z.string().optional(),
         /** The outcome to reach this time, when the twist changes it. */
         goal: z.string().optional(),
+        /**
+         * The steps of this replay's goal: things the LEARNER does that an observer could tick
+         * from the transcript. A variation that sets its own `goal` should set these too —
+         * without them the steps are cut mechanically out of the goal sentence.
+         */
         successCriteria: z.array(z.string()).min(1).max(4).optional(),
         usefulChunks: z.array(zText).max(6).optional(),
       }),

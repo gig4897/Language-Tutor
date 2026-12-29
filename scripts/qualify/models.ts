@@ -3,6 +3,8 @@
  * count (to answer "what is the smallest model that works") and whether the weights are open.
  * A model that is not listed here still runs and is reported; it just has no size.
  */
+import { candidateMeta } from './candidates';
+
 export interface ModelMeta {
   name: string;
   family: string;
@@ -70,12 +72,15 @@ export const MODEL_META: Record<string, ModelMeta> = {
   'google/gemini-4-hydrogen': { name: 'Gemini 4 Hydrogen', family: 'Google', open: false, tier: 'flagship' },
   'google/gemini-4-carbon': { name: 'Gemini 4 Carbon', family: 'Google', open: false, tier: 'flagship' },
   'google/gemini-4-neon': { name: 'Gemini 4 Neon', family: 'Google', open: false, tier: 'flagship' },
-  'deepseek/deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', family: 'DeepSeek', open: false, tier: 'small' },
+  // Open weights (deepseek-ai/DeepSeek-V4.1-Flash on Hugging Face: 763B parameters, MIT). It was listed here as a
+  // closed cloud model until 2026-12-29; OpenRouter's `is_open_weight` flag and the model page say otherwise.
+  'deepseek/deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', family: 'DeepSeek', paramsB: 763, open: true },
   'x-ai/grok-4.7': { name: 'Grok 4.7', family: 'xAI', open: false, tier: 'flagship' },
 
-  'mistralai/mistral-large-4-0': { name: 'Mistral Large 4', family: 'Mistral', open: false, tier: 'flagship' },
+  'mistralai/mistral-large-4-0': { name: 'Mistral Large 4 1T (A52B)', family: 'Mistral', paramsB: 1000, open: true, note: 'mixture-of-experts, ~52B active' },
 };
 
+/** What we know about a model: the tested ones above, then the candidates of the wider run. */
 export function metaOf(model: string): ModelMeta | undefined {
-  return MODEL_META[model];
+  return MODEL_META[model] ?? candidateMeta(model);
 }

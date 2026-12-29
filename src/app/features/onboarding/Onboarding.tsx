@@ -12,7 +12,7 @@
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Sparkles, Sprout } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { record } from '@/engine';
 import type { ProbeAnswer } from '@/engine';
 import { LANGUAGES } from '@/contracts/languages';
@@ -119,7 +119,16 @@ export function Onboarding() {
           <ThreadMark size={2.25} />
         )}
         <span className={cn('display text-xl text-ink', previous && 'sr-only')}>{BRAND.name}</span>
-        <StepDots current={STEP_NUMBER[step]} />
+        <div className="ms-auto flex items-center gap-4">
+          {/* The public page of model results. Offered before anything has been answered — in
+              the header, so that all seven languages still fit on a phone's first screen. */}
+          {step === 'language' ? (
+            <Link to="/models" className="inline-flex min-h-11 items-center text-sm font-semibold whitespace-nowrap text-primary-ink underline underline-offset-4">
+              Model results
+            </Link>
+          ) : null}
+          <StepDots current={STEP_NUMBER[step]} />
+        </div>
       </header>
 
       {step === 'language' ? (
@@ -205,7 +214,7 @@ export function Onboarding() {
 
 function StepDots({ current }: { current: number }) {
   return (
-    <div className="ms-auto flex shrink-0 items-center gap-1.5" role="img" aria-label={`Step ${current} of ${STEPS}`}>
+    <div className="flex shrink-0 items-center gap-1.5" role="img" aria-label={`Step ${current} of ${STEPS}`}>
       {Array.from({ length: STEPS }, (_, index) => (
         <span key={index} className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200 ease-soft', index + 1 === current ? 'w-6 bg-thread' : index + 1 < current ? 'w-1.5 bg-thread' : 'w-1.5 bg-line-strong')} />
       ))}

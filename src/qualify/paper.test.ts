@@ -154,7 +154,14 @@ describe('debrief transcripts alternate between the bands', () => {
 
 describe('items held back for review', () => {
   it('are not exam items, and the bank says which ones it left out', () => {
-    expect(Object.values(UNDER_REVIEW).flat()).toHaveLength(23);
+    // 23 that most good models missed on the first ladder, and 28 that the authors and checkers of
+    // the conversation scripts judged unfair (acceptable as said, or with two fair corrections).
+    expect(Object.values(UNDER_REVIEW).flat()).toHaveLength(51);
+    expect(isUnderReview('es', 'pair', 'Me gusta muy mucho.')).toBe(true);
+    expect(isUnderReview('pt', 'pair', 'Eu moro aqui desde dois anos.')).toBe(true);
+    expect(isUnderReview('ar', 'pair', 'أنا في القاهرة لسنتين')).toBe(true); // as a learner writes it: no romanisation
+    expect(isUnderReview('bn', 'pair', 'আমি যেতে হবে।')).toBe(true);
+    expect(isUnderReview('zh', 'pair', '他回去家了。')).toBe(true);
     const point = (extra: Partial<GrammarPoint>): GrammarPoint => ({ ...(fixtureGrammar('pt')[0] as GrammarPoint), id: 'gram:pt:causal', examples: [], commonErrors: [], drills: [], ...extra });
     const bank = buildBank('pt', [point({
       drills: [

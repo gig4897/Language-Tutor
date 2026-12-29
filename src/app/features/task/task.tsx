@@ -119,7 +119,8 @@ export default function TaskActivity({ plan, content, state: learner, context, o
     const steps = now.content.scenario.successCriteria.length;
     // Once the conversation has been looked back over, that judgement is the one that stands.
     const reached = debrief ? debrief.goalMet : talk.ended === 'goal';
-    now.session.describe(`${now.content.scenario.title} — ${reached ? 'goal reached' : steps > 0 ? `${stepsDone} of ${steps} steps` : `${turnCount} ${turnCount === 1 ? 'turn' : 'turns'}`}`);
+    // (A goal that is one thing to do has no steps to count: say how far the talk went instead.)
+    now.session.describe(`${now.content.scenario.title} — ${reached ? 'goal reached' : steps > 1 ? `${stepsDone} of ${steps} steps` : `${turnCount} ${turnCount === 1 ? 'turn' : 'turns'}`}`);
     now.session.checkpoint(outcome().events);
   }, [turnCount, talk.lines.length, talk.ended, stepsDone, debrief, outcome]);
 

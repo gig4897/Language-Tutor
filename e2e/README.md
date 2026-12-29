@@ -6,7 +6,7 @@ are three groups, kept apart by what they need:
 
 | Group | Needs | Specs |
 | --- | --- | --- |
-| `no-model/` | the built app, served | A first run · B readings from the packs (a glossed micro-reading, a culture note) · D dictionary · F export / erase / import · G fluency is measured, never assumed: after six weeks away the score is exactly what it was (a flat, dotted, unmeasured stretch), a session on return with wrong answers is a dip that day, one with right answers is none · H first run in Arabic, Mandarin, Hindi, Bengali · I keyboard only, 150 % text, "read instead of listening" |
+| `no-model/` | the built app, served | A first run · B readings from the packs (a glossed micro-reading, a culture note) · D dictionary · F export / erase / import · G fluency is measured, never assumed: after six weeks away the score is exactly what it was (a flat, dotted, unmeasured stretch), a session on return with wrong answers is a dip that day, one with right answers is none · H first run in Arabic, Mandarin, Hindi, Bengali · I keyboard only, 150 % text, "read instead of listening" · J the public page of model results, opened from the welcome screen: a solid box on every recommended cell, a dashed one on provisional, a box round the row of a model recommended in every language, everything else unboxed and readable; phone (one language at a time) and desktop (the table); the one line the connect screen says about a model; a host with no results |
 | `model/` | the same, plus a real model through OpenRouter | B connect and the per-language model check · C a sitting: story, conversation, debrief, feedback, fluency, culture · E Lens (read a sign, name a thing) · H Arabic and Mandarin with a model · I a typed conversation, and the one-time question about the browser's speech service · J the same task twice, with a different variation each time · K a personal conversation and a discussion · L one conversation moves the score (it is how the learner is measured: there are no set exams) |
 | `own-server/` | `server/selfhost.ts` with Postgres and a model upstream | account, sync between two devices, "This server's model", sign out, delete · closed sign-up and the password lockout |
 
@@ -97,6 +97,10 @@ Service workers are blocked in the contexts (each spec starts from a clean, unca
   left and today — for the spec to hold the app to. `away` ends there; `right` adds a session
   today with right answers. The session with WRONG answers is played in the app by the
   simulated learner (`accuracy: 0`: it has forgotten the words).
+- `lib/board-fixture.ts` — prints the model-board fixtures (the unit tests' own:
+  `src/app/features/models/fixtures.ts`) as JSON. Spec J serves them to the page in place of
+  the published `/models/board.json`, so that what is drawn can be held to the data exactly;
+  its last test opens the site's own published board when there is one.
 - `lib/seed-tasks.ts` — builds an export file for a learner who has already had many
   conversations (every task at their level played, bar the ones a spec wants to see served
   next), the same way. Used by `model/j-variations` (the same task twice, another variation

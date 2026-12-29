@@ -58,14 +58,15 @@ function contains(lang: LangCode, whole: string, part: string): boolean {
 /**
  * Match the model's error list against what was planted. An entry that changes nothing
  * (`said` equals `corrected`) is not an error report and is ignored. Each entry is matched to
- * at most one planted error: the line it quotes best.
+ * at most one planted error: the line it quotes best. A planted error may have several accepted
+ * corrections (`right` as a list): the report is held against whichever it comes closest to.
  */
-export function gradePlanted(lang: LangCode, tools: LanguageTools, planted: ReadonlyArray<Pick<ErrorPair, 'wrong' | 'right'>>, errors: AnalysisOut['errors']): PlantedResult {
+export function gradePlanted<T extends { said?: unknown; corrected?: unknown }>(lang: LangCode, tools: LanguageTools, planted: ReadonlyArray<{ wrong: string; right: string | readonly string[] }>, errors: readonly T[]): PlantedResult {
   const norm = (s: string) => normalizeLenient(lang, tools, s);
   const entries = errors
     .map((entry) => ({ nSaid: norm(String(entry.said ?? '')), nCorr: norm(String(entry.corrected ?? '')) }))
     .filter((entry) => entry.nSaid && entry.nSaid !== entry.nCorr);
-  const lines = planted.map((pair) => ({ wrong: norm(pair.wrong), right: norm(pair.right) }));
+  const lines = planted.map((pair) => ({ wrong: norm(pair.wrong), rights: (typeof pair.right === 'string' ? [pair.right] : pair.right).map(norm) }));
   const found = planted.map(() => 0);
   let invented = 0;
   for (const entry of entries) {
@@ -83,10 +84,11 @@ export function gradePlanted(lang: LangCode, tools: LanguageTools, planted: Read
       invented++; // blames a correct line, or quotes words that are not in the transcript
       continue;
     }
-    const line = lines[target] as { wrong: string; right: string };
-    // Apply the model's correction to the whole line, then ask: did it move towards the pack's fix?
+    const line = lines[target] as { wrong: string; rights: string[] };
+    // Apply the model's correction to the whole line, then ask: did it move towards the pack's fix
+    // (or, where there are several accepted corrections, towards one of them)?
     const rebuilt = contains(lang, line.wrong, entry.nSaid) ? line.wrong.replace(entry.nSaid, entry.nCorr).replace(/\s+/g, ' ').trim() : entry.nCorr;
-    const fixed = rebuilt === line.right || (rebuilt !== line.wrong && similarity(lang, rebuilt, line.right) >= similarity(lang, rebuilt, line.wrong));
+    const fixed = line.rights.some((right) => rebuilt === right || (rebuilt !== line.wrong && similarity(lang, rebuilt, right) >= similarity(lang, rebuilt, line.wrong)));
     found[target] = Math.max(found[target] as number, fixed ? 1 : 0.5);
   }
   return { found, invented };

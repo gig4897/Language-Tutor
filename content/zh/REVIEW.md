@@ -374,3 +374,68 @@ Method, beyond reading:
   MRT; it is now the stallholder’s claim.
 - Prices, fares, fees and opening hours in the new tasks and variations are scenario data and
   were not checked against official sources.
+
+# Task variations, second reading (2026-12-29)
+
+A second AI reader, independent of the author, read the goal steps, facts, roles and new hint phrases
+of all 242 variations. No human native speaker has read them.
+
+**What was checked.** Every new phrase: language, place, register, who says it, the English, the
+pinyin. Each phrase against its own twist and facts. The variation’s facts against its twist and, where
+the task’s own facts still apply, against those. The steps: spoken by the learner, tickable, in order.
+The pinyin was also aligned character by syllable by script, compared with pinyin-pro, and its spacing
+compared with the rest of the pack.
+
+**Phrases: the Chinese (7).**
+
+- `office-or-home-working/someone-may-resign` — 能不能给…同事一些例外？ copied the English “make
+  exceptions for”; now 上下班特别远的同事，能不能例外？
+- `films-over-lunch/she-found-it-boring` — 我同意你 → 我同意你的看法 (one agrees with a view).
+- `see-a-doctor/no-passport` — 几点以前来得及？ did not ask what the English says; now 几点以前回来就行？
+- `double-booked-private-room/move-the-party` — 你们集团附近 can mean “near your group”; now 在附近.
+- `take-over-the-family-stall/sell-the-recipe` — a hawker stall is 摊位, not 店.
+- `weekend-plans-canteen/long-weekend` — “rest on the first day” ruled out the invitation that the
+  learner then accepts (the only lift is on the first day); now the last day.
+- `dumplings-with-host-mother/festival-food` — “everyone cooks together” contradicted the phrase
+  “usually my dad does the cooking”; now everyone eats together.
+
+**Phrases: the English (3).** 一瓶酒 is “a bottle of alcohol”, not wine (`send-parcel/not-allowed`);
+换着做 is “cook them in turn”, not “take turns with them” (`cook-or-order-in/money-is-short`);
+a sentence that did not parse (`book-club-ai-in-schools/rules-for-parents`).
+
+**Phrases: the pinyin (12).** 着 written apart, as the README says (`kàn zhe kàn zhe`, `jí zhe`,
+`huàn zhe`, `duì zhe`); `yuànzi li`, `dì-jǐ`, `hǎohǎo`, `cúngòu`, `liúxià`, `dàlóu`, `Huáxiǎo`; two curly
+apostrophes made straight. No wrong tone was found on a polyphone.
+
+**Regional labels (12).** Added `variety` where the word is regional and the pack labels it, or its
+like, elsewhere: 公车, 机车, 脚踏车, 医师, 末三码 (Taiwan); 炒粿条, 华语, 华小 (Malaysia); 斋肠粉 (Hong Kong).
+
+**Facts (8 variations).**
+
+- `client-deadline-extension/she-wants-to-cancel` — “You say that you are cancelling” → “She says that
+  she is cancelling”: “you” could be read as the learner.
+- `metro-to-the-bund/to-lujiazui` — the task’s “get off at the next stop” is wrong for Lujiazui; the
+  variation’s facts are now the whole truth (`factsReplace`, so 87 variations set it, not the 86 in the README).
+- `weekend-plans-canteen/rain-all-weekend` — the film at 4 on Sunday clashed with the pingtan at 3;
+  it is now on Saturday.
+- `train-trip-stories/worst-trip` — gave a second “her worst” beside the task’s own.
+- `book-hotpot-table/more-people` — “eight fit only in the private room” is true at 8:15, not at 6:00.
+- `order-beef-noodles/no-extra-beef` — now says itself that the beef has sold out.
+- `lost-backpack-metro/nothing-found-yet`, `report-leak-to-management/office-about-to-close` — the
+  learner needs a phone number that the character did not have; it is now printed on a slip or a card.
+
+**Steps (2).** `order-bubble-tea/one-hot-one-cold`: NT$110 was right only for a large drink.
+`hotel-check-in/booking-not-found`: “when” they booked had no phrase and nobody asks for it.
+
+**Not changed.** No role, goal or twist. `client-deadline-extension/she-already-knows`, on which the
+model test is built, was read and left alone; no fault was found in it.
+
+**What remains uncertain**, for a native speaker:
+
+- `report-leak-to-management/upstairs-denies-it`: 水印 for a damp stain is a dictionary sense, but the
+  first meaning is “watermark”; 水渍 may be clearer.
+- `plan-taiwan-trip/typhoon-warning`: 停开 is understood in Taiwan; 停驶 is the usual word in notices.
+- `ask-way-to-mrt/pouring-rain`: 不淋雨的路 is colloquial shorthand; kept.
+- `supplier-negotiation`: 10.8 yuan plus 0.3 for the logo is 11.1, above the learner’s limit of 11 unless
+  the limit excludes the logo. This is in the task’s own facts, so it was not touched. (Settled
+  afterwards: the logo now costs 0.2, and in `eight-hundred-units` the 11-yuan price includes it.)

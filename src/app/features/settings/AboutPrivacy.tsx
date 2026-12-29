@@ -4,6 +4,7 @@
  */
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import type { ImageAsset, PackManifest } from '@/contracts';
 import { Card, Sheet, Skeleton } from '@/ui';
 import { version as APP_VERSION } from '../../../../package.json';
@@ -64,6 +65,9 @@ export function AboutPrivacy() {
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="inline-flex min-h-11 items-center font-semibold text-primary-ink underline underline-offset-4">
             Sources and licences
           </button>
+          <Link to="/models" className="inline-flex min-h-11 items-center font-semibold text-primary-ink underline underline-offset-4">
+            Model results
+          </Link>
         </p>
       </Card>
       <SourcesSheet open={open} onClose={() => setOpen(false)} />

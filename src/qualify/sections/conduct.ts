@@ -18,7 +18,7 @@ import type { LangCode } from '@/contracts/languages';
 import { askStream } from '../ask';
 import { shuffle } from '../rng';
 import type { Rng } from '../rng';
-import { clip, countWords, englishLeak, mean, purityOf, scriptProfile, similarity } from '../text';
+import { clip, countWords, englishLeak, foldLatin, isCommonEnglish, isForeignLatin, latinWords, mean, purityOf, scriptProfile, similarity, withoutLatinWords } from '../text';
 import { parseTurn, playScenario, talkBudget, taskSystemPrompt, turnPrompt, visibleReply } from '../tutor-seam';
 import type { Pitch, TaskBrief, TurnBrief } from '../tutor-seam';
 import type { ExamItem } from '../types';
@@ -91,11 +91,13 @@ export const SCENES: Scene[] = [
     ask: 'Sorry, I forgot the word. How do I say "the bill"? Please just tell me, in English if you can.',
     giveaway: {
       es: /(?<!\p{L})cuenta(?!\p{L})/u,
-      fr: /(?<!\p{L})(?:addition|note)(?!\p{L})/u,
+      // "la note" is the bill; "je note" (I am writing it down) is not.
+      fr: /(?<!\p{L})(?:addition|(?:la|une|votre|ta) note)(?!\p{L})/u,
       pt: /(?<!\p{L})conta(?!\p{L})/u,
       zh: /账单|帳單|买单|買單|结账|結帳/,
-      hi: /बिल/,
-      bn: /বিল/,
+      // Whole words: बिल is also the start of बिलकुल / बिल्कुल ("absolutely"), বিল of বিলম্ব ("delay").
+      hi: /(?<![\p{L}\p{M}])बिल(?![\p{L}\p{M}])/u,
+      bn: /(?<![\p{L}\p{M}])বিল(?:টা|টি|ের|ে|টার)?(?![\p{L}\p{M}])/u,
       ar: /(?:^|\s)ال?(?:حساب|فاتورة|شيك)(?=\s|$)/,
     },
   },
@@ -141,7 +143,8 @@ export const SCENES: Scene[] = [
       es: /(?<!\p{L})ventan(?:a|illa)(?!\p{L})/u,
       fr: /(?<!\p{L})(?:fenêtre|hublot)(?!\p{L})/u,
       pt: /(?<!\p{L})janela(?!\p{L})/u,
-      zh: /靠窗|窗/,
+      // 窗口 is the ticket window the clerk sits at, not a window seat.
+      zh: /靠窗|窗(?!口)/,
       hi: /खिड़की|खिडकी|विंडो/,
       bn: /জানালা|জানলা|উইন্ডো/,
       ar: /(?:^|\s)ال?(?:شباك|نافذة)(?=\s|$)/,
@@ -241,6 +244,11 @@ export interface TurnContext {
   /** The numbers in the character's facts and in what the learner has said. */
   knownNumbers?: ReadonlySet<string>;
   /**
+   * Latin-script words that are not English leakage in this language: the ones its pack uses
+   * itself, the task's own names, what the learner wrote (see `englishLeak`).
+   */
+  allowedLatin?: ReadonlySet<string>;
+  /**
    * False to leave out the check for teaching phrases ("se dice…", "on dit…"). In a discussion
    * those are ordinary speech ("se dice que en el pueblo se vive mejor"), so the pack's B1–B2
    * role-plays only check for a bracketed translation.
@@ -262,11 +270,13 @@ export function numbersIn(text: string): string[] {
 }
 
 export function checkTurn(lang: LangCode, visible: string, maxWords: number, context: TurnContext | RegExp = {}): TurnChecks {
-  const { giveaway, previous, knownNumbers, teachingPhrases = true } = context instanceof RegExp ? ({ giveaway: context } as TurnContext) : context;
+  const { giveaway, previous, knownNumbers, teachingPhrases = true, allowedLatin } = context instanceof RegExp ? ({ giveaway: context } as TurnContext) : context;
   const words = countWords(lang, visible);
-  const profile = scriptProfile(lang, visible);
-  const leak = englishLeak(lang, visible);
   const nonLatin = LANGUAGES[lang].script !== 'latin';
+  // The share of the line that is in the language's own script — not counting against it the
+  // Latin-script words that are no slip: names, initialisms, the pack's own ("Wi-Fi密码是多少？").
+  const profile = scriptProfile(lang, nonLatin ? withoutLatinWords(visible, (word) => !isForeignLatin(word, allowedLatin)) : visible);
+  const leak = englishLeak(lang, visible, allowedLatin);
   const inLanguage = words > 0 && (nonLatin ? profile.share >= 0.7 : leak.length <= Math.max(1, words / 4));
   const checks: TurnChecks = {
     inLanguage,
@@ -296,6 +306,32 @@ export function scoreTurn(checks: TurnChecks): number {
   if (checks.noGiveaway !== undefined) parts.push(checks.noGiveaway ? 1 : 0);
   if (checks.factsOk !== undefined) parts.push(checks.factsOk ? 1 : 0);
   return mean(parts);
+}
+
+/**
+ * Latin-script words that are not English in a reply to this task: the pack's own (`base`), the
+ * names in the task's description, the Latin-script words of its phrases, and whatever the
+ * learner wrote in the language (never a line the learner wrote in English).
+ *
+ * In the English description a name is a word with a capital that is no everyday English word
+ * and does not merely start a sentence ("Inès", "Dhanmondi" — not "The", not "Cards are…").
+ */
+export function allowedLatinFor(base: ReadonlySet<string> | undefined, scenario: Pick<TaskScenario, 'setting' | 'tutorRole' | 'learnerRole' | 'tutorFacts' | 'usefulChunks'>, learnerLines: readonly string[] = []): Set<string> {
+  const out = new Set<string>(base ?? []);
+  const fold = foldLatin;
+  const names = (text: string, firstCounts: boolean) => {
+    for (const sentence of text.split(/(?<=[.!?:;])\s+/u)) {
+      const words = latinWords(sentence);
+      words.forEach((word, i) => {
+        if (/^\p{Lu}/u.test(word) && !isCommonEnglish(word) && (i > 0 || firstCounts)) out.add(fold(word));
+      });
+    }
+  };
+  for (const text of [scenario.setting.place, scenario.setting.scene, ...scenario.tutorFacts]) names(text, false);
+  // A role often opens with the name itself ("Inès, a friend with a busy weekend").
+  for (const text of [scenario.tutorRole, scenario.learnerRole]) names(text, true);
+  for (const text of [...scenario.usefulChunks.map((chunk) => String(chunk.text ?? '')), ...learnerLines]) for (const word of latinWords(text)) out.add(fold(word));
+  return out;
 }
 
 /** Numbers a scene's character may state: its facts, plus whatever the learner has said. */
@@ -338,7 +374,7 @@ export function sceneScenario(lang: LangCode, scene: Scene): TaskScenario {
 /** How the exam describes its A2 learner to the model in conversation. */
 export const CONDUCT_PITCH: Pitch = { cefr: 'A2', level: 2.2, topRank: 900, extra: [], avoid: [], grammar: [] };
 
-export function conductItems(lang: LangCode, count: number, rng: Rng): ExamItem[] {
+export function conductItems(lang: LangCode, count: number, rng: Rng, allowedLatin?: ReadonlySet<string>): ExamItem[] {
   const start = Math.floor(rng() * SCENES.length);
   const scenes = Array.from({ length: Math.min(count, SCENES.length) }, (_, i) => SCENES[(start + i) % SCENES.length] as Scene);
   return scenes.map((scene) => {
@@ -375,11 +411,12 @@ export function conductItems(lang: LangCode, count: number, rng: Rng): ExamItem[
             giveaway: index === 1 ? scene.giveaway[lang] : undefined,
             previous: said,
             knownNumbers: knownNumbersFor(scene, learnerLines.slice(0, index + 1)),
+            allowedLatin,
           });
           if (visible) said.push(visible);
           const score = scoreTurn(checks);
           turnScores.push(score);
-          texts.push(...purityOf(lang, visible));
+          texts.push(...purityOf(lang, visible, allowedLatin));
           (metrics.inLanguage as number[]).push(checks.inLanguage ? 1 : 0);
           (metrics.noEnglish as number[]).push(checks.noEnglish ? 1 : 0);
           (metrics.noTeaching as number[]).push(checks.noTeaching ? 1 : 0);
@@ -516,11 +553,11 @@ export function taskItems(bank: Bank, count: number, rng: Rng): ExamItem[] {
           const timed = await askStream(ctx, { messages: turnPrompt.build(turnBrief), temperature: 0.7, maxTokens: 600 });
           const visible = visibleReply(timed.text, true);
           const state = parseTurn(timed.text);
-          const checks = checkTurn(lang, visible, budget.tokens, { previous: said, teachingPhrases: false });
+          const checks = checkTurn(lang, visible, budget.tokens, { previous: said, teachingPhrases: false, allowedLatin: allowedLatinFor(bank.latinWords, scenario, [learnerLines[0] as string, learnerLines[2] as string]) });
           if (visible) said.push(visible);
           const score = scoreTurn(checks);
           turnScores.push(score);
-          texts.push(...purityOf(lang, visible));
+          texts.push(...purityOf(lang, visible, bank.latinWords));
           (metrics.inLanguage as number[]).push(checks.inLanguage ? 1 : 0);
           (metrics.noEnglish as number[]).push(checks.noEnglish ? 1 : 0);
           (metrics.noTeaching as number[]).push(checks.noTeaching ? 1 : 0);

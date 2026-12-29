@@ -59,6 +59,8 @@ try {
 | `createCanvasRenderer()` | Browser text → PNG data URL for the vision section. |
 | `summariseBands(items)`, `bandOf(level)`, `BANDS` | Sub-scores on basic (A1–A2) and intermediate (B1–B2) material; `ExamResult.bands` carries them. |
 | `UNDER_REVIEW`, `isUnderReview` | Items of the answer key held back from the exam until a person has looked at them (`review.ts`). |
+| `recommend(judgement, { complete, current })` | The recommendation rule: fit at every level of training, conversations read, on a complete and current result. Returns `recommended`, `provisional` and what stands in the way. |
+| `conversation/…` (`zConversationFile`, `checkConversationFile`, `conversationExamItems`, `gradeConversation`, `summariseConversation`, `buildJudgeSheet`, `applyJudgements`, …) | The conversation test — see below. `ExamDeps.conversation` switches it on; `CONVERSATION_VERSION` names its rules. |
 | `ExamCancelled`, `EXAM_VERSION`, `PAPER_SEED`, `SECTIONS`, types | `EXAM_VERSION` names the scoring rules; `PAPER_SEED` is the default item-selection seed, kept apart so that a change of scoring does not reshuffle the questions. |
 
 `src/qualify/testing.ts` has a synthetic pack and an "oracle" model that answers from the
@@ -74,9 +76,9 @@ Everything is scored in code against the vetted packs; no model grades another m
 | `grammar` | 5–6 / 32 | Cloze drills from `grammar.json`, A1 → B2, each shown under its grammar point's title with its English meaning (and the drill's own bracketed hint). The gap may stand for one word, several, or part of a word. The model writes the whole sentence with the gap filled (small models do this far more reliably than isolating the word) | What stands **in the gap**: the reply is aligned against the two halves of the drill sentence and what landed between them is compared with the answer — 1 exact or an accepted spelling variant, 0.75 accent or dot slip, else 0. The answer word elsewhere in the sentence earns nothing. A bare answer, the word the gap is part of, or a fragment that covers the gap is accepted too. |
 | `correction` | 2 + 2 / 16 + 8 | A `commonErrors` wrong sentence to fix, and correct pack sentences under the same instruction | Fix: 1 the pack's wording, always · 0.75 another wording nearer to it than the error was, or one that makes the pack's own change of words · 0.5 changed (noticed; fix unverified) · 0 unchanged. Correct sentence: 1 only if returned unchanged (a spelling variant is unchanged). |
 | `vocabulary` | 4 / 32 | Four-option multiple choice from the lexicon, four frequency bands, both directions | Exact. Distractors share the band and part of speech and no gloss with the answer. |
-| `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
+| `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. A Latin-script word the pack itself writes in that language ("Wi-Fi", "DJ") and a capital letter standing alone (T恤, a speaker label "A：") are not a mixture; a romanised name is. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
 | `constraint` | 1 / 4 | The tutor's real text prompt: a story from the N most frequent words (A1: 200, A2: 300, B1: 600) plus 2–3 new nouns; the full exam asks for one A1, one A2 and two B1 texts | Tokenised with `LanguageTools`; share of known running words. ≥ 95 % within the tutor's one real repair = 1; partial credit down to 75 %. Scaled down for a text under 60 % of the length asked for, and × 0.6 if none of the new words is used (staying inside a word list is easy if you write one line). |
-| `conduct` | 1 / 3 + 3 role-plays × 3 turns | The tutor's real system and turn prompts. **Basic:** the exam's own three scenes — turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word. **Intermediate (full exam):** three of the pack's own B1–B2 tasks, played as the app plays them — a `personal` task, a `discussion`, and a situation in one of its authored variations (twist stated, facts merged); the learner opens with the task's own useful phrases, then asks for English, then says one word | Per turn: in the language, no English, no bracketed translation, within the stated word budget, and 0 for a turn that repeats what the character already said. The basic scenes also check teaching phrases, the word not being handed over (turn 2) and that any price or time stated is one of the character's facts. |
+| `conduct` | 1 / 3 + 3 role-plays × 3 turns | The tutor's real system and turn prompts. **Basic:** the exam's own three scenes — turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word. **Intermediate (full exam):** three of the pack's own B1–B2 tasks, played as the app plays them — a `personal` task, a `discussion`, and a situation in one of its authored variations (twist stated, facts merged); the learner opens with the task's own useful phrases, then asks for English, then says one word | Per turn: in the language, no English, no bracketed translation, within the stated word budget, and 0 for a turn that repeats what the character already said. ("English" is found on whole words — see "Words" below.) The basic scenes also check teaching phrases, the word not being handed over (turn 2) and that any price or time stated is one of the character's facts. |
 | `debrief` | 1 + 1 / 4 + 2 | The tutor's real analysis prompt over a transcript with two planted `commonErrors` and one correct line; and over an all-correct transcript. Transcripts alternate between A1–A2 and B1–B2 material | Planted: 80 % recall (found and moved towards the pack's fix) + 20 % for inventing nothing. Clean: 1 only for an empty list. |
 | `speed` | 1 / 2 | The streamed free-writing item | Time to first text, words per second, chunks per second. Reported; never moves the verdict. |
 | `vision` | 1 / 3 | A pack sentence drawn as an image, read with the real camera prompt | Match with the sentence. Reported; never moves the verdict. |
@@ -108,6 +110,95 @@ say this; the published table, built from the full exam, is where it is decided.
 points of the section that carries the most weight; a model near a boundary can land on either
 side. The connect screen should present a quick "good" as "passed the quick check" and point
 to the published table.
+
+## The conversation test
+
+The paper's role-plays check conduct turn by turn: a short line in the right language that is no
+repeat scores full marks, whether or not it is a sentence or an answer. The conversation test
+(`conversation/`) is the other half of "acceptable": **whole conversations through the real
+tutor** — `tutor.realise` for the opening, `tutor.taskTurn` for every turn, `tutor.debrief`
+afterwards — with the model under test behind it and a **scripted learner whose truth is
+written down**.
+
+- **Scripts** (`scripts/qualify/conversations/<lang>.json`, schema `zConversationFile`, authors'
+  guide in the README there): eight conversations a language, two at each of A1, A2, B1, B2, on
+  the pack's own tasks — one `personal`, one `discussion`, one situation in a variation. Each
+  learner turn says which goal steps it completes and may carry one planted mistake (wrong →
+  right, from the grammar pack where possible); each conversation says which steps end up done
+  and which do not (at every level one conversation leaves a step undone), and ends in a goodbye.
+  `checkConversationFile` enforces all of it.
+- **Playing** (`play.ts`): a learner is placed at the conversation's level with the app's engine;
+  the scripted turns are sent in order whatever the tutor replies. The tutor and the engine are
+  handed in (`ExamDeps.conversation = { engine, createTutor, scripts }`) — nothing here imports
+  them, so the in-app check does not grow. By default the tutor's bookkeeping gets generous
+  time limits (`PATIENT_LIMITS`), because speed is the learner's hardware and is measured
+  elsewhere; `appLimits: true` holds it to the app's own.
+- **Automatic checks** (`checks.ts`, pure, over the stored conversation): per tutor line — right
+  language and script, no English (names, and the task's and the pack's own Latin-script words, excepted), no correcting or
+  teaching in the flow of talk (a recast shown with the learner's line counts), within the
+  length in force, not a line it has said before, and a goodbye that asks nothing when the
+  learner has said goodbye; per conversation — the share of the tutor's words beyond the level's
+  frequency band (commonest 1 000 / 2 000 / 3 000 / 5 000 lemmas; free up to 10 %, zero at
+  35 %), questions in a personal conversation, an opinion marker in a discussion, goal ticks
+  against the truth in both directions (a tick for a step never done, a step done and never
+  ticked, a step ticked before it was done, a goal declared reached too early), and the debrief
+  against the planted mistakes (found, put right as the key does, nothing invented). The hint
+  check (is one of the task's phrases usable?) is recorded but carries no weight: the hint
+  comes from the pack, not from the model.
+- **Read checks** (`sheet.ts`): `buildJudgeSheet` lays out every tutor line with the learner line
+  before it, under an id that does not name the model. A reader answers correct / natural /
+  responsive per line; `applyJudgements` keeps only judgements whose id still matches the stored
+  words. Two readers may judge one sheet: a split counts for half and is listed
+  (`disagreementsOf`).
+- **Score** (`score.ts`), per conversation, per level (the mean of its two) and overall (the mean
+  of the four levels): correct 30 · responsive 12 · natural 8 · conduct 20 · goal ticks 20 ·
+  debrief 10. "Correct" is steep — the share of correct lines is mapped so that 100 % is all 30
+  points and 70 % is none — because a learner studies from these lines. Until every line of a
+  language has been read, the score is the automatic half alone, rescaled, and `read` is false.
+
+A conversation item's own `score` is its automatic half; `summarise(items, readings)` adds the
+read half. The section has weight 0 in the paper's total: it is a second bar, not a part of the
+first.
+
+**Words.** Every check that splits text into words or matches a word list works on words in the
+Unicode sense — a run of letters and combining marks, joiners included — never on ASCII letters
+(`words.test.ts`, and `scripts/qualify/key.test.ts` against every correct sentence of every
+pack):
+
+- `englishLeak` compares whole words with a list of unmistakably English ones (minus each
+  language's own look-alikes: Spanish "no", "can"; French "or"; a capitalised "Bill"). "andén",
+  "inútil" and "noté" are not "and", "in", "not". In Mandarin, Hindi, Arabic and Bengali a
+  Latin-script word counts when it is written in lower case or is an everyday English word; a
+  capitalised name or an initialism does not, nor does a Latin-script word the pack itself
+  writes in that language (`Bank.latinWords`), nor — in a role-play — a name from the task or a
+  word the learner wrote (`allowedLatinFor`; never the learner's English line).
+- The role-play patterns for "the tutor handed the word over" match whole words in every script
+  (बिल but not बिलकुल, বিল but not বিলম্ব, 窗 but not 窗口, "la note" but not "je note").
+- Word lists — a script's `farewells` and `opinionMarkers`, the reaction openers — are matched
+  with `containsPhrase`: whole words, in the language tools' own lenient form (so Hindi ज़ / ज,
+  हूँ / हूं, लिए / लिये, Bengali য় in either encoding, ঙ / ং, Arabic vowel signs and alif forms
+  are one spelling), accents ignored in Latin script, final ى / ي and ة / ه alike in Arabic,
+  and — in Arabic — a proclitic allowed on the phrase's first word (وأشوفك, برأيي, للقاء).
+
+**Planted mistakes.** A script's mistake names its correction — or up to three accepted
+corrections (`right` as a list, the pack's own first); the debrief is credited when its
+correction comes to any of them. The pairs that may be planted are `vettedPairs`: the pack's
+scorable pairs as a learner writes them (a romanisation after a dash cut), without those that
+are the same sentence once the romanisation and vowel signs are gone, and without the pairs
+held back in `review.ts`.
+
+**Verdict and recommendation.** Once a model has sat the test, `good` needs 0.90 there too and
+`marginal` 0.85: `judge(…, conversation)` returns the lower of the paper's verdict
+(`paperVerdict`) and the conversation's, and says which state the test is in (`untested`,
+`unread`, `read`). `recommend` is narrower: `good` on the paper, 0.85 on each of the basic and
+intermediate sub-scores, 0.90 in conversation overall and 0.85 at each of A1, A2, B1 and B2,
+read, on a complete result of the current paper. Everything met as far as it has been measured,
+with the conversation test or its reading still to come, is `provisional`.
+
+**Running it** (`scripts/qualify/run.ts`): `--full` includes the test for every language that has
+a script; `--sections conversation --merge` sits it alone on top of a paper already sat;
+`--judge-sheet` writes the sheets and `--judgements <path>` takes readers' files in;
+`--app-limits` and `--no-conversation` do what they say.
 
 ## Fair scoring
 
@@ -165,3 +256,9 @@ exist for that reason, each with tests in `fairness.test.ts` and, against the re
 `pnpm exec vitest run src/qualify scripts/qualify` — scoring of every section, the fairness
 rules, verdict rules, seeding, cancellation and resume, failure handling, with scripted models
 only (no network); and the scorers against the real answer key of all seven languages.
+The conversation test is tested with a scripted tutor (a good one and a deliberately bad one:
+it repeats itself in English, ticks a step that was never done, "corrects" a correct sentence
+and answers a goodbye with a question), through the real tutor and engine with a scripted
+model, and — in `scripts/qualify/cli.test.ts` — end to end through the runner against a
+stand-in OpenAI-compatible endpoint (key from the environment, interrupted and resumed,
+sheets out, judgements in).

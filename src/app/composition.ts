@@ -103,7 +103,9 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined
 export async function createServices(): Promise<Services> {
   if (USING_SAMPLE_SERVICES) {
     const { createSampleServices } = await import('./sample/services');
-    return createSampleServices({ ownServer: sampleServerMode() });
+    // The preview runs on sample data, but the model results are the published ones: leaving
+    // `modelBoard` out makes the app fetch them as it does everywhere else.
+    return { ...createSampleServices({ ownServer: sampleServerMode() }), modelBoard: undefined };
   }
 
   const server = await probeServer();

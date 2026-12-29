@@ -39,6 +39,26 @@ describe('service worker caching rules', () => {
     expect(matches('/learn')).toEqual([]);
   });
 
+  it('keeps the published model results for offline use, and leaves the models page to the app shell', () => {
+    expect(matches('/models/board.json')).toEqual(['modelBoard']);
+    expect(matches('/models/board.json', 'POST')).toEqual([]);
+    expect(matches('/models/board.json', 'GET', 'https://elsewhere.example')).toEqual([]);
+    // The page itself is a screen: no runtime route touches it, and a navigation to it gets the shell.
+    expect(matches('/models')).toEqual([]);
+    expect(matches('/models?lang=fr')).toEqual([]);
+    const deny = pwaOptions.workbox?.navigateFallbackDenylist ?? [];
+    expect(deny.some((pattern) => pattern.test('/models'))).toBe(false);
+    expect(deny.some((pattern) => pattern.test('/models/'))).toBe(false);
+    // … while the data file is never answered with the app's HTML.
+    expect(deny.some((pattern) => pattern.test('/models/board.json'))).toBe(true);
+    const route = (pwaOptions.workbox?.runtimeCaching ?? []).find((entry) => entry.urlPattern === RUNTIME_MATCHERS.modelBoard)!;
+    // Shown from the cache at once, refreshed behind: new results arrive without a new build.
+    expect(route.handler).toBe('StaleWhileRevalidate');
+    expect((route.options as { cacheName: string }).cacheName).toBe('model-board-v1');
+    // Not precached with the shell, and not part of it.
+    expect((pwaOptions.workbox?.globPatterns ?? []).some((pattern) => /json/.test(pattern))).toBe(false);
+  });
+
   it('bounds every runtime cache and only stores good responses', () => {
     for (const route of pwaOptions.workbox?.runtimeCaching ?? []) {
       const options = route.options as { cacheName: string; expiration: { maxEntries: number; maxAgeSeconds: number }; cacheableResponse: { statuses: number[] } };

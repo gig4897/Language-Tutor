@@ -154,3 +154,18 @@ changing the subject, ending a conversation, repairing a mistake. यार and 
   is in the last section of `REVIEW.md`. Since then के बजाय is the form taught first (की बजाय is
   given as the accepted variant), दुःख is spelt with its visarga, and 45 of the 51 new error pairs
   are wrong as written; six keep a bracketed note and stay out of the exam.
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 247 variations:
+
+- **247 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen.
+- **105 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **32 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+- **19 set `learnerRole`**: the twist makes the task’s own description of the learner untrue.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.
