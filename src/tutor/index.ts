@@ -4,6 +4,7 @@
  *   createTutor(deps)        the Tutor service (realise · taskTurn · debrief · gradeProduction · lens · annotate · explain)
  *   measureProduction(...)   deterministic ProductionMeasures for a stretch of free production
  *   countTokens(lang, text)  the token counter used for the tutor/learner talk ratio
+ *   playScenario(task, id)   a task as it is played this time: the variation merged in
  *
  * Prompts and their schemas live in ./prompts (one readable place, versioned).
  */
@@ -28,6 +29,8 @@ export { DEFAULT_LIMITS } from './ctx';
 export type { Limits } from './ctx';
 export { isFirstMeeting, MAX_RECOGNITION_SHARE, RECALL_KINDS } from './realise/review';
 export type { FirstMeetingPrompt } from './realise/review';
+export { playScenario } from './realise/variation';
+export type { PlayedScenario } from './realise/variation';
 export { PERCEPTION_VOICES } from './realise/drills';
 export type { PerceptionTrial, VoicedPerceptionContent } from './realise/drills';
 export type { VerifiedStoryContent } from './realise/text';

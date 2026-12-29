@@ -95,7 +95,7 @@ New entries are at the end of each file. `pnpm validate:content pt`: 0 errors, 0
   avenue (São Paulo), studying abroad (Matola), cash or Pix (Aracaju).
 - New tasks by country: Brazil 19, Portugal 7, Mozambique 4, Angola 3, Cape Verde 3.
 - **Variations**: 3 or 4 per task. Each has a permanent `id` unique within its task. `tutorFacts`
-  in a variation add to the task’s own facts, or replace the ones they contradict. In every
+  in a variation lead the task’s own facts, or are the whole truth where `factsReplace` is set. In every
   discussion task one variation is `switch-sides`. A few variations reverse the roles (the tutor
   character becomes the candidate, the complainant or the person giving instructions); the twist
   says so.
@@ -136,3 +136,17 @@ understood (4), asking someone to rephrase (4), getting round a missing word (7)
 softening opinions (5), agreeing and disagreeing politely (6), reacting (8), telling a story (5),
 changing topic (3), ending a conversation (5), repairing a mistake (4). Brazilian forms carry
 `variety: "br"` with the European equivalent in the note; *Se calhar* is labelled `pt`.
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 295 variations:
+
+- **295 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen.
+- **99 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **21 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 import type { TaskDebrief, TaskScenario } from '@/contracts';
 import { Button, Spinner } from '@/ui';
 import type { JudgedSteps } from './conversation';
-import { StepMark } from './GoalTracker';
+import { isWholeGoal, StepMark } from './GoalTracker';
 import { ActionRow } from './shared/ActionRow';
 import { useSlow } from './shared/useSlow';
 import type { Failure } from './shared/failure';
@@ -88,6 +88,10 @@ export function Debrief({ scenario, criteriaMet, revised = 'none', debrief, fail
   const reviewed = debrief.confidence > 0 || count > 0;
   const steps = scenario.successCriteria;
   const met = criteriaMet;
+  // A goal that is one thing to do: there are no steps to have done some of, and a list of one
+  // that repeats the goal (which is still on screen above) says nothing.
+  const oneStep = steps.length === 1;
+  const listed = !isWholeGoal(scenario.goal, steps);
   return (
     <section className="flex flex-col gap-5 border-t border-line pt-5" aria-label="How it went">
       <div className="flex items-start gap-3">
@@ -96,16 +100,16 @@ export function Debrief({ scenario, criteriaMet, revised = 'none', debrief, fail
           <h3 ref={heading} tabIndex={-1} className="display text-xl text-ink focus:outline-none">
             {debrief.goalMet ? 'You got it done' : 'Not all the way there this time'}
           </h3>
-          <p className="mt-1 text-base text-muted">{debrief.goalMet ? scenario.canDo : 'The steps you did still count.'}</p>
+          <p className="mt-1 text-base text-muted">{debrief.goalMet ? scenario.canDo : oneStep ? 'What you managed to say still counts.' : 'The steps you did still count.'}</p>
           {revised !== 'none' ? (
             <p className="mt-1 text-sm text-muted" data-testid="judgement-note">
-              {REVISED_NOTE[revised]}
+              {revised === 'completed' && oneStep ? 'Looking back over the whole conversation, the goal was reached. That look back is the one that counts.' : REVISED_NOTE[revised]}
             </p>
           ) : null}
         </div>
       </div>
 
-      {!debrief.goalMet && steps.length > 0 && revised !== 'withdrawn' ? (
+      {!debrief.goalMet && steps.length > 0 && listed && revised !== 'withdrawn' ? (
         <ul className="flex flex-col gap-1.5 ps-9">
           {steps.map((step, i) => (
             <li key={step} className="flex items-start gap-2.5 text-sm">

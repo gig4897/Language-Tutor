@@ -28,7 +28,18 @@ describe('what a cell means', () => {
     expect(viewCell(model('google/gemma-3-12b-it'), 'hi', T)).toMatchObject({ standing: 'fit', box: null, stale: true });
   });
 
-  it('says "beginners only" when the board says so in its notes — never from a sum of its own, and never for a poor result', () => {
+  it('says "beginners only" when the board’s own field says so — and the field wins over anything a note says', () => {
+    expect(standingOf(cell({ verdict: 'good', score: 90, basic: 97, intermediate: 83, beginnersOnly: true }), T)).toBe('beginners');
+    expect(standingOf(cell({ verdict: 'marginal', score: 88, beginnersOnly: true }), T)).toBe('beginners');
+    // Said to be false: a note that reads otherwise is only a note.
+    expect(standingOf(cell({ verdict: 'good', score: 91, beginnersOnly: false, notes: ['Fit for beginners only'] }), T)).toBe('fit');
+    // A recommendation, an old result's flags and a poor verdict are read as before.
+    expect(standingOf(cell({ verdict: 'good', score: 93, provisional: true, beginnersOnly: true }), T)).toBe('provisional');
+    expect(standingOf(cell({ verdict: 'poor', score: 70, beginnersOnly: true }), T)).toBe('poor');
+    expect(viewCell({ id: 'x', name: 'X', family: 'x', open: true, recommendedAll: false, results: { es: cell({ verdict: 'good', score: 90, beginnersOnly: true, stale: true }) } }, 'es', T)).toMatchObject({ standing: 'beginners', box: null, stale: true });
+  });
+
+  it('a board written before the field existed says it in its notes — never from a sum of our own, and never for a poor result', () => {
     expect(standingOf(cell({ verdict: 'good', score: 90, basic: 91, intermediate: 84, notes: ['Fit for beginners only: 84 on intermediate (B1–B2) material.'] }), T)).toBe('beginners');
     expect(standingOf(cell({ verdict: 'good', score: 90, notes: ['Fit for beginners only'] }), T)).toBe('beginners');
     // The same numbers without the board's word for it are what the verdict says, no more.

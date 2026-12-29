@@ -156,3 +156,17 @@ for a petrol station; *c'est plate* in Québec. Other place names are well-known
 general knowledge; prices, times and people are invented, as in the rest of the pack. The
 cross-check verified further points (the renamed boulevard in Abidjan, the deposit-return periods,
 what Luxembourg banks ask for, Dutch in Brussels schools, the fixed book price): see `REVIEW.md`.
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 303 variations:
+
+- **303 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen.
+- **102 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **24 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

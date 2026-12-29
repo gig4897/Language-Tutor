@@ -75,8 +75,18 @@ export interface TaskBrief {
 
 function scene(brief: TaskBrief): string {
   const s = brief.scenario;
-  return `You are ${s.tutorRole}. The person you are talking to is ${s.learnerRole}.\nPlace: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`;
+  // A role is a description, sometimes of two people in turn ("First a visitor who …; then …"),
+  // so it is given as one rather than fitted into "You are …".
+  return `YOUR CHARACTER: ${s.tutorRole}\nTHE LEARNER PLAYS: ${s.learnerRole}\nPLACE: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`;
 }
+
+/**
+ * Some variations give the character's place to two people, one after the other or together. A
+ * learner hears one voice and sees one column of lines, so who is speaking has to come out of
+ * what is said: a name written in front of a line would be read as part of the language.
+ */
+const TWO_VOICES =
+  'If YOUR CHARACTER describes more than one person, be only one of them in each turn, in the order given. Never write a name or a label in front of a line: when someone else starts to speak, let it show from what they say.';
 
 /** A variation's twist, stated once more on its own: it outranks whatever it contradicts. */
 function thisTime(brief: TaskBrief): string {
@@ -132,6 +142,7 @@ export const openingPrompt = {
             ...vocabularyRules(brief.pitch, { live: true, lang: brief.lang }),
             `Register: ${brief.scenario.register}.`,
             'Do not tell them what to say or what their goal is.',
+            ...(brief.twist ? [TWO_VOICES] : []),
             scriptRule(brief.lang, brief.vowelling),
           ]) +
           `\n${allowedBlock(brief.pitch)}\n${JSON_ONLY} Format:\n{"text":"<your line in ${name}>",${brief.rom ? '"rom":"<the same line in Latin letters>",' : ''}"en":"<its English meaning>"}`,
@@ -184,6 +195,7 @@ export const taskSystemPrompt = {
         'Never tell them what to say, offer them the words they need, or finish their sentences. Let them do the work.',
         'If you cannot tell what they mean, say so in character and ask them to say it another way.',
         'Do not end the conversation or wrap things up yourself.',
+        ...(brief.twist ? [TWO_VOICES] : []),
       ])}`,
       `THE LEARNER'S GOAL (never mention it): ${s.goal}\nGOAL STEPS — you keep track of which have happened:\n${steps}`,
     ]

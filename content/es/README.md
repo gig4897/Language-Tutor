@@ -109,11 +109,11 @@ the 40 original tasks gained only a `variations` field.
 
 ### Conventions used in the new material
 
-- **Variations** replay a task with one thing changed. `tutorFacts` in a variation add to the
-  task's own facts and replace any they contradict; `goal` is given whenever the twist changes the
-  outcome. Variation ids are unique within their task only (`switch-sides` appears in several).
+- **Variations** replay a task with one thing changed. `tutorFacts` in a variation lead the
+  task's own facts, or are the whole truth where `factsReplace` is set; `goal` is given whenever
+  the twist changes the outcome, with its own `successCriteria`. Variation ids are unique within their task only (`switch-sides` appears in several).
   Where a variation changes the tutor's character (an older traveller, a night porter, a neighbour
-  who answers the wrong number) the first fact says who the tutor now is.
+  who answers the wrong number) `tutorRole` says who the tutor now is.
 - **Address** follows the place and the relationship: usted with hosts, officials, older strangers
   and, as a friendly default, in Bogotá and Costa Rica; tú between friends and people of the same
   age; vos from the tutor in Argentina and Uruguay and vosotros from the tutor in Spain, while the
@@ -168,3 +168,17 @@ through every item on this list; what was changed, what was kept and what is sti
   Compostela's 100-kilometre rule, Colombia's flower exports, the Puerto Rican cuatro, Huaraz and
   the Cordillera Blanca, Viñales and the Quebrada de Humahuaca as World Heritage sites, "pico y
   placa", Posada and the Catrina, Soria's low population density.
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 304 variations:
+
+- **304 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen.
+- **108 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **18 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.

@@ -170,7 +170,7 @@ function TutorRow({
         <li key={`${line.id}-met-${index}`} className="flex items-center gap-2 text-sm text-moss-ink" data-testid="step-met">
           <StepMark met />
           <span>
-            <span className="sr-only">Step done: </span>
+            <span className="sr-only">{criteria.length === 1 ? 'Done: ' : 'Step done: '}</span>
             {criteria[index]}
           </span>
         </li>

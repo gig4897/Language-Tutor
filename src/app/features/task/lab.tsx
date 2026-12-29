@@ -6,6 +6,7 @@
  *   …&scene=feedback        the two moves, built by the real tutor from the real grammar pack
  *   …&tutor=real&model=gemma3:4b&baseUrl=http://localhost:11434/v1   a real model end to end
  *   …&speech=fake|real|none   …&mic=0   …&fail=2   …&connected=0   …&level=A1
+ *   …&task=<task id>&variation=<variation id>   a task as it comes round again, with its twist
  *
  * The scenario, grammar and lexicon are the real packs, read through the
  * real services; only the live conversation is scripted (unless `tutor=real`). Nothing here is
@@ -32,7 +33,7 @@ import type {
 } from '@/contracts';
 import { record } from '@/engine';
 import { createTutorModel } from '@/llm';
-import { createTutor } from '@/tutor';
+import { createTutor, playScenario } from '@/tutor';
 import { Banner, Spinner, Stream, StreamCard } from '@/ui';
 import { ServicesProvider, useServices } from '../../services';
 import type { Services } from '../../services';
@@ -58,6 +59,7 @@ interface LabOptions {
   model: string;
   baseUrl: string;
   taskId?: string;
+  variationId?: string;
   /** What the fake microphone "hears", in order. */
   heard: string[];
 }
@@ -92,6 +94,7 @@ function readOptions(search: string): LabOptions {
     model: params.get('model') ?? 'gemma3:4b',
     baseUrl: params.get('baseUrl') ?? 'http://localhost:11434/v1',
     ...(params.get('task') ? { taskId: params.get('task') as string } : {}),
+    ...(params.get('variation') ? { variationId: params.get('variation') as string } : {}),
     heard: params.getAll('heard'),
   };
 }
@@ -206,15 +209,18 @@ async function build(real: Services, options: LabOptions): Promise<Setup> {
 
   const script = LAB_SCRIPTS[lang];
   const tasks = await content.tasks(lang);
-  const scenario = tasks.find((task) => task.id === (options.taskId ?? script?.taskId)) ?? tasks.find((task) => task.cefr === 'A1') ?? tasks[0];
-  if (!scenario) throw new Error(`No task scenarios in the ${lang} pack yet.`);
+  const written = tasks.find((task) => task.id === (options.taskId ?? script?.taskId)) ?? tasks.find((task) => task.cefr === 'A1') ?? tasks[0];
+  if (!written) throw new Error(`No task scenarios in the ${lang} pack yet.`);
+  // As the tutor would return it: the variation, if one was asked for, merged in.
+  const played = playScenario(written, options.variationId);
+  const scenario = played.scenario;
   const tutor = options.tutor === 'real' || !script ? realTutor : scriptedTutor(realTutor, script, scenario.successCriteria.length, { failOnTurn: options.failOnTurn });
   // The lab's learner exists only in memory.
   let labLog: LearnEvent[] = placed;
   const events: Services['events'] = { ...real.events, all: async () => labLog, count: async () => labLog.length };
   const services: Services = { ...real, tutor, speech, models, events };
 
-  const taskPlan = makePlan(lang, 'task', context.level, { taskId: scenario.id, grammarIds: scenario.targetGrammar });
+  const taskPlan = makePlan(lang, 'task', context.level, { taskId: scenario.id, grammarIds: scenario.targetGrammar, ...(played.variationId ? { variationId: played.variationId } : {}) });
   let task: TaskContent;
   if (options.tutor === 'real') {
     task = (await realTutor.realise(taskPlan, state, context)) as TaskContent;
@@ -222,7 +228,15 @@ async function build(real: Services, options: LabOptions): Promise<Setup> {
     if (!script) throw new Error(`There is no scripted conversation for ${lang}. Use tutor=real, or one of: ${Object.keys(LAB_SCRIPTS).join(', ')}.`);
     const images = await content.images(lang).catch(() => []);
     const image = images.find((candidate) => candidate.id === scenario.imageId) ?? images.find((candidate) => candidate.country === scenario.setting.country && candidate.depicts.some((tag) => /caf|market|street|food|restaurant/i.test(tag)));
-    task = { kind: 'task', scenario, opening: await realTutor.annotate(lang, script.opening.text, state, script.opening.en), systemPrompt: `lab:${scenario.id}`, maxTurns: 8, ...(image ? { image } : {}) };
+    task = {
+      kind: 'task',
+      scenario,
+      opening: await realTutor.annotate(lang, script.opening.text, state, script.opening.en),
+      systemPrompt: `lab:${scenario.id}`,
+      maxTurns: 8,
+      ...(image ? { image } : {}),
+      ...(played.variationId ? { variationId: played.variationId, twist: played.twist } : {}),
+    };
   }
 
   if (options.scene === 'task') return { services, plan: taskPlan, content: task, state, context };

@@ -170,6 +170,90 @@ describe('a task that comes round again', () => {
   });
 });
 
+describe('a goal that is one thing to do', () => {
+  // As the tutor returns it when a goal does not come apart into steps: the goal is its own one step.
+  const GOAL = 'Find terms for a six-month stay that you can afford — rent, deposit, advance payment — or decide to walk away.';
+  const ONE: Partial<TaskContent> = { scenario: { ...CAFE, goal: GOAL, successCriteria: [GOAL.slice(0, -1)] } };
+  const one = (text: string, done: boolean): TaskTurnResult => ({ reply: sentenceOf(text, `English of ${text}`), criteriaMet: [done], goalMet: done });
+
+  it('is said once in the briefing: no list under it that repeats it, and nothing to count', () => {
+    mount([], { content: ONE });
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(within(goal).getAllByText(/Find terms for a six-month stay/)).toHaveLength(1);
+    expect(within(goal).queryByRole('list')).not.toBeInTheDocument();
+    expect(goal).not.toHaveTextContent(/\d of \d/);
+    expect(goal).toHaveTextContent(`Your goal${GOAL} — not yet`);
+    expect(goal.querySelectorAll('[data-met="false"]')).toHaveLength(1);
+  });
+
+  it('carries its own tick through the conversation, and the session line counts turns, not "0 of 1 steps"', async () => {
+    const { user, session } = mount([one('Le loyer est de 900 euros.', false), one('D’accord, 850 avec deux mois de caution.', true)], { content: ONE });
+    await start(user);
+    await say(user, 'Bonjour, c’est combien par mois ?');
+    await waitFor(() => expect(rows('tutor')).toHaveLength(2));
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(goal).not.toHaveTextContent(/\d of \d/);
+    expect(goal).not.toHaveTextContent('Done');
+    expect(within(goal).getByRole('status')).toBeEmptyDOMElement();
+    expect(session.summaries.at(-1)).toBe('Order at a café — 1 turn');
+
+    await say(user, 'C’est trop. 850 ?');
+    expect(await screen.findByRole('heading', { name: 'You got it done' })).toBeInTheDocument();
+    expect(goal.querySelectorAll('[data-met="true"]')).toHaveLength(1);
+    expect(goal).toHaveTextContent(`Your goalDone${GOAL} — done`);
+    expect(within(goal).getByRole('status')).toHaveTextContent('Goal reached.');
+    // In the transcript the tick is the goal's, not "a step".
+    expect(screen.getByTestId('step-met')).toHaveTextContent(`Done: ${GOAL.slice(0, -1)}`);
+    expect(screen.getByTestId('step-met')).not.toHaveTextContent('Step done');
+    expect(session.summaries.at(-1)).toBe('Order at a café — goal reached');
+  });
+
+  it('when it was not reached, the debrief does not speak of steps or list the goal again', async () => {
+    const { user } = mount([one('Le loyer est de 900 euros.', false), one('Non, désolé.', false)], { content: ONE, maxTurns: 2, debrief: { ...DEBRIEF, goalMet: false } });
+    await start(user);
+    await say(user, 'Bonjour');
+    await waitFor(() => expect(rows('tutor')).toHaveLength(2));
+    await say(user, '850 ?');
+    expect(await screen.findByRole('heading', { name: 'Not all the way there this time' })).toBeInTheDocument();
+    const review = screen.getByRole('region', { name: 'How it went' });
+    expect(review).toHaveTextContent('What you managed to say still counts.');
+    expect(review).not.toHaveTextContent('The steps you did');
+    expect(review).not.toHaveTextContent('Find terms for a six-month stay');
+    // The goal itself is still there, above, unticked.
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(goal).toHaveTextContent(`${GOAL} — not yet`);
+    expect(goal).not.toHaveTextContent(/\d of \d/);
+  });
+
+  it('when the look back finds it done after all, the note speaks of the goal, not of "every step"', async () => {
+    const { user } = mount([one('Le loyer est de 900 euros.', false), one('Bon, 850.', false)], { content: ONE, maxTurns: 2 });
+    await start(user);
+    await say(user, 'Bonjour');
+    await waitFor(() => expect(rows('tutor')).toHaveLength(2));
+    await say(user, '850 ?');
+    expect(await screen.findByRole('heading', { name: 'You got it done' })).toBeInTheDocument();
+    expect(screen.getByTestId('judgement-note')).toHaveTextContent('Looking back over the whole conversation, the goal was reached. That look back is the one that counts.');
+    expect(screen.getByRole('region', { name: 'Your goal' }).querySelectorAll('[data-met="true"]')).toHaveLength(1);
+  });
+
+  it('a single authored step that says more than the goal is still listed — without a count', async () => {
+    const authored: Partial<TaskContent> = { scenario: { ...CAFE, goal: 'Come away with a room you can afford.', successCriteria: ['Agrees a rent, a deposit and a date with the landlord'] } };
+    const { user } = mount([one('D’accord.', true)], { content: authored });
+    const goal = screen.getByRole('region', { name: 'Your goal' });
+    expect(within(goal).getByText('Come away with a room you can afford.')).toBeInTheDocument();
+    expect(within(goal).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(goal).getByRole('listitem')).toHaveTextContent('Agrees a rent, a deposit and a date with the landlord — not yet');
+    expect(goal).not.toHaveTextContent(/\d of \d/);
+    await start(user);
+    await say(user, '850 euros, deux mois de caution, le premier mars ?');
+    await screen.findByRole('heading', { name: 'You got it done' });
+    const during = screen.getByRole('region', { name: 'Your goal' });
+    expect(during).toHaveTextContent('Your goalDoneCome away with a room you can afford.');
+    expect(during.querySelectorAll('[data-met="true"]')).toHaveLength(1);
+    expect(within(during).getByRole('status')).toHaveTextContent('Done: Agrees a rent, a deposit and a date with the landlord.');
+  });
+});
+
 describe('where the goal stands is decided in one place', () => {
   const steps = CAFE.successCriteria;
 

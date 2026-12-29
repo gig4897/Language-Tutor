@@ -17,7 +17,7 @@ export const languageName = (lang: LangCode): string => SHORT_NAME[lang] ?? LANG
  * Where a model stands in one language:
  *   recommended  fit at every level, conversation included (solid box)
  *   provisional  meets everything tested so far; the conversation test is still to come (dashed box)
- *   beginners    fit overall, but not on intermediate material — as the board's own note says
+ *   beginners    fit overall, but not on intermediate material — as the board itself says
  *   fit          fit on the exam, but something keeps it from a recommendation (its notes say what)
  *   usable       expect mistakes
  *   poor         not recommended
@@ -27,10 +27,12 @@ export type Box = 'solid' | 'dashed' | null;
 
 /**
  * "Fit for beginners only" is a judgement the board makes (its rules say where the bars are for
- * each level) and writes in the cell's notes. It is read from there, never worked out here from
- * the sub-scores: a second opinion on the page would only disagree with the first.
+ * each level) and states in `beginnersOnly`. It is never worked out here from the sub-scores: a
+ * second opinion on the page would only disagree with the first. A board written before the
+ * field existed says it in the cell's notes instead, and is read there.
  */
-const saysBeginnersOnly = (cell: BoardCell): boolean => (cell.notes ?? []).some((note) => /beginners? only/i.test(note));
+const saysBeginnersOnly = (cell: BoardCell): boolean =>
+  cell.beginnersOnly !== undefined ? cell.beginnersOnly : (cell.notes ?? []).some((note) => /beginners? only/i.test(note));
 
 export function standingOf(cell: BoardCell, _thresholds?: ModelBoard['thresholds']): Standing {
   // An old or unfinished result is never a recommendation, whatever its flags say.

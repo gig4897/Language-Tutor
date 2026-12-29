@@ -116,6 +116,45 @@ describe('finding a connected model on the board', () => {
     expect(say('qwen3.8:14b', 'es', 'Spanish')).toMatch(/^Not tested: /);
   });
 
+  it('reads the board’s own fields for a variant and for rows that are the same model', () => {
+    const cell = (score: number, extra: object = {}) => ({ score, verdict: score >= 90 ? 'good' : score >= 85 ? 'marginal' : 'poor', recommended: false, ...extra }) as const;
+    const board = {
+      examVersion: 'x',
+      generatedAt: '2026-12-29T00:00:00Z',
+      thresholds: { fit: 90, usable: 85 },
+      rules: ['r'],
+      models: [
+        row('acme/atlas-2-9b', 9, { name: 'Atlas 2 9B', family: 'Atlas', results: { es: cell(84), fr: cell(92, { provisional: true }) } }),
+        // The same model run another way. The field says how; the id need not.
+        row('acme/atlas-2-9b-nothink', 9, { name: 'Atlas 2 9B (reasoning off)', family: 'Atlas', variant: 'reasoning off', sameAs: 'acme/atlas-2-9b', results: { es: cell(91, { provisional: true }) } }),
+        // An older run of it under a name of someone's own: only the board can know these are one model.
+        row('homelab-tutor', 9, { name: 'Atlas 2 9B (local, 4-bit)', family: 'Atlas', sameAs: 'acme/atlas-2-9b', results: { es: cell(70, { stale: true }), bn: cell(55, { stale: true }) } }),
+        // The field wins over a tag in the id.
+        row('acme/borealis-7b#reasoning-off', 7, { name: 'Borealis 7B', family: 'Borealis', variant: 'thinking switched off', results: { es: cell(88) } }),
+        // A link to a row the board does not have is ignored.
+        row('acme/cirrus-3b', 3, { name: 'Cirrus 3B', family: 'Cirrus', sameAs: 'acme/gone', results: { es: cell(60) } }),
+      ],
+    } satisfies ModelBoard;
+    expect(board.models.map(variantOf)).toEqual([null, 'reasoning off', null, 'thinking switched off', null]);
+
+    // Whichever row the learner's id names, every row of the model is found: own id first, the plain row before the others.
+    expect(findBoardModels(board, 'atlas2:9b').map((model) => model.id)).toEqual(['acme/atlas-2-9b', 'acme/atlas-2-9b-nothink', 'homelab-tutor']);
+    expect(findBoardModels(board, 'homelab-tutor').map((model) => model.id)).toEqual(['homelab-tutor', 'acme/atlas-2-9b', 'acme/atlas-2-9b-nothink']);
+    expect(findBoardModels(board, 'acme/atlas-2-9b-nothink').map((model) => model.id)).toEqual(['acme/atlas-2-9b-nothink', 'acme/atlas-2-9b', 'homelab-tutor']);
+    expect(findBoardModels(board, 'cirrus:3b').map((model) => model.id)).toEqual(['acme/cirrus-3b']);
+    expect(findBoardModels(board, 'atlas2:14b')).toEqual([]);
+
+    const say = (id: string, lang: 'es' | 'fr' | 'bn' | 'hi', language: string) => boardSentence(boardWord(board, id, lang), language);
+    // The plain row's current result is quoted first; a variant's only when it is the one there is, and then with how it was run.
+    expect(say('atlas2:9b', 'es', 'Spanish')).toBe('Not recommended for Spanish in our results. You can still use it.');
+    expect(say('homelab-tutor', 'es', 'Spanish')).toBe('Not recommended for Spanish in our results. You can still use it.');
+    expect(say('homelab-tutor', 'fr', 'French')).toBe('Provisionally recommended for French: it meets everything tested so far, and the conversation test is still to come.');
+    expect(say('acme/atlas-2-9b-nothink', 'es', 'Spanish')).toBe('Provisionally recommended for Spanish: it meets everything tested so far, and the conversation test is still to come. That is with reasoning off.');
+    expect(say('atlas2:9b', 'bn', 'Bengali')).toBe('Not recommended for Bengali in our results. You can still use it. That result is from an earlier paper or an unfinished run.');
+    expect(say('atlas2:9b', 'hi', 'Hindi')).toBe('Not tested for Hindi: Atlas 2 9B is in our results, but did not sit the Hindi exam.');
+    expect(say('borealis:7b', 'es', 'Spanish')).toBe('Usable for Spanish in our results; expect mistakes. That is with thinking switched off.');
+  });
+
   it('takes a size the id does not spell out from the board', () => {
     const board = { models: [row('mistralai/mistral-nemo', 12.2), row('microsoft/phi-4', 14.7)] };
     expect(found('mistral-nemo', board)).toBe('mistralai/mistral-nemo');

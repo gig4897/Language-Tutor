@@ -65,10 +65,18 @@ tutor tokens` over the task (floor 4, cap 30); whole sentences are released only
   around the plan's words, every unknown word glossed, with one meaning question.
 - **Task variations and kinds (rule 6).** `realise/variation.ts` merges `seed.variationId` into
   the scenario that is returned (twist → scene and `TaskContent.twist`; its facts lead the
-  task's; goal, criteria and phrases override; a new goal without criteria is checked against
-  its own parts). `prompts/task.ts` adds rules for `personal` (follow-up questions, a little
-  about itself, the learner does the talking) and `discussion` (holds a view, concedes good
-  points, short turns).
+  task's, or replace them outright with `factsReplace`; `tutorRole` is who the character is this
+  time, and the facts about a named person who is no longer there go with them; goal, criteria
+  and phrases override). A variation that says neither `tutorRole` nor `factsReplace` still has
+  a plain swap of character recognised from its wording. `prompts/task.ts` adds rules for
+  `personal` (follow-up questions, a little about itself, the learner does the talking) and
+  `discussion` (holds a view, concedes good points, short turns).
+- **Steps for a goal that came without its own.** `realise/goal-steps.ts` is the fallback for a
+  variation that changes the goal and gives no `successCriteria`: the goal is cut into two to
+  four clauses the learner does ("Find out the total"), each at least three words, never
+  inside a number, a bracket or a quotation; what does not open with something to do stays
+  with the step before it; and a goal that does not come apart cleanly is its own single step.
+  `goal-steps.test.ts` holds it to that over every goal in the seven packs.
 - **A turn's line is whole and readable.** `task-turn.ts`: a stream that breaks off mid-sentence,
   or that the model reports as cut off by the token limit (`onFinish`),
   keeps its finished sentences or is asked for once more; a line most of whose words no pack

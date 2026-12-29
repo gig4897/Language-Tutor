@@ -122,10 +122,11 @@ describe('what the checker leaves to a second author', () => {
 
   it('warns when a variation\'s goal steps are fragments of its goal sentence', async () => {
     const withGoal = (goal: string) => tasks.map((task) => (task.id.endsWith(':a-late-train') ? { ...task, variations: [{ id: 'no-seats', twist: 'This time there are no seats left on the next train.', goal }] } : task));
-    // "…; apologise" is cut into the step "Apologise"
-    const fragment = (await ctx(withGoal('Find out why the train is late; apologise')))(() => undefined);
-    expect(errorsOf(fragment)).toEqual([]);
-    expect(reviewOf(fragment)).toMatch(/WARNING: goal step 2 of this variation is "Apologise"/);
+    // The tutor never cuts "…; apologise" into the step "Apologise": such a goal is played as one
+    // whole step, so there is no fragment to warn about — and labels for two steps no longer fit.
+    const short = (await ctx(withGoal('Find out why the train is late; apologise')))(() => undefined);
+    expect(reviewOf(short)).not.toMatch(/WARNING/);
+    expect(errorsOf(short).join()).toMatch(/The task as played has 1 steps/);
     const whole = (await ctx(withGoal('Find out why the train is late; ask for a seat on the next one')))(() => undefined);
     expect(reviewOf(whole)).not.toMatch(/WARNING/);
     // a step that leans on another part of the sentence, whatever its length (the Hindi deposit case)

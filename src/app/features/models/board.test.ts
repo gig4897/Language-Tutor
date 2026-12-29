@@ -18,7 +18,8 @@ describe('the fixtures', () => {
     expect(cells.some((cell) => cell.verdict === 'marginal')).toBe(true);
     expect(cells.some((cell) => cell.verdict === 'poor')).toBe(true);
     expect(cells.some((cell) => cell.stale)).toBe(true);
-    expect(cells.some((cell) => (cell.notes ?? []).some((note) => /beginners only/i.test(note)))).toBe(true);
+    expect(cells.some((cell) => cell.beginnersOnly)).toBe(true); // fit for beginners only, in the board's own field
+    expect(cells.some((cell) => cell.beginnersOnly && !cell.notes)).toBe(true); // … with no note to read it from
     expect(SAMPLE_BOARD.models.some((model) => LANG_CODES.some((lang) => !model.results[lang]))).toBe(true); // a language not sat
     expect(SAMPLE_BOARD.models.some((model) => model.open && model.hardware && model.paramsB)).toBe(true);
     expect(SAMPLE_BOARD.models.some((model) => !model.open)).toBe(true);

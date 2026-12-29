@@ -16,11 +16,14 @@
  * A fine-tune, another size, a "preview" or a bare family name ("gemma4") is no match.
  *
  * The board may hold the same model more than once: as its provider serves it and as someone
- * ran it at home ("google/gemma-3-4b-it" and "gemma3:4b"), or run in another way
- * ("…#reasoning-off": the part after "#" is how it was run, not which model it is). Those rows
- * are one model here. For a language, the result on the current paper is the one quoted — the
- * learner's own id first, a plain row before a "#" variant — and when it comes from a variant
- * the line says how that was run.
+ * ran it at home ("google/gemma-3-4b-it" and "gemma3:4b"), or run in another way ("reasoning
+ * off"). The board says so itself: a row's `sameAs` names the row it is another run of, and its
+ * `variant` says how it was run. Those rows are one model here. For a language, the result on
+ * the current paper is the one quoted — the learner's own id first, a plain row before a
+ * variant — and when it comes from a variant the line says how that was run.
+ *
+ * A board written before those fields existed marks a variant in the id instead
+ * ("…#reasoning-off") and leaves the link to be found by name; both are still read.
  */
 import type { BoardModel, LangCode, ModelBoard } from '@/contracts';
 import { STANDING_TEXT, viewCell } from './standing';
@@ -43,12 +46,15 @@ interface Parts {
 }
 
 const stripRouting = (id: string): string => id.trim().toLowerCase().replace(ROUTING_SUFFIX, '');
-/** A board id without its run variant: "google/gemma-4-31b-it#reasoning-off" → "google/gemma-4-31b-it". */
+/** A board id without a run variant written into it: "google/gemma-4-31b-it#reasoning-off" → "google/gemma-4-31b-it". */
 const baseOf = (id: string): string => stripRouting(id.split('#')[0] ?? id);
 /** How a variant row was run, in words: "reasoning off". Null for a plain row. */
-export const variantOf = (model: Pick<BoardModel, 'id'>): string | null => {
+export const variantOf = (model: Pick<BoardModel, 'id' | 'variant'>): string | null => {
+  const said = model.variant?.trim();
+  if (said) return said;
+  // An older board: the variant is only in the id.
   const tag = model.id.split('#')[1];
-  return tag ? tag.replace(/[-_]+/g, ' ').trim() : null;
+  return tag ? tag.replace(/[-_]+/g, ' ').trim() || null : null;
 };
 
 /** Reduce a model id to the parts that say which model it is. */
@@ -93,11 +99,31 @@ export function findBoardModels(board: Pick<ModelBoard, 'models'>, modelId: stri
   const wanted = stripRouting(modelId ?? '');
   if (!wanted) return [];
   const parts = modelParts(wanted);
-  const rows = board.models.filter((model) => baseOf(model.id) === wanted || sameModel(parts, model));
+  const named = board.models.filter((model) => baseOf(model.id) === wanted || sameModel(parts, model));
   // Rows that agree on the name must also agree on what they are: one family, or it is a guess.
-  if (new Set(rows.map((model) => model.family.toLowerCase())).size > 1) return [];
-  const rank = (model: BoardModel): number => (baseOf(model.id) === wanted ? 0 : 2) + (variantOf(model) ? 1 : 0);
+  if (new Set(named.map((model) => model.family.toLowerCase())).size > 1) return [];
+  const rows = withLinkedRows(board.models, named);
+  const rank = (model: BoardModel): number => (baseOf(model.id) === wanted ? 0 : 2) + (variantOf(model) || model.sameAs ? 1 : 0);
   return [...rows].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * Add the rows the board itself says are the same model (`sameAs`, followed in both directions
+ * until nothing new turns up), keeping the board's order.
+ */
+function withLinkedRows(all: readonly BoardModel[], found: readonly BoardModel[]): BoardModel[] {
+  const ids = new Set(found.map((model) => model.id));
+  for (let grew = ids.size > 0; grew; ) {
+    grew = false;
+    for (const model of all) {
+      const linked = model.sameAs !== undefined && (ids.has(model.id) !== ids.has(model.sameAs)) && all.some((other) => other.id === model.sameAs);
+      if (!linked) continue;
+      ids.add(model.id);
+      ids.add(model.sameAs!);
+      grew = true;
+    }
+  }
+  return all.filter((model) => ids.has(model.id));
 }
 
 /** The board's row for a model id as a connection names it (its plainest), or null when there is no sure match. */

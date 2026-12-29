@@ -235,6 +235,7 @@ export const SAMPLE_BOARD: ModelBoard = {
           "basic": 96,
           "intermediate": 84,
           "recommended": false,
+          "beginnersOnly": true,
           "notes": [
             "Fit for beginners only: 84 on intermediate (B1–B2) material."
           ]
@@ -296,9 +297,7 @@ export const SAMPLE_BOARD: ModelBoard = {
           "basic": 97,
           "intermediate": 83,
           "recommended": false,
-          "notes": [
-            "Fit for beginners only: 83 on intermediate (B1–B2) material."
-          ]
+          "beginnersOnly": true
         },
         "ar": {
           "score": 74,

@@ -174,3 +174,17 @@ conversation, repairing a mistake, and terms of address (يا فندم, يا ب�
   forms (مشربش), were avoided in examples and drills.
 - Sentences needing a number from three to ten before أيام or آلاف (where speech inserts a
   linking t) were reworded, so that no romanisation depends on that rule.
+
+## Task variations: goal steps and contradictions (2026-12-29)
+
+Until this date most variations had a goal but no steps, and the app cut the steps out of the goal
+sentence. They are now written out. As it stands, of 229 variations:
+
+- **226 have their own `successCriteria`**: things the learner does, which an observer could tick from
+  the transcript, in the order they would happen. The other 3 have no goal of their own and use the task’s.
+- **86 set `factsReplace`**: a fact of the base task contradicted the twist, so the variation’s
+  `tutorFacts` are the whole truth for that replay. Otherwise they lead the task’s own facts.
+- **18 set `tutorRole`**: somebody else takes the character’s place, two people share it, or the
+  twist reverses the person’s attitude.
+
+A variation’s `usefulChunks` replace the task’s, so they have to stand on their own.
