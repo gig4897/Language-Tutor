@@ -228,6 +228,58 @@ describe('connect — the ways in', () => {
   });
 });
 
+describe('connect — Cloudflare Workers AI', () => {
+  const ACCOUNT = '0123456789abcdef0123456789abcdef';
+  const PUBLIC_SITE = { ...APP_ONLY, relays: ['cloudflare'] };
+  const open = async () => {
+    await choose(/Paste a key/);
+    fireEvent.click(screen.getByRole('radio', { name: 'Cloudflare Workers AI' }));
+  };
+
+  it('is not offered where nothing would pass its requests on', async () => {
+    setup();
+    await choose(/Paste a key/);
+    expect(screen.queryByRole('radio', { name: 'Cloudflare Workers AI' })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Cloudflare/);
+  });
+
+  it('asks for the learner’s own account ID and token, and saves Cloudflare’s address with that account', async () => {
+    const { hub } = setup({ server: PUBLIC_SITE });
+    await open();
+    expect(within(screen.getByRole('list', { name: 'Getting a token from Cloudflare Workers AI' })).getAllByRole('listitem')).toHaveLength(3);
+    const test = () => fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    test();
+    expect(await screen.findByText('Enter your account ID first.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Cloudflare account ID'), { target: { value: 'me@example.com' } });
+    test();
+    expect(await screen.findByText(/That does not look like an account ID/)).toBeInTheDocument();
+    // The id is found in a pasted dashboard address too.
+    fireEvent.change(screen.getByLabelText('Cloudflare account ID'), { target: { value: ` https://dash.cloudflare.com/${ACCOUNT.toUpperCase()}/ai/workers-ai ` } });
+    test();
+    expect(await screen.findByText('Paste your key first.')).toBeInTheDocument();
+    expect(hub.tests).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Cloudflare Workers AI token'), { target: { value: 'my-token' } });
+    test();
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and use this model' }));
+    await screen.findByRole('article');
+    expect(hub.tests.at(-1)).toMatchObject({
+      draft: { preset: 'cloudflare', baseUrl: `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1`, model: '@cf/test/model' },
+      secret: 'my-token',
+    });
+  });
+
+  it('says that requests pass through this site, or one’s own server', async () => {
+    setup({ server: PUBLIC_SITE });
+    await open();
+    expect(screen.getByText(/so this site passes each one on with this token and keeps no copy/)).toBeInTheDocument();
+    expect(screen.getByText(/never sent to this project, with one exception: Cloudflare accepts no requests from web pages.*pass through this site, which keeps no copy of either\. What you write/)).toBeInTheDocument();
+    cleanup();
+    setup({ server: { ...OWN_SERVER, relays: ['cloudflare'] } });
+    await open();
+    expect(screen.getByText(/so your server passes each one on/)).toBeInTheDocument();
+  });
+});
+
 describe('connect — this server’s model (own-server hosting)', () => {
   const serverWithModel = { ...OWN_SERVER, model: true };
 

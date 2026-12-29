@@ -5,6 +5,7 @@
  *   /api/auth/*            Better Auth (email + password, cookie sessions)
  *   POST   /api/sync       push + pull the learner's event log (see src/contracts/sync-protocol.ts)
  *   DELETE /api/account    delete the account, its sessions and every event it owns
+ *   /api/cloudflare/*      a learner's own Workers AI requests, passed on with their own token
  *   /api/model/v1/*        pass-through to the household's model server (MODEL_UPSTREAM)
  *   /api/speech/v1/*       pass-through to a self-hosted speech server (SPEECH_UPSTREAM)
  *
@@ -19,6 +20,7 @@ import type { Pool } from 'pg';
 import { ACCOUNT_HEADER, SYNC_MAX_BODY_BYTES } from '../src/data/wire';
 import { createAuthSet, isExposedAuthRoute } from './auth';
 import type { Auth } from './auth';
+import { CLOUDFLARE_MOUNT, relayToCloudflare } from './cloudflare';
 import { createIdleGuard, createPool } from './db';
 import type { Mailer } from './email';
 import { readConfig } from './env';
@@ -70,6 +72,20 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
   app.use('/api/*', securityHeaders(config));
   app.use('/api/*', originGuard(config, log));
 
+  // Carries the learner's own Cloudflare token and reaches nothing but Cloudflare, so it needs no
+  // account here: the app can be used, and this model connected, without signing in.
+  app.on(
+    ['GET', 'POST'],
+    `${CLOUDFLARE_MOUNT}/*`,
+    bodyLimit({ maxSize: config.upstreamMaxBodyBytes, onError: tooLarge }),
+    (c) =>
+      relayToCloudflare(c.req.raw, new URL(c.req.url).pathname.slice(CLOUDFLARE_MOUNT.length), {
+        timeoutMs: config.upstreamTimeoutMs,
+        maxBytes: config.upstreamMaxBodyBytes,
+        fetch: deps.fetch,
+      }),
+  );
+
   // Everything below may talk to Postgres.
   app.use('/api/*', async (_c, next) => {
     await wakePool();
@@ -86,6 +102,7 @@ export function createApp(env: AppEnv, deps: AppDeps = {}) {
       sync: true,
       model: Boolean(config.model),
       speech: Boolean(config.speech),
+      relays: ['cloudflare'],
       // Whether an account could be created right now, not merely what the setting says.
       signup: await signup.isOpen(),
       version: config.version,

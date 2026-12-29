@@ -24,6 +24,11 @@ export interface Quirks {
   noTemperature?: boolean;
   /** Reasoning effort to ask for on every call; null once the endpoint has rejected it. */
   reasoningEffort?: string | null;
+  /**
+   * Turn thinking off through the chat template (`chat_template_kwargs.enable_thinking`), which
+   * is where vLLM-style servers keep that switch; null once the endpoint has rejected it.
+   */
+  templateThinking?: false | null;
   /** The model spends output tokens on hidden reasoning, so token caps need headroom. */
   headroom?: boolean;
   /** `response_format: json_schema` / `output_config.format` was rejected. */

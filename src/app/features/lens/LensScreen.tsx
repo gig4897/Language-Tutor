@@ -20,7 +20,7 @@ type Mode = 'text' | 'object';
 type Phase = 'ready' | 'reading' | 'result' | 'failed';
 
 const PRIVACY_KEY = 'continuo.lens.privacy.v1';
-/** There is no central server: the picture goes from this device to the learner's model and nowhere else. */
+/** There is no central server: the picture goes from this device to the learner's model and nowhere else (Cloudflare's by way of whatever served the app: server/cloudflare.ts). */
 const PRIVACY_LINE = 'Your photo goes only to the model you connected — which can be your own server — and is never stored.';
 
 const HINT: Record<Mode, string> = {

@@ -72,6 +72,155 @@ const capable: FakeHandler = (request) => {
   return body.stream ? openAiStream(['ready']) : openAiReply('ready');
 };
 
+describe('model hub: Cloudflare Workers AI', () => {
+  const ACCOUNT = '0123456789abcdef0123456789abcdef';
+  const cloudflareDraft = {
+    preset: 'cloudflare',
+    protocol: 'openai-compatible' as const,
+    baseUrl: `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1`,
+    model: '@cf/google/gemma-4-26b-a4b-it',
+    label: '',
+    reach: 'public' as const,
+  };
+  const RELAY = `https://app.example.com/api/cloudflare/${ACCOUNT}/ai`;
+  /** The catalogue's shape and the refusals are Cloudflare's own, as answered on 2026-12-29. */
+  const catalogue = {
+    success: true,
+    result: [
+      {
+        name: '@cf/openai/gpt-oss-120b',
+        properties: [{ property_id: 'context_window', value: '128000' }],
+      },
+      { name: '@cf/google/gemma-4-26b-a4b-it', properties: [{ property_id: 'price', value: [] }] },
+      { name: '@cf/cloudflare/clef' },
+      { name: '@cf/meta/llama-guard-3-8b' },
+      { name: '@cf/mistral/mistral-7b-instruct-v0.2-lora' },
+      { id: 'nameless' },
+    ],
+  };
+  const refusal = (message: string, code: number, status = 400) =>
+    jsonResponse({ errors: [{ message, code }], success: false, result: {}, messages: [] }, status);
+
+  it('sends requests by way of the app’s own origin, with the learner’s token, thinking off', async () => {
+    const { hub, calls } = makeHub((request) =>
+      request.method === 'GET' ? jsonResponse(catalogue) : capable(request, 0),
+    );
+    const result = await hub.test(cloudflareDraft, SECRET);
+    expect(result.ok).toBe(true);
+    // Chat models only, the suggested ones first.
+    expect(result.models).toEqual(['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-120b']);
+    expect(calls[0]!.url).toBe(`${RELAY}/models/search?per_page=100&task=Text%20Generation`);
+    for (const call of calls.slice(1)) expect(call.url).toBe(`${RELAY}/v1/chat/completions`);
+    for (const call of calls) expect(call.headers.authorization).toBe(`Bearer ${SECRET}`);
+    expect(calls[1]!.body).toMatchObject({
+      model: '@cf/google/gemma-4-26b-a4b-it',
+      reasoning_effort: 'low',
+      chat_template_kwargs: { enable_thinking: false },
+    });
+    // What is kept is Cloudflare's real address: the detour is only how it is reached from here.
+    const saved = await hub.save({ ...cloudflareDraft, capabilities: result.capabilities }, SECRET);
+    expect(saved.baseUrl).toBe(cloudflareDraft.baseUrl);
+    expect(saved.label).toBe('google/gemma-4-26b-a4b-it via Cloudflare Workers AI');
+  });
+
+  it('drops the settings a model there refuses, and remembers that', async () => {
+    const { hub, calls } = makeHub((request) => {
+      if (request.method === 'GET') return jsonResponse(catalogue);
+      if (request.body.reasoning_effort)
+        return refusal(
+          'AiError: AiError: {"error":{"message":"reasoning_effort=low is not supported by Mistral models. Supported values are: [\'none\', \'high\'].","type":"BadRequestError","param":"reasoning_effort","code":400}} (38aaa7d9-cde2-4bc1-9c0b-0123456789ab)',
+          8007,
+        );
+      if (request.body.chat_template_kwargs)
+        return refusal(
+          'AiError: AiError: {"error":{"message":"chat_template is not supported for Mistral tokenizers. (parameter=chat_template)","type":"BadRequestError","param":"chat_template","code":400}} (28a8770b-e611-4354-b2d0-def41613d423)',
+          8007,
+        );
+      return capable(request, 0);
+    });
+    const result = await hub.test(cloudflareDraft, SECRET);
+    expect(result.ok).toBe(true);
+    const saved = await hub.save({ ...cloudflareDraft, capabilities: result.capabilities }, SECRET);
+    await hub.setActive(saved.id);
+    const before = calls.length;
+    await (await hub.active())!.generateText({
+      messages: [{ role: 'user', content: 'hi' }],
+      maxTokens: 20,
+    });
+    expect(calls).toHaveLength(before + 1);
+    expect(calls.at(-1)!.body).not.toHaveProperty('reasoning_effort');
+    expect(calls.at(-1)!.body).not.toHaveProperty('chat_template_kwargs');
+  });
+
+  it.each([
+    ['a wrong token', refusal('Authentication error', 10000, 401), 'auth', /both permissions/],
+    [
+      'a wrong account',
+      refusal(
+        `Could not route to /client/v4/accounts/${ACCOUNT}/ai/v1/chat/completions, perhaps your object identifier is invalid?`,
+        7003,
+        404,
+      ),
+      'auth',
+      /account ID/,
+    ],
+    [
+      'a model that needs the paid plan',
+      refusal(
+        'AiError: Model @cf/x is not available on the Workers Free plan: Model @cf/x is not available on the Workers Free plan. Upgrade to access this model: https://dash.cloudflare.com/ (c62f6eac-5cf3-4128-b8aa-6ba1501ed57a)',
+        5035,
+        403,
+      ),
+      'quota',
+      /paid Workers plan/,
+    ],
+    [
+      'a spent allowance',
+      refusal(
+        'AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade',
+        4006,
+        429,
+      ),
+      'quota',
+      /midnight UTC/,
+    ],
+    [
+      'an unknown model',
+      refusal(
+        'AiError: No such model: No such model @cf/nobody/nothing or task (2b68a0f0-eb4b-45bf-913e-8483b2bfcdf8)',
+        5007,
+      ),
+      'model-not-found',
+      /./,
+    ],
+  ])('says what to do about %s', async (_what, response, code, hint) => {
+    const { hub } = makeHub((request) =>
+      request.method === 'GET' ? jsonResponse(catalogue) : response.clone(),
+    );
+    const result = await hub.test(cloudflareDraft, SECRET);
+    expect(result.ok).toBe(false);
+    expect(result.error!.code).toBe(code);
+    expect(result.error!.hint).toMatch(hint);
+    expect(JSON.stringify(result.error)).not.toContain(ACCOUNT);
+    expect(JSON.stringify(result.error)).not.toContain(SECRET);
+  });
+
+  it('knows a text-only model by how it refuses a picture', async () => {
+    const { hub } = makeHub((request) => {
+      if (request.method === 'GET') return jsonResponse(catalogue);
+      if (Array.isArray(request.body.messages.at(-1).content))
+        return refusal(
+          "AiError: Bad input: Error: oneOf at '/' not met, 0 matches: Type mismatch of '/messages/0/content', 'string' not in 'array' (d229cc2b-84e6-439d-b0df-12645a1b4287)",
+          5006,
+        );
+      return capable(request, 0);
+    });
+    const result = await hub.test(cloudflareDraft, SECRET);
+    expect(result.capabilities).toMatchObject({ vision: false });
+    expect(result.capabilities!.uncertain ?? []).not.toContain('vision');
+  });
+});
+
 describe('model hub: presets', () => {
   it('lists every provider the brief names, self-hosted ones with setup steps', () => {
     const { hub } = makeHub();
@@ -87,6 +236,7 @@ describe('model hub: presets', () => {
       'deepseek',
       'xai',
       'together',
+      'cloudflare',
       'ollama',
       'lmstudio',
       'custom',
