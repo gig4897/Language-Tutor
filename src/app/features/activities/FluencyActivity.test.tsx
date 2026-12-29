@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { FluencyContent, ItemState } from '@/contracts';
+import type { FluencyContent, ItemState, ListeningSession, Transcript } from '@/contracts';
 import { makePlan, makeSentence, makeState } from '../stream/testing';
 import FluencyActivity from './FluencyActivity';
 import { eventsOf, mount } from './testing';
@@ -36,6 +36,16 @@ const state = () => {
   return value;
 };
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+/** A promise settled by hand. */
+function gate<T = void>() {
+  let open!: (value: T) => void;
+  const promise = new Promise<T>((resolve) => {
+    open = resolve;
+  });
+  return { promise, open };
+}
+/** Let everything already on its way arrive. */
+const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 20))));
 
 describe('shadowing', () => {
   const plan = makePlan('shadow');
@@ -72,6 +82,21 @@ describe('shadowing', () => {
     expect(eventsOf(outcome, 'item.encounter')).toContainEqual(expect.objectContaining({ itemId: CHAT, mode: 'listen', lookedUp: false }));
     expect(eventsOf(outcome, 'activity.completed')[0]).toMatchObject({ kind: 'shadow', strand: 'fluency', completed: true });
     expect(h.session.describe).toHaveBeenLastCalledWith('2 sentences said, 1 of 2 understood by the recogniser');
+  });
+
+  it('plays the first sentence even when Start is pressed before the voices are known', async () => {
+    const known = gate();
+    const h = mount(FluencyActivity, { plan, content, state: state(), speech: { canListen: true, sttProvider: 'test' }, holdStatus: known.promise });
+    // Nothing is claimed that is not known yet.
+    expect(screen.queryByText(/There is no sound to play/)).toBeNull();
+    press('Start');
+    await settle();
+    expect(h.speech.spoken).toHaveLength(0);
+    expect(screen.queryByText(/microphone is not available/i)).toBeNull();
+    known.open();
+    await waitFor(() => expect(h.speech.spoken.map((said) => said.text)).toEqual([s1.text]));
+    await settle();
+    expect(h.speech.spoken).toHaveLength(1); // once
   });
 
   it('works without a microphone: say it and carry on, or type', async () => {
@@ -256,4 +281,125 @@ describe('retelling', () => {
     expect(h.speech.listens).toBe(1);
     // The two waits above can add up to more than the default five-second test limit.
   }, 20_000);
+
+  describe('started before the app knows whether there is a microphone', () => {
+    const one: FluencyContent = { ...content, rounds: [20] };
+    const withMic = { canListen: true, sttProvider: 'test' } as const;
+
+    it('says nothing about the microphone until it knows', async () => {
+      const known = gate();
+      const h = mount(FluencyActivity, { plan, content: one, state: state(), speech: { canListen: false }, holdStatus: known.promise });
+      await settle();
+      expect(screen.queryByText(/microphone is not available|Speech input is not available|nothing is scored/i)).toBeNull();
+      known.open();
+      expect(await screen.findByText(/Speech input is not available on this device yet\./)).toBeInTheDocument();
+      expect(screen.getByText(/Said aloud to yourself, nothing is scored\./)).toBeInTheDocument();
+      expect(h.speech.listens).toBe(0);
+    });
+
+    it('listens as soon as the microphone turns out to be there, and scores the telling', async () => {
+      const known = gate();
+      const h = mount(FluencyActivity, { plan, content: one, state: state(), speech: withMic, holdStatus: known.promise });
+      h.speech.transcript = 'le chat dort je suis là';
+      const listen = vi.spyOn(h.speech, 'listen');
+      const gradeProduction = vi.spyOn(h.services.tutor, 'gradeProduction');
+      press('Start — 20 seconds');
+      await settle();
+      expect(screen.getByText('Tell it back aloud, in your own words.')).toBeInTheDocument();
+      expect(h.speech.listens).toBe(0);
+      known.open();
+      expect(await screen.findByText('What the recogniser heard')).toBeInTheDocument();
+      expect(screen.getByText('le chat dort je suis là')).toBeInTheDocument();
+      expect(h.speech.listens).toBe(1);
+      // Only for what is left of the round.
+      expect(listen.mock.calls[0]![0].maxMs).toBeLessThan(20_500);
+      expect(gradeProduction.mock.calls[0]![0]).toMatchObject({ skill: 'speaking', text: 'le chat dort je suis là' });
+    });
+
+    it('goes on without one: a check that finds nothing, or never answers, holds nobody up', async () => {
+      const known = gate();
+      const none = mount(FluencyActivity, { plan, content: one, state: state(), speech: { canListen: false }, holdStatus: known.promise });
+      press('Start — 20 seconds');
+      known.open();
+      await settle();
+      expect(none.speech.listens).toBe(0);
+      expect(screen.getByRole('progressbar', { name: /seconds left/ })).toBeInTheDocument();
+      press('I have finished');
+      press('Continue');
+      expect(none.outcome().completed).toBe(true);
+      cleanup();
+
+      const never = mount(FluencyActivity, { plan, content: one, state: state(), speech: withMic, holdStatus: new Promise(() => {}) });
+      press('Start — 20 seconds');
+      press('I have finished');
+      press('Continue');
+      expect(never.outcome().completed).toBe(true);
+    });
+
+    it('does not open the microphone once the round is over, or once the learner types', async () => {
+      const over = gate();
+      const late = mount(FluencyActivity, { plan, content: one, state: state(), speech: withMic, holdStatus: over.promise });
+      press('Start — 20 seconds');
+      press('I have finished');
+      over.open();
+      await settle();
+      expect(late.speech.listens).toBe(0);
+      cleanup();
+
+      const typing = gate();
+      const typed = mount(FluencyActivity, { plan, content: one, state: state(), speech: withMic, holdStatus: typing.promise });
+      press('Type it');
+      press('Start — 20 seconds');
+      typing.open();
+      await settle();
+      expect(typed.speech.listens).toBe(0);
+      expect(screen.getByRole('textbox', { name: 'Tell it back' })).toBeInTheDocument();
+    });
+  });
+
+  it('a microphone that failed can be tapped to try again in the same round', async () => {
+    const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [20] }, state: state(), speech: { canListen: true, sttProvider: 'test' } });
+    h.speech.transcript = 'le chat dort';
+    vi.spyOn(h.speech, 'listen').mockRejectedValueOnce(new Error('busy'));
+    await screen.findByText(/counts towards your speaking/);
+    press('Start — 20 seconds');
+    expect(await screen.findByText(/The microphone could not be used\./)).toBeInTheDocument();
+    press('Start speaking');
+    expect(await screen.findByText('What the recogniser heard')).toBeInTheDocument();
+    expect(h.speech.listens).toBe(1);
+  });
+
+  it('a microphone that opens after the round has ended is closed again', async () => {
+    const h = mount(FluencyActivity, { plan, content: { ...content, rounds: [20] }, state: state(), speech: { canListen: true, sttProvider: 'test' } });
+    const opened = gate<ListeningSession>();
+    vi.spyOn(h.speech, 'listen').mockReturnValue(opened.promise);
+    await screen.findByText(/counts towards your speaking/);
+    press('Start — 20 seconds');
+    press('I have finished');
+    const cancel = vi.fn();
+    opened.open({ done: new Promise(() => {}), stop: () => new Promise(() => {}), cancel });
+    await settle();
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('a slow transcript of the first round is scored, and does not end the second', async () => {
+    const h = mount(FluencyActivity, { plan, content, state: state(), speech: { canListen: true, sttProvider: 'test' } });
+    const gradeProduction = vi.spyOn(h.services.tutor, 'gradeProduction');
+    const first = gate<Transcript>();
+    vi.spyOn(h.speech, 'listen')
+      .mockResolvedValueOnce({ done: first.promise, stop: () => first.promise, cancel: () => {} })
+      .mockResolvedValueOnce({ done: new Promise(() => {}), stop: () => new Promise(() => {}), cancel: () => {} });
+    await screen.findByText(/counts towards your speaking/);
+    press('Start — 30 seconds');
+    await settle();
+    press('I have finished');
+    press('Next round');
+    press('Again — 20 seconds');
+    first.open({ text: 'le chat dort je suis là', durationMs: 9000 });
+    await settle();
+    expect(gradeProduction).toHaveBeenCalledTimes(1);
+    expect(gradeProduction.mock.calls[0]![0]).toMatchObject({ skill: 'speaking', text: 'le chat dort je suis là' });
+    expect(screen.getByText('Round 2')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: /seconds left/ })).toBeInTheDocument();
+  });
 });

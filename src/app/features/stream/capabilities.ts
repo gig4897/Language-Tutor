@@ -17,11 +17,18 @@ import type { Capabilities } from './controller';
 export interface LearnerAbilities extends Capabilities {
   /** False until the model list and the speech status have been read once. */
   ready: boolean;
+  /**
+   * Still finding out whether there is a voice, or a microphone. This takes up to a few seconds
+   * while a device loads its voices, so a learner can press Start first: do what was wanted once
+   * it is known, and say nothing about it until then.
+   */
+  checkingSound: boolean;
+  checkingMic: boolean;
   /** Distinct voices for the language (perception drills want at least two). */
   voiceCount: number;
   /** The label of the active model connection, if any. */
   modelLabel: string | null;
-  /** Why the microphone cannot be used, in plain words (null when it can). */
+  /** Why the microphone cannot be used, in plain words (null when it can, and while checking). */
   micReason: string | null;
 }
 
@@ -62,6 +69,8 @@ export function useAbilities(lang: LangCode): LearnerAbilities {
       canListen: Boolean(status?.canSpeak) && !noAudio,
       canSpeak: Boolean(status?.canListen) && !noMic,
       ready: !loading && status !== null,
+      checkingSound: status === null && !noAudio,
+      checkingMic: status === null && !noMic,
       voiceCount: status?.voiceCount ?? 0,
       modelLabel: label,
       micReason: noMic ? 'The microphone is off in your accessibility settings.' : status && !status.canListen ? 'Speech input is not available on this device yet.' : null,

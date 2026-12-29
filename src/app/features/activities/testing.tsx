@@ -27,6 +27,8 @@ export interface FakeSpeech extends SpeechHub {
   transcript: string;
   listens: number;
   status_: SpeechStatus;
+  /** Set to keep `status()` waiting, as a device does while its voices load. */
+  holdStatus: Promise<unknown> | null;
   /** Make the next speak() fail with this error. */
   failNext: Error | null;
   /** The learner's answers about the browser's own speech service. */
@@ -47,8 +49,10 @@ export function fakeSpeech(status: Partial<SpeechStatus> = {}, vendorOnly: Parti
     transcript: '',
     listens: 0,
     failNext: null,
+    holdStatus: null,
     status_: { canSpeak: true, canListen: false, ttsProvider: 'test', sttProvider: null, voiceCount: 2, ...status },
     async status() {
+      if (fake.holdStatus) await fake.holdStatus;
       return consent.apply(fake.status_);
     },
     async speak(text, options) {
@@ -90,11 +94,12 @@ export interface Harness {
 
 export function mount<C extends ActivityContent>(
   Renderer: ActivityRenderer<C>,
-  input: { plan: ActivityPlan; content: C; state?: LearnerState; speech?: Partial<SpeechStatus>; a11y?: Partial<typeof DEFAULT_A11Y> },
+  input: { plan: ActivityPlan; content: C; state?: LearnerState; speech?: Partial<SpeechStatus>; a11y?: Partial<typeof DEFAULT_A11Y>; holdStatus?: Promise<unknown> },
 ): Harness {
   useA11yStore.setState({ prefs: { ...DEFAULT_A11Y, ...input.a11y } });
   useLangStore.setState({ chosen: input.plan.lang });
   const speech = fakeSpeech(input.speech);
+  speech.holdStatus = input.holdStatus ?? null;
   const services: Services = { ...createSampleServices(), speech, tools: createLanguageTools(createMemoryContentRepo()) };
   const onDone = vi.fn<(outcome: ActivityOutcome) => void>();
   const session = { checkpoint: vi.fn(), describe: vi.fn(), setAside: vi.fn() };
