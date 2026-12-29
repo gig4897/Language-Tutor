@@ -429,6 +429,22 @@ describe('the conversation test, played', () => {
     expect(full.items.at(-1)?.timeoutFactor).toBeGreaterThan(1);
   });
 
+  it('is played on its own content when that is frozen apart from the paper\'s', async () => {
+    const fixture = await createFixture('es', { conversation: true });
+    const paper = fixture.deps.content;
+    const newer = (await paper.tasks('es')).map((task) => ({ ...task, successCriteria: task.successCriteria.map((step) => `${step} (reworded since)`), variations: (task.variations ?? []).map((v) => (v.successCriteria ? { ...v, successCriteria: v.successCriteria.map((step) => `${step} (reworded since)`) } : v)) }));
+    const conversation: ConversationDeps = { engine: createEngine({ timeZone: 'UTC' }), createTutor: createScriptedTutor(file, newer), scripts: () => file, content: { ...paper, tasks: async () => newer } };
+    const model = createConversationOracle(file, tasks, { words: ['hola'], manner: 'good' });
+    const result = await runExam(model, 'es', { ...fixture.deps, conversation }, { size: 'full', sections: ['conversation'] });
+    const played = result.items.filter((item) => item.section === 'conversation');
+    expect(played).toHaveLength(8);
+    const base = played.filter((item) => !detailOf(item).variation);
+    expect(base.length).toBeGreaterThan(3);
+    for (const item of base) expect(detailOf(item).steps.every((step) => step.endsWith('(reworded since)')), item.id).toBe(true);
+    // the paper's own content is not touched by it
+    expect((await paper.tasks('es')).some((task) => task.successCriteria.some((step) => step.includes('reworded')))).toBe(false);
+  });
+
   it('builds a task plan the way the engine does', async () => {
     const { params } = await import('@/engine');
     const { PLAN } = await import('./index');

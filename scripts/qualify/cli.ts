@@ -37,6 +37,7 @@
  *   --resume              continue languages that were interrupted
  *   --skip-done           leave alone the languages that already have a complete result under this exam version
  *   --freeze              snapshot the content the exam reads, then exit (do this once per ladder)
+ *   --freeze-conversation snapshot the content the conversation test is played on, apart from the paper's
  *   --live-content        ignore the snapshot and read the live content files
  *   --rescore             re-apply the current scoring to the replies stored in every result file (no model
  *                         calls) against the content snapshot they sat, re-compute section scores, say which
@@ -67,7 +68,7 @@ import type { Bank, ConversationDeps, ConversationFile, ExamCheckpoint, ExamResu
 import { createTutor } from '../../src/tutor';
 import { loadConversationFile } from './conversations/tool';
 import {
-  PARTIAL_DIR, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, describeContent, freezeContent, hasSnapshot, isOpenRouter,
+  CONVERSATION_SNAPSHOT_DIR, PARTIAL_DIR, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, contentCommit, contentFingerprint, createDiskContentRepo, createMeter, describeContent, freezeContent, hasSnapshot, isOpenRouter,
   openRouterPrice, openRouterUsage, renderTextPng, restoreSnapshot, slugOf, snapshotDate,
 } from './lib';
 import type { SnapshotInfo } from './lib';
@@ -219,6 +220,11 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     say(`content snapshot written (${LANG_CODES.map((l) => `${l} ${contentFingerprint(l, true)}`).join(' · ')})`);
     return 0;
   }
+  if (flag('freeze-conversation')) {
+    freezeContent(CONVERSATION_SNAPSHOT_DIR);
+    say(`conversation content written, commit ${contentCommit(true, CONVERSATION_SNAPSHOT_DIR) ?? '?'}`);
+    return 0;
+  }
   if (flag('rescore')) return rescore(cli);
   if (flag('judge-sheet')) return judgeSheets(cli);
   if (flag('judgements')) return takeJudgements(cli);
@@ -293,12 +299,17 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
 
   const content = createDiskContentRepo(useSnapshot);
   const tools = createLanguageTools(content);
-  // The conversation test: for every language of this run that has a learner script.
+  // The conversation test: for every language of this run that has a learner script. It is played
+  // on its own frozen content, or on the live files when none is frozen — never on the paper's,
+  // whose tasks may be older than the scripts' step numbers.
+  const talkSnapshot = !flag('live-content') && hasSnapshot(CONVERSATION_SNAPSHOT_DIR);
+  const talkContent = createDiskContentRepo(talkSnapshot, CONVERSATION_SNAPSHOT_DIR);
+  const talkTools = createLanguageTools(talkContent);
   const scripts = new Map<LangCode, ConversationFile>();
   if (size === 'full' && !flag('no-conversation') && (!sections || sections.includes('conversation'))) {
     for (const lang of langs) {
       try {
-        const loaded = loadConversationFile(lang, { tasks: await content.tasks(lang), grammar: await content.grammar(lang), tools }, io.conversationsDir);
+        const loaded = loadConversationFile(lang, { tasks: await talkContent.tasks(lang), grammar: await talkContent.grammar(lang), tools: talkTools }, io.conversationsDir);
         if (loaded) scripts.set(lang, loaded.file);
       } catch (error) {
         say(`[${stamp()}] ${lang}: the conversation test is left out — ${String((error as Error).message).split('\n').slice(0, 4).join(' ')}`);
@@ -307,7 +318,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     const without = langs.filter((lang) => !scripts.has(lang));
     if (without.length) say(`[${stamp()}] no conversation test for ${without.join(', ')} (no learner script)`);
   }
-  const conversation: ConversationDeps = { engine: createEngine({ timeZone: 'UTC' }), createTutor, scripts: (lang) => scripts.get(lang), appLimits: flag('app-limits') };
+  const conversation: ConversationDeps = { engine: createEngine({ timeZone: 'UTC' }), createTutor, scripts: (lang) => scripts.get(lang), content: talkContent, tools: talkTools, appLimits: flag('app-limits') };
   const existing: ModelResultFile | null = existsSync(outPath) ? (JSON.parse(readFileSync(outPath, 'utf8')) as ModelResultFile) : null;
   const notes = new Set(existing?.runNotes ?? []);
   if (arg('note')) notes.add(arg('note') as string);
@@ -460,6 +471,9 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
         const rolled = summarise(items);
         entry = { ...entry, items, sections: rolled.sections, bands: rolled.bands, conversation: rolled.conversation, speed: rolled.speed };
       }
+    }
+    if (entry.conversation && result.items.some((item) => item.section === 'conversation')) {
+      entry.conversationContent = { fingerprint: contentFingerprint(lang, talkSnapshot, CONVERSATION_SNAPSHOT_DIR), commit: contentCommit(talkSnapshot, CONVERSATION_SNAPSHOT_DIR) ?? undefined };
     }
     file.languages[lang] = entry;
     save();

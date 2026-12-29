@@ -33,6 +33,8 @@ export interface LangResult {
   bands?: Partial<Record<Band, BandSummary>>;
   /** The conversation test, when it was sat: its scores, and whether its lines have been read. */
   conversation?: ConversationSummary | null;
+  /** The content the conversation test was played on (it is frozen apart from the paper's). */
+  conversationContent?: { fingerprint: string; commit?: string };
   /** Readers' judgements of the conversation test's lines. */
   readings?: Reading[];
   speed: SpeedSummary | null;

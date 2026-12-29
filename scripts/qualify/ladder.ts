@@ -1,91 +1,138 @@
 /**
- * The wider run, as one command: the conversation test for the models already on the table,
- * then the new candidates (scripts/qualify/candidates.ts), within a budget.
+ * The wider run, as one command: open models under 250B parameters, tested on the paper and then
+ * in conversation.
  *
- *   pnpm exec tsx scripts/qualify/ladder.ts --budget 15                      # show the plan; calls no model
- *   NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/ladder.ts --budget 15 --go --key-env OPENROUTER_KEY
+ *   pnpm exec tsx scripts/qualify/ladder.ts                 # show the plan and what it costs; calls no model
+ *   NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/ladder.ts --go --spend 10 --key-env OPENROUTER_KEY
  *
- *   --budget 15|30|60     which plan (each includes the ones below it)
  *   --go                  run it (without this, the plan is only printed)
+ *   --spend <usd>         stop once this much has been spent by this command; required with --go
  *   --key-env <NAME>      environment variable that holds the OpenRouter key (default LLM_KEY); or --key <key>
- *   --spend <usd>         stop once this much has been spent by this command (default: the budget)
  *   --minutes <n>         start no new model after this many minutes (default 100); run the same command again to carry on
- *   --only <part>         tested | hostable | open-large | cloud | remainders
- *   --langs fr,es         only these languages
+ *   --only <part>         tested | hostable | workstation
+ *   --models a,b          only these model ids
+ *
+ * What is tested, and what is not (the owner's decision, 2026-12-29): only models with fewer than
+ * 250B parameters, and no frontier models. See `inScope` in candidates.ts.
+ *
+ * The conversation test costs about three times the paper, and every line of it has to be read,
+ * so a model sits it only in the languages where its paper is at least usable: a model that is
+ * not acceptable on paper cannot become acceptable by talking.
  *
  * Every model is run with --full --resume --skip-done, so the command can be stopped and run
  * again as often as needed: what is done is left alone. It reads what the ACCOUNT has left
- * before each model (not the key's own limit) and stops rather than run dry mid-language.
+ * before each step (not the key's own limit) and stops rather than run dry mid-language.
  */
+import { existsSync, readFileSync } from 'node:fs';
 import { LANG_CODES } from '../../src/contracts/languages';
-import { CANDIDATES, MARGIN, REMAINDERS, TESTED_CONVERSATION_USD, TOO_DEAR, candidateUsd, planFor, remainderUsd } from './candidates';
-import type { Budget, Candidate } from './candidates';
+import type { LangCode } from '../../src/contracts/languages';
+import { judge } from '../../src/qualify';
+import { CANDIDATES, MARGIN, MAX_PARAMS_B, TOKENS, candidateUsd, estimateUsd, inScope } from './candidates';
+import type { Candidate } from './candidates';
 import { runCli } from './cli';
-import { openRouterCredit } from './lib';
+import { CONVERSATION_SNAPSHOT_DIR, SNAPSHOT_INFO_PATH, contentCommit, freezeContent, hasSnapshot, openRouterCredit, restoreSnapshot } from './lib';
+import type { SnapshotInfo } from './lib';
+import { metaOf } from './models';
 import { loadResults } from './report';
 import type { ModelResultFile } from './report';
 
 export const OPENROUTER = 'https://openrouter.ai/api/v1';
-/** Models whose provider caps requests per minute on a new account. */
-const PACED = /^(anthropic\/claude-(sonnet|opus)|openai\/gpt-6|google\/gemini-4|x-ai\/grok)/;
-const FLAGSHIP_ROWS = /claude-sonnet|claude-opus|gpt-6\.2-sol|gemini-4-carbon|grok-4\.7/;
+
+export type Part = 'tested' | Candidate['group'];
 
 export interface Step {
-  part: 'tested' | 'hostable' | 'open-large' | 'cloud' | 'remainders';
+  part: Part;
   model: string;
-  /** What is sat, in words. */
-  what: string;
-  /** Arguments for the runner, after --base-url, --model and the key. */
+  variant?: string;
+  /** Sit the paper first (a new model). The conversation test always follows, where it is due. */
+  paper: boolean;
+  /** Languages due the conversation test; known in advance only for a model already on the table. */
+  langs?: LangCode[];
+  /** Arguments every run of this model takes. */
   args: string[];
-  /** Estimated US$, margin included. */
+  /** Estimated US$, margin included. For a new model: the most it can cost, all seven conversations. */
   usd: number;
 }
 
-const pacing = (model: string) => (PACED.test(model) ? ['--rpm', '18', '--concurrency', '3'] : []);
 const variantArgs = (variant: string | undefined) => (variant ? ['--variant', variant, ...(/reasoning off/i.test(variant) ? ['--no-think'] : [])] : []);
+const REASONING_OFF = 'reasoning off';
 
-/** The steps of a plan, in the order they are run: cheapest answers to the owner's question first. */
-export function stepsFor(budget: Budget, tested: readonly ModelResultFile[]): Step[] {
-  const plan = planFor(budget);
+/** The languages in which a model's paper is at least usable — the ones it sits the conversation test in. */
+export function langsDue(file: ModelResultFile): LangCode[] {
+  return LANG_CODES.filter((lang) => {
+    const result = file.languages[lang];
+    if (!result || result.error || !result.items.length) return false;
+    return judge(lang, result.sections, result.speed, undefined, result.bands, null).verdict !== 'poor';
+  });
+}
+
+const holdsConversation = (file: ModelResultFile, lang: LangCode) => !!file.languages[lang]?.items.some((item) => item.section === 'conversation');
+
+/** What the conversation test costs a model already on the table, from the tokens its own paper took. */
+export function conversationUsd(file: ModelResultFile, langs: number): number {
+  const results = Object.values(file.languages).filter((r) => r && !r.error);
+  const perLang = results.reduce((sum, r) => sum + (r?.usage.completionTokens ?? 0), 0) / Math.max(1, results.length);
+  const price: [number, number] = [file.pricing?.prompt ?? 0, file.pricing?.completion ?? 0];
+  return estimateUsd(price, false, { paperLangs: 0, conversationLangs: langs, outputFactor: Math.max(1, perLang / TOKENS.paperOut) });
+}
+
+/** The run, in order: the models already on the table, then new ones, the smallest class first. */
+export function stepsFor(tested: readonly ModelResultFile[]): Step[] {
   const steps: Step[] = [];
-  // 1. The conversation test alone, on top of the paper every tested model has already sat.
-  const rows = tested.filter((file) => file.endpoint === 'openrouter' && !FLAGSHIP_ROWS.test(file.model));
-  for (const file of rows) {
-    steps.push({ part: 'tested', model: file.model, what: `conversation test${file.variant ? ` (${file.variant})` : ''}`, args: ['--full', '--sections', 'conversation', '--merge', '--resume', '--skip-done', ...variantArgs(file.variant), ...pacing(file.model)], usd: TESTED_CONVERSATION_USD.others / Math.max(1, rows.length) });
+  for (const file of tested) {
+    if (file.endpoint !== 'openrouter' || !inScope(metaOf(file.model))) continue;
+    const langs = langsDue(file).filter((lang) => !holdsConversation(file, lang));
+    if (langs.length) steps.push({ part: 'tested', model: file.model, ...(file.variant ? { variant: file.variant } : {}), paper: false, langs, args: variantArgs(file.variant), usd: conversationUsd(file, langs.length) });
   }
-  // 2. New models: the paper and the conversation test.
-  const order: Array<Candidate['group']> = ['hostable', 'open-large', 'cloud'];
-  for (const group of order) {
-    for (const candidate of plan.candidates.filter((c) => c.group === group)) {
-      steps.push({
-        part: group as Step['part'],
-        model: candidate.id,
-        what: `paper and conversation test${candidate.noThink ? ' (reasoning off)' : ''}`,
-        args: ['--full', '--resume', '--skip-done', ...(candidate.noThink ? variantArgs('reasoning off') : []), ...pacing(candidate.id)],
-        usd: candidateUsd(candidate),
-      });
+  const have = new Set(tested.map((file) => file.model));
+  for (const group of ['hostable', 'workstation'] as const) {
+    for (const candidate of CANDIDATES.filter((c) => c.group === group)) {
+      if (have.has(candidate.id)) continue; // its paper is on the table: it is a "tested" step now
+      const variant = candidate.noThink ? REASONING_OFF : undefined;
+      steps.push({ part: group, model: candidate.id, ...(variant ? { variant } : {}), paper: true, args: variantArgs(variant), usd: candidateUsd(candidate) });
     }
-  }
-  // 3. Flagships left unfinished: the missing languages in full, then the conversation test on the rest.
-  for (const remainder of plan.remainders) {
-    const base = ['--resume', '--skip-done', ...variantArgs(remainder.variant), ...pacing(remainder.id)];
-    if (remainder.paper.length) steps.push({ part: 'remainders', model: remainder.id, what: `paper and conversation test in ${remainder.paper.join(', ')}`, args: ['--full', '--langs', remainder.paper.join(','), ...base], usd: remainderUsd({ ...remainder }) * (remainder.paper.length / LANG_CODES.length) });
-    steps.push({ part: 'remainders', model: remainder.id, what: 'conversation test in the languages already sat', args: ['--full', '--sections', 'conversation', '--merge', ...base], usd: remainderUsd({ ...remainder, paper: [] }) * ((LANG_CODES.length - remainder.paper.length) / LANG_CODES.length) });
   }
   return steps;
 }
 
 const usd = (x: number) => `$${x.toFixed(2)}`;
+const nameOf = (id: string) => metaOf(id)?.name ?? id;
 
-export function describePlan(budget: Budget, tested: readonly ModelResultFile[]): string[] {
-  const plan = planFor(budget);
-  const out: string[] = [`Plan for about US$${budget} (estimates include ${Math.round((MARGIN - 1) * 100)} % for retries and dearer providers; read each as "give or take half"):`, ''];
-  for (const line of plan.lines) out.push(`  ${usd(line.usd).padStart(7)}  ${line.what} — ${line.models} model(s)`);
-  out.push(`  ${usd(plan.usd).padStart(7)}  in all`, '');
-  for (const step of stepsFor(budget, tested)) out.push(`  ${step.part.padEnd(10)} ${step.model.padEnd(44)} ${usd(step.usd).padStart(6)}  ${step.what}`);
-  out.push('', 'Left out of every plan (say the word and they are added):');
-  for (const item of TOO_DEAR) out.push(`  ${usd(item.usd).padStart(7)}  ${item.name} — ${item.why}`);
+export function describePlan(tested: readonly ModelResultFile[]): string[] {
+  const steps = stepsFor(tested);
+  const total = (part?: Part) => steps.filter((s) => !part || s.part === part).reduce((sum, s) => sum + s.usd, 0);
+  const out = [`Open models under ${MAX_PARAMS_B}B only. Estimates include ${Math.round((MARGIN - 1) * 100)} % for retries and dearer providers; read each as "give or take half".`, ''];
+  const heads: Array<[Part, string]> = [
+    ['tested', 'Already on the table: the conversation test, in the languages where the paper is at least usable'],
+    ['hostable', 'New, 36B and under: the paper, then the conversation test where it is due'],
+    ['workstation', `New, 37B to ${MAX_PARAMS_B}B: the paper, then the conversation test where it is due`],
+  ];
+  for (const [part, head] of heads) {
+    const mine = steps.filter((s) => s.part === part);
+    if (!mine.length) continue;
+    out.push(`${usd(total(part)).padStart(7)}  ${head} — ${mine.length} model(s)`);
+    for (const s of mine) out.push(`         ${usd(s.usd).padStart(6)}  ${nameOf(s.model)}${s.variant ? ` (${s.variant})` : ''}${s.langs ? `: ${s.langs.join(' ')}` : ''}`);
+    out.push('');
+  }
+  out.push(`${usd(total()).padStart(7)}  in all, at most: a new model that fails its paper in a language is not asked to talk in it`);
+  const outside = tested.filter((f) => f.endpoint === 'openrouter' && !inScope(metaOf(f.model))).map((f) => nameOf(f.model));
+  if (outside.length) out.push('', `Not tested further (${MAX_PARAMS_B}B or more, or size not published): ${[...new Set(outside)].join(', ')}.`);
   return out;
+}
+
+/** The paper every model on the table sat, and one frozen copy of today's tasks for the conversations. */
+function ensureContent(say: (line: string) => void): boolean {
+  if (!hasSnapshot()) {
+    const info = existsSync(SNAPSHOT_INFO_PATH) ? (JSON.parse(readFileSync(SNAPSHOT_INFO_PATH, 'utf8')) as SnapshotInfo) : null;
+    if (!info?.commit || !restoreSnapshot(info.commit)) {
+      say('the content of the paper is gone and cannot be rebuilt from git; not starting');
+      return false;
+    }
+    say(`paper content rebuilt from commit ${info.commit}`);
+  }
+  if (!hasSnapshot(CONVERSATION_SNAPSHOT_DIR)) freezeContent(CONVERSATION_SNAPSHOT_DIR);
+  say(`paper on content ${contentCommit(true) ?? '?'}; conversations on content ${contentCommit(true, CONVERSATION_SNAPSHOT_DIR) ?? '?'}`);
+  return true;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -95,27 +142,20 @@ async function main(argv: string[]): Promise<number> {
     return at !== -1 ? argv[at + 1] : undefined;
   };
   const say = (line = '') => process.stdout.write(`${line}\n`);
-  const budget = Number(arg('budget') ?? 15) as Budget;
-  if (![15, 30, 60].includes(budget)) {
-    say('usage: tsx scripts/qualify/ladder.ts --budget 15|30|60 [--go --key-env NAME] [--spend usd] [--minutes n] [--only part] [--langs fr,es]');
-    return 2;
-  }
-  const tested = loadResults();
   if (!flag('go')) {
-    for (const line of describePlan(budget, tested)) say(line);
+    for (const line of describePlan(loadResults())) say(line);
     say('');
-    say(`${CANDIDATES.length} candidates and ${REMAINDERS.length} unfinished flagships are listed in scripts/qualify/candidates.ts. Add --go (and --key-env) to run this plan.`);
+    say('Add --go --spend <usd> --key-env <NAME> to run it.');
     return 0;
   }
-
   const keyName = arg('key-env') ?? 'LLM_KEY';
   const key = arg('key') ?? process.env[keyName];
-  if (!key) {
-    say(`the environment variable ${keyName} is not set`);
+  const spendLimit = Number(arg('spend'));
+  if (!key || !(spendLimit > 0)) {
+    say(!key ? `the environment variable ${keyName} is not set` : 'say how much may be spent: --spend <usd>');
     return 2;
   }
-  const only = arg('only');
-  const spendLimit = Number(arg('spend') ?? budget);
+  if (!ensureContent(say)) return 1;
   const deadline = Date.now() + Number(arg('minutes') ?? 100) * 60_000;
   const start = await openRouterCredit(OPENROUTER, key);
   if (!start) {
@@ -123,22 +163,44 @@ async function main(argv: string[]): Promise<number> {
     return 1;
   }
   say(`account: US$${start.left.toFixed(2)} left of ${start.total.toFixed(2)}. This command will spend at most US$${spendLimit.toFixed(2)}.`);
-  const steps = stepsFor(budget, tested).filter((step) => !only || step.part === only);
-  let failures = 0;
-  for (const step of steps) {
+  const only = arg('only');
+  const models = arg('models')?.split(',');
+  const steps = stepsFor(loadResults()).filter((s) => (!only || s.part === only) && (!models || models.includes(s.model)));
+
+  /** Money and time left for something that may cost this much? Says why not. */
+  const room = async (what: string, cost: number): Promise<number | null> => {
     const now = await openRouterCredit(OPENROUTER, key);
     const spent = now ? now.used - start.used : 0;
-    if (Date.now() > deadline) {
-      say(`time is up; stopped before ${step.model}. Run the same command again to carry on.`);
-      break;
+    const why = Date.now() > deadline ? 'time is up; run the same command again to carry on'
+      : !now ? 'the account could not be read'
+        : spent >= spendLimit ? `US$${spent.toFixed(2)} spent, the limit is ${spendLimit.toFixed(2)}`
+          : now.left < Math.max(0.25, cost * 0.5) ? `only US$${now.left.toFixed(2)} left` : null;
+    if (why) say(`stopped before ${what}: ${why}.`);
+    return why ? null : spendLimit - spent;
+  };
+  const run = (step: Step, args: string[], left: number) =>
+    runCli(['--base-url', OPENROUTER, '--model', step.model, '--key-env', keyName, '--full', '--resume', '--skip-done', '--max-usd', Math.min(left, Math.max(0.2, step.usd * 2.5)).toFixed(2), ...step.args, ...args], { env: { ...process.env, [keyName]: key } });
+
+  let failures = 0;
+  for (const step of steps) {
+    const name = `${nameOf(step.model)}${step.variant ? ` (${step.variant})` : ''}`;
+    let langs = step.langs ?? [];
+    if (step.paper) {
+      const left = await room(name, step.usd);
+      if (left === null) break;
+      say(`── ${name}: the paper`);
+      if ((await run(step, ['--no-conversation'], left)) !== 0) failures++;
+      const file = loadResults().find((f) => f.model === step.model && f.variant === step.variant && f.endpoint === 'openrouter');
+      langs = file ? langsDue(file) : [];
     }
-    if (!now || now.left < Math.max(0.25, step.usd * 0.5) || spent >= spendLimit) {
-      say(`stopped before ${step.model}: ${!now ? 'the account could not be read' : spent >= spendLimit ? `US$${spent.toFixed(2)} spent, the limit is ${spendLimit.toFixed(2)}` : `only US$${now.left.toFixed(2)} left`}.`);
-      break;
+    if (!langs.length) {
+      say(`── ${name}: usable on paper in no language, so no conversation test`);
+      continue;
     }
-    say(`── ${step.model}: ${step.what} (about ${usd(step.usd)}; US$${spent.toFixed(2)} spent so far)`);
-    const code = await runCli(['--base-url', OPENROUTER, '--model', step.model, '--key-env', keyName, '--max-usd', String(Math.max(0.2, step.usd * 2.5).toFixed(2)), ...(arg('langs') ? ['--langs', arg('langs') as string] : []), ...step.args], { env: { ...process.env, [keyName]: key } });
-    if (code !== 0) failures++;
+    const left = await room(name, step.usd);
+    if (left === null) break;
+    say(`── ${name}: the conversation test in ${langs.join(', ')}`);
+    if ((await run(step, ['--sections', 'conversation', '--merge', '--langs', langs.join(',')], left)) !== 0) failures++;
   }
   const end = await openRouterCredit(OPENROUTER, key);
   if (end) say(`spent US$${(end.used - start.used).toFixed(2)}; the account has US$${end.left.toFixed(2)} left.`);
@@ -148,8 +210,8 @@ async function main(argv: string[]): Promise<number> {
 if (process.argv[1] && /ladder\.ts$/.test(process.argv[1])) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
-    (error: unknown) => {
-      process.stdout.write(`FAILED: ${(error as Error)?.message ?? String(error)}\n`);
+    (error) => {
+      process.stderr.write(`${String((error as Error).stack ?? error)}\n`);
       process.exit(1);
     },
   );

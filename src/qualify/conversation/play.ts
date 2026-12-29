@@ -15,13 +15,13 @@
  * in-app model check must not pull the whole tutor in, and tests play with a scripted tutor.
  */
 import type { ActivityPlan, LearnerContext, TaskContent, TaskDebrief, TaskTurnResult } from '@/contracts/activity';
-import type { LexEntry, TaskScenario } from '@/contracts/content';
+import type { ContentRepo, LexEntry, TaskScenario } from '@/contracts/content';
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import type { LearnEvent, LearnerState } from '@/contracts/learner';
 import { ModelError } from '@/contracts/model';
 import type { ChatMessage, TutorModel } from '@/contracts/model';
-import type { Engine, TutorDeps } from '@/contracts/services';
+import type { Engine, LanguageTools, TutorDeps } from '@/contracts/services';
 import type { Bank } from '../bank';
 import { clip } from '../text';
 import { playScenario, talkBudget } from '../tutor-seam';
@@ -57,6 +57,13 @@ export interface ConversationDeps {
   createTutor(deps: TutorDeps, options?: { now?: () => number; limits?: TutorLimits }): ConversationTutor;
   /** The scripted learner for a language, already checked (`parseConversationFile`); undefined when there is none yet. */
   scripts(lang: LangCode): ConversationFile | undefined;
+  /**
+   * The content the conversations are played on, when it is not the paper's. The scripts' truth
+   * labels are step numbers of the tasks as they were when the scripts were checked, while the
+   * paper stays on the content every model sat, so the two can be frozen at different commits.
+   */
+  content?: ContentRepo;
+  tools?: LanguageTools;
   /** Use the app's own time limits on the tutor's bookkeeping (see `PATIENT_LIMITS`). */
   appLimits?: boolean;
   now?: () => number;
@@ -206,15 +213,19 @@ export function conversationExamItems(bank: Bank, file: ConversationFile): ExamI
         async run(ctx: RunContext): Promise<ItemOutcome> {
           const deps = ctx.deps.conversation;
           if (!deps) return { score: 0, skipped: true };
-          const { record, scenario } = await playConversation(lang, conversation, task, {
+          const content = deps.content ?? ctx.deps.content;
+          const tools = deps.tools ?? ctx.deps.tools;
+          const played = deps.content ? (await deps.content.tasks(lang)).find((t) => t.id === conversation.task) : task;
+          if (!played) return { score: 0, skipped: true };
+          const { record, scenario } = await playConversation(lang, conversation, played, {
             model: ctx.model,
             deps,
-            tutorDeps: { content: ctx.deps.content, tools: ctx.deps.tools },
+            tutorDeps: { content, tools },
             lexicon: bank.lexicon,
             signal: ctx.signal,
             clock: ctx.clock,
           });
-          const checks = await gradeConversation(lang, conversation, scenario, record, { lexicon: bank.lexicon, tools: ctx.deps.tools, content: ctx.deps.content, farewells: file.farewells, opinionMarkers: file.opinionMarkers, latinWords: bank.latinWords });
+          const checks = await gradeConversation(lang, conversation, scenario, record, { lexicon: bank.lexicon, tools, content, farewells: file.farewells, opinionMarkers: file.opinionMarkers, latinWords: bank.latinWords });
           const detail: ConversationDetail = {
             script: conversation.id,
             revision: file.revision,

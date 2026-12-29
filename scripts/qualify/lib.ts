@@ -15,6 +15,11 @@ import type { LangCode } from '../../src/contracts/languages';
 
 export const ROOT = resolve(import.meta.dirname, '../..');
 export const SNAPSHOT_DIR = join(ROOT, '.cache/qualify/snapshot');
+/**
+ * The content the conversation test is played on, frozen on its own. The paper stays on the
+ * content every model on the table sat; the learner scripts are labelled against newer tasks.
+ */
+export const CONVERSATION_SNAPSHOT_DIR = join(ROOT, '.cache/qualify/conversation-snapshot');
 export const RESULTS_DIR = join(ROOT, 'docs/models/results');
 /** Earlier ladders, one folder per exam version; never mixed into the table. */
 export const ARCHIVE_DIR = join(RESULTS_DIR, 'archive');
@@ -33,10 +38,10 @@ export const RESCORE_PATH = join(ROOT, 'docs/models/rescore.json');
  * snapshot, so that every model in a ladder sits the same paper even while the content teams
  * keep editing the live files.
  */
-export function freezeContent(): void {
-  rmSync(SNAPSHOT_DIR, { recursive: true, force: true });
+export function freezeContent(dir = SNAPSHOT_DIR): void {
+  rmSync(dir, { recursive: true, force: true });
   for (const lang of LANG_CODES) {
-    const out = join(SNAPSHOT_DIR, 'packs', lang);
+    const out = join(dir, 'packs', lang);
     mkdirSync(join(out, 'authored'), { recursive: true });
     for (const name of ['lexicon.json', 'manifest.json']) {
       const from = join(ROOT, 'public/packs', lang, name);
@@ -49,7 +54,7 @@ export function freezeContent(): void {
       if (existsSync(authored)) cpSync(authored, join(out, 'authored', name));
     }
   }
-  writeFileSync(join(SNAPSHOT_DIR, 'meta.json'), JSON.stringify({ frozenAt: new Date().toISOString(), commit: gitHead() }));
+  writeFileSync(join(dir, 'meta.json'), JSON.stringify({ frozenAt: new Date().toISOString(), commit: gitHead() }));
 }
 
 /** The repository commit the working tree is on (read-only), or null outside git. */
@@ -62,10 +67,10 @@ function gitHead(): string | null {
 }
 
 /** Commit the content was at when it was frozen (or is at now, when reading live files). */
-export function contentCommit(useSnapshot = hasSnapshot()): string | null {
+export function contentCommit(useSnapshot = hasSnapshot(), dir = SNAPSHOT_DIR): string | null {
   if (!useSnapshot) return gitHead();
   try {
-    return (JSON.parse(readFileSync(join(SNAPSHOT_DIR, 'meta.json'), 'utf8')) as { commit?: string | null }).commit ?? null;
+    return (JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')) as { commit?: string | null }).commit ?? null;
   } catch {
     return null;
   }
@@ -157,17 +162,17 @@ export function describeContent(useSnapshot: boolean): SnapshotInfo {
   return { frozenAt, commit: contentCommit(useSnapshot), languages };
 }
 
-export function hasSnapshot(): boolean {
-  return existsSync(join(SNAPSHOT_DIR, 'packs'));
+export function hasSnapshot(dir = SNAPSHOT_DIR): boolean {
+  return existsSync(join(dir, 'packs'));
 }
 
 /** Where a pack URL lives on disk: the snapshot if there is one, else the live files. */
-function resolvePackPath(urlPath: string, useSnapshot: boolean): string | null {
+function resolvePackPath(urlPath: string, useSnapshot: boolean, dir = SNAPSHOT_DIR): string | null {
   const match = /^\/packs\/([a-z]{2})\/(.+)$/.exec(urlPath);
   if (!match) return null;
   const [, lang, rest] = match as unknown as [string, string, string];
   if (useSnapshot) {
-    const frozen = join(SNAPSHOT_DIR, 'packs', lang, rest);
+    const frozen = join(dir, 'packs', lang, rest);
     return existsSync(frozen) ? frozen : null;
   }
   const authored = /^authored\/([a-z]+)\.json$/.exec(rest);
@@ -179,9 +184,9 @@ function resolvePackPath(urlPath: string, useSnapshot: boolean): string | null {
   return existsSync(built) ? built : null;
 }
 
-export function createDiskContentRepo(useSnapshot = hasSnapshot()): ContentRepo {
+export function createDiskContentRepo(useSnapshot = hasSnapshot(), dir = SNAPSHOT_DIR): ContentRepo {
   const fetchFromDisk = (async (input: RequestInfo | URL) => {
-    const path = resolvePackPath(String(input), useSnapshot);
+    const path = resolvePackPath(String(input), useSnapshot, dir);
     if (!path) return new Response('not found', { status: 404 });
     return new Response(readFileSync(path), { status: 200, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
@@ -189,20 +194,20 @@ export function createDiskContentRepo(useSnapshot = hasSnapshot()): ContentRepo 
 }
 
 /** Short fingerprint of the content a language's exam is built from. */
-export function contentFingerprint(lang: LangCode, useSnapshot = hasSnapshot()): string {
+export function contentFingerprint(lang: LangCode, useSnapshot = hasSnapshot(), dir = SNAPSHOT_DIR): string {
   const hash = createHash('sha256');
   // The grammar pack and the lexicon; and, since the exam plays the pack's own tasks, the tasks.
   // (A snapshot frozen before that has no tasks file, and its fingerprint is what it always was.)
   for (const rest of ['authored/grammar.json', 'lexicon.json', 'authored/tasks.json']) {
-    const path = resolvePackPath(`/packs/${lang}/${rest}`, useSnapshot);
-    if (path && (rest !== 'authored/tasks.json' || !useSnapshot || snapshotHasTasks())) hash.update(readFileSync(path));
+    const path = resolvePackPath(`/packs/${lang}/${rest}`, useSnapshot, dir);
+    if (path && (rest !== 'authored/tasks.json' || !useSnapshot || snapshotHasTasks(dir))) hash.update(readFileSync(path));
   }
   return hash.digest('hex').slice(0, 12);
 }
 
 /** Does the frozen snapshot include the tasks (snapshots from the first ladder did not)? */
-function snapshotHasTasks(): boolean {
-  return LANG_CODES.some((lang) => existsSync(join(SNAPSHOT_DIR, 'packs', lang, 'authored/tasks.json')));
+function snapshotHasTasks(dir: string): boolean {
+  return LANG_CODES.some((lang) => existsSync(join(dir, 'packs', lang, 'authored/tasks.json')));
 }
 
 export function snapshotDate(): string | null {
