@@ -53,6 +53,11 @@ const COFFEE: TaskScenario = {
       tutorRole: '  Doña Carmen, the owner, who has   run the café for forty years ',
       tutorFacts: ['The café opened in 1952.'],
     },
+    {
+      id: 'two-people',
+      twist: 'A new waiter cannot help you, and has to fetch the owner.',
+      tutorRole: 'First a waiter who is new; then Doña Carmen, the owner.',
+    },
   ],
 };
 
@@ -269,15 +274,29 @@ describe('a variation is merged into the scenario that is played', () => {
     const role = 'Doña Carmen, the owner, who has run the café for forty years';
     expect(content.scenario.tutorRole).toBe(role);
     expect(content.systemPrompt).toContain(`YOUR CHARACTER: ${role}`);
-    expect(model.last('task_opening')!.prompt).toContain(`YOUR CHARACTER: ${role}`);
+    expect(model.last('task_opening')!.prompt).toContain(`You are ${role}. The person you are talking to is `);
     expect(content.systemPrompt).not.toContain('the barista at the counter');
     // The task's facts are about the café, not about a person who has gone: they stay.
     expect(content.scenario.tutorFacts).toEqual(['The café opened in 1952.', 'A coffee with milk costs 45 pesos.', 'There is no oat milk today.']);
   });
 
-  it('a role that is two people is given as written, and they are played without name labels', async () => {
-    const { content, model } = await realise(COFFEE.id, 'the-owner');
+  it('the opening line is asked for by someone who knows who needs what', async () => {
+    const { model } = await realise(COFFEE.id);
     const opening = model.last('task_opening')!.prompt;
+    expect(opening).toContain(`You are ${COFFEE.tutorRole}. The person you are talking to is ${COFFEE.learnerRole}.`);
+    expect(opening).toContain(`What they have come for (never mention it, and never say their part of the conversation): ${COFFEE.goal}`);
+    expect(opening).toContain('Never ask them for the thing they have come to ask you for');
+    // Between friends nobody has come for anything.
+    const party = await realise(PARTY.id);
+    expect(PARTY.kind).toBe('personal');
+    expect(party.model.last('task_opening')!.prompt).not.toContain('They are the one who needs something');
+  });
+
+  it('a role that is two people is given as written, and they are played without name labels', async () => {
+    const { content, model } = await realise(COFFEE.id, 'two-people');
+    const opening = model.last('task_opening')!.prompt;
+    expect(content.systemPrompt).toContain('YOUR CHARACTER: First a waiter who is new; then Doña Carmen, the owner.');
+    expect(opening).toContain('You play more than one person, one at a time: First a waiter who is new; then Doña Carmen, the owner. The person');
     for (const prompt of [content.systemPrompt, opening]) {
       expect(prompt).toContain('be only one of them in each turn');
       expect(prompt).toContain('Never write a name or a label in front of a line');

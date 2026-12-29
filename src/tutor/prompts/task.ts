@@ -75,9 +75,11 @@ export interface TaskBrief {
 
 function scene(brief: TaskBrief): string {
   const s = brief.scenario;
-  // A role is a description, sometimes of two people in turn ("First a visitor who …; then …"),
-  // so it is given as one rather than fitted into "You are …".
-  return `YOUR CHARACTER: ${s.tutorRole}\nTHE LEARNER PLAYS: ${s.learnerRole}\nPLACE: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`;
+  // "You are …" and "The person you are talking to …" matter: with the two roles only listed as
+  // headings, a 12B model spoke the customer's line as the baker, six times out of six.
+  const role = s.tutorRole.replace(/[.\s]+$/, '');
+  const you = /^(?:first|two|both)\b/i.test(role) ? `You play more than one person, one at a time: ${role}` : `You are ${role}`;
+  return `${you}. The person you are talking to is ${s.learnerRole.replace(/[.\s]+$/, '')}.\nPlace: ${s.setting.place} (${s.setting.country}). ${s.setting.scene}${thisTime(brief)}`;
 }
 
 /**
@@ -135,13 +137,20 @@ export const openingPrompt = {
         'You play a character in a role-play for a language learner. You speak simply and naturally, and only as your character.',
       ),
       user(
-        `${scene(brief)}\n\nWrite the first thing you say to them, in ${languageName(brief.lang, brief.variety)}.\n` +
+        // Without it a small model does not know who needs what: the metro clerk of a lost phone
+        // opened with "Can you help me?".
+        `${scene(brief)}\nWhat they have come for (never mention it, and never say their part of the conversation): ${brief.scenario.goal}\n\nWrite the first thing you say to them, in ${languageName(brief.lang, brief.variety)}.\n` +
           bullets([
             `At most ${maxWords} ${brief.lang === 'zh' ? 'characters' : 'words'}. A natural greeting or opening for this situation, with at most one question.`,
             `The learner is at CEFR ${brief.pitch.cefr}.`,
             ...vocabularyRules(brief.pitch, { live: true, lang: brief.lang }),
             `Register: ${brief.scenario.register}.`,
             'Do not tell them what to say or what their goal is.',
+            // In a shop, on the phone or in the street, one of the two needs something. (Not so
+            // between friends: a personal talk or a discussion opens as people open them.)
+            ...((brief.scenario.kind ?? 'situation') === 'situation'
+              ? ['They are the one who needs something. Never ask them for the thing they have come to ask you for: greet them, or ask what they need.']
+              : []),
             ...(brief.twist ? [TWO_VOICES] : []),
             scriptRule(brief.lang, brief.vowelling),
           ]) +
