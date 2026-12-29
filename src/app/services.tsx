@@ -9,6 +9,7 @@
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import type { AuthClient, ContentRepo, DataPortability, Engine, EventStore, LanguageTools, ModelHub, ServerInfo, SpeechHub, SyncEngine, Tutor } from '@/contracts';
+import type { BoardLoader } from './features/models/board';
 
 export interface Services {
   /** Pure learning engine: reducers, scheduling, fluency model, next activity. (src/engine) */
@@ -36,6 +37,12 @@ export interface Services {
   server: ServerInfo;
   /** Export, import and erase the learner's data on this device. (src/data) */
   portability: DataPortability;
+  /**
+   * Where the published model results come from. Left out by the app itself, which then
+   * fetches `/models/board.json` (see features/models/board.ts); tests and the sample services
+   * set it so that nothing reaches for the network.
+   */
+  modelBoard?: BoardLoader;
 }
 
 const ServicesContext = createContext<Services | null>(null);

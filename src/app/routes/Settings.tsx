@@ -61,6 +61,12 @@ export default function Settings() {
             {model.connected ? 'Manage' : 'Connect a model'}
           </Link>
         </Card>
+        <p className="mt-3 text-sm text-muted">
+          Which models teach {info.name} well?{' '}
+          <Link to={`/models?lang=${lang}`} className="font-semibold text-primary-ink underline underline-offset-4">
+            See the models we recommend
+          </Link>
+        </p>
       </Section>
 
       <Section title="Your data">

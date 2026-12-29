@@ -7,6 +7,7 @@ import type { ConnectionTest, LangCode, ModelConnection } from '@/contracts';
 import { Button, Card, Chip, Dialog, Tag, TextField } from '@/ui';
 import { modelFailure } from '../account/format';
 import { useServices } from '../../services';
+import { BoardLine } from '../models/BoardLine';
 import { clearCheck } from './check-store';
 import { useFitness } from './fitness';
 import { FitnessPanel } from './FitnessPanel';
@@ -36,9 +37,14 @@ export interface ConnectionCardProps {
   onCancelCheck: () => void;
   /** The model was changed and re-tested: the check for this language should be run afresh. */
   onModelChanged: (connection: ModelConnection) => void;
+  /**
+   * Say what the published results say about this model for `lang` (default: yes). Off while
+   * no language has been chosen: there is nothing to look it up for.
+   */
+  board?: boolean;
 }
 
-export function ConnectionCard({ connection, active, lang, check, onRunCheck, onCancelCheck, onModelChanged }: ConnectionCardProps) {
+export function ConnectionCard({ connection, active, lang, check, onRunCheck, onCancelCheck, onModelChanged, board = true }: ConnectionCardProps) {
   const { models: hub } = useServices();
   const fitness = useFitness(connection, lang);
   const headingId = useId();
@@ -124,6 +130,9 @@ export function ConnectionCard({ connection, active, lang, check, onRunCheck, on
         </div>
         {active ? <Tag tone="primary">In use</Tag> : null}
       </div>
+
+      {/* The project's published results for this model — beside the learner's own check below, never instead of it. */}
+      {board && !editing ? <BoardLine className="mt-3" model={connection.model} lang={lang} fitness={fitness} /> : null}
 
       {editing ? (
         <form

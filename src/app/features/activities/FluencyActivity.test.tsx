@@ -254,5 +254,6 @@ describe('retelling', () => {
     expect(await screen.findByText('What the recogniser heard', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText('le chat dort je suis là')).toBeInTheDocument();
     expect(h.speech.listens).toBe(1);
-  });
+    // The two waits above can add up to more than the default five-second test limit.
+  }, 20_000);
 });

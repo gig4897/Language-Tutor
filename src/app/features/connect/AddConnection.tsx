@@ -10,8 +10,9 @@ import type { ConnectionTest, ModelConnection, ProviderPreset } from '@/contract
 import { Banner, Button, Card, Chip, cn, IconButton, SegmentedControl, TextField } from '@/ui';
 import { modelFailure } from '../account/format';
 import { SignInSheet } from '../account/SignInSheet';
-import { useAccount } from '../../hooks';
+import { useAccount, useActiveLang } from '../../hooks';
 import { useServices } from '../../services';
+import { BoardLine } from '../models/BoardLine';
 import { stepText, testConnection, useProbeRun, wasStopped } from './probe-run';
 import { failureTitle, TestResult } from './TestResult';
 
@@ -152,6 +153,7 @@ type FormResult = { kind: 'test'; test: ConnectionTest } | { kind: 'choose'; cou
 
 function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, keyHint, onSaved }: EndpointFormProps) {
   const { models: hub } = useServices();
+  const { lang, hasChosen } = useActiveLang();
   const listId = useId();
   const [url, setUrl] = useState(baseUrl);
   const [secret, setSecret] = useState('');
@@ -323,6 +325,8 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
             <option key={id} value={id} />
           ))}
         </datalist>
+        {/* What the published results say about the model named above. Advice only. */}
+        {hasChosen && model.trim() ? <BoardLine className="mt-2" model={model} lang={lang} /> : null}
         {listed.length > 1 && listed.length <= 14 ? (
           <div role="group" aria-label="Models at this address" className="mt-3 flex flex-wrap gap-2">
             {listed.map((id) => (

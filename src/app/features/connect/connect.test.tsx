@@ -1,10 +1,12 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModelError } from '@/contracts/model';
-import type { ConnectionTest, ModelErrorCode, ModelFitness } from '@/contracts';
+import type { ConnectionTest, ModelBoard, ModelErrorCode, ModelFitness } from '@/contracts';
 import ConnectCallback from '../../routes/ConnectCallback';
 import { APP_ONLY, CAPABLE, createFakeHub, makeServices, OWN_SERVER, renderScreen, resetDevice, tick } from '../settings/testing';
 import type { FakeHub } from '../settings/testing';
+import { createBoardLoader } from '../models/board';
+import { SAMPLE_BOARD } from '../models/fixtures';
 import { useCheckStore } from './check-store';
 import { ConnectScreen } from './ConnectScreen';
 import { migrateLegacyFitness } from './fitness';
@@ -19,9 +21,20 @@ const fitness = (verdict: ModelFitness['verdict'], notes: string[] = []): ModelF
   checkedAt: Date.now(),
 });
 
-function setup(options: { hub?: FakeHub; runCheck?: ModelCheck; server?: typeof OWN_SERVER; at?: Parameters<typeof renderScreen>[1] extends infer O ? (O extends { at?: infer A } ? A : never) : never; signedIn?: boolean } = {}) {
+function setup(
+  options: {
+    hub?: FakeHub;
+    runCheck?: ModelCheck;
+    server?: typeof OWN_SERVER;
+    at?: Parameters<typeof renderScreen>[1] extends infer O ? (O extends { at?: infer A } ? A : never) : never;
+    signedIn?: boolean;
+    /** Publish these model results (default: none can be loaded, as in the sample services). */
+    board?: ModelBoard | null;
+  } = {},
+) {
   const hub = options.hub ?? createFakeHub();
-  const services = makeServices({ models: hub, server: options.server ?? APP_ONLY });
+  const board = options.board;
+  const services = makeServices({ models: hub, server: options.server ?? APP_ONLY, ...(board ? { modelBoard: createBoardLoader(async () => ({ ok: true, json: async () => board })) } : {}) });
   const runCheck = options.runCheck ?? vi.fn<ModelCheck>(async () => fitness('good'));
   const view = renderScreen(<ConnectScreen runCheck={runCheck} />, { services, path: '/connect', at: options.at ?? '/connect' });
   return { ...view, hub, runCheck, services };
@@ -348,6 +361,112 @@ describe('connect — the per-language model check', () => {
     expect(second?.fitness).toBeUndefined();
     expect(localStorage.getItem('continuo.model-fitness.v1')).toBeNull();
     expect(await migrateLegacyFitness(hub)).toBe(0);
+  });
+});
+
+describe('connect — what the published results say', () => {
+  const line = (card: HTMLElement) => within(card).findByTestId('board-line');
+
+  it('says, for a connected model and the language being learned, what the board says — in one line, beside the learner’s own check', async () => {
+    const hub = createFakeHub();
+    // An Ollama name for a model the board lists under its provider's id.
+    hub.seed({ id: 'c1', model: 'gemma4:31b', label: 'gemma4:31b on this computer', fitness: { fr: fitness('good') } });
+    setup({ hub, board: SAMPLE_BOARD });
+    const card = await screen.findByRole('article');
+    const said = await line(card);
+    expect(said).toHaveAttribute('data-board', 'recommended');
+    expect(said).toHaveTextContent('Recommended for French in our results. All results');
+    expect(within(said).getByRole('link', { name: 'All results' })).toHaveAttribute('href', '/models?lang=fr');
+    // The learner's own check is still there, untouched, and the two agree: nothing more is said.
+    expect(within(card).getByText('Good for French')).toBeInTheDocument();
+    expect(within(card).queryByTestId('board-disagrees')).not.toBeInTheDocument();
+  });
+
+  it('covers provisional, beginners only, usable, not recommended and not tested — and never blocks a choice', async () => {
+    const cases: Array<[model: string, lang: 'hi' | 'ar' | 'zh' | 'bn' | 'es', standing: string, text: RegExp]> = [
+      ['mistral-small3.2:24b', 'hi', 'provisional', /^Provisionally recommended for Hindi: it meets everything tested so far, and the conversation test is still to come\./],
+      ['mistral-small3.2:24b', 'ar', 'beginners', /^Fit for beginners only in Arabic, in our results\./],
+      ['mistral-small3.2:24b', 'zh', 'usable', /^Usable for Mandarin Chinese in our results; expect mistakes\./],
+      ['mistral-small3.2:24b', 'bn', 'poor', /^Not recommended for Bengali in our results\. You can still use it\./],
+      ['gemma3:12b', 'bn', 'no-language', /^Not tested for Bengali: Gemma 3 12B is in our results, but did not sit the Bengali exam\./],
+      ['my-own-finetune:7b', 'es', 'not-tested', /^Not tested: this model is not in our results/],
+      ['gemma4:12b', 'es', 'not-tested', /^Not tested:/], // a size we did not test is not guessed at
+    ];
+    for (const [model, lang, standing, text] of cases) {
+      resetDevice(lang);
+      const hub = createFakeHub();
+      hub.seed({ id: 'c1', model, label: `${model} on this computer` });
+      hub.seed({ id: 'c2', model: 'other', label: 'another' });
+      setup({ hub, board: SAMPLE_BOARD });
+      const card = (await screen.findAllByRole('article'))[0]!;
+      const said = await line(card);
+      expect(said, model).toHaveAttribute('data-board', standing);
+      expect(said.textContent, model).toMatch(text);
+      // Whatever the board says, the model can be used, checked and kept.
+      const other = screen.getAllByRole('article')[1]!;
+      expect(within(other).getByRole('button', { name: 'Use this model' })).toBeEnabled();
+      expect(within(card).getByRole('button', { name: /Check it for/ })).toBeEnabled();
+      cleanup();
+    }
+  });
+
+  it('shows both when the board and the learner’s own check disagree', async () => {
+    const hub = createFakeHub();
+    hub.seed({ id: 'c1', model: 'gemma4:31b', label: 'gemma4:31b on this computer', fitness: { fr: fitness('poor', ['Mixed languages in its answers']) } });
+    setup({ hub, board: SAMPLE_BOARD });
+    const card = await screen.findByRole('article');
+    const said = await line(card);
+    expect(said).toHaveTextContent(/^Recommended for French in our results\. Your own check says otherwise: it did badly\. Both are shown — ours is of the model as its maker serves it, yours of the one you run\. All results$/);
+    // … and the learner's own check stands exactly as it was.
+    expect(within(card).getByText('Not recommended for French')).toBeInTheDocument();
+    expect(within(card).getByText('Mixed languages in its answers')).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Check again' })).toBeEnabled();
+    cleanup();
+
+    // The other way round: the board is cautious, the learner's check went well.
+    resetDevice('es');
+    const second = createFakeHub();
+    second.seed({ id: 'c1', model: 'qwen3.5:9b', label: 'qwen', fitness: { es: fitness('good') } });
+    setup({ hub: second, board: SAMPLE_BOARD });
+    expect(await line(await screen.findByRole('article'))).toHaveTextContent(/^Usable for Spanish in our results; expect mistakes\. Your own check says otherwise: it did well\./);
+  });
+
+  it('says it where a model is picked, as it is typed or chosen, and links to the results', async () => {
+    const hub = createFakeHub();
+    hub.answer = (model) => (model ? { ok: true, latencyMs: 900, capabilities: CAPABLE, models: ['gemma4:31b', 'llama3.1:8b'] } : { ok: false, models: ['gemma4:31b', 'llama3.1:8b'], error: { code: 'model-not-found', message: 'No model chosen', hint: 'Choose one.' } });
+    setup({ hub, board: SAMPLE_BOARD });
+    expect(await screen.findByRole('link', { name: 'See the models we recommend for French' })).toHaveAttribute('href', '/models?lang=fr');
+    await choose(/My own model server/);
+    // Nothing typed: nothing said.
+    expect(screen.queryByTestId('board-line')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    const offered = await screen.findByRole('group', { name: 'Models at this address' });
+    fireEvent.click(within(offered).getByRole('button', { name: 'gemma4:31b' }));
+    expect(await screen.findByTestId('board-line')).toHaveTextContent(/^Recommended for French in our results\./);
+    fireEvent.click(within(offered).getByRole('button', { name: 'llama3.1:8b' }));
+    await waitFor(() => expect(screen.getByTestId('board-line')).toHaveTextContent(/^Not recommended for French in our results\. You can still use it\./));
+    // It is advice: the model it does not recommend can be tested and saved all the same.
+    fireEvent.click(screen.getByRole('button', { name: 'Test the connection' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and use this model' }));
+    expect(await screen.findByText('Connected')).toBeInTheDocument();
+    expect((await hub.list())[0]).toMatchObject({ model: 'llama3.1:8b' });
+  });
+
+  it('simply leaves the line out when the results cannot be loaded, or no language has been chosen', async () => {
+    const hub = createFakeHub();
+    hub.seed({ id: 'c1', model: 'gemma4:31b', label: 'gemma4:31b on this computer' });
+    setup({ hub }); // no board to be had
+    const card = await screen.findByRole('article');
+    await tick(20);
+    expect(within(card).queryByTestId('board-line')).not.toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Check it for French' })).toBeInTheDocument();
+    cleanup();
+
+    resetDevice(null);
+    setup({ hub, board: SAMPLE_BOARD });
+    await screen.findByRole('article');
+    await tick(20);
+    expect(screen.queryByTestId('board-line')).not.toBeInTheDocument();
   });
 });
 

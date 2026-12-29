@@ -64,6 +64,11 @@ export const zBoardCell = z.object({
    * conversation test. Drawn with a dashed box. Never true together with `recommended`.
    */
   provisional: z.boolean().optional(),
+  /**
+   * Fit on the paper as a whole but below the usable bar on intermediate (B1–B2) material:
+   * fit for beginners only. Never true together with `recommended` or `provisional`.
+   */
+  beginnersOnly: z.boolean().optional(),
   /** Short plain reasons and caveats ("Fit for beginners only", "Lost answers to hidden reasoning"). */
   notes: z.array(z.string()).optional(),
   /** The result is from an earlier paper or an incomplete run; shown, never recommended. */
@@ -78,6 +83,8 @@ export const zBoardModel = z.object({
   family: z.string().min(1),
   /** How this row differs from the plain model, when it does ("reasoning off"). */
   variant: z.string().optional(),
+  /** The `id` of the row for the same model that this row is a variant or an older run of. */
+  sameAs: z.string().optional(),
   /** Open weights (can be run on your own hardware) or a closed cloud model. */
   open: z.boolean(),
   /** Total parameters in billions, for open models. */

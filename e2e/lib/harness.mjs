@@ -283,6 +283,9 @@ const EXPECTED = [
   // blocks it on purpose (scripts/netlify/headers.mjs), and the browser logs each refusal. That
   // message is the policy working, not a fault in the app.
   /\/\.netlify\/scripts\/hud/,
+  // The published model results are a file a host may not have (yet): the app asks, and reads
+  // "not there" as "no advice to give" (features/models/board.ts). The models spec serves its own.
+  /\/models\/board\.json/,
 ];
 
 export function watch(page, problems) {

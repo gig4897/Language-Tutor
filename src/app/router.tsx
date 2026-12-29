@@ -70,6 +70,8 @@ export const routes: RouteObject[] = [
       },
       { path: 'connect/callback', lazy: screen(() => import('./routes/ConnectCallback')) },
       { path: 'welcome', lazy: screen(() => import('./routes/Welcome')) },
+      // Public: needs no language, no model and no server (the results are a static file).
+      { path: 'models', lazy: screen(() => import('./routes/Models')) },
       { path: '__gallery', lazy: screen(() => import('./routes/Gallery')) },
       { path: '*', lazy: screen(() => import('./routes/NotFound')) },
     ],

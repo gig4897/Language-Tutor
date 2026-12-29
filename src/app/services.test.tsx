@@ -19,7 +19,8 @@ describe('the services seam', () => {
   it('provides every contract interface through the context', () => {
     const services = createSampleServices();
     const { result } = renderHook(() => useServices(), { wrapper: wrap(services) });
-    expect(Object.keys(result.current).sort()).toEqual(['auth', 'content', 'engine', 'events', 'models', 'portability', 'server', 'speech', 'sync', 'tools', 'tutor']);
+    // (`modelBoard` is the one optional entry: the sample services set a loader that asks nobody, so no test reaches for the network.)
+    expect(Object.keys(result.current).sort()).toEqual(['auth', 'content', 'engine', 'events', 'modelBoard', 'models', 'portability', 'server', 'speech', 'sync', 'tools', 'tutor']);
     expect(renderHook(() => useEngine(), { wrapper: wrap(services) }).result.current).toBe(services.engine);
     expect(renderHook(() => useSpeech(), { wrapper: wrap(services) }).result.current).toBe(services.speech);
   });
@@ -35,6 +36,8 @@ describe('the services seam', () => {
     for (const key of ['engine', 'tutor', 'content', 'tools', 'events', 'sync', 'auth', 'models', 'speech', 'server', 'portability'] as const) {
       expect(services[key]).toBeTruthy();
     }
+    // The app itself leaves the model-results loader out: the published file is then fetched on demand.
+    expect(services.modelBoard).toBeUndefined();
   });
 
   it('lets a test swap in its own fake for one service', () => {

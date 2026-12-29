@@ -241,6 +241,9 @@ describe('settings — language, model, accessibility, about', () => {
     expect(within(about).getByText(`Licence: ${BRAND.license}`)).toBeInTheDocument();
     expect(within(about).getByRole('link', { name: /Source code/ })).toHaveAttribute('href', BRAND.repoUrl);
     expect(within(about).getByText(new RegExp(`${BRAND.name} \\d+\\.\\d+\\.\\d+`))).toBeInTheDocument();
+    // The published model results are one tap away from here, and from where the model is chosen.
+    expect(within(about).getByRole('link', { name: 'Model results' })).toHaveAttribute('href', '/models');
+    expect(within(screen.getByRole('region', { name: 'Model' })).getByRole('link', { name: 'See the models we recommend' })).toHaveAttribute('href', '/models?lang=fr');
 
     fireEvent.click(within(about).getByRole('button', { name: 'Sources and licences' }));
     const sheet = await screen.findByRole('dialog', { name: 'Sources and licences' });

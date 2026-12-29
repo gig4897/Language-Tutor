@@ -37,6 +37,7 @@ import type {
   TutorModel,
 } from '@/contracts';
 import { SAMPLE_DICT, SAMPLE_SENTENCES, SAMPLE_STRANDS, SAMPLE_WEEK, sampleFluency, sampleSentence } from '@/ui/sample/data';
+import { createBoardLoader } from '../features/models/board';
 import type { Services } from '../services';
 
 const uuid = (): string =>
@@ -579,5 +580,7 @@ export function createSampleServices({ ownServer = true }: SampleOptions = {}): 
       importAll: async () => ({ added: 0, total: 0 }),
       eraseDevice: async () => {},
     },
+    // No published results here, and no request for them: tests that want a board pass one.
+    modelBoard: createBoardLoader(async () => ({ ok: false, json: async () => null })),
   };
 }

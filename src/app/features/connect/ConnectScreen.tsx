@@ -105,6 +105,7 @@ export function ConnectScreen({ runCheck = runModelCheck }: ConnectScreenProps) 
                         active={active?.id === connection.id}
                         lang={lang}
                         check={running && running.lang === lang ? running.state : null}
+                        board={hasChosen}
                         onRunCheck={() => check(connection)}
                         onCancelCheck={() => cancelCheck(connection.id)}
                         onModelChanged={(updated) => {
@@ -138,6 +139,12 @@ export function ConnectScreen({ runCheck = runModelCheck }: ConnectScreenProps) 
 
           {!hasConnections || adding ? (
             <Section title={hasConnections ? 'Connect another model' : 'Choose how to connect'} className={hasConnections ? undefined : '!mt-0'}>
+              <p className="mb-4 text-sm text-muted">
+                Not sure which model?{' '}
+                <Link to={hasChosen ? `/models?lang=${lang}` : '/models'} className="font-semibold text-primary-ink underline underline-offset-4">
+                  See the models we recommend{hasChosen ? ` for ${info.name}` : ''}
+                </Link>
+              </p>
               <AddConnection onSaved={onSaved} returnTo={fromWelcome ? '/learn' : undefined} />
               {adding ? (
                 <Button className="mt-4" variant="ghost" onClick={() => setAdding(false)}>
