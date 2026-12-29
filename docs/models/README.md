@@ -233,7 +233,7 @@ Conversation score, and under it the score at A1 · A2 · B1 · B2. _Unread_ = a
 | **Ternary Bonsai 2 27B (2-bit) (reasoning off)** | 27B | _82 unread_<br><sub>72 · 77 · 91 · 87</sub> | · | _90 unread_<br><sub>87 · 86 · 89 · 97</sub> | · | _89 unread_<br><sub>91 · 89 · 85 · 91</sub> | · | · |
 | **Qwen 3.8 27B (reasoning off)** | 27B | _91 unread_<br><sub>91 · 91 · 98 · 83</sub> | _85 unread_<br><sub>77 · 99 · 83 · 81</sub> | _96 unread_<br><sub>97 · 98 · 92 · 97</sub> | · | _96 unread_<br><sub>95 · 96 · 93 · 99</sub> | · | _94 unread_<br><sub>94 · 97 · 88 · 97</sub> |
 | **Gemma 3 27B** | 27B | · | · | _86 unread_<br><sub>82 · 83 · 89 · 90</sub> | _74 unread_<br><sub>76 · 80 · 66 · 74</sub> | _87 unread_<br><sub>92 · 76 · 93 · 87</sub> | _76 unread_<br><sub>66 · 90 · 79 · 70</sub> | _77 unread_<br><sub>80 · 81 · 74 · 74</sub> |
-| **Muse Glimmer 1.5 30B** | 30B | _92 unread_<br><sub>84 · 93 · 93 · 98</sub> | · | · | · | · | · | · |
+| **Muse Glimmer 1.5 30B** | 30B | _92 unread_<br><sub>84 · 93 · 93 · 98</sub> | _95 unread_<br><sub>92 · 100 · 100 · 91</sub> | _96 unread_<br><sub>89 · 99 · 96 · 99</sub> | _89 unread_<br><sub>89 · 88 · 83 · 96</sub> | · | · | · |
 | **Nemotron 3.5 Lightning 30B (A3B) (reasoning off)** | 30B | · | · | _68 unread_<br><sub>67 · 73 · 63 · 70</sub> | · | · | · | · |
 | **Qwen 3 30B (A3B) Instruct** | 31B | · | · | _71 unread_<br><sub>64 · 72 · 81 · 66</sub> | · | · | · | · |
 | **Gemma 4 31B (reasoning off)** | 31B | _93 unread_<br><sub>86 · 88 · 97 · 99</sub> | _89 unread_<br><sub>78 · 87 · 93 · 97</sub> | _99 unread_<br><sub>96 · 100 · 100 · 100</sub> | _96 unread_<br><sub>98 · 98 · 93 · 97</sub> | _98 unread_<br><sub>97 · 97 · 99 · 99</sub> | _93 unread_<br><sub>90 · 100 · 89 · 91</sub> | _97 unread_<br><sub>90 · 97 · 100 · 100</sub> |
@@ -252,7 +252,7 @@ Conversation score, and under it the score at A1 · A2 · B1 · B2. _Unread_ = a
 | **Qwen 3.5 122B (A10B)** | 122B | · | _87 unread_<br><sub>84 · 87 · 83 · 95</sub> | _98 unread_<br><sub>97 · 100 · 96 · 99</sub> | · | _96 unread_<br><sub>93 · 97 · 94 · 100</sub> | _91 unread_<br><sub>89 · 97 · 90 · 90</sub> | _97 unread_<br><sub>99 · 89 · 100 · 100</sub> |
 | **Command A+ 219B** | 219B | _83 unread_<br><sub>73 · 88 · 90 · 82</sub> | · | _87 unread_<br><sub>85 · 86 · 91 · 85</sub> | · | _83 unread_<br><sub>90 · 65 · 83 · 94</sub> | · | _89 unread_<br><sub>91 · 82 · 95 · 89</sub> |
 | **MiniMax M3.1 Flash 220B** | 220B | _86 unread_<br><sub>82 · 93 · 91 · 80</sub> | _83 unread_<br><sub>79 · 85 · 84 · 82</sub> | _91 unread_<br><sub>91 · 98 · 89 · 87</sub> | · | _90 unread_<br><sub>89 · 82 · 92 · 97</sub> | · | _86 unread_<br><sub>93 · 90 · 69 · 91</sub> |
-| **Hunyuan 4.1 Flash 220B** | 220B | _93 unread_<br><sub>88 · 93 · 99 · 90</sub> | _89 unread_<br><sub>84 · 84 · 95 · 93</sub> | · | · | · | · | · |
+| **Hunyuan 4.1 Flash 220B** | 220B | _93 unread_<br><sub>88 · 93 · 99 · 90</sub> | _89 unread_<br><sub>84 · 84 · 95 · 93</sub> | _97 unread_<br><sub>95 · 97 · 99 · 99</sub> | · | · | · | · |
 
 ## What size of model do I need to run myself?
 
@@ -825,7 +825,7 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Ternary Bonsai 2 27B (2-bit) (reasoning off) | 0.7 s | 23.9 | 31.4 | full × 7 | 2.3 min | 81.3k / 8.4k | $0.01 | $0.07 | $0.07 / $0.50 |
 | Qwen 3.8 27B (reasoning off) | 0.4 s | 111.0 | 90.9 | full × 7 | 0.5 min | 106.1k / 10.8k | $0.03 | $0.23 | $0.06 / $1.96 |
 | Gemma 3 27B | 0.9 s | 27.7 | 30.2 | full × 7 | 1.6 min | 100.1k / 9.9k | $0.01 | $0.08 | $0.08 / $0.45 |
-| Muse Glimmer 1.5 30B | 2.2 s | 347.6 | 35.5 | full × 7 | 2.0 min | 67.5k / 67.1k | $0.09 | $0.63 | $0.30 / $1.20 |
+| Muse Glimmer 1.5 30B | 2.2 s | 347.6 | 35.5 | full × 7 | 2.7 min | 114.6k / 105.1k | $0.14 | $0.99 | $0.30 / $1.20 |
 | Nemotron 3.5 Lightning 30B (A3B) (reasoning off) | 0.5 s | 166.5 | 105.5 | full × 7 | 0.4 min | 51.8k / 5.4k | $0.0019 | $0.01 | $0.05 / $0.16 |
 | Qwen 3 30B (A3B) Instruct | 0.6 s | 29.2 | 43.9 | full × 7 | 1.4 min | 62.6k / 10.4k | $0.0085 | $0.06 | $0.10 / $0.32 |
 | Gemma 4 31B (reasoning off) | 0.8 s | 128.4 | 114.8 | full × 7 | 0.7 min | 126.1k / 9.6k | $0.02 | $0.12 | $0.08 / $0.14 |
@@ -844,7 +844,7 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Qwen 3.5 122B (A10B) | 1.3 s | 133.7 | 51.5 | full × 7 | 3.6 min | 116.1k / 95.1k | $0.23 | $1.60 | $0.26 / $2.08 |
 | Command A+ 219B | 7.5 s | 184.0 | 254.8 | full × 7 | 7.4 min | 90.2k / 379.5k | $0.58 | $4.04 | $0.30 / $1.50 |
 | MiniMax M3.1 Flash 220B | 1.0 s | 93.8 | 76.5 | full × 7 | 1.5 min | 143.5k / 32.8k | $0.03 | $0.19 | $0.09 / $0.38 |
-| Hunyuan 4.1 Flash 220B | 10.9 s | 97.1 | 123.5 | full × 7 | 16.2 min | 91.3k / 522.1k | $0.12 | $0.81 | $0.04 / $0.14 |
+| Hunyuan 4.1 Flash 220B | 10.9 s | 97.1 | 123.5 | full × 7 | 18.5 min | 108.7k / 604k | $0.13 | $0.91 | $0.04 / $0.14 |
 | Mistral 5 Flash 422B (A24B) | 1.8 s | 273.6 | 39.9 | full × 7 | 0.8 min | 36.2k / 24.9k | $0.01 | $0.08 | $0.10 / $0.30 |
 | DeepSeek V4.1 Flash | 2.9 s | 190.3 | 35.6 | full × 7 | 1.5 min | 40.1k / 67.8k | $0.03 | $0.22 | $0.05 / $0.24 |
 | Claude Haiku 5.5 | 0.8 s | 99.7 | 51.5 | full × 7 | 0.6 min | 56.4k / 24.6k | $0.02 | $0.13 | $0.10 / $0.50 |
