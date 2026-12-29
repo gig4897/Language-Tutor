@@ -1,0 +1,205 @@
+/* Base element styles, accessibility modes and a few global utilities. */
+
+@layer base {
+  html {
+    /* Text-size setting (1 – 1.5×). Everything is sized in rem, so the whole interface follows. */
+    font-size: calc(100% * var(--text-scale, 1));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--paper);
+    scroll-padding-top: 4rem;
+  }
+
+  /* Before the script runs (or without it), follow the system theme for the first paint. */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) {
+      background: #171512;
+      color-scheme: dark;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+    word-spacing: var(--word-spacing-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display-stack);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    font-optical-sizing: auto; /* the variable font picks its optical size from the text size */
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--saffron-soft);
+    color: var(--ink);
+  }
+
+  /* One focus style everywhere: a clear ring offset from the element. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  :where([data-contrast='high']) :focus-visible {
+    outline-width: 3px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  [role='switch'],
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  dialog {
+    color: inherit;
+  }
+
+  /* ── Reduced motion: honour the system setting and the in-app override alike. ── */
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion='full']) *,
+    html:not([data-motion='full']) *::before,
+    html:not([data-motion='full']) *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  html[data-motion='reduced'] *,
+  html[data-motion='reduced'] *::before,
+  html[data-motion='reduced'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* ── Readable spacing (WCAG 1.4.12 values). Joined scripts are exempted in components.css. ── */
+  html[data-spacing='readable'] {
+    --tracking-body: 0.06em;
+    --word-spacing-body: 0.16em;
+    --leading-body: 1.75;
+  }
+  html[data-spacing='readable'] p + p {
+    margin-top: 1.25em;
+  }
+  html[data-spacing='readable'] :is(h1, h2, h3) {
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Forced colours (Windows high contrast): keep shapes visible. ── */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+}
+
+@layer utilities {
+  /* Visually hidden, still read by assistive tech. */
+  .sr-only-focusable:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Display type: Fraunces, optically sized by the browser. */
+  .display {
+    font-family: var(--font-display-stack);
+    font-weight: 500;
+    letter-spacing: -0.014em;
+    font-optical-sizing: auto;
+  }
+  /* Score numerals: proportional lining figures, slightly tightened. */
+  .numeral {
+    font-family: var(--font-display-stack);
+    font-weight: 420;
+    font-optical-sizing: auto;
+    font-variant-numeric: lining-nums proportional-nums;
+    letter-spacing: -0.025em;
+  }
+  /* Small uppercase label used for section eyebrows and reason lines. */
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+  html[data-spacing='readable'] .eyebrow {
+    letter-spacing: 0.12em;
+  }
+
+  /* Minimum touch target without changing the visual size of small controls. */
+  .tap-area {
+    position: relative;
+  }
+  .tap-area::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, var(--tap));
+    height: max(100%, var(--tap));
+    transform: translate(-50%, -50%);
+  }
+
+  .pt-safe {
+    padding-top: var(--safe-top);
+  }
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+  .px-safe {
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+  }
+}
