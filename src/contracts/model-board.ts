@@ -44,6 +44,11 @@ export const zBoardCell = z.object({
   score: zScore,
   /** good = fit to teach; marginal = usable, expect mistakes; poor = not recommended. */
   verdict: z.enum(['good', 'marginal', 'poor']),
+  /**
+   * The verdict on the exam paper alone, given only when the conversation test changed it
+   * (a model that is fit on paper and not in conversation is not fit).
+   */
+  paperVerdict: z.enum(['good', 'marginal', 'poor']).optional(),
   /** Sub-scores 0–100 on beginner (A1–A2) and intermediate (B1–B2) material. */
   basic: zScore.optional(),
   intermediate: zScore.optional(),
@@ -71,6 +76,8 @@ export const zBoardModel = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   family: z.string().min(1),
+  /** How this row differs from the plain model, when it does ("reasoning off"). */
+  variant: z.string().optional(),
   /** Open weights (can be run on your own hardware) or a closed cloud model. */
   open: z.boolean(),
   /** Total parameters in billions, for open models. */
@@ -95,6 +102,8 @@ export const zModelBoard = z.object({
   rules: z.array(z.string().min(1)),
   /** True while no model has sat the conversation test yet (recommendations are provisional). */
   conversationPending: z.boolean().optional(),
+  /** The languages the conversation test exists for so far. */
+  conversationLangs: z.array(z.enum(LANG_CODES)).optional(),
   models: z.array(zBoardModel),
 });
 export type ModelBoard = z.infer<typeof zModelBoard>;
