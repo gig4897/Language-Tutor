@@ -18,7 +18,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `scripts/packs/`, `scripts/images/`, `public/packs/`, `public/media/` | Build-time data pipeline and its output | Data pipeline |
 | `content/<lang>/` | Authored JSON content | Content teams |
 | `src/ui/`, `src/app/`, `index.html`, `public/` icons | Design system, shell, screens, PWA | UI |
-| `src/qualify/`, `scripts/qualify/`, `docs/models/` | Model qualification exam, runner, published results | Model qualification |
+| `src/qualify/`, `scripts/qualify/`, `docs/models/`, `public/models/` | Model qualification exam, runner, published results, the website's model board | Model qualification |
 | `scripts/audio/`, `public/audio/` | Pre-recorded audio for fixed content, with its manifest and notice | Audio |
 | `e2e/` | Browser tests | QA |
 

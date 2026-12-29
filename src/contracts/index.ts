@@ -8,3 +8,4 @@ export * from './services';
 export * from './sync-protocol';
 export * from './difficulty';
 export * from './dict-key';
+export * from './model-board';
