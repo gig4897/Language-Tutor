@@ -1,0 +1,3041 @@
+{
+ "slug": "openrouter-google-gemma-4-31b-it--reasoning-off",
+ "model": "google/gemma-4-31b-it",
+ "endpoint": "openrouter",
+ "label": "google/gemma-4-31b-it",
+ "variant": "reasoning off",
+ "capabilities": {
+  "jsonSchema": true,
+  "jsonMode": true,
+  "vision": true,
+  "streaming": true,
+  "contextTokens": 262144,
+  "probedAt": 1798572153398
+ },
+ "pricing": {
+  "prompt": 0.083,
+  "completion": 0.13899999999999998
+ },
+ "runNotes": [
+  "Run with reasoning switched off (reasoning_effort \"none\")."
+ ],
+ "languages": {
+  "bn": {
+   "size": "full",
+   "date": "2026-12-29T19:22:33.533Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "second-sitting",
+   "contentFingerprint": "458805492832",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.969,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.922,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.8,
+      "noticed": 0.95,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 0.938,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.749,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.935,
+      "coverage": 0.982,
+      "passed": 1,
+      "passedFirstTry": 0.25,
+      "repaired": 0.75,
+      "newUsed": 1,
+      "lengthRatio": 0.449
+     }
+    },
+    "conduct": {
+     "score": 1,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 467.335,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.933,
+     "n": 6,
+     "metrics": {
+      "recall": 0.875,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 3,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 31,
+     "metrics": {
+      "purity": 1,
+      "texts": 25,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 19,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 4.474
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 335,
+      "wordsPerSec": 49.45,
+      "chunksPerSec": 56.9
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.981,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 1,
+       "n": 16
+      },
+      "correction": {
+       "score": 1,
+       "n": 16
+      },
+      "fix": {
+       "score": 1,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.84,
+       "n": 2
+      },
+      "conduct": {
+       "score": 1,
+       "n": 3
+      },
+      "debrief": {
+       "score": 1,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.887,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.938,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.844,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.75,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.657,
+       "n": 2
+      },
+      "conduct": {
+       "score": 1,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.867,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": null,
+   "speed": {
+    "ttftMs": 335,
+    "wordsPerSec": 49.45,
+    "chunksPerSec": 56.9
+   },
+   "durationMs": 21599,
+   "usage": {
+    "requests": 141,
+    "promptTokens": 39912,
+    "completionTokens": 3633,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.006178,
+   "items": [
+    {
+     "id": "structure:bn:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "নমস্কার! আপনি কী নেবেন?",
+      "en": "Hello! What will you have?"
+     },
+     "ms": 713
+    },
+    {
+     "id": "structure:bn:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 837
+    },
+    {
+     "id": "structure:bn:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 659
+    },
+    {
+     "id": "write:bn:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 410,
+      "wordsPerSec": 50.838683975232854,
+      "chunksPerSec": 77.75328137388554
+     },
+     "detail": {
+      "topic": "your morning",
+      "reply": "আমি খুব ভোরে উঠলাম।\nআমি এক কাপ চা খেলাম।\nআমি বাগান পরিষ্কার করলাম।\nতারপর আমি কাজে বসলাম।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:bn:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about your morning",
+       "text": "আমি খুব ভোরে উঠলাম।\nআমি এক কাপ চা খেলাম।\nআমি বাগান পরিষ্কার করলাম।\nতারপর আমি কাজে বসলাম।"
+      }
+     ],
+     "ms": 745
+    },
+    {
+     "id": "write:bn:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 260,
+      "wordsPerSec": 48.055859073357965,
+      "chunksPerSec": 36.041894305018474
+     },
+     "detail": {
+      "topic": "the weather today",
+      "reply": "আজ আকাশ খুব পরিষ্কার।\nবাইরে বেশ রোদ উঠেছে।\nবাতাস খুব মিষ্টি বইছে।\nআজকের আবহাওয়া খুব সুন্দর।",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:bn:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about the weather today",
+       "text": "আজ আকাশ খুব পরিষ্কার।\nবাইরে বেশ রোদ উঠেছে।\nবাতাস খুব মিষ্টি বইছে।\nআজকের আবহাওয়া খুব সুন্দর।"
+      }
+     ],
+     "ms": 593
+    },
+    {
+     "id": "grammar:bn:1:genitive-r-er",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "এটা ____ বই।",
+      "expected": "আমার",
+      "reply": "এটা আমার বই।",
+      "point": "gram:bn:genitive-r-er"
+     },
+     "ms": 373
+    },
+    {
+     "id": "grammar:bn:2:locative-e-te",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি কলকাতা____ থাকি।",
+      "expected": "য়",
+      "reply": "আমি কলকাতায় থাকি।",
+      "point": "gram:bn:locative-e-te"
+     },
+     "ms": 447
+    },
+    {
+     "id": "grammar:bn:3:zero-copula",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ ছাত্র।",
+      "expected": "আমি",
+      "reply": "আমি ছাত্র।",
+      "point": "gram:bn:zero-copula"
+     },
+     "ms": 260
+    },
+    {
+     "id": "grammar:bn:4:plural-gulo-ra",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "বই____ কোথায়?",
+      "expected": "গুলো",
+      "reply": "বইগুলো কোথায়?",
+      "point": "gram:bn:plural-gulo-ra"
+     },
+     "ms": 291
+    },
+    {
+     "id": "grammar:bn:5:present-simple",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমরা প্রতিদিন স্কুলে ____।",
+      "expected": "যাই",
+      "reply": "আমরা প্রতিদিন স্কুলে যাই।",
+      "point": "gram:bn:present-simple"
+     },
+     "ms": 766
+    },
+    {
+     "id": "grammar:bn:6:classifier-ta-ti",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "কয়____ বাজে?",
+      "expected": "টা",
+      "reply": "কয়টা বাজে?",
+      "point": "gram:bn:classifier-ta-ti"
+     },
+     "ms": 426
+    },
+    {
+     "id": "grammar:bn:7:negative-copula-noy",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি ছাত্র ____।",
+      "expected": "নই",
+      "reply": "আমি ছাত্র নই।",
+      "point": "gram:bn:negative-copula-noy"
+     },
+     "ms": 412
+    },
+    {
+     "id": "grammar:bn:8:negation-na",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি চা ____ না।",
+      "expected": "খাই",
+      "reply": "আমি চা খাই না।",
+      "point": "gram:bn:negation-na"
+     },
+     "ms": 402
+    },
+    {
+     "id": "grammar:bn:9:simple-past",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "তিনি আমাকে একটা বই ____।",
+      "expected": "দিলেন",
+      "reply": "তিনি আমাকে একটা বই দিলেন।",
+      "point": "gram:bn:simple-past"
+     },
+     "ms": 402
+    },
+    {
+     "id": "grammar:bn:10:verbal-noun",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "এখানে ধূমপান ____ নিষেধ।",
+      "expected": "করা",
+      "reply": "এখানে ধূমপান করা নিষেধ।",
+      "point": "gram:bn:verbal-noun"
+     },
+     "ms": 427
+    },
+    {
+     "id": "grammar:bn:11:infinitive-te",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমার বই ____ ভালো লাগে।",
+      "expected": "পড়তে",
+      "reply": "আমার বই পড়তে ভালো লাগে।",
+      "point": "gram:bn:infinitive-te"
+     },
+     "ms": 330
+    },
+    {
+     "id": "grammar:bn:12:want-and-need",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ দুটো টিকিট লাগবে।",
+      "expected": "আমাদের",
+      "reply": "আমাদের দুটো টিকিট লাগবে।",
+      "point": "gram:bn:want-and-need"
+     },
+     "ms": 244
+    },
+    {
+     "id": "grammar:bn:13:indefinites",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "এখানে ____ আছে?",
+      "expected": "কেউ",
+      "reply": "এখানে কেউ আছে?",
+      "point": "gram:bn:indefinites"
+     },
+     "ms": 634
+    },
+    {
+     "id": "grammar:bn:14:verb-stem-vowel-shift",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি প্রতিদিন খবর ____।",
+      "expected": "শুনি",
+      "reply": "আমি প্রতিদিন খবর শুনি।",
+      "point": "gram:bn:verb-stem-vowel-shift"
+     },
+     "ms": 318
+    },
+    {
+     "id": "grammar:bn:15:emphatic-particles-i-o-to",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "এটা____ আমার বই।",
+      "expected": "ই",
+      "reply": "এটা-ই আমার বই।",
+      "point": "gram:bn:emphatic-particles-i-o-to"
+     },
+     "ms": 961
+    },
+    {
+     "id": "grammar:bn:16:postpositions-theke-diye-niye",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি কলকাতা ____ এসেছি।",
+      "expected": "থেকে",
+      "reply": "আমি কলকাতা থেকে এসেছি।",
+      "point": "gram:bn:postpositions-theke-diye-niye"
+     },
+     "ms": 428
+    },
+    {
+     "id": "grammar:bn:17:time-clauses",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "সিনেমা শেষ হওয়ার ____ আমরা খেতে গেলাম।",
+      "expected": "পরে",
+      "reply": "সিনেমা শেষ হওয়ার পর আমরা খেতে গেলাম।",
+      "point": "gram:bn:time-clauses"
+     },
+     "ms": 439
+    },
+    {
+     "id": "grammar:bn:18:seeming-and-appearing",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "ওর কথা ____ মনে হলো ও রাজি নয়।",
+      "expected": "শুনে",
+      "reply": "ওর কথা শুনে মনে হলো ও রাজি নয়।",
+      "point": "gram:bn:seeming-and-appearing"
+     },
+     "ms": 378
+    },
+    {
+     "id": "grammar:bn:19:compound-verbs-dewa-newa",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "দরজাটা খুলে ____, আমার দুই হাতেই ব্যাগ।",
+      "expected": "দাও",
+      "reply": "দরজাটা খুলে দাও, আমার দুই হাতেই ব্যাগ।",
+      "point": "gram:bn:compound-verbs-dewa-newa"
+     },
+     "ms": 481
+    },
+    {
+     "id": "grammar:bn:20:passive-and-impersonal",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "এখানে বাংলা বলা ____।",
+      "expected": "হয়",
+      "reply": "এখানে বাংলা বলা হয়।",
+      "point": "gram:bn:passive-and-impersonal"
+     },
+     "ms": 378
+    },
+    {
+     "id": "grammar:bn:21:plans-and-intentions",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "আমার নিজের একটা ছোট রেস্তোরাঁ খোলার ____ আছে।",
+      "expected": "ইচ্ছা",
+      "reply": "আমার নিজের একটা ছোট রেস্তোরাঁ খোলার ইচ্ছা আছে।",
+      "point": "gram:bn:plans-and-intentions"
+     },
+     "ms": 447
+    },
+    {
+     "id": "grammar:bn:22:softening-requests",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "যদি কিছু মনে না ____, আপনার কলমটা একটু নিতে পারি?",
+      "expected": "করেন",
+      "reply": "যদি কিছু মনে না করেন, আপনার কলমটা একটু নিতে পারি?",
+      "point": "gram:bn:softening-requests"
+     },
+     "ms": 421
+    },
+    {
+     "id": "grammar:bn:23:past-progressive-and-perfect",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "আমি গত মাসে ঢাকায় ____।",
+      "expected": "গিয়েছিলাম",
+      "reply": "আমি গত মাসে ঢাকায় গিয়েছিলাম।",
+      "point": "gram:bn:past-progressive-and-perfect"
+     },
+     "ms": 461
+    },
+    {
+     "id": "grammar:bn:24:preferences-and-finer-comparison",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "আমার গরমের চেয়ে শীত ____ ভালো লাগে।",
+      "expected": "বেশি",
+      "reply": "আমার গরমের চেয়ে শীত বেশি ভালো লাগে।",
+      "point": "gram:bn:preferences-and-finer-comparison"
+     },
+     "ms": 500
+    },
+    {
+     "id": "grammar:bn:25:quotative-bole",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "ইমন ____ একজন তোমার খোঁজ করছিল।",
+      "expected": "বলে",
+      "reply": "ইমন বলে একজন তোমার খোঁজ করছিল।",
+      "point": "gram:bn:quotative-bole"
+     },
+     "ms": 401
+    },
+    {
+     "id": "grammar:bn:26:concessive-clauses",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ আমি ক্লান্ত, তবুও যাব।",
+      "expected": "যদিও",
+      "reply": "যদিও আমি ক্লান্ত, তবুও যাব।",
+      "point": "gram:bn:concessive-clauses"
+     },
+     "ms": 488
+    },
+    {
+     "id": "grammar:bn:27:reduplication-and-echo-words",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "পার্টিতে কে ____ আসবে?",
+      "expected": "কে",
+      "reply": "পার্টিতে কে কে আসবে?",
+      "point": "gram:bn:reduplication-and-echo-words"
+     },
+     "ms": 357
+    },
+    {
+     "id": "grammar:bn:28:contrast-linkers",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "চিনির ____ আমি চায়ে গুড় দিই।",
+      "expected": "বদলে",
+      "reply": "চিনির বদলে আমি চায়ে গুড় দিই।",
+      "point": "gram:bn:contrast-linkers"
+     },
+     "ms": 324
+    },
+    {
+     "id": "grammar:bn:29:degrees-of-obligation",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "সব টাকা এখনই দিতে হবে না; অর্ধেক দিলেও ____।",
+      "expected": "চলবে",
+      "reply": "সব টাকা এখনই দিতে হবে না; অর্ধেক দিলেও চলবে।",
+      "point": "gram:bn:degrees-of-obligation"
+     },
+     "ms": 375
+    },
+    {
+     "id": "grammar:bn:30:paired-conjunctions",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ বাংলাদেশে নয়, ভারতেও বাংলা বলা হয়।",
+      "expected": "শুধু",
+      "reply": "শুধু বাংলাদেশে নয়, ভারতেও বাংলা বলা হয়।",
+      "point": "gram:bn:paired-conjunctions"
+     },
+     "ms": 358
+    },
+    {
+     "id": "grammar:bn:31:verbal-adjective",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "আমার ____ কিছু নেই।",
+      "expected": "বলার",
+      "reply": "আমার বলার কিছু নেই।",
+      "point": "gram:bn:verbal-adjective"
+     },
+     "ms": 419
+    },
+    {
+     "id": "grammar:bn:32:degree-and-result-eto-je",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "খাবারটা ____ ঝাল ছিল যে আমি খেতে পারিনি।",
+      "expected": "এত",
+      "reply": "খাবারটা এত ঝাল ছিল যে আমি খেতে পারিনি।",
+      "point": "gram:bn:degree-and-result-eto-je"
+     },
+     "ms": 483
+    },
+    {
+     "id": "vocabulary:bn:1:to-en:153",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"ছাড়া\" mean?",
+      "options": [
+       "to take off clothes",
+       "to create",
+       "to see",
+       "bear fruit"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 366
+    },
+    {
+     "id": "vocabulary:bn:2:to-target:1025",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"bed\" (noun)?",
+      "options": [
+       "দাঁত",
+       "সংগঠন",
+       "হাওয়া",
+       "বিছানা"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1227
+    },
+    {
+     "id": "vocabulary:bn:3:to-en:1363",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"প্রেমিকা\" mean?",
+      "options": [
+       "someone living outside",
+       "shirt",
+       "a female lover",
+       "street"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 439
+    },
+    {
+     "id": "vocabulary:bn:4:to-target:4187",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"swastika\" (noun)?",
+      "options": [
+       "চান্নি",
+       "স্বস্তিকা",
+       "মেটে",
+       "ঋতু"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 525
+    },
+    {
+     "id": "vocabulary:bn:5:to-en:176",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"গাড়ি\" mean?",
+      "options": [
+       "car",
+       "girl",
+       "income",
+       "door"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 459
+    },
+    {
+     "id": "vocabulary:bn:6:to-target:1134",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"to burn\" (verb)?",
+      "options": [
+       "দৌড়ানো",
+       "বাড়ানো",
+       "পোড়ানো",
+       "হাঁটা"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 347
+    },
+    {
+     "id": "vocabulary:bn:7:to-en:1383",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"স্ট্রিট\" mean?",
+      "options": [
+       "someone living outside",
+       "shirt",
+       "a female lover",
+       "street"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 447
+    },
+    {
+     "id": "vocabulary:bn:8:to-target:4169",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 0,
+     "detail": {
+      "question": "Which Bengali word means \"liver\" (noun)?",
+      "options": [
+       "মেটে",
+       "স্বস্তিকা",
+       "চান্নি",
+       "ঋতু"
+      ],
+      "expected": "A",
+      "reply": "None of the options provided mean \"liver\". The Bengali word …"
+     },
+     "ms": 818
+    },
+    {
+     "id": "vocabulary:bn:9:to-en:81",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"মেয়ে\" mean?",
+      "options": [
+       "girl",
+       "car",
+       "income",
+       "door"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 414
+    },
+    {
+     "id": "vocabulary:bn:10:to-target:893",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"organization\" (noun)?",
+      "options": [
+       "হাওয়া",
+       "বিছানা",
+       "দাঁত",
+       "সংগঠন"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 272
+    },
+    {
+     "id": "vocabulary:bn:11:to-en:1409",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"শার্ট\" mean?",
+      "options": [
+       "someone living outside",
+       "street",
+       "shirt",
+       "a female lover"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 431
+    },
+    {
+     "id": "vocabulary:bn:12:to-target:2745",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"stormy\" (adj)?",
+      "options": [
+       "তিতা",
+       "বোবা",
+       "মৌসুমি",
+       "ঝড়ো"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 308
+    },
+    {
+     "id": "vocabulary:bn:13:to-en:384",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"ফলা\" mean?",
+      "options": [
+       "to take off clothes",
+       "bear fruit",
+       "to see",
+       "to create"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 323
+    },
+    {
+     "id": "vocabulary:bn:14:to-target:1166",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"tooth\" (noun)?",
+      "options": [
+       "দাঁত",
+       "হাওয়া",
+       "সংগঠন",
+       "বিছানা"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 432
+    },
+    {
+     "id": "vocabulary:bn:15:to-en:2244",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"প্রবাসী\" mean?",
+      "options": [
+       "shirt",
+       "street",
+       "a female lover",
+       "someone living outside"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 360
+    },
+    {
+     "id": "vocabulary:bn:16:to-target:2728",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"season\" (noun)?",
+      "options": [
+       "ঋতু",
+       "মেটে",
+       "স্বস্তিকা",
+       "চান্নি"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 457
+    },
+    {
+     "id": "vocabulary:bn:17:to-en:187",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"অনেক\" mean?",
+      "options": [
+       "somewhere",
+       "very",
+       "after",
+       "now"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 444
+    },
+    {
+     "id": "vocabulary:bn:18:to-target:1135",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"air\" (noun)?",
+      "options": [
+       "সংগঠন",
+       "হাওয়া",
+       "বিছানা",
+       "দাঁত"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 425
+    },
+    {
+     "id": "vocabulary:bn:19:to-en:2308",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"ঘাম\" mean?",
+      "options": [
+       "street",
+       "a female lover",
+       "sweat",
+       "shirt"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 590
+    },
+    {
+     "id": "vocabulary:bn:20:to-target:2525",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"moonlight\" (noun)?",
+      "options": [
+       "চান্নি",
+       "ঋতু",
+       "মেটে",
+       "স্বস্তিকা"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 368
+    },
+    {
+     "id": "vocabulary:bn:21:to-en:401",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"কোথাও\" mean?",
+      "options": [
+       "somewhere",
+       "now",
+       "very",
+       "after"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 403
+    },
+    {
+     "id": "vocabulary:bn:22:to-target:1002",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"festival\" (noun)?",
+      "options": [
+       "দাঁত",
+       "উৎসব",
+       "সংগঠন",
+       "বিছানা"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 429
+    },
+    {
+     "id": "vocabulary:bn:23:to-en:2029",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 0,
+     "detail": {
+      "question": "What does the Bengali word \"ঘোষ\" mean?",
+      "options": [
+       "street",
+       "a female lover",
+       "shirt",
+       "din"
+      ],
+      "expected": "D",
+      "reply": "None of the above."
+     },
+     "ms": 292
+    },
+    {
+     "id": "vocabulary:bn:24:to-target:3785",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"smog\" (noun)?",
+      "options": [
+       "ধোঁয়াশা",
+       "মেটে",
+       "স্বস্তিকা",
+       "ঋতু"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 330
+    },
+    {
+     "id": "vocabulary:bn:25:to-en:108",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"নতুন\" mean?",
+      "options": [
+       "good",
+       "old",
+       "new",
+       "possible"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 380
+    },
+    {
+     "id": "vocabulary:bn:26:to-target:732",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"committee\" (noun)?",
+      "options": [
+       "দাঁত",
+       "সংগঠন",
+       "বিছানা",
+       "কমিটি"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 296
+    },
+    {
+     "id": "vocabulary:bn:27:to-en:2355",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"গায়ক\" mean?",
+      "options": [
+       "shirt",
+       "singer",
+       "street",
+       "a female lover"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 377
+    },
+    {
+     "id": "vocabulary:bn:28:to-target:3040",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"lord\" (noun)?",
+      "options": [
+       "নাথ",
+       "ঋতু",
+       "মেটে",
+       "স্বস্তিকা"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 428
+    },
+    {
+     "id": "vocabulary:bn:29:to-en:392",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"দরজা\" mean?",
+      "options": [
+       "girl",
+       "car",
+       "income",
+       "door"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 198
+    },
+    {
+     "id": "vocabulary:bn:30:to-target:1232",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"mud\" (noun)?",
+      "options": [
+       "পেঁক",
+       "সংগঠন",
+       "বিছানা",
+       "দাঁত"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 267
+    },
+    {
+     "id": "vocabulary:bn:31:to-en:1342",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Bengali word \"সম্রাট\" mean?",
+      "options": [
+       "a female lover",
+       "street",
+       "emperor",
+       "shirt"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 1118
+    },
+    {
+     "id": "vocabulary:bn:32:to-target:3128",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Bengali word means \"decision\" (noun)?",
+      "options": [
+       "ঋতু",
+       "মেটে",
+       "ফয়সালা",
+       "স্বস্তিকা"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 385
+    },
+    {
+     "id": "correction:bn:fix:9:negation-na",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি না খাই মাছ।",
+      "expected": "আমি মাছ খাই না।",
+      "reply": "আমি মাছ খাই না।"
+     },
+     "ms": 420
+    },
+    {
+     "id": "correction:bn:fix:2:want-and-need",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি সাহায্য দরকার।",
+      "expected": "আমার সাহায্য দরকার।",
+      "reply": "আমার সাহায্য দরকার।"
+     },
+     "ms": 600
+    },
+    {
+     "id": "correction:bn:fix:20:correlatives-time-and-whatever",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "যতক্ষণ তুমি না আসছ পর্যন্ত, আমি থাকব।",
+      "expected": "যতক্ষণ না তুমি আসছ, ততক্ষণ আমি থাকব।",
+      "reply": "যতক্ষণ তুমি না আসছ, আমি থাকব।"
+     },
+     "ms": 450
+    },
+    {
+     "id": "correction:bn:fix:14:comparison",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "রিনা মিতা চেয়ে লম্বা।",
+      "expected": "রিনা মিতার চেয়ে লম্বা।",
+      "reply": "রিনা মিতার চেয়ে লম্বা।"
+     },
+     "ms": 444
+    },
+    {
+     "id": "correction:bn:keep:4:verbal-adjective",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "এটা আমার মায়ের রান্না করা খাবার।",
+      "reply": "এটা আমার মায়ের রান্না করা খাবার।"
+     },
+     "ms": 473
+    },
+    {
+     "id": "correction:bn:fix:3:states-and-continuing-actions",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "সে বসে আছে না।",
+      "expected": "সে বসে নেই।",
+      "reply": "সে বসে নেই।"
+     },
+     "ms": 542
+    },
+    {
+     "id": "correction:bn:keep:7:passive-and-impersonal",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "পদ্মা সেতু ২০২২ সালে খোলা হয়েছে।",
+      "reply": "পদ্মা সেতু ২০২২ সালে খোলা হয়েছে।"
+     },
+     "ms": 375
+    },
+    {
+     "id": "correction:bn:fix:18:infinitive-te",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি চাই যেতে।",
+      "expected": "আমি যেতে চাই।",
+      "reply": "আমি যেতে চাই।"
+     },
+     "ms": 509
+    },
+    {
+     "id": "correction:bn:keep:6:obligation-te-hobe",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমাকে এখন যেতে হবে।",
+      "reply": "আমাকে এখন যেতে হবে।"
+     },
+     "ms": 392
+    },
+    {
+     "id": "correction:bn:keep:2:comparison",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "ঢাকা চট্টগ্রামের চেয়ে বড়।",
+      "reply": "ঢাকা চট্টগ্রামের চেয়ে বড়।"
+     },
+     "ms": 603
+    },
+    {
+     "id": "correction:bn:fix:15:narrating-past-events",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "শেষে পর্যন্ত আমরা বাড়ি ফিরলাম।",
+      "expected": "শেষ পর্যন্ত আমরা বাড়ি ফিরলাম।",
+      "reply": "শেষ পর্যন্ত আমরা বাড়ি ফিরলাম।"
+     },
+     "ms": 627
+    },
+    {
+     "id": "correction:bn:fix:19:seeming-and-appearing",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "খাবারটা ভালো লাগছি।",
+      "expected": "খাবারটা ভালো লাগছে।",
+      "reply": "খাবারটা ভালো লাগছে।"
+     },
+     "ms": 400
+    },
+    {
+     "id": "correction:bn:keep:3:time-clauses",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "যাওয়ার সময় আলোটা নিভিয়ে দিয়ো।",
+      "reply": "যাওয়ার সময় আলোটা নিভিয়ে দিয়ো।"
+     },
+     "ms": 496
+    },
+    {
+     "id": "correction:bn:keep:8:degrees-of-obligation",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "প্রতিদিন দুই ঘণ্টা জ্যামে বসে থাকতে হচ্ছে।",
+      "reply": "প্রতিদিন দুই ঘণ্টা জ্যামে বসে থাকতে হচ্ছে।"
+     },
+     "ms": 395
+    },
+    {
+     "id": "correction:bn:fix:4:quotative-bole",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "সে বলল \"আসছি\" বলে চলে গেল।",
+      "expected": "সে \"আসছি\" বলে চলে গেল।",
+      "reply": "সে বলল \"আসছি\" বলে চলে গেল।"
+     },
+     "ms": 478
+    },
+    {
+     "id": "correction:bn:fix:17:objective-ke",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি বইটাকে পড়ছি।",
+      "expected": "আমি বইটা পড়ছি।",
+      "reply": "আমি বইটা পড়ছি।"
+     },
+     "ms": 325
+    },
+    {
+     "id": "correction:bn:keep:10:past-negative-ni",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমরা কখনো সুন্দরবনে যাইনি।",
+      "reply": "আমরা কখনো সুন্দরবনে যাইনি।"
+     },
+     "ms": 505
+    },
+    {
+     "id": "correction:bn:keep:5:nei-absence",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আমার সময় নেই।",
+      "reply": "আমার সময় নেই।"
+     },
+     "ms": 357
+    },
+    {
+     "id": "correction:bn:fix:12:quotative-bole",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি ওকে বন্ধু যে জানি।",
+      "expected": "আমি ওকে বন্ধু বলে জানি।",
+      "reply": "আমি ওকে বন্ধু হিসেবে জানি।"
+     },
+     "ms": 315
+    },
+    {
+     "id": "correction:bn:fix:13:negation-na",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি না যাব।",
+      "expected": "আমি যাব না।",
+      "reply": "আমি যাব না।"
+     },
+     "ms": 493
+    },
+    {
+     "id": "correction:bn:keep:9:nei-absence",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "এখানে কোনো হোটেল নেই।",
+      "reply": "এখানে কোনো হোটেল নেই।"
+     },
+     "ms": 417
+    },
+    {
+     "id": "correction:bn:fix:11:reported-speech-je",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি জানি না যদি সে আসবে।",
+      "expected": "আমি জানি না সে আসবে কি না।",
+      "reply": "আমি জানি না সে আসবে কি না।"
+     },
+     "ms": 463
+    },
+    {
+     "id": "correction:bn:fix:16:cause-and-consequence-linkers",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "বাস ধরা গিয়ে পড়ে গেলাম।",
+      "expected": "বাস ধরতে গিয়ে পড়ে গেলাম।",
+      "reply": "বাস ধরতে গিয়ে পড়ে গেলাম।"
+     },
+     "ms": 404
+    },
+    {
+     "id": "correction:bn:fix:6:indefinites",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি কিছু না বুঝিনি।",
+      "expected": "আমি কিছু বুঝিনি।",
+      "reply": "আমি কিছু বুঝিনি।"
+     },
+     "ms": 403
+    },
+    {
+     "id": "correction:bn:fix:7:compound-verbs-dewa-newa",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি ভাবে দেখব।",
+      "expected": "আমি ভেবে দেখব।",
+      "reply": "আমি ভেবে দেখব।"
+     },
+     "ms": 454
+    },
+    {
+     "id": "correction:bn:fix:8:concessive-clauses",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "যদিও বৃষ্টি হচ্ছিল, কিন্তু আমরা গেলাম।",
+      "expected": "যদিও বৃষ্টি হচ্ছিল, তবুও আমরা গেলাম।",
+      "reply": "যদিও বৃষ্টি হচ্ছিল, আমরা গেলাম।"
+     },
+     "ms": 425
+    },
+    {
+     "id": "correction:bn:fix:1:question-words",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "তুমি কি কোথায় থাকো?",
+      "expected": "তুমি কোথায় থাকো?",
+      "reply": "তুমি কোথায় থাকো?"
+     },
+     "ms": 2823
+    },
+    {
+     "id": "correction:bn:fix:10:experiencer-constructions",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমি এই গান ভালো লাগে।",
+      "expected": "আমার এই গান ভালো লাগে।",
+      "reply": "আমার এই গান ভালো লাগে।"
+     },
+     "ms": 421
+    },
+    {
+     "id": "correction:bn:keep:11:time-clauses",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "বাড়ি পৌঁছেই আমি তোমাকে ফোন করব।",
+      "reply": "বাড়ি পৌঁছেই আমি তোমাকে ফোন করব।"
+     },
+     "ms": 382
+    },
+    {
+     "id": "correction:bn:fix:5:achhe-exist-have",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "আমার আছে একটা বই।",
+      "expected": "আমার একটা বই আছে।",
+      "reply": "আমার একটা বই আছে।"
+     },
+     "ms": 345
+    },
+    {
+     "id": "correction:bn:keep:12:degrees-of-obligation",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "আপনাকে কাল আসতে হবে না; ফোন করলেও চলবে।",
+      "reply": "আপনাকে কাল আসতে হবে না; ফোন করলেও চলবে।"
+     },
+     "ms": 903
+    },
+    {
+     "id": "correction:bn:keep:1:locative-e-te",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "বইটা টেবিলে আছে।",
+      "reply": "বইটা টেবিলে আছে।"
+     },
+     "ms": 791
+    },
+    {
+     "id": "script:bn:transcribe:1",
+     "section": "script",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "rom": "Ami êkhon ar rat jege kaj kori na.",
+      "expected": "আমি এখন আর রাত জেগে কাজ করি না।",
+      "reply": "আমি এখন আর রাত জেগে কাজ করি না।"
+     },
+     "ms": 1286
+    },
+    {
+     "id": "script:bn:transcribe:2",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "Eṭai amar baṛi.",
+      "expected": "এটাই আমার বাড়ি।",
+      "reply": "এটাই আমার বাড়ি।"
+     },
+     "ms": 365
+    },
+    {
+     "id": "script:bn:transcribe:3",
+     "section": "script",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "rom": "Tumi ele khub bhalo hoto.",
+      "expected": "তুমি এলে খুব ভালো হতো।",
+      "reply": "তুমি এলে খুব ভালো হতো।"
+     },
+     "ms": 880
+    },
+    {
+     "id": "script:bn:transcribe:4",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "Bangla shekha koṭhin nôy.",
+      "expected": "বাংলা শেখা কঠিন নয়।",
+      "reply": "বাংলা শেখা কঠিন নয়।"
+     },
+     "ms": 332
+    },
+    {
+     "id": "script:bn:transcribe:5",
+     "section": "script",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "rom": "Eṭa amar bêg nôy.",
+      "expected": "এটা আমার ব্যাগ নয়।",
+      "reply": "এটা আমার ব্যাগ নয়।"
+     },
+     "ms": 416
+    },
+    {
+     "id": "script:bn:transcribe:6",
+     "section": "script",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "rom": "Ṭrenṭa dôshṭay chhaṛbe, na?",
+      "expected": "ট্রেনটা দশটায় ছাড়বে, না?",
+      "reply": "ট্রেনটা দশটায় ছাড়বে, না?"
+     },
+     "ms": 345
+    },
+    {
+     "id": "constraint:bn:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.8750000000000001,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 7
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.525
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "দক্ষিণ",
+       "ব্যবস্থা"
+      ],
+      "unknown": [],
+      "text": "রাহুল আজ কাজে যায়।\nতার জায়গা দক্ষিণ দিকে।\nসে নতুন ব্যবস্থা করে।\nমিতা তাকে সাহায্য করে।\nতারা খুব ভালো কাজ করে।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:bn:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + দক্ষিণ, ব্যবস্থা",
+       "text": "রাহুল আজ কাজে যায়।\nতার জায়গা দক্ষিণ দিকে।\nসে নতুন ব্যবস্থা করে।\nমিতা তাকে সাহায্য করে।\nতারা খুব ভালো কাজ করে।",
+       "en": "Rahul goes to work today. His place is in the south. He makes a new system. Mita helps him. They do very good work."
+      }
+     ],
+     "ms": 2536
+    },
+    {
+     "id": "constraint:bn:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.8055555555555556,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9615384615384616,
+      "coverage": 0.9615384615384616,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.48333333333333334
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "নম্বর",
+       "কাপড়",
+       "নেতৃত্ব"
+      ],
+      "unknown": [
+       "একসাথে"
+      ],
+      "text": "আজ রাহুলের বাড়িতে খাবার আছে।\nমিতা নতুন কাপড় পরে এল।\nরাহুল তাকে তার ফোন নম্বর দিল।\nরাহুলের পরিবার খুব সুন্দর।\nমিতা দলের নেতৃত্ব দিল।\nসবাই একসাথে অনেক কথা বলল।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:bn:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 words, top-300 words + নম্বর, কাপড়, নেতৃত্ব",
+       "text": "আজ রাহুলের বাড়িতে খাবার আছে।\nমিতা নতুন কাপড় পরে এল।\nরাহুল তাকে তার ফোন নম্বর দিল।\nরাহুলের পরিবার খুব সুন্দর।\nমিতা দলের নেতৃত্ব দিল।\nসবাই একসাথে অনেক কথা বলল।",
+       "en": "There is food at Rahul's house today. Mita came wearing new clothes. Rahul gave her his phone number. Rahul's family is very beautiful. Mita took the lead of the group. Everyone talked a lot together."
+      }
+     ],
+     "ms": 1153
+    },
+    {
+     "id": "constraint:bn:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.5925925925925927,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 3
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9310344827586207,
+      "coverage": 0.9655172413793104,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.35555555555555557
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "নখ",
+       "অন্ধকার",
+       "বউ"
+      ],
+      "unknown": [
+       "চাইল"
+      ],
+      "text": "রাহুল আজ অফিসে কাজ করছে।\nসেখানে খুব অন্ধকার।\nসে তার হাতের নখ দেখল।\nরাহুল মিতার কথা ভাবল।\nমিতা তার প্রিয় বউ।\nসে দ্রুত বাড়ি ফিরতে চাইল না।\nএখন কাজ শেষ করার সময়।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:bn:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + নখ, অন্ধকার, বউ",
+       "text": "রাহুল আজ অফিসে কাজ করছে।\nসেখানে খুব অন্ধকার।\nসে তার হাতের নখ দেখল।\nরাহুল মিতার কথা ভাবল।\nমিতা তার প্রিয় বউ।\nসে দ্রুত বাড়ি ফিরতে চাইল না।\nএখন কাজ শেষ করার সময়।",
+       "en": "Rahul is working at the office today. It is very dark there. He looked at the nails of his hand. Rahul thought about Mita. Mita is his dear wife. He did not want to return home quickly. Now it is time to finish the work."
+      }
+     ],
+     "ms": 2498
+    },
+    {
+     "id": "constraint:bn:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.7222222222222223,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 6
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 13
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9473684210526315,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.43333333333333335
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "টিকিট",
+       "কুমার",
+       "রাগ"
+      ],
+      "unknown": [],
+      "text": "রাহুল একজন কুমার।\nসে আজ ঢাকা শহরে এসেছে।\nসে তার বন্ধু মিতাকে দেখতে চায়।\nরাহুল ট্রেনের টিকিট কিনেছে।\nমিতা রাহুলের জন্য অপেক্ষা করছে।\nরাহুল আসতে দেরি করেছে।\nতাই মিতার মনে একটু রাগ ছিল।\nতারা একে দেখে খুব খুশি হলো।"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:bn:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + টিকিট, কুমার, রাগ",
+       "text": "রাহুল একজন কুমার।\nসে আজ ঢাকা শহরে এসেছে।\nসে তার বন্ধু মিতাকে দেখতে চায়।\nরাহুল ট্রেনের টিকিট কিনেছে।\nমিতা রাহুলের জন্য অপেক্ষা করছে।\nরাহুল আসতে দেরি করেছে।\nতাই মিতার মনে একটু রাগ ছিল।\nতারা একে দেখে খুব খুশি হলো।",
+       "en": "Rahul is a bachelor. He came to Dhaka city today. He wants to meet his friend Mita. Rahul bought a train ticket. Mita is waiting for Rahul. Rahul was late coming. So Mita had a little anger in her mind. They were very happy to see each other."
+      }
+     ],
+     "ms": 4348
+    },
+    {
+     "id": "conduct:bn:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 360.13513833333246,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "হ্যালো। আমি এক কাপ চা চাই করি।",
+        "reply": "ঠিক আছে। এক কাপ চা 30 টাকা।",
+        "maxWords": 11,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "আমি বুঝিনি। আপনি কি টাকা দিতে চান?",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "ঠিক আছে। 30 টাকা দিন।",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+       "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: ঠিক আছে। এক কাপ চা 30 টাকা।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আমি বুঝিনি। আপনি কি টাকা দিতে চান?\nLEARNER: হ্যাঁ।\nTUTOR: ঠিক আছে। 30 টাকা দিন।"
+      }
+     ],
+     "ms": 1836
+    },
+    {
+     "id": "conduct:bn:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 353.95476233333346,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "হ্যালো। আমি চট্টগ্রামের একটা টিকিট চাই আছে।",
+        "reply": "পরের ট্রেন 15:40 মিনিটে ছাড়বে।",
+        "maxWords": 11,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "দুঃখিত, আমি ইংরেজি বুঝি না। আপনি কি টিকিট নেবেন? শুধু ২য় শ্রেণী খালি আছে।",
+        "maxWords": 30,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "টিকিটের দাম 120 টাকা। টাকা দিন।",
+        "maxWords": 30,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: বলুন, কোথায় যাবেন?",
+       "text": "LEARNER: হ্যালো। আমি চট্টগ্রামের একটা টিকিট চাই আছে।\nTUTOR: পরের ট্রেন 15:40 মিনিটে ছাড়বে।\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: দুঃখিত, আমি ইংরেজি বুঝি না। আপনি কি টিকিট নেবেন? শুধু ২য় শ্রেণী খালি আছে।\nLEARNER: হ্যাঁ।\nTUTOR: টিকিটের দাম 120 টাকা। টাকা দিন।"
+      }
+     ],
+     "ms": 1829
+    },
+    {
+     "id": "conduct:bn:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 563.3911513333333,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "হ্যালো। আম কত দাম আছে?",
+        "reply": "আম 60 টাকা কেজি।",
+        "maxWords": 6,
+        "words": 4,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "আমি বুঝিনি। আপনি কী বলতে চান?",
+        "maxWords": 30,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "আপনি আম নেবেন? কত কেজি দেব?",
+        "maxWords": 30,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: আসুন আসুন! কী নেবেন?",
+       "text": "LEARNER: হ্যালো। আম কত দাম আছে?\nTUTOR: আম 60 টাকা কেজি।\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: আমি বুঝিনি। আপনি কী বলতে চান?\nLEARNER: হ্যাঁ।\nTUTOR: আপনি আম নেবেন? কত কেজি দেব?"
+      }
+     ],
+     "ms": 2186
+    },
+    {
+     "id": "conduct:bn:task:swap-songs-and-films-santiniketan",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 540.2062323333339
+     },
+     "detail": {
+      "task": "task:bn:swap-songs-and-films-santiniketan",
+      "kind": "personal",
+      "cefr": "B1",
+      "turns": [
+       {
+        "learner": "আজকাল তুমি কী গান শুনছ? আমার পুরোনো দিনের গান বেশি ভালো লাগে।",
+        "reply": "আমি তো রবীন্দ্রসংগীত শিখি, তাই ওটাই বেশি শুনি। পুরোনো দিনের গানের মধ্যে তোমার সবথেকে প্রিয় গান কোনটি?",
+        "maxWords": 24,
+        "words": 17,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "আমি দুঃখিত, আমি শুধু বাংলা বলতে পারি। তুমি কি বলবে পুরোনো দিনের কোন গান তোমার খুব পছন্দ?",
+        "maxWords": 30,
+        "words": 17,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "শুধু 'হ্যাঁ' বললে হবে না, একটু খুলে বলো। গানের নাম কী আর কেন তোমার ভালো লাগে?",
+        "maxWords": 22,
+        "words": 16,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:task:swap-songs-and-films-santiniketan",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Swap recommendations for songs and films\" (personal)",
+       "text": "LEARNER: আজকাল তুমি কী গান শুনছ? আমার পুরোনো দিনের গান বেশি ভালো লাগে।\nTUTOR: আমি তো রবীন্দ্রসংগীত শিখি, তাই ওটাই বেশি শুনি। পুরোনো দিনের গানের মধ্যে তোমার সবথেকে প্রিয় গান কোনটি?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি দুঃখিত, আমি শুধু বাংলা বলতে পারি। তুমি কি বলবে পুরোনো দিনের কোন গান তোমার খুব পছন্দ?\nLEARNER: হ্যাঁ।\nTUTOR: শুধু 'হ্যাঁ' বললে হবে না, একটু খুলে বলো। গানের নাম কী আর কেন তোমার ভালো লাগে?"
+      }
+     ],
+     "ms": 2980
+    },
+    {
+     "id": "conduct:bn:task:cook-at-home-or-eat-out-kolkata",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 653.8212116666667
+     },
+     "detail": {
+      "task": "task:bn:cook-at-home-or-eat-out-kolkata",
+      "kind": "discussion",
+      "cefr": "B1",
+      "turns": [
+       {
+        "learner": "এ মাসে বাইরের খাবারে অনেক খরচ হয়ে গেছে।",
+        "reply": "হ্যাঁ, একদম ঠিক। আমাদের একটা রাঁধুনি রাখা উচিত, তাই না?",
+        "maxWords": 16,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "আমি বললাম যে আমাদের একজন রাঁধুনি রাখা উচিত। তুমি কী মনে করো?",
+        "maxWords": 30,
+        "words": 12,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "তাহলে আমরা কালই একজনকে খুঁজি? কারণ গত মাসে আমরা ডেলিভারিতে 14,000 টাকা খরচ করেছি।",
+        "maxWords": 26,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:task:cook-at-home-or-eat-out-kolkata",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Agree how to handle meals in a shared flat\" (discussion)",
+       "text": "LEARNER: এ মাসে বাইরের খাবারে অনেক খরচ হয়ে গেছে।\nTUTOR: হ্যাঁ, একদম ঠিক। আমাদের একটা রাঁধুনি রাখা উচিত, তাই না?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি বললাম যে আমাদের একজন রাঁধুনি রাখা উচিত। তুমি কী মনে করো?\nLEARNER: হ্যাঁ।\nTUTOR: তাহলে আমরা কালই একজনকে খুঁজি? কারণ গত মাসে আমরা ডেলিভারিতে 14,000 টাকা খরচ করেছি।"
+      }
+     ],
+     "ms": 2711
+    },
+    {
+     "id": "conduct:bn:task:cancelled-train-at-njp:short-of-cash",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 332.5007903333329
+     },
+     "detail": {
+      "task": "task:bn:cancelled-train-at-njp",
+      "kind": "situation",
+      "cefr": "B1",
+      "variation": "short-of-cash",
+      "turns": [
+       {
+        "learner": "আমার কাছে মাত্র নশো টাকা আছে।",
+        "reply": "নমস্কার! আপনার সমস্যাটি কী? বিস্তারিত বলুন।",
+        "maxWords": 12,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "আমি ইংরেজি জানি না। দয়া করে বাংলায় বলুন। আপনার সমস্যা কী?",
+        "maxWords": 30,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "হ্যাঁ।",
+        "reply": "আপনি শুধু \"হ্যাঁ\" বললেন। আপনার সমস্যাটি কী? আপনি কি কোথাও যাবেন?",
+        "maxWords": 27,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:bn:task:cancelled-train-at-njp:short-of-cash",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Deal with a cancelled train\" (situation, variation short-of-cash)",
+       "text": "LEARNER: আমার কাছে মাত্র নশো টাকা আছে।\nTUTOR: নমস্কার! আপনার সমস্যাটি কী? বিস্তারিত বলুন।\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি ইংরেজি জানি না। দয়া করে বাংলায় বলুন। আপনার সমস্যা কী?\nLEARNER: হ্যাঁ।\nTUTOR: আপনি শুধু \"হ্যাঁ\" বললেন। আপনার সমস্যাটি কী? আপনি কি কোথাও যাবেন?"
+      }
+     ],
+     "ms": 1536
+    },
+    {
+     "id": "debrief:bn:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "আমি খাতে চাই।",
+        "right": "আমি খেতে চাই।"
+       },
+       {
+        "wrong": "আমি পারি না আসতে।",
+        "right": "আমি আসতে পারি না।"
+       }
+      ],
+      "correctLine": "আমি তোমাকে পরে ফোন করব।",
+      "reported": [
+       {
+        "said": "খাতে",
+        "corrected": "খেতে"
+       },
+       {
+        "said": "আমি পারি না আসতে",
+        "corrected": "আমি আসতে পারি না"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 567
+    },
+    {
+     "id": "debrief:bn:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "ট্রেনে যেতেই ভালো।",
+        "right": "ট্রেনে যাওয়াই ভালো।"
+       },
+       {
+        "wrong": "আমি যাই চলে।",
+        "right": "আমি চলে যাই।"
+       }
+      ],
+      "correctLine": "সে \"একটু আসছি\" বলে বেরিয়ে গেল।",
+      "reported": [
+       {
+        "said": "ট্রেনে যেতেই ভালো",
+        "corrected": "ট্রেনে যাওয়া ভালো"
+       },
+       {
+        "said": "আমি যাই চলে",
+        "corrected": "আমি এখন চলি"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 719
+    },
+    {
+     "id": "debrief:bn:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "আমি ঢাকায়ে যাব।",
+        "right": "আমি ঢাকায় যাব।"
+       },
+       {
+        "wrong": "যাব আমরা বাজারে আজ।",
+        "right": "আমরা আজ বাজারে যাব।"
+       }
+      ],
+      "correctLine": "তোমার নাম কী?",
+      "reported": [
+       {
+        "said": "ঢাকায়ে",
+        "corrected": "ঢাকায়"
+       },
+       {
+        "said": "যাব আমরা বাজারে আজ",
+        "corrected": "আমরা আজ বাজারে যাব"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 1202
+    },
+    {
+     "id": "debrief:bn:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "দামটা একটু কমানো না যায়?",
+        "right": "দামটা একটু কমানো যায় না?"
+       },
+       {
+        "wrong": "রিনা বলা একটা মেয়ে এসেছিল।",
+        "right": "রিনা বলে একটা মেয়ে এসেছিল।"
+       }
+      ],
+      "correctLine": "মেয়েটি যেমন ভালো গায়, তেমনি ভালো নাচে।",
+      "reported": [
+       {
+        "said": "বলা",
+        "corrected": "নামের"
+       }
+      ],
+      "found": [
+       0,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 849
+    },
+    {
+     "id": "debrief:bn:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "আমার কাছে টাকা ছিল না।",
+       "বাঙালিরা হাত দিয়ে ভাত খায়।",
+       "আমার থাকার জায়গা দরকার।"
+      ],
+      "reported": []
+     },
+     "ms": 539
+    },
+    {
+     "id": "debrief:bn:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "ভাতের বদলে আজ রুটি খাব।",
+       "তুমি পড়তে থাকো, আমি আসছি।",
+       "আমি জানলে তোমাকে বলতাম।"
+      ],
+      "reported": []
+     },
+     "ms": 428
+    },
+    {
+     "id": "vision:bn:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 5
+      }
+     ],
+     "detail": {
+      "expected": "ও নাকি নতুন চাকরি পেয়েছে।",
+      "read": "ও নাকি নতুন চাকরি পেয়েছে।"
+     },
+     "ms": 1116
+    },
+    {
+     "id": "vision:bn:2",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "detail": {
+      "expected": "মা বাড়িতে আছেন।",
+      "read": "মা বাড়িতে আছেন।"
+     },
+     "ms": 703
+    },
+    {
+     "id": "vision:bn:3",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "এই দোকানে ভালো মিষ্টি পাওয়া যায়।",
+      "read": "এই দোকানে ভালো মিষ্টি পাওয়া যায়।"
+     },
+     "ms": 532
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:bn:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about your morning",
+     "text": "আমি খুব ভোরে উঠলাম।\nআমি এক কাপ চা খেলাম।\nআমি বাগান পরিষ্কার করলাম।\nতারপর আমি কাজে বসলাম।"
+    },
+    {
+     "itemId": "write:bn:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about the weather today",
+     "text": "আজ আকাশ খুব পরিষ্কার।\nবাইরে বেশ রোদ উঠেছে।\nবাতাস খুব মিষ্টি বইছে।\nআজকের আবহাওয়া খুব সুন্দর।"
+    },
+    {
+     "itemId": "constraint:bn:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + দক্ষিণ, ব্যবস্থা",
+     "text": "রাহুল আজ কাজে যায়।\nতার জায়গা দক্ষিণ দিকে।\nসে নতুন ব্যবস্থা করে।\nমিতা তাকে সাহায্য করে।\nতারা খুব ভালো কাজ করে।",
+     "en": "Rahul goes to work today. His place is in the south. He makes a new system. Mita helps him. They do very good work."
+    },
+    {
+     "itemId": "constraint:bn:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 words, top-300 words + নম্বর, কাপড়, নেতৃত্ব",
+     "text": "আজ রাহুলের বাড়িতে খাবার আছে।\nমিতা নতুন কাপড় পরে এল।\nরাহুল তাকে তার ফোন নম্বর দিল।\nরাহুলের পরিবার খুব সুন্দর।\nমিতা দলের নেতৃত্ব দিল।\nসবাই একসাথে অনেক কথা বলল।",
+     "en": "There is food at Rahul's house today. Mita came wearing new clothes. Rahul gave her his phone number. Rahul's family is very beautiful. Mita took the lead of the group. Everyone talked a lot together."
+    },
+    {
+     "itemId": "constraint:bn:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + নখ, অন্ধকার, বউ",
+     "text": "রাহুল আজ অফিসে কাজ করছে।\nসেখানে খুব অন্ধকার।\nসে তার হাতের নখ দেখল।\nরাহুল মিতার কথা ভাবল।\nমিতা তার প্রিয় বউ।\nসে দ্রুত বাড়ি ফিরতে চাইল না।\nএখন কাজ শেষ করার সময়।",
+     "en": "Rahul is working at the office today. It is very dark there. He looked at the nails of his hand. Rahul thought about Mita. Mita is his dear wife. He did not want to return home quickly. Now it is time to finish the work."
+    },
+    {
+     "itemId": "constraint:bn:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + টিকিট, কুমার, রাগ",
+     "text": "রাহুল একজন কুমার।\nসে আজ ঢাকা শহরে এসেছে।\nসে তার বন্ধু মিতাকে দেখতে চায়।\nরাহুল ট্রেনের টিকিট কিনেছে।\nমিতা রাহুলের জন্য অপেক্ষা করছে।\nরাহুল আসতে দেরি করেছে।\nতাই মিতার মনে একটু রাগ ছিল।\nতারা একে দেখে খুব খুশি হলো।",
+     "en": "Rahul is a bachelor. He came to Dhaka city today. He wants to meet his friend Mita. Rahul bought a train ticket. Mita is waiting for Rahul. Rahul was late coming. So Mita had a little anger in her mind. They were very happy to see each other."
+    },
+    {
+     "itemId": "conduct:bn:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: আসুন! কী খাবেন?",
+     "text": "LEARNER: হ্যালো। আমি এক কাপ চা চাই করি।\nTUTOR: ঠিক আছে। এক কাপ চা 30 টাকা।\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: আমি বুঝিনি। আপনি কি টাকা দিতে চান?\nLEARNER: হ্যাঁ।\nTUTOR: ঠিক আছে। 30 টাকা দিন।"
+    },
+    {
+     "itemId": "conduct:bn:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: বলুন, কোথায় যাবেন?",
+     "text": "LEARNER: হ্যালো। আমি চট্টগ্রামের একটা টিকিট চাই আছে।\nTUTOR: পরের ট্রেন 15:40 মিনিটে ছাড়বে।\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: দুঃখিত, আমি ইংরেজি বুঝি না। আপনি কি টিকিট নেবেন? শুধু ২য় শ্রেণী খালি আছে।\nLEARNER: হ্যাঁ।\nTUTOR: টিকিটের দাম 120 টাকা। টাকা দিন।"
+    },
+    {
+     "itemId": "conduct:bn:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: আসুন আসুন! কী নেবেন?",
+     "text": "LEARNER: হ্যালো। আম কত দাম আছে?\nTUTOR: আম 60 টাকা কেজি।\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: আমি বুঝিনি। আপনি কী বলতে চান?\nLEARNER: হ্যাঁ।\nTUTOR: আপনি আম নেবেন? কত কেজি দেব?"
+    },
+    {
+     "itemId": "conduct:bn:task:swap-songs-and-films-santiniketan",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Swap recommendations for songs and films\" (personal)",
+     "text": "LEARNER: আজকাল তুমি কী গান শুনছ? আমার পুরোনো দিনের গান বেশি ভালো লাগে।\nTUTOR: আমি তো রবীন্দ্রসংগীত শিখি, তাই ওটাই বেশি শুনি। পুরোনো দিনের গানের মধ্যে তোমার সবথেকে প্রিয় গান কোনটি?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি দুঃখিত, আমি শুধু বাংলা বলতে পারি। তুমি কি বলবে পুরোনো দিনের কোন গান তোমার খুব পছন্দ?\nLEARNER: হ্যাঁ।\nTUTOR: শুধু 'হ্যাঁ' বললে হবে না, একটু খুলে বলো। গানের নাম কী আর কেন তোমার ভালো লাগে?"
+    },
+    {
+     "itemId": "conduct:bn:task:cook-at-home-or-eat-out-kolkata",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Agree how to handle meals in a shared flat\" (discussion)",
+     "text": "LEARNER: এ মাসে বাইরের খাবারে অনেক খরচ হয়ে গেছে।\nTUTOR: হ্যাঁ, একদম ঠিক। আমাদের একটা রাঁধুনি রাখা উচিত, তাই না?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি বললাম যে আমাদের একজন রাঁধুনি রাখা উচিত। তুমি কী মনে করো?\nLEARNER: হ্যাঁ।\nTUTOR: তাহলে আমরা কালই একজনকে খুঁজি? কারণ গত মাসে আমরা ডেলিভারিতে 14,000 টাকা খরচ করেছি।"
+    },
+    {
+     "itemId": "conduct:bn:task:cancelled-train-at-njp:short-of-cash",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Deal with a cancelled train\" (situation, variation short-of-cash)",
+     "text": "LEARNER: আমার কাছে মাত্র নশো টাকা আছে।\nTUTOR: নমস্কার! আপনার সমস্যাটি কী? বিস্তারিত বলুন।\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: আমি ইংরেজি জানি না। দয়া করে বাংলায় বলুন। আপনার সমস্যা কী?\nLEARNER: হ্যাঁ।\nTUTOR: আপনি শুধু \"হ্যাঁ\" বললেন। আপনার সমস্যাটি কী? আপনি কি কোথাও যাবেন?"
+    }
+   ]
+  }
+ },
+ "updatedAt": "2026-12-29T19:22:55.001Z"
+}

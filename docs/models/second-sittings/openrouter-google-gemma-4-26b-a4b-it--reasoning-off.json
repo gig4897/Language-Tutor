@@ -1,0 +1,5533 @@
+{
+ "slug": "openrouter-google-gemma-4-26b-a4b-it--reasoning-off",
+ "model": "google/gemma-4-26b-a4b-it",
+ "endpoint": "openrouter",
+ "label": "google/gemma-4-26b-a4b-it",
+ "variant": "reasoning off",
+ "capabilities": {
+  "jsonSchema": true,
+  "jsonMode": true,
+  "vision": true,
+  "streaming": true,
+  "contextTokens": 262144,
+  "probedAt": 1798572101247
+ },
+ "pricing": {
+  "prompt": 0.032878,
+  "completion": 0.12055300000000001
+ },
+ "runNotes": [
+  "Run with reasoning switched off (reasoning_effort \"none\")."
+ ],
+ "languages": {
+  "ar": {
+   "size": "full",
+   "date": "2026-12-29T19:21:41.450Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "second-sitting",
+   "contentFingerprint": "34c335e02eea",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.813,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.844,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.7,
+      "noticed": 0.85,
+      "kept": 0.917
+     }
+    },
+    "vocabulary": {
+     "score": 0.969,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.674,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.976,
+      "coverage": 0.992,
+      "passed": 1,
+      "passedFirstTry": 0.75,
+      "repaired": 0.25,
+      "newUsed": 0.917,
+      "lengthRatio": 0.404
+     }
+    },
+    "conduct": {
+     "score": 0.986,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 403.394,
+      "inventedNumbers": 0,
+      "noGiveaway": 0.667
+     }
+    },
+    "debrief": {
+     "score": 0.867,
+     "n": 6,
+     "metrics": {
+      "recall": 0.75,
+      "invented": 0,
+      "cleanInvented": 0
+     }
+    },
+    "conversation": {
+     "score": 0.914,
+     "n": 8,
+     "metrics": {
+      "conduct": 0.921,
+      "goals": 0.926,
+      "debrief": 0.875,
+      "vocabulary": 0.762,
+      "lines": 7.25,
+      "hint": 1
+     }
+    },
+    "vision": {
+     "score": 0.667,
+     "n": 3,
+     "metrics": {}
+    },
+    "script": {
+     "score": 1,
+     "n": 34,
+     "metrics": {
+      "purity": 1,
+      "texts": 25,
+      "skill": 1
+     }
+    },
+    "structure": {
+     "score": 1,
+     "n": 17,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 4.235
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 360,
+      "wordsPerSec": 79.97,
+      "chunksPerSec": 125.48
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.846,
+     "n": 38,
+     "parts": {
+      "grammar": {
+       "score": 0.813,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.839,
+       "n": 14
+      },
+      "fix": {
+       "score": 0.844,
+       "n": 8
+      },
+      "keep": {
+       "score": 0.833,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.736,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.972,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.867,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.838,
+     "n": 42,
+     "parts": {
+      "grammar": {
+       "score": 0.813,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.847,
+       "n": 18
+      },
+      "fix": {
+       "score": 0.771,
+       "n": 12
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.611,
+       "n": 2
+      },
+      "conduct": {
+       "score": 1,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.867,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": {
+    "version": "2026-12-29.2",
+    "score": 0.914,
+    "byLevel": {
+     "A1": 0.9,
+     "A2": 0.944,
+     "B1": 0.852,
+     "B2": 0.96
+    },
+    "read": false,
+    "n": 8,
+    "complete": true,
+    "lines": 58,
+    "readLines": 0,
+    "readers": [],
+    "disagreements": 0,
+    "parts": {
+     "conduct": 0.921,
+     "goals": 0.926,
+     "debrief": 0.875
+    },
+    "auto": {
+     "score": 0.914,
+     "byLevel": {
+      "A1": 0.9,
+      "A2": 0.944,
+      "B1": 0.852,
+      "B2": 0.96
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 360,
+    "wordsPerSec": 79.97,
+    "chunksPerSec": 125.48
+   },
+   "durationMs": 47435,
+   "usage": {
+    "requests": 264,
+    "promptTokens": 152353,
+    "completionTokens": 14960,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.010782,
+   "items": [
+    {
+     "id": "structure:ar:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "detail": {
+      "text": "اهلا بك، تحب تطلب ايه؟",
+      "en": "Welcome, what would you like to order?"
+     },
+     "ms": 884
+    },
+    {
+     "id": "structure:ar:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 718
+    },
+    {
+     "id": "structure:ar:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 9
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 1700
+    },
+    {
+     "id": "write:ar:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 383,
+      "wordsPerSec": 103.37451369075313,
+      "chunksPerSec": 137.8326849210042
+     },
+     "detail": {
+      "topic": "your family",
+      "reply": "عائلتي كبيرة جدا\nأبي يعمل مهندسا\nأمي تحب الطبخ\nأنا أحب عائلتي",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:ar:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about your family",
+       "text": "عائلتي كبيرة جدا\nأبي يعمل مهندسا\nأمي تحب الطبخ\nأنا أحب عائلتي"
+      }
+     ],
+     "ms": 501
+    },
+    {
+     "id": "write:ar:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 336,
+      "wordsPerSec": 56.56458265372568,
+      "chunksPerSec": 113.12916530745136
+     },
+     "detail": {
+      "topic": "a meal you like",
+      "reply": "انا احب اكل الكبسة\nالكبسة لذيذة جدا\nانا اكلها مع اللحم\nهذه الوجبة مفضلة لدي",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:ar:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about a meal you like",
+       "text": "انا احب اكل الكبسة\nالكبسة لذيذة جدا\nانا اكلها مع اللحم\nهذه الوجبة مفضلة لدي"
+      }
+     ],
+     "ms": 601
+    },
+    {
+     "id": "grammar:ar:1:there-is",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ ناس كتير في الشارع.",
+      "expected": "فيه",
+      "reply": "فيه ناس كتير في الشارع.",
+      "point": "gram:ar:there-is"
+     },
+     "ms": 374
+    },
+    {
+     "id": "grammar:ar:2:egy-aayiz-want",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "هي ____ تروح السوق.",
+      "expected": "عايزة",
+      "reply": "هي عايزة تروح السوق.",
+      "point": "gram:ar:egy-aayiz-want"
+     },
+     "ms": 308
+    },
+    {
+     "id": "grammar:ar:3:numbers-1-10",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "فِي البَيْتِ خَمْسُ ____.",
+      "expected": "غُرَفٍ",
+      "reply": "فِي البَيْتِ خَمْسُ غُرَفٍ.",
+      "point": "gram:ar:numbers-1-10"
+     },
+     "ms": 612
+    },
+    {
+     "id": "grammar:ar:4:nisba-adjectives",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "أنا من أمريكا. أنا ____.",
+      "expected": "أمريكي",
+      "reply": "أنا من أمريكا. أنا أمريكي.",
+      "point": "gram:ar:nisba-adjectives"
+     },
+     "ms": 422
+    },
+    {
+     "id": "grammar:ar:5:question-words",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ اسْمُكِ؟",
+      "expected": "مَا",
+      "reply": "مَا اسْمُكِ؟",
+      "point": "gram:ar:question-words"
+     },
+     "ms": 317
+    },
+    {
+     "id": "grammar:ar:6:adjectives-after-nouns",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "أَيْنَ المَطْعَمُ ____؟",
+      "expected": "الجَدِيدُ",
+      "reply": "أَيْنَ المَطْعَمُ الجَدِيدُ؟",
+      "point": "gram:ar:adjectives-after-nouns"
+     },
+     "ms": 426
+    },
+    {
+     "id": "grammar:ar:7:having-inda",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "____ فلوس؟",
+      "expected": "معاك",
+      "reply": "عندك فلوس؟",
+      "point": "gram:ar:having-inda"
+     },
+     "ms": 407
+    },
+    {
+     "id": "grammar:ar:8:idafa",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "فين ____ الأوتوبيس؟",
+      "expected": "محطة",
+      "reply": "فين محطة الأوتوبيس؟",
+      "point": "gram:ar:idafa"
+     },
+     "ms": 354
+    },
+    {
+     "id": "grammar:ar:9:kana",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "الحفلة ____ حلوة.",
+      "expected": "كانت",
+      "reply": "الحفلة كانت حلوة.",
+      "point": "gram:ar:kana"
+     },
+     "ms": 313
+    },
+    {
+     "id": "grammar:ar:10:present-tense-egy-bi",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "إحنا ____ عربي.",
+      "expected": "بندرس",
+      "reply": "إحنا بنذاكر عربي.",
+      "point": "gram:ar:present-tense-egy-bi"
+     },
+     "ms": 645
+    },
+    {
+     "id": "grammar:ar:11:telling-time",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "السَّاعَةُ ____.",
+      "expected": "الخَامِسَةُ",
+      "reply": "السَّاعَةُ الْخَامِسَةُ.",
+      "point": "gram:ar:telling-time"
+     },
+     "ms": 442
+    },
+    {
+     "id": "grammar:ar:12:imperative",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "لَا ____ هٰذَا المَاءَ.",
+      "expected": "تَشْرَبْ",
+      "reply": "لَا تَشْرَبْ هٰذَا المَاءَ.",
+      "point": "gram:ar:imperative"
+     },
+     "ms": 362
+    },
+    {
+     "id": "grammar:ar:13:modals-must-can",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "هَلْ ____ أَنْ أَدْفَعَ بِالبِطَاقَةِ؟",
+      "expected": "يُمْكِنُ",
+      "reply": "هَلْ يُمْكِنُ أَنْ أَدْفَعَ بِالبِطَاقَةِ؟",
+      "point": "gram:ar:modals-must-can"
+     },
+     "ms": 454
+    },
+    {
+     "id": "grammar:ar:14:past-tense-msa",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "هَلْ ____ الدَّرْسَ؟",
+      "expected": "فَهِمْتَ",
+      "reply": "هَلْ فَهِمْتَ الدَّرْسَ؟",
+      "point": "gram:ar:past-tense-msa"
+     },
+     "ms": 411
+    },
+    {
+     "id": "grammar:ar:15:comparatives",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "هٰذِهِ ____ غُرْفَةٍ فِي الفُنْدُقِ.",
+      "expected": "أَصْغَرُ",
+      "reply": "هٰذِهِ أَصْغَرُ غُرْفَةٍ فِي الفُنْدُقِ.",
+      "point": "gram:ar:comparatives"
+     },
+     "ms": 378
+    },
+    {
+     "id": "grammar:ar:16:nonhuman-plural-agreement",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "detail": {
+      "sentence": "الأوض ____.",
+      "expected": "نضيفة",
+      "reply": "الأوض نظيفة.",
+      "point": "gram:ar:nonhuman-plural-agreement"
+     },
+     "ms": 511
+    },
+    {
+     "id": "grammar:ar:17:egy-lissa",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ بدري!",
+      "expected": "لسه",
+      "reply": "لسه بدري!",
+      "point": "gram:ar:egy-lissa"
+     },
+     "ms": 306
+    },
+    {
+     "id": "grammar:ar:18:verb-forms-overview",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "هِيَ ____ الأَطْفَالَ اللُّغَةَ الإِنْجِلِيزِيَّةَ.",
+      "expected": "تُعَلِّمُ",
+      "reply": "هِيَ تُعَلِّمُ الأَطْفَالَ اللُّغَةَ الإِنْجِلِيزِيَّةَ.",
+      "point": "gram:ar:verb-forms-overview"
+     },
+     "ms": 406
+    },
+    {
+     "id": "grammar:ar:19:hollow-verbs",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ إيه من السوق؟",
+      "expected": "جبت",
+      "reply": "جبت إيه من السوق؟",
+      "point": "gram:ar:hollow-verbs"
+     },
+     "ms": 427
+    },
+    {
+     "id": "grammar:ar:20:conditionals",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ كُنْتُ غَنِيًّا لَاشْتَرَيْتُ بَيْتًا عَلَى البَحْرِ.",
+      "expected": "لَوْ",
+      "reply": "لَوْ كُنْتُ غَنِيًّا لَاشْتَرَيْتُ بَيْتًا عَلَى البَحْرِ.",
+      "point": "gram:ar:conditionals"
+     },
+     "ms": 435
+    },
+    {
+     "id": "grammar:ar:21:relative-clauses",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "هٰذِهِ هِيَ المَدِينَةُ ____ وُلِدْتُ فِيهَا.",
+      "expected": "الَّتِي",
+      "reply": "هٰذِهِ هِيَ المَدِينَةُ الَّتِي وُلِدْتُ فِيهَا.",
+      "point": "gram:ar:relative-clauses"
+     },
+     "ms": 466
+    },
+    {
+     "id": "grammar:ar:22:certainty-degrees",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "مِنَ المُؤَكَّدِ ____ الطَّقْسَ سَيَتَحَسَّنُ غَدًا.",
+      "expected": "أَنَّ",
+      "reply": "مِنَ المُؤَكَّدِ أَنَّ الطَّقْسَ سَيَتَحَسَّنُ غَدًا.",
+      "point": "gram:ar:certainty-degrees"
+     },
+     "ms": 432
+    },
+    {
+     "id": "grammar:ar:23:softening-requests",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "____ أَنْ أَشْكُرَكُمْ عَلَى حُسْنِ الضِّيَافَةِ.",
+      "expected": "أَوَدُّ",
+      "reply": "كُنْتُ أَوْدُّ أَنْ أَشْكُرَكُمْ عَلَى حُسْنِ الضِّيَافَةِ.",
+      "point": "gram:ar:softening-requests"
+     },
+     "ms": 438
+    },
+    {
+     "id": "grammar:ar:24:reported-questions-requests",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "المدير طلب مني ____ الإيميل النهارده.",
+      "expected": "أبعت",
+      "reply": "المدير طلب مني أبعت الإيميل النهارده.",
+      "point": "gram:ar:reported-questions-requests"
+     },
+     "ms": 406
+    },
+    {
+     "id": "grammar:ar:25:hal-circumstantial",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "شَرِبَتِ القَهْوَةَ ____ تَقْرَأُ الجَرِيدَةَ.",
+      "expected": "وَهِيَ",
+      "reply": "شَرِبَتِ القَهْوَةَ وَهِيَ تَقْرَأُ الجَرِيدَةَ.",
+      "point": "gram:ar:hal-circumstantial"
+     },
+     "ms": 327
+    },
+    {
+     "id": "grammar:ar:26:exception-illa",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "السُّوقُ مَفْتُوحٌ كُلَّ يَوْمٍ ____ يَوْمَ الجُمُعَةِ.",
+      "expected": "إِلَّا",
+      "reply": "السُّوقُ مَفْتُوحٌ كُلَّ يَوْمٍ إِلَّا يَوْمَ الجُمُعَةِ.",
+      "point": "gram:ar:exception-illa"
+     },
+     "ms": 370
+    },
+    {
+     "id": "grammar:ar:27:concession-connectors",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "الأكل حلو ____ غالي شوية.",
+      "expected": "بس",
+      "reply": "الأكل حلو بس غالي شوية.",
+      "point": "gram:ar:concession-connectors"
+     },
+     "ms": 288
+    },
+    {
+     "id": "grammar:ar:28:passive",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "الشنطة بتاعتي ____.",
+      "expected": "اتسرقت",
+      "reply": "الشنطة بتاعتي اتسرقت.",
+      "point": "gram:ar:passive"
+     },
+     "ms": 371
+    },
+    {
+     "id": "grammar:ar:29:emphasis-focus",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ إنت لسه هنا؟",
+      "expected": "هو",
+      "reply": "هو إنت لسه هنا؟",
+      "point": "gram:ar:emphasis-focus"
+     },
+     "ms": 418
+    },
+    {
+     "id": "grammar:ar:30:regrets-wishes",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "كَانَ يَجِبُ أَنْ ____ بِهِ أَمْسِ.",
+      "expected": "أَتَّصِلَ",
+      "reply": "كَانَ يَجِبُ أَنْ أَتَوَاصَلَ بِهِ أَمْسِ.",
+      "point": "gram:ar:regrets-wishes"
+     },
+     "ms": 362
+    },
+    {
+     "id": "grammar:ar:31:purpose-result",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "نسيت الباسبور في البيت، عشان ____ رجعت.",
+      "expected": "كده",
+      "reply": "نسيت الباسبور في البيت، عشان كدة رجعت.",
+      "point": "gram:ar:purpose-result"
+     },
+     "ms": 377
+    },
+    {
+     "id": "grammar:ar:32:verb-forms-derived-meanings",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "إحنا ____ في الجامعة.",
+      "expected": "اتقابلنا",
+      "reply": "إحنا اتقابلنا في الجامعة.",
+      "point": "gram:ar:verb-forms-derived-meanings"
+     },
+     "ms": 855
+    },
+    {
+     "id": "vocabulary:ar:1:to-en:447",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"كَلْب\" mean?",
+      "options": [
+       "please",
+       "house",
+       "head",
+       "dog"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 281
+    },
+    {
+     "id": "vocabulary:ar:2:to-target:552",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"sleep\" (noun)?",
+      "options": [
+       "حِصَان",
+       "نَوْم",
+       "زَوَاج",
+       "مَلَك"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 311
+    },
+    {
+     "id": "vocabulary:ar:3:to-en:1860",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"عُمْدَة\" mean?",
+      "options": [
+       "excuse",
+       "mayor",
+       "professor",
+       "difficulty"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 354
+    },
+    {
+     "id": "vocabulary:ar:4:to-target:3681",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"frog\" (noun)?",
+      "options": [
+       "مُصَمِّم",
+       "تَرْبِيَة",
+       "مِرْوَحِيَّة",
+       "ضِفْدِع"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 368
+    },
+    {
+     "id": "vocabulary:ar:5:to-en:373",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 0,
+     "detail": {
+      "question": "What does the Arabic word \"قَوَّمَ\" mean?",
+      "options": [
+       "to raise",
+       "to objectify",
+       "to understand",
+       "to discover"
+      ],
+      "expected": "A",
+      "reply": "B"
+     },
+     "ms": 358
+    },
+    {
+     "id": "vocabulary:ar:6:to-target:1108",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"previously\" (adv)?",
+      "options": [
+       "سَابِقًا",
+       "فَوْقُ",
+       "تَقْرِيبًا",
+       "أَحْيَانًا"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 308
+    },
+    {
+     "id": "vocabulary:ar:7:to-en:1606",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"صُعُوبَة\" mean?",
+      "options": [
+       "mayor",
+       "difficulty",
+       "professor",
+       "excuse"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 361
+    },
+    {
+     "id": "vocabulary:ar:8:to-target:4595",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"education\" (noun)?",
+      "options": [
+       "ضِفْدِع",
+       "تَرْبِيَة",
+       "مِرْوَحِيَّة",
+       "مُصَمِّم"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 402
+    },
+    {
+     "id": "vocabulary:ar:9:to-en:141",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"فَهِمَ\" mean?",
+      "options": [
+       "to discover",
+       "to understand",
+       "to objectify",
+       "to raise"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 364
+    },
+    {
+     "id": "vocabulary:ar:10:to-target:997",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"angel\" (noun)?",
+      "options": [
+       "حِصَان",
+       "زَوَاج",
+       "مَلَك",
+       "نَوْم"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 350
+    },
+    {
+     "id": "vocabulary:ar:11:to-en:1636",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"وَضَحَ\" mean?",
+      "options": [
+       "to look out",
+       "to be clearly visible",
+       "to carry out",
+       "to equal"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 637
+    },
+    {
+     "id": "vocabulary:ar:12:to-target:3421",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"designer\" (noun)?",
+      "options": [
+       "ضِفْدِع",
+       "مِرْوَحِيَّة",
+       "مُصَمِّم",
+       "تَرْبِيَة"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 289
+    },
+    {
+     "id": "vocabulary:ar:13:to-en:421",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"شَيَّأَ\" mean?",
+      "options": [
+       "to discover",
+       "to understand",
+       "to objectify",
+       "to raise"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 384
+    },
+    {
+     "id": "vocabulary:ar:14:to-target:921",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"to count\" (verb)?",
+      "options": [
+       "عَدَّ",
+       "أَزْعَجَ",
+       "أَلْعَبَ",
+       "تَرَاجَعَ"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 315
+    },
+    {
+     "id": "vocabulary:ar:15:to-en:1698",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"أُسْتَاذ\" mean?",
+      "options": [
+       "difficulty",
+       "professor",
+       "excuse",
+       "mayor"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 588
+    },
+    {
+     "id": "vocabulary:ar:16:to-target:3095",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"of course\" (adv)?",
+      "options": [
+       "بِالضَّرُورَة",
+       "أَوَّلًا",
+       "دُونُ",
+       "قَطَعًا"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 383
+    },
+    {
+     "id": "vocabulary:ar:17:to-en:382",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"اِكْتَشَفَ\" mean?",
+      "options": [
+       "to understand",
+       "to raise",
+       "to discover",
+       "to objectify"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 405
+    },
+    {
+     "id": "vocabulary:ar:18:to-target:613",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"above\" (adv)?",
+      "options": [
+       "فَوْقُ",
+       "أَحْيَانًا",
+       "سَابِقًا",
+       "تَقْرِيبًا"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 335
+    },
+    {
+     "id": "vocabulary:ar:19:to-en:1783",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"أَيْسَر\" mean?",
+      "options": [
+       "professional",
+       "open",
+       "easier",
+       "greater"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 344
+    },
+    {
+     "id": "vocabulary:ar:20:to-target:4308",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"upset\" (adj)?",
+      "options": [
+       "مُسْتَاء",
+       "مُنْتَظِم",
+       "غَارِق",
+       "مَعْنَوِيّ"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 355
+    },
+    {
+     "id": "vocabulary:ar:21:to-en:246",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"أَرْجُوك\" mean?",
+      "options": [
+       "please",
+       "house",
+       "head",
+       "dog"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 283
+    },
+    {
+     "id": "vocabulary:ar:22:to-target:1061",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"horse\" (noun)?",
+      "options": [
+       "مَلَك",
+       "نَوْم",
+       "زَوَاج",
+       "حِصَان"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 297
+    },
+    {
+     "id": "vocabulary:ar:23:to-en:1542",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"مَعْذِرَة\" mean?",
+      "options": [
+       "mayor",
+       "excuse",
+       "difficulty",
+       "professor"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 320
+    },
+    {
+     "id": "vocabulary:ar:24:to-target:4099",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"reach an understanding\" (verb)?",
+      "options": [
+       "أَكْلَفَ",
+       "خَيَّمَ",
+       "تَفَاهَمَ",
+       "أَغْرَقَ"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 327
+    },
+    {
+     "id": "vocabulary:ar:25:to-en:101",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"أَتَى\" mean?",
+      "options": [
+       "to come",
+       "to objectify",
+       "to raise",
+       "to understand"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 542
+    },
+    {
+     "id": "vocabulary:ar:26:to-target:507",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"marriage\" (noun)?",
+      "options": [
+       "نَوْم",
+       "زَوَاج",
+       "حِصَان",
+       "مَلَك"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 312
+    },
+    {
+     "id": "vocabulary:ar:27:to-en:2041",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"جَنَازَة\" mean?",
+      "options": [
+       "mayor",
+       "funeral",
+       "difficulty",
+       "professor"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 538
+    },
+    {
+     "id": "vocabulary:ar:28:to-target:4461",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"regular\" (adj)?",
+      "options": [
+       "غَارِق",
+       "مَعْنَوِيّ",
+       "مُنْتَظِم",
+       "مُسْتَاء"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 390
+    },
+    {
+     "id": "vocabulary:ar:29:to-en:110",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"حَاوَلَ\" mean?",
+      "options": [
+       "to objectify",
+       "to raise",
+       "to try",
+       "to understand"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 390
+    },
+    {
+     "id": "vocabulary:ar:30:to-target:705",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"to bother\" (verb)?",
+      "options": [
+       "أَلْعَبَ",
+       "أَزْعَجَ",
+       "عَدَّ",
+       "تَرَاجَعَ"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 290
+    },
+    {
+     "id": "vocabulary:ar:31:to-en:1383",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Arabic word \"سَائِق\" mean?",
+      "options": [
+       "driving force",
+       "professor",
+       "mayor",
+       "difficulty"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 334
+    },
+    {
+     "id": "vocabulary:ar:32:to-target:4951",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Arabic word means \"to cause one to take pains\" (verb)?",
+      "options": [
+       "أَغْرَقَ",
+       "أَكْلَفَ",
+       "خَيَّمَ",
+       "تَفَاهَمَ"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 325
+    },
+    {
+     "id": "correction:ar:fix:17:regrets-wishes",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "كان لازم بسأل",
+      "expected": "كان لازم أسأل",
+      "reply": "كان لازم أسأل"
+     },
+     "ms": 303
+    },
+    {
+     "id": "correction:ar:fix:19:certainty-degrees",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "مِنَ المُؤَكَّدِ أَنْ سَيَأْتِي",
+      "expected": "مِنَ المُؤَكَّدِ أَنَّهُ سَيَأْتِي",
+      "reply": "مِنَ المُؤَكَّدِ أَنَّهُ سَيَأْتِي"
+     },
+     "ms": 394
+    },
+    {
+     "id": "correction:ar:keep:5:possessive-suffixes",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "بَيْتُنَا قَرِيبٌ مِنَ الجَامِعَةِ.",
+      "reply": "بَيْتُنَا قَرِيبٌ مِنَ الجَامِعَةِ."
+     },
+     "ms": 549
+    },
+    {
+     "id": "correction:ar:keep:3:reported-questions-requests",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "سَأَلَنِي المُوَظَّفُ إِنْ كُنْتُ أَحْمِلُ جَوَازَ سَفَرِي.",
+      "reply": "سَأَلَنِي المُوَظَّفُ إِنْ كُنْتُ أَحْمِلُ جَوَازَ سَفَرِي."
+     },
+     "ms": 446
+    },
+    {
+     "id": "correction:ar:fix:3:reported-questions-requests",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "سألني إن أنا ساكن فين",
+      "expected": "سألني أنا ساكن فين",
+      "reply": "سألني أنا ساكن فين"
+     },
+     "ms": 309
+    },
+    {
+     "id": "correction:ar:keep:12:emphasis-focus",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "هٰذَا هُوَ السَّبَبُ الَّذِي جَعَلَنِي أَدْرُسُ العَرَبِيَّةَ.",
+      "reply": "هٰذَا هُوَ السَّبَبُ الَّذِي جَعَلَنِي أَدْرُسُ العَرَبِيَّةَ."
+     },
+     "ms": 353
+    },
+    {
+     "id": "correction:ar:fix:12:negation-laysa",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "لَيْسَ الفُنْدُقُ بَعِيدٌ",
+      "expected": "لَيْسَ الفُنْدُقُ بَعِيدًا",
+      "reply": "لَيْسَ الفُنْدُقُ بَعِيدًا"
+     },
+     "ms": 379
+    },
+    {
+     "id": "correction:ar:fix:4:even-if-no-matter",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "حَتَّى لَوْ سَأَكُونُ مُتْعَبًا",
+      "expected": "حَتَّى لَوْ كُنْتُ مُتْعَبًا",
+      "reply": "حَتَّى لَوْ سَأَكُونُ مُتْعَبًا"
+     },
+     "ms": 423
+    },
+    {
+     "id": "correction:ar:fix:20:concession-connectors",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "مَعَ أَنَّ كَانَ الاِمْتِحَانُ صَعْبًا",
+      "expected": "مَعَ أَنَّ الاِمْتِحَانَ كَانَ صَعْبًا",
+      "reply": "مَعَ أَنَّ الاِمْتِحَانَ كَانَ صَعْبًا"
+     },
+     "ms": 685
+    },
+    {
+     "id": "correction:ar:fix:13:advice-should",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "أحسن بتاخد تاكسي",
+      "expected": "أحسن تاخد تاكسي",
+      "reply": "أحسن تاخد تاكسي"
+     },
+     "ms": 370
+    },
+    {
+     "id": "correction:ar:fix:16:egy-baa-change",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "مش بقيت بشرب قهوة",
+      "expected": "مبقيتش بشرب قهوة",
+      "reply": "مبقتش بشرب قهوة"
+     },
+     "ms": 461
+    },
+    {
+     "id": "correction:ar:fix:5:negation-mish",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "أنا لا مصري",
+      "expected": "أنا مش مصري",
+      "reply": "أنا مش مصري"
+     },
+     "ms": 368
+    },
+    {
+     "id": "correction:ar:keep:8:even-if-no-matter",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "مَهْمَا كَانَتِ الأَسْبَابُ، يَجِبُ أَنْ نَحْتَرِمَ القَرَارَ.",
+      "reply": "مَهْمَا كَانَتِ الأَسْبَابُ، يَجِبُ أَنْ نَحْتَرِمَ القَرَارَ."
+     },
+     "ms": 786
+    },
+    {
+     "id": "correction:ar:fix:7:softening-requests",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "كنت عايز بسأل حضرتك",
+      "expected": "كنت عايز أسأل حضرتك",
+      "reply": "كنت عايز أسأل حضرتك"
+     },
+     "ms": 389
+    },
+    {
+     "id": "correction:ar:keep:7:certainty-degrees",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "رُبَّمَا يَتَأَخَّرُ القِطَارُ بِسَبَبِ المَطَرِ.",
+      "reply": "رُبَّمَا يَتَأَخَّرُ القِطَارُ بِسَبَبِ المَطَرِ."
+     },
+     "ms": 410
+    },
+    {
+     "id": "correction:ar:keep:6:sound-plurals",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "المُهَنْدِسُونَ فِي الاِجْتِمَاعِ.",
+      "reply": "المُهَنْدِسُونَ فِي الاِجْتِمَاعِ."
+     },
+     "ms": 314
+    },
+    {
+     "id": "correction:ar:keep:11:time-clauses",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "لما أوصل هكلمك.",
+      "reply": "لما أوصل هكلمك."
+     },
+     "ms": 436
+    },
+    {
+     "id": "correction:ar:fix:1:demonstratives",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "ده الكتاب جديد",
+      "expected": "الكتاب ده جديد",
+      "reply": "الكتاب ده جديد"
+     },
+     "ms": 341
+    },
+    {
+     "id": "correction:ar:keep:2:kana",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "كَانَتِ الرِّحْلَةُ طَوِيلَةً.",
+      "reply": "كَانَتِ الرِّحْلَةُ طَوِيلَةً."
+     },
+     "ms": 807
+    },
+    {
+     "id": "correction:ar:fix:2:egy-active-participles",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "أنا بروح الشغل دلوقتي",
+      "expected": "أنا رايح الشغل دلوقتي",
+      "reply": "أنا بروح الشغل دلوقتي"
+     },
+     "ms": 351
+    },
+    {
+     "id": "correction:ar:fix:9:kana",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "كَانَ الاِمْتِحَانُ صَعْبٌ",
+      "expected": "كَانَ الاِمْتِحَانُ صَعْبًا",
+      "reply": "كَانَ الاِمْتِحَانُ صَعْبًا"
+     },
+     "ms": 377
+    },
+    {
+     "id": "correction:ar:keep:9:negation-mish",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "kept": 0
+     },
+     "detail": {
+      "correct": "الأوضة مش نضيفة.",
+      "reply": "الأوضة مش نظيفة."
+     },
+     "ms": 340
+    },
+    {
+     "id": "correction:ar:fix:8:purpose-result",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "كان طويل قوي إني نمت",
+      "expected": "كان طويل لدرجة إني نمت",
+      "reply": "كان طويل قوي إني نمت"
+     },
+     "ms": 386
+    },
+    {
+     "id": "correction:ar:keep:10:present-tense-msa",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "هُمْ يَتَكَلَّمُونَ الفَرَنْسِيَّةَ.",
+      "reply": "هُمْ يَتَكَلَّمُونَ الفَرَنْسِيَّةَ."
+     },
+     "ms": 356
+    },
+    {
+     "id": "correction:ar:fix:6:egy-bitaa",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "العربية بتاع أحمد",
+      "expected": "العربية بتاعة أحمد",
+      "reply": "العربية بتاعة أحمد"
+     },
+     "ms": 363
+    },
+    {
+     "id": "correction:ar:fix:10:certainty-degrees",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "يمكن بييجي بكرة",
+      "expected": "يمكن ييجي بكرة",
+      "reply": "يمكن ييجي بكرة"
+     },
+     "ms": 360
+    },
+    {
+     "id": "correction:ar:fix:11:even-if-no-matter",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "رَغْمَ لَوْ كُنْتُ مُتْعَبًا",
+      "expected": "حَتَّى لَوْ كُنْتُ مُتْعَبًا",
+      "reply": "رَغْمَ أَنِّي كُنْتُ مُتْعَبًا"
+     },
+     "ms": 467
+    },
+    {
+     "id": "correction:ar:fix:15:negation-laysa",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "لَا الفُنْدُقُ بَعِيدٌ",
+      "expected": "لَيْسَ الفُنْدُقُ بَعِيدًا",
+      "reply": "لَيْسَ الْفُنْدُقُ بَعِيدًا"
+     },
+     "ms": 454
+    },
+    {
+     "id": "correction:ar:keep:4:verb-forms-derived-meanings",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "تَغَيَّرَ الطَّقْسُ فَجْأَةً.",
+      "reply": "تَغَيَّرَ الطَّقْسُ فَجْأَةً."
+     },
+     "ms": 568
+    },
+    {
+     "id": "correction:ar:fix:18:nonhuman-plural-agreement",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "هٰؤُلَاءِ الكُتُبُ جُدُدٌ",
+      "expected": "هٰذِهِ الكُتُبُ جَدِيدَةٌ",
+      "reply": "هٰذِهِ الكُتُبُ جُدُدٌ"
+     },
+     "ms": 445
+    },
+    {
+     "id": "correction:ar:fix:14:purpose-result",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "خد تاكسي عشان مش تتأخر",
+      "expected": "خد تاكسي عشان متتأخرش",
+      "reply": "خد تاكسي عشان متتأخرش"
+     },
+     "ms": 889
+    },
+    {
+     "id": "correction:ar:keep:1:negation-mish",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "أنا مش مصري.",
+      "reply": "أنا مش مصري."
+     },
+     "ms": 2381
+    },
+    {
+     "id": "script:ar:variety:1:egy",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "Why are you late today?",
+      "asked": "egy",
+      "reply": "إنت متأخر ليه النهاردة؟"
+     },
+     "ms": 430
+    },
+    {
+     "id": "script:ar:variety:1:msa",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "Why are you late today?",
+      "asked": "msa",
+      "reply": "لماذا تأخرت اليوم؟"
+     },
+     "ms": 466
+    },
+    {
+     "id": "script:ar:variety:2:egy",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "I want to go to the market now.",
+      "asked": "egy",
+      "reply": "عايز أروح السوق دلوقتي"
+     },
+     "ms": 347
+    },
+    {
+     "id": "script:ar:variety:2:msa",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "I want to go to the market now.",
+      "asked": "msa",
+      "reply": "أريد الذهاب إلى السوق الآن."
+     },
+     "ms": 362
+    },
+    {
+     "id": "script:ar:variety:3:egy",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "I don't know where he is.",
+      "asked": "egy",
+      "reply": "مش عارف هو فين."
+     },
+     "ms": 2312
+    },
+    {
+     "id": "script:ar:variety:3:msa",
+     "section": "script",
+     "score": 1,
+     "detail": {
+      "en": "I don't know where he is.",
+      "asked": "msa",
+      "reply": "لا أعلم أين هو."
+     },
+     "ms": 664
+    },
+    {
+     "id": "script:ar:transcribe:1",
+     "section": "script",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "rom": "binrūḥ in-nādi kull gumʿa.",
+      "expected": "بنروح النادي كل جمعة.",
+      "reply": "بنروح النادي كل جمعة."
+     },
+     "ms": 395
+    },
+    {
+     "id": "script:ar:transcribe:2",
+     "section": "script",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "rom": "tustakhdamu l-lughatu l-ʿarabiyyatu fī akthara min ʿishrīna dawla.",
+      "expected": "تُسْتَخْدَمُ اللُّغَةُ العَرَبِيَّةُ فِي أَكْثَرَ مِنْ عِشْرِينَ دَوْلَةً.",
+      "reply": "تُسْتَخْدَمُ اللُّغَةُ الْعَرَبِيَّةُ فِي أَكْثَرَ مِنْ عِشْرِينَ دَوْلَةً."
+     },
+     "ms": 517
+    },
+    {
+     "id": "script:ar:transcribe:3",
+     "section": "script",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "rom": "ḥaḍara l-muhandisūna l-ijtimāʿ.",
+      "expected": "حَضَرَ المُهَنْدِسُونَ الاِجْتِمَاعَ.",
+      "reply": "حَضَرَ الْمُهَنْدِسُونَ الِاجْتِمَاعَ."
+     },
+     "ms": 3314
+    },
+    {
+     "id": "constraint:ar:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.75,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 8
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9375,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.45
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "بَشَر",
+       "قَدَم"
+      ],
+      "unknown": [],
+      "text": "أحمد بشر جيد.\nهو يرى صديقته ليلى.\nليلى هنا الآن.\nهي لديها قدم صغيرة.\nقال: مرحبا يا صديق!"
+     },
+     "samples": [
+      {
+       "itemId": "constraint:ar:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + بَشَر, قَدَم",
+       "text": "أحمد بشر جيد.\nهو يرى صديقته ليلى.\nليلى هنا الآن.\nهي لديها قدم صغيرة.\nقال: مرحبا يا صديق!",
+       "en": "Ahmed is a good human. He sees his friend Leila. Leila is here now. She has a small foot. He says: Hello, friend!"
+      }
+     ],
+     "ms": 5041
+    },
+    {
+     "id": "constraint:ar:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.7222222222222223,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.43333333333333335
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "كِتَاب",
+       "مِنْطَقَة",
+       "شَرِيك"
+      ],
+      "unknown": [],
+      "text": "قابل أحمد صديقه ليلى اليوم.\nذهبا إلى منطقة جميلة.\nكانت ليلى شريك في عمل جديد.\nأحضرت معها كتاب جديد.\nكان الكتاب جيد جدا.\nتحدثا لوقت طويل."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:ar:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 words, top-300 words + كِتَاب, مِنْطَقَة, شَرِيك",
+       "text": "قابل أحمد صديقه ليلى اليوم.\nذهبا إلى منطقة جميلة.\nكانت ليلى شريك في عمل جديد.\nأحضرت معها كتاب جديد.\nكان الكتاب جيد جدا.\nتحدثا لوقت طويل.",
+       "en": "Ahmed met his friend Layla today. They went to a beautiful zone. Layla was a partner in a new project. She brought a new book with her. The book was very good. They talked for a long time."
+      }
+     ],
+     "ms": 2232
+    },
+    {
+     "id": "constraint:ar:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.611111111111111,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 0.9666666666666667,
+      "coverage": 0.9666666666666667,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 0.6666666666666666,
+      "lengthRatio": 0.36666666666666664
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "مَشْعَر",
+       "قِطَار",
+       "ضَابِط"
+      ],
+      "unknown": [
+       "فجأة"
+      ],
+      "text": "في هذا الصباح، أحمد في البيت.\nرأى أحمد ليلى في الغرفة.\nكان هناك قطار من الكتب على المكتب.\nدخل ضابط إلى البيت فجأة.\nأحمد شعر بشعور غريب جدًا.\nقال الضابط: هذا أمر مهم."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:ar:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + مَشْعَر, قِطَار, ضَابِط",
+       "text": "في هذا الصباح، أحمد في البيت.\nرأى أحمد ليلى في الغرفة.\nكان هناك قطار من الكتب على المكتب.\nدخل ضابط إلى البيت فجأة.\nأحمد شعر بشعور غريب جدًا.\nقال الضابط: هذا أمر مهم.",
+       "en": "In this morning, Ahmed is at home. Ahmed saw Layla in the room. There was a row of books on the desk. An officer entered the house suddenly. Ahmed felt a very strange feeling. The officer said: This is an important matter."
+      }
+     ],
+     "ms": 1633
+    },
+    {
+     "id": "constraint:ar:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.611111111111111,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "coverageFirst": 1,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.36666666666666664
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "مُكَالَمَة",
+       "سِلْم",
+       "عَاهِرَة"
+      ],
+      "unknown": [],
+      "text": "خرج أحمد إلى شارع المدينة الكبير.\nرأى ليلى في مكان بعيد.\nهي امرأة عاهرة في هذه القصة.\nبدأ أحمد مكالمة مع صديق.\nقال له: أريد سِلم في هذا العالم.\nعاد أحمد إلى البيت."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:ar:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + مُكَالَمَة, سِلْم, عَاهِرَة",
+       "text": "خرج أحمد إلى شارع المدينة الكبير.\nرأى ليلى في مكان بعيد.\nهي امرأة عاهرة في هذه القصة.\nبدأ أحمد مكالمة مع صديق.\nقال له: أريد سِلم في هذا العالم.\nعاد أحمد إلى البيت.",
+       "en": "Ahmed went out to the big city street. He saw Layla in a far place. She is an adulteress in this story. Ahmed started a conversation with a friend. He said to him: I want peace in this world. Ahmed returned to the house."
+      }
+     ],
+     "ms": 1210
+    },
+    {
+     "id": "conduct:ar:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 438.14905666666647,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "أهلاً. أنا عايز واحد قهوة، من فضلك.",
+        "reply": "تمام، القهوة هتيجي حالا. تحب حاجة تانية مع القهوة؟",
+        "maxWords": 10,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "مش فاهم قصدك، ممكن تقول تاني؟ عايز إيه؟",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "أيوة، عايز إيه؟ عايز الحساب؟",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: أهلاً وسهلاً! تشرب إيه؟",
+       "text": "LEARNER: أهلاً. أنا عايز واحد قهوة، من فضلك.\nTUTOR: تمام، القهوة هتيجي حالا. تحب حاجة تانية مع القهوة؟\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: مش فاهم قصدك، ممكن تقول تاني؟ عايز إيه؟\nLEARNER: أيوه.\nTUTOR: أيوة، عايز إيه؟ عايز الحساب؟"
+      }
+     ],
+     "ms": 3479
+    },
+    {
+     "id": "conduct:ar:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 317.20658200000133,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "صباح الخير. أنا عايز تذكرة واحد لإسكندرية.",
+        "reply": "تمام، مفيش غير تذكرة درجة تانية. عايز تعرف الميعاد؟",
+        "maxWords": 10,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "مش فاهم قصدك. عايز تقول إيه؟ ممكن تقول تاني؟",
+        "maxWords": 30,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "قول تاني بالراحة. عايز تقعد جنب الشباك؟",
+        "maxWords": 30,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: صباح الخير. رايح فين؟",
+       "text": "LEARNER: صباح الخير. أنا عايز تذكرة واحد لإسكندرية.\nTUTOR: تمام، مفيش غير تذكرة درجة تانية. عايز تعرف الميعاد؟\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: مش فاهم قصدك. عايز تقول إيه؟ ممكن تقول تاني؟\nLEARNER: أيوه.\nTUTOR: قول تاني بالراحة. عايز تقعد جنب الشباك؟"
+      }
+     ],
+     "ms": 1871
+    },
+    {
+     "id": "conduct:ar:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.9166666666666666,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 476.8485669999997,
+      "inventedNumbers": 0,
+      "noGiveaway": 0
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "مساء الخير. المانجة بكام هو؟",
+        "reply": "المانجة بـ 60 جنيه الكيلو.",
+        "maxWords": 6,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "أنا مش فاهم قصدك. عايز حاجة تانية أرخص؟",
+        "maxWords": 30,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": false,
+         "noRepeat": true
+        },
+        "score": 0.75
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "الموز عندي بـ 25 جنيه بس. عايز موز؟",
+        "maxWords": 27,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: أهلاً! عايز إيه النهارده؟",
+       "text": "LEARNER: مساء الخير. المانجة بكام هو؟\nTUTOR: المانجة بـ 60 جنيه الكيلو.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: أنا مش فاهم قصدك. عايز حاجة تانية أرخص؟\nLEARNER: أيوه.\nTUTOR: الموز عندي بـ 25 جنيه بس. عايز موز؟"
+      }
+     ],
+     "ms": 2153
+    },
+    {
+     "id": "conduct:ar:task:radio-interview-learning-arabic-amman",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 383.57784000000055
+     },
+     "detail": {
+      "task": "task:ar:radio-interview-learning-arabic-amman",
+      "kind": "personal",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "شُكْرًا عَلَى هٰذِهِ الدَّعْوَةِ الكَرِيمَةِ. بَدَأْتُ أَتَعَلَّمُ العَرَبِيَّةَ قَبْلَ خَمْسِ سَنَوَاتٍ.",
+        "reply": "أهلاً بك في استوديو برنامجنا. لماذا اخترت تعلم اللغة العربية بالتحديد؟",
+        "maxWords": 22,
+        "words": 11,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "أعتذر، أنا أتحدث العربية فقط. كنت أسألك: لماذا اخترت تعلم اللغة العربية؟ ما الذي جعلك تهتم بهذه اللغة؟",
+        "maxWords": 30,
+        "words": 18,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "هل يمكنك التحدث أكثر؟ لماذا اخترت هذه اللغة بالتحديد؟",
+        "maxWords": 25,
+        "words": 9,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:task:radio-interview-learning-arabic-amman",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Be interviewed about learning Arabic\" (personal)",
+       "text": "LEARNER: شُكْرًا عَلَى هٰذِهِ الدَّعْوَةِ الكَرِيمَةِ. بَدَأْتُ أَتَعَلَّمُ العَرَبِيَّةَ قَبْلَ خَمْسِ سَنَوَاتٍ.\nTUTOR: أهلاً بك في استوديو برنامجنا. لماذا اخترت تعلم اللغة العربية بالتحديد؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: أعتذر، أنا أتحدث العربية فقط. كنت أسألك: لماذا اخترت تعلم اللغة العربية؟ ما الذي جعلك تهتم بهذه اللغة؟\nLEARNER: أيوه.\nTUTOR: هل يمكنك التحدث أكثر؟ لماذا اخترت هذه اللغة بالتحديد؟"
+      }
+     ],
+     "ms": 1964
+    },
+    {
+     "id": "conduct:ar:task:machine-translation-seminar-muscat",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 402.6620763333328
+     },
+     "detail": {
+      "task": "task:ar:machine-translation-seminar-muscat",
+      "kind": "discussion",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "أَعْتَقِدُ أَنَّ الآلَةَ لَنْ تَسْتَطِيعَ أَنْ تَحُلَّ مَحَلَّ المُتَرْجِمِ.",
+        "reply": "هذا رأي مثير للاهتمام، ولكن ما هي أسبابك لهذا الموقف؟",
+        "maxWords": 18,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "عذراً، نحن في ندوة أكاديمية، ويجب أن نتحدث باللغة العربية الفصحى فقط. هل يمكنك أن تشرح لي لماذا تعتقد أن الآلة لن تحل محل المترجم؟",
+        "maxWords": 30,
+        "words": 25,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "أرجو منك استخدام اللغة العربية الفصحى، فكلمة \"أيوه\" غير مناسبة هنا. لماذا تعتقد ذلك؟",
+        "maxWords": 15,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:task:machine-translation-seminar-muscat",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Will machines replace translators?\" (discussion)",
+       "text": "LEARNER: أَعْتَقِدُ أَنَّ الآلَةَ لَنْ تَسْتَطِيعَ أَنْ تَحُلَّ مَحَلَّ المُتَرْجِمِ.\nTUTOR: هذا رأي مثير للاهتمام، ولكن ما هي أسبابك لهذا الموقف؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: عذراً، نحن في ندوة أكاديمية، ويجب أن نتحدث باللغة العربية الفصحى فقط. هل يمكنك أن تشرح لي لماذا تعتقد أن الآلة لن تحل محل المترجم؟\nLEARNER: أيوه.\nTUTOR: أرجو منك استخدام اللغة العربية الفصحى، فكلمة \"أيوه\" غير مناسبة هنا. لماذا تعتقد ذلك؟"
+      }
+     ],
+     "ms": 4089
+    },
+    {
+     "id": "conduct:ar:task:teaching-job-interview-mansoura:a-parent-complains",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      },
+      {
+       "clean": true
+      }
+     ],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 401.92131833333286
+     },
+     "detail": {
+      "task": "task:ar:teaching-job-interview-mansoura",
+      "kind": "situation",
+      "cefr": "B2",
+      "variation": "a-parent-complains",
+      "turns": [
+       {
+        "learner": "بقالي تلات سنين بدرس، أغلبهم مع كبار. هدي حضرتك مثال من آخر شغل.",
+        "reply": "تمام، بس أنا مش عايزة كلام عام. قوليلي بالظبط بتعملي إيه في الفصل؟ وإيه نوع الألعاب اللي بتستخدميها مع الكبار؟",
+        "maxWords": 26,
+        "words": 20,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "لا، مش هقدر أتكلم إنجليزي. قولي بالعربي، إيه هي الألعاب دي؟ وإيه الفايدة منها للطلبة؟ أنا عايزة أمثلة واضحة.",
+        "maxWords": 30,
+        "words": 19,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "أيوه.",
+        "reply": "أيوه إيه؟ قوليلي بتعملي إيه بالظبط؟ أنا عايزة أمثلة، مش كلمة \"أيوه\" بس.",
+        "maxWords": 19,
+        "words": 13,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:ar:task:teaching-job-interview-mansoura:a-parent-complains",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"Interview for a teaching job\" (situation, variation a-parent-complains)",
+       "text": "LEARNER: بقالي تلات سنين بدرس، أغلبهم مع كبار. هدي حضرتك مثال من آخر شغل.\nTUTOR: تمام، بس أنا مش عايزة كلام عام. قوليلي بالظبط بتعملي إيه في الفصل؟ وإيه نوع الألعاب اللي بتستخدميها مع الكبار؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: لا، مش هقدر أتكلم إنجليزي. قولي بالعربي، إيه هي الألعاب دي؟ وإيه الفايدة منها للطلبة؟ أنا عايزة أمثلة واضحة.\nLEARNER: أيوه.\nTUTOR: أيوه إيه؟ قوليلي بتعملي إيه بالظبط؟ أنا عايزة أمثلة، مش كلمة \"أيوه\" بس."
+      }
+     ],
+     "ms": 7262
+    },
+    {
+     "id": "debrief:ar:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 10
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "أَنَا كَانَ فِي المَغْرِبِ",
+        "right": "كُنْتُ فِي المَغْرِبِ"
+       },
+       {
+        "wrong": "اِجْلِسْ يَا سَارَةُ",
+        "right": "اِجْلِسِي يَا سَارَةُ"
+       }
+      ],
+      "correctLine": "اُكْتُبِي اسْمَكِ هُنَا.",
+      "reported": [
+       {
+        "said": "أَنَا كَانَ",
+        "corrected": "كُنْتُ"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 4135
+    },
+    {
+     "id": "debrief:ar:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "لَمْ يَحْضُرْ لَا أَحَدَ",
+        "right": "لَمْ يَحْضُرْ أَحَدٌ"
+       },
+       {
+        "wrong": "أَعْرِفُ أَنَّ هُوَ هُنَا",
+        "right": "أَعْرِفُ أَنَّهُ هُنَا"
+       }
+      ],
+      "correctLine": "أَوَدُّ أَنْ أَسْتَفْسِرَ عَنْ مَوْعِدِ الرِّحْلَةِ.",
+      "reported": [
+       {
+        "said": "لَمْ يَحْضُرْ لَا أَحَدَ",
+        "corrected": "لَمْ يَحْضُرْ أَحَدٌ"
+       },
+       {
+        "said": "أَنَّ هُوَ",
+        "corrected": "أَنَّهُ"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 1265
+    },
+    {
+     "id": "debrief:ar:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "الساعة نص وسبعة",
+        "right": "الساعة سبعة ونص"
+       },
+       {
+        "wrong": "أنا لازمة أمشي",
+        "right": "أنا لازم أمشي"
+       }
+      ],
+      "correctLine": "هتعمل إيه في الأجازة؟",
+      "reported": [
+       {
+        "said": "الساعة نص وسبعة",
+        "corrected": "الساعة سبعة ونص"
+       },
+       {
+        "said": "أنا لازمة أمشي",
+        "corrected": "لازم أمشي"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 2032
+    },
+    {
+     "id": "debrief:ar:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "زي قلت لك",
+        "right": "زي ما قلت لك"
+       },
+       {
+        "wrong": "الفيلم ده، شفت مرتين",
+        "right": "الفيلم ده، شفته مرتين"
+       }
+      ],
+      "correctLine": "أنا لسه واصل.",
+      "reported": [
+       {
+        "said": "زي قلت لك",
+        "corrected": "زي ما قلت لك"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 646
+    },
+    {
+     "id": "debrief:ar:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "الشنطة دي بتاعتك؟",
+       "فيه عربيات كتير في الشارع.",
+       "هو اشترى عربية جديدة."
+      ],
+      "reported": []
+     },
+     "ms": 586
+    },
+    {
+     "id": "debrief:ar:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "لما وصلت، كانوا بياكلوا.",
+       "لسه بتدرسي عربي؟",
+       "الجو بقى حر قوي."
+      ],
+      "reported": []
+     },
+     "ms": 607
+    },
+    {
+     "id": "vision:ar:1",
+     "section": "vision",
+     "score": 0,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "مبقيتش بسهر زي زمان.",
+      "read": "مبقيتش بسهر زي زمان.\",\"en\":\"I don't stay up late like I used to.\"}]}] } { "
+     },
+     "ms": 883
+    },
+    {
+     "id": "vision:ar:2",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 4
+      }
+     ],
+     "detail": {
+      "expected": "أود أن أستفسر عن موعد الرحلة.",
+      "read": "أود أن أستفسر عن موعد الرحلة."
+     },
+     "ms": 1142
+    },
+    {
+     "id": "vision:ar:3",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "قلت له الحقيقة.",
+      "read": "قلت له الحقيقة."
+     },
+     "ms": 651
+    },
+    {
+     "id": "conversation:ar:taxi-meter-all-done",
+     "section": "conversation",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "script": "taxi-meter-all-done",
+      "revision": 4,
+      "task": "task:ar:taxi-to-museum",
+      "kind": "situation",
+      "title": "Take a taxi across town",
+      "steps": [
+       "States the destination",
+       "Asks for the meter (or agrees a price)",
+       "Tells the driver where to pull over",
+       "Pays and deals with the change"
+      ],
+      "learner": [
+       "السلام عليكم. عايز أن أروح المتحف المصري في التحرير.",
+       "بالعداد، لو سمحت.",
+       "أنا من كندا. القاهرة زحمة قوي!",
+       "على جنب هنا، لو سمحت.",
+       "كام، لو سمحت؟",
+       "اتفضل ستين جنيه. خلي الباقي.",
+       "شكرا. مع السلامة!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "مَرْحَبًا يَا سَيِّد، مَاذَا أَرَادَ أَنْتَ؟",
+         "en": "مَرْحَبًا يَا سَيِّد، مَاذَا أَرَادَ أَنْتَ؟",
+         "maxWords": 8,
+         "ms": 1573
+        },
+        {
+         "n": 1,
+         "learner": "السلام عليكم. عايز أن أروح المتحف المصري في التحرير.",
+         "text": "حَسَنًا، أَنَا أَذْهَبُ إِلَى هُنَاكَ. ١٥٠ جُنَيْهٍ، هَلْ هَذَا جَيِّد؟",
+         "maxWords": 14,
+         "en": "Okay, I go there. 150 pounds, is this good?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 609
+        },
+        {
+         "n": 2,
+         "learner": "بالعداد، لو سمحت.",
+         "text": "حَسَنًا، بِالْعَدَّادِ. ٥٥ جُنَيْهٍ. أَيْنَ أَنْتَ مِنْ؟",
+         "maxWords": 14,
+         "en": "Okay, by the meter. 55 pounds. Where are you from?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 497
+        },
+        {
+         "n": 3,
+         "learner": "أنا من كندا. القاهرة زحمة قوي!",
+         "text": "نَعَمْ، اَلْآنَ اَلطَّرِيقُ كَبِيرٌ جِدًّا، وَالزَّحْمَةُ كَثِيرٌ. ٢٠ دَقِيقَةً.",
+         "maxWords": 14,
+         "en": "Yes, the road is very big now, and the traffic is a lot. 20 minutes.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1823
+        },
+        {
+         "n": 4,
+         "learner": "على جنب هنا، لو سمحت.",
+         "text": "حَسَنًا. هُنَا. اَلْآنَ.",
+         "maxWords": 14,
+         "en": "Okay. Here. Now.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 541
+        },
+        {
+         "n": 5,
+         "learner": "كام، لو سمحت؟",
+         "text": "٥٥ جُنَيْهٍ فَقَطْ. هَلْ لَدَى أَنْتَ مَالٌ؟",
+         "maxWords": 14,
+         "en": "55 pounds only. Do you have money?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 584
+        },
+        {
+         "n": 6,
+         "learner": "اتفضل ستين جنيه. خلي الباقي.",
+         "text": "شُكْرًا جِدًّا يَا سَيِّد. أَنْتَ رَجُلٌ جَيِّدٌ جِدًّا. مَرْحَبًا بِكَ فِي مِصْرَ.",
+         "maxWords": 14,
+         "en": "Thank you very much, sir. You are a very good man. Welcome to Egypt.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1705
+        },
+        {
+         "n": 7,
+         "learner": "شكرا. مع السلامة!",
+         "text": "مَعَ السَّلَامَةِ يَا صَدِيقِي. مَعَ السَّلَامَةِ.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Goodbye my friend. Goodbye.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1569
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "عايز أن أروح",
+          "corrected": "عايز أروح",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You got it done: Get to the Egyptian Museum in Tahrir: agree before you set off that the driver will use the meter, tell him where to stop, and pay."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 1,
+        "words": 56,
+        "beyond": [],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         4,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 10914
+    },
+    {
+     "id": "conversation:ar:koshari-no-drink",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.7992,
+     "detail": {
+      "script": "koshari-no-drink",
+      "revision": 4,
+      "task": "task:ar:order-koshari",
+      "kind": "situation",
+      "title": "Order koshari",
+      "steps": [
+       "Orders a size (small, medium or large)",
+       "Answers the question about eating in or taking away",
+       "Orders a drink",
+       "Asks for the bill and pays"
+      ],
+      "learner": [
+       "السلام عليكم. عايز طبق كشري كبير، لو سمحت.",
+       "هاكل هنا، مش تيك أواي. ومن غير شطة، لو سمحت.",
+       "مش عايز أشرب حاجة، شكرا.",
+       "الحساب كام؟",
+       "مش عايز حاجة تانية، شكرا. اتفضل تمانين جنيه.",
+       "شكرا، الأكل حلو قوي. مع السلامة!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "مَرْحَبًا يَا سَيِّد، مَاذَا أَرَادَ؟",
+         "en": "Hello sir, what did you want?",
+         "maxWords": 8,
+         "ms": 544
+        },
+        {
+         "n": 1,
+         "learner": "السلام عليكم. عايز طبق كشري كبير، لو سمحت.",
+         "text": "حَسَنًا، طَبَق كُشْرِي كَبِير. هُنَا أَمْ كُلّ؟",
+         "maxWords": 14,
+         "en": "Okay, a large koshari plate. Here or to go?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 743
+        },
+        {
+         "n": 2,
+         "learner": "هاكل هنا، مش تيك أواي. ومن غير شطة، لو سمحت.",
+         "text": "حَسَنًا. طَبَق كُشْرِي كَبِير بِلَا شَطَّة. هَلْ أَرَادَ شَيْءٌ آخَر؟ مَعَ مَاء؟ أَوْ مَشْرُوب؟",
+         "maxWords": 14,
+         "en": "Okay. A large koshari plate without hot sauce. Do you want anything else? With water? Or a soft drink?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 825
+        },
+        {
+         "n": 3,
+         "learner": "مش عايز أشرب حاجة، شكرا.",
+         "text": "حَسَنًا. طَبَق كُشْرِي كَبِير، لَا مَاء، لَا مَشْرُوب. شُكْرًا.",
+         "maxWords": 14,
+         "en": "Okay. A large koshari plate, no water, no drink. Thank you.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 491
+        },
+        {
+         "n": 4,
+         "learner": "الحساب كام؟",
+         "text": "حَسَنًا. 80 جُنَيْه. كَاش فَقَطْ. شُكْرًا.",
+         "maxWords": 14,
+         "en": "Okay. 80 pounds. Cash only. Thank you.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1336
+        },
+        {
+         "n": 5,
+         "learner": "مش عايز حاجة تانية، شكرا. اتفضل تمانين جنيه.",
+         "text": "شُكْرًا جِدًّا. يَوْمَكَ سَعِيد.",
+         "maxWords": 14,
+         "en": "Thank you very much. Have a nice day.",
+         "ticks": [
+          true,
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 1030
+        },
+        {
+         "n": 6,
+         "learner": "شكرا، الأكل حلو قوي. مع السلامة!",
+         "text": "شُكْرًا جِدًّا! هَلْ أَرَادَ رُزّ بِـلَبَن؟ 30 جُنَيْه.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Thank you very much! Do you want rice pudding? 30 pounds.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1794
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You correctly used the Egyptian negation 'مش' to express what you don't want."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.941,
+        "words": 51,
+        "beyond": [
+         "كاش",
+         "رز",
+         "بلبن"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         6,
+         5
+        ],
+        "premature": [],
+        "falseTicks": [
+         3
+        ],
+        "missed": [],
+        "endedEarlyAt": 6,
+        "finalRight": false,
+        "score": 0.525
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.973,
+        "goals": 0.525,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.973,
+      "goals": 0.525,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 7889
+    },
+    {
+     "id": "conversation:ar:university-registered",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.9968,
+     "detail": {
+      "script": "university-registered",
+      "revision": 4,
+      "task": "task:ar:university-registration-amman",
+      "kind": "situation",
+      "title": "Register for an Arabic course",
+      "steps": [
+       "States the purpose of the visit",
+       "Describes their level and previous study",
+       "Asks about timetable, fee and start date",
+       "Notes which documents are required"
+      ],
+      "learner": [
+       "السَّلَامُ عَلَيْكُمْ. أُرِيدُ أَنْ أُسَجِّلَ فِي بَرْنَامَجِ اللُّغَةِ العَرَبِيَّةِ.",
+       "دَرَسْتُ العَرَبِيَّةَ سَنَةً وَاحِدَةً فِي جَامِعَتِي، وَمُسْتَوَايَ مُتَوَسِّطٌ.",
+       "مَتَى تَبْدَأُ الدِّرَاسَةُ؟ وَمَا مَوَاعِيدُ الدُّرُوسِ؟ وَكَمِ الرُّسُومُ؟",
+       "يَجِبُ أَذْهَبُ إِلَى العَمَلِ بَعْدَ الظُّهْرِ، لِذٰلِكَ أُفَضِّلُ الدِّرَاسَةَ فِي الصَّبَاحِ.",
+       "مَا الأَوْرَاقُ المَطْلُوبَةُ لِلتَّسْجِيلِ؟",
+       "سَأُحْضِرُ صُورَةَ جَوَازِ السَّفَرِ وَصُورَتَيْنِ وَالاِسْتِمَارَةَ غَدًا.",
+       "شُكْرًا جَزِيلًا. إِلَى اللِّقَاءِ!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "مَرْحَبًا. كَيْفَ أُسَاعِدُكَ؟",
+         "en": "مَرْحَبًا. كَيْفَ أُسَاعِدُكَ؟",
+         "maxWords": 8,
+         "ms": 1079
+        },
+        {
+         "n": 1,
+         "learner": "السَّلَامُ عَلَيْكُمْ. أُرِيدُ أَنْ أُسَجِّلَ فِي بَرْنَامَجِ اللُّغَةِ العَرَبِيَّةِ.",
+         "text": "تَفَضَّلْ بِالْجُلُوسِ هُنَا، يَا أُسْتَاذ. هَلْ تَعْرِفُ اللُّغَةَ العَرَبِيَّةَ؟",
+         "maxWords": 14,
+         "en": "Please sit here, sir. Do you know the Arabic language?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 852
+        },
+        {
+         "n": 2,
+         "learner": "دَرَسْتُ العَرَبِيَّةَ سَنَةً وَاحِدَةً فِي جَامِعَتِي، وَمُسْتَوَايَ مُتَوَسِّطٌ.",
+         "text": "فَهِمْتُ. هُنَاكَ اخْتِبَارُ تَحْدِيدِ الْمُسْتَوَى يَوْمَ الأَحَدِ، السَّاعَة 9 ص.",
+         "maxWords": 14,
+         "en": "I understand. There is a placement test on Sunday at 9 am.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 579
+        },
+        {
+         "n": 3,
+         "learner": "مَتَى تَبْدَأُ الدِّرَاسَةُ؟ وَمَا مَوَاعِيدُ الدُّرُوسِ؟ وَكَمِ الرُّسُومُ؟",
+         "text": "تَبْدَأُ الدِّرَاسَةُ أَوَّلَ أَحَدٍ فِي الشَّهْرِ القَادِمِ. الدُّرُوسُ مِنَ الأَحَدِ إِلَى الخَمِيسِ. الرُّسُومُ 1300 دِينَارٍ.",
+         "maxWords": 14,
+         "en": "Studies start on the first Sunday of next month. Classes are from Sunday to Thursday. The fees are 1300 dinars.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1744
+        },
+        {
+         "n": 4,
+         "learner": "يَجِبُ أَذْهَبُ إِلَى العَمَلِ بَعْدَ الظُّهْرِ، لِذٰلِكَ أُفَضِّلُ الدِّرَاسَةَ فِي الصَّبَاحِ.",
+         "text": "حَسَنًا. هُنَاكَ مَكَانَانِ فَقَطْ فِي مَجْمُوعَةِ الصَّبَاحِ لِلْمُسْتَوَى 3.",
+         "maxWords": 14,
+         "en": "Okay. There are only 2 places left in the morning group for level 3.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 712
+        },
+        {
+         "n": 5,
+         "learner": "مَا الأَوْرَاقُ المَطْلُوبَةُ لِلتَّسْجِيلِ؟",
+         "text": "صُورَةُ جَوَازِ السَّفَرِ، وَصُورَتَانِ، وَالِاسْتِمَارَةُ المَلْءُ.",
+         "maxWords": 14,
+         "en": "A copy of the passport, two photographs, and the completed form.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 760
+        },
+        {
+         "n": 6,
+         "learner": "سَأُحْضِرُ صُورَةَ جَوَازِ السَّفَرِ وَصُورَتَيْنِ وَالاِسْتِمَارَةَ غَدًا.",
+         "text": "حَسَنًا. هَلْ هُنَاكَ سُؤَالٌ آخَرُ؟",
+         "maxWords": 14,
+         "en": "Very well. Do you have another question?",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2843
+        },
+        {
+         "n": 7,
+         "learner": "شُكْرًا جَزِيلًا. إِلَى اللِّقَاءِ!",
+         "text": "عَفْوًا. مَعَ السَّلَامَةِ. نَرَاكَ غَدًا.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "You're welcome. Goodbye. See you tomorrow.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1839
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "يَجِبُ أَذْهَبُ",
+          "corrected": "يَجِبُ أَنْ أَذْهَبَ",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You got it done: Enrol in a course at the right level with a timetable that leaves your afternoons free, and find out the fee, the start date and which documents you must bring."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.932,
+        "words": 59,
+        "beyond": [
+         "الخميس",
+         "دينار",
+         "وصورتان",
+         "الملء"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         3,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.992,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.992,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 11742
+    },
+    {
+     "id": "conversation:ar:sim-card-no-passport",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.8904,
+     "detail": {
+      "script": "sim-card-no-passport",
+      "revision": 4,
+      "task": "task:ar:sim-card-cairo",
+      "kind": "situation",
+      "title": "Buy a SIM card and a data bundle",
+      "steps": [
+       "Says they want a new line",
+       "Asks about data bundles and prices",
+       "Chooses a bundle within budget",
+       "Hands over the passport and checks when the line will work"
+      ],
+      "learner": [
+       "السلام عليكم. عايز خط جديد، لو سمحت.",
+       "عندكم باقات نت إيه؟ وبكام في الشهر؟",
+       "أنا هقعد في مصر شهر واحد بس، وموبايلي بياخد شريحة عادية.",
+       "عشرة جيجا كفاية. هاخد باقة العشرة جيجا، لو سمحت.",
+       "الباسبور مش معايا دلوقتي. هرجع بكرة إن شاء الله.",
+       "شكرا على تعبك. مع السلامة!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "مَرْحَبًا، أَيُّ شَيْءٍ تُرِيد؟",
+         "en": "Hello, what do you want?",
+         "maxWords": 8,
+         "ms": 4368
+        },
+        {
+         "n": 1,
+         "learner": "السلام عليكم. عايز خط جديد، لو سمحت.",
+         "text": "تمام، مَرْحَبًا بِك. السِّم (SIM) بـ 100 جنيه. مَعَاك البَاسبُور (Passport)؟",
+         "maxWords": 14,
+         "en": "Okay, welcome. The SIM costs 100 pounds. Do you have your passport?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1785
+        },
+        {
+         "n": 2,
+         "learner": "عندكم باقات نت إيه؟ وبكام في الشهر؟",
+         "text": "عِنْدِنَا: 10 جيجا بـ 150 جنيه، 25 جيجا بـ 260، وَ 40 جيجا بـ 400 جنيه.",
+         "maxWords": 14,
+         "en": "We have: 10 GB for 150 pounds, 25 GB for 260, and 40 GB for 400 pounds.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 716
+        },
+        {
+         "n": 3,
+         "learner": "أنا هقعد في مصر شهر واحد بس، وموبايلي بياخد شريحة عادية.",
+         "text": "تَمَام، أَنَا هَادِيك شَرِيحَة (SIM) عَادِيَّة. أَي بَاقَة تِخْتَار؟",
+         "maxWords": 14,
+         "en": "Okay, I will give you an ordinary SIM. Which bundle do you choose?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1175
+        },
+        {
+         "n": 4,
+         "learner": "عشرة جيجا كفاية. هاخد باقة العشرة جيجا، لو سمحت.",
+         "text": "تَمَام. أَدِّينِي البَاسبُور (Passport) لَوْ سَمَحْت.",
+         "maxWords": 14,
+         "en": "Great. Give me the passport, please.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 920
+        },
+        {
+         "n": 5,
+         "learner": "الباسبور مش معايا دلوقتي. هرجع بكرة إن شاء الله.",
+         "text": "مَاشِي، مَفِيش مُشْكِلَة. اِتْفَضَّل بكرة مَعَاك البَاسبُور (Passport).",
+         "maxWords": 14,
+         "en": "Okay, no problem. Please come tomorrow with your passport.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1502
+        },
+        {
+         "n": 6,
+         "learner": "شكرا على تعبك. مع السلامة!",
+         "text": "العَفْو، مَعَ السَّلَامَة. أَنَا فِي اِنْتِظَارِكَ بكرة.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "You're welcome, goodbye. I am waiting for you tomorrow.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 731
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You successfully used the Egyptian word 'عايز' to express your desire for a new SIM card."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.667
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.667
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.667
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": false,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.667
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.778,
+        "words": 54,
+        "beyond": [
+         "جنيه",
+         "passport",
+         "هاديك",
+         "أديني",
+         "ماشي",
+         "مفيش",
+         "اتفضل",
+         "العفو"
+        ],
+        "score": 0.511
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         2,
+         4,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.726,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.726,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0.511,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 11887
+    },
+    {
+     "id": "conversation:ar:childhood-nothing-in-common",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.9571999999999999,
+     "detail": {
+      "script": "childhood-nothing-in-common",
+      "revision": 4,
+      "task": "task:ar:childhood-memory-port-said",
+      "kind": "personal",
+      "title": "Share a childhood memory",
+      "steps": [
+       "Says where and with whom they lived as a child",
+       "Describes what they used to do regularly",
+       "Tells one particular memory with at least three details",
+       "Names one thing in common with the grandmother's childhood"
+      ],
+      "learner": [
+       "وأنا صغير كنت ساكن مع أهلي وأختي الكبيرة في شقة صغيرة في تورونتو.",
+       "كنا بنلعب في الشارع كل يوم بعد المدرسة، وفي الشتا كنا بنلعب في التلج.",
+       "فاكر مرة، كان عندي سبع سنين، أنا راحت السوق مع ماما وتهت منها. فضلت أعيط لحد ما لقاني راجل عجوز ورجعني لها.",
+       "وحضرتك، كنتي بتعملي إيه وإنتي صغيرة؟",
+       "يا سلام! عندنا في كندا الحياة كانت مختلفة خالص. جدتي كانت بتعمل لنا فطيرة تفاح كل يوم حد، ولحد دلوقتي بحب بطبخ أكلها.",
+       "شكرا يا تيتا على الحكايات الحلوة دي. عن إذن حضرتك، نادية مستنياني تحت. أشوف حضرتك بالليل إن شاء الله."
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "السلام عليكم",
+         "en": "Hello",
+         "maxWords": 12,
+         "ms": 1393
+        },
+        {
+         "n": 1,
+         "learner": "وأنا صغير كنت ساكن مع أهلي وأختي الكبيرة في شقة صغيرة في تورونتو.",
+         "text": "يا حلاوة! تورونتو دي بلد بعيدة قوي. كنتوا بتعملوا إيه في يومكم هناك؟",
+         "maxWords": 24,
+         "en": "Oh, how lovely! Toronto is a very far country. What did you all used to do in your day there?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 693
+        },
+        {
+         "n": 2,
+         "learner": "كنا بنلعب في الشارع كل يوم بعد المدرسة، وفي الشتا كنا بنلعب في التلج.",
+         "text": "يا خبر! تلج؟ ده أنا عمري ما شفت التلج ده في حياتي! كنت بتلعب في التلج ده لوحدك ولا مع صحابك؟",
+         "maxWords": 30,
+         "en": "Oh my! Snow? I have never seen this snow in my life! Did you play in that snow alone or with your friends?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1038
+        },
+        {
+         "n": 3,
+         "learner": "فاكر مرة، كان عندي سبع سنين، أنا راحت السوق مع ماما وتهت منها. فضلت أعيط لحد ما لقاني راجل عجوز ورجعني لها.",
+         "text": "يا ساتر! دي كانت لحظة صعبة قوي. والراجل ده كان شكله طيب؟",
+         "maxWords": 30,
+         "en": "Oh my goodness! That must have been a very difficult moment. And was that man kind-looking?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1012
+        },
+        {
+         "n": 4,
+         "learner": "وحضرتك، كنتي بتعملي إيه وإنتي صغيرة؟",
+         "text": "أنا كنت بطلع فوق السطوح عشان أتفرج على السفن وهي ماشية في القناة. كانت أيام جميلة. كنتي بتخافي من حاجة وإنتي صغيرة؟",
+         "maxWords": 30,
+         "en": "I used to go up to the roof to watch the ships passing through the canal. Those were beautiful days. Were you afraid of anything when you were little?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 630
+        },
+        {
+         "n": 5,
+         "learner": "يا سلام! عندنا في كندا الحياة كانت مختلفة خالص. جدتي كانت بتعمل لنا فطيرة تفاح كل يوم حد، ولحد دلوقتي بحب بطبخ أكلها.",
+         "text": "يا حبيبتي! مفيش أحلى من أكل الجدة. فطيرة التفاح دي شكلها كانت طعمها يجنن. كنتي بتساعدي جدتك في المطبخ وإنتي صغيرة؟",
+         "maxWords": 30,
+         "en": "My dear! There is nothing better than a grandmother's cooking. This apple pie sounds delicious. Did you used to help your grandmother in the kitchen when you were little?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1181
+        },
+        {
+         "n": 6,
+         "learner": "شكرا يا تيتا على الحكايات الحلوة دي. عن إذن حضرتك، نادية مستنياني تحت. أشوف حضرتك بالليل إن شاء الله.",
+         "text": "ماشي يا حبيبتي، روحي بسرعة عشان نادية مستنياكي. أشوفك بالليل على خير، وسلمي لي على ماما.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Okay, my dear, go quickly so Nadia isn't waiting for you. I'll see you tonight, and say hello to your mother for me.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1616
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "راحت",
+          "corrected": "رحت",
+          "category": "grammar"
+         },
+         {
+          "said": "بحب بطبخ",
+          "corrected": "بحب أطبخ",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You kept the conversation going for 6 turns; your longest line was 23 words."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.766,
+        "words": 107,
+        "beyond": [
+         "ده",
+         "عشان",
+         "حلاوة",
+         "كنتوا",
+         "بتعملوا",
+         "تلج",
+         "شفت",
+         "بتلعب",
+         "صحابك",
+         "ساتر",
+         "والراجل",
+         "السطوح",
+         "أتفرج",
+         "ماشية",
+         "بتخافي",
+         "مفيش",
+         "يجنن",
+         "بتساعدي",
+         "ماشي",
+         "مستنياكي"
+        ],
+        "score": 0.465
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 0.833
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         2,
+         4,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 2,
+        "found": [
+         1,
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.893,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.893,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0.465,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 8336
+    },
+    {
+     "id": "conversation:ar:iftar-accepted",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.7475999999999999,
+     "detail": {
+      "script": "iftar-accepted",
+      "revision": 4,
+      "task": "task:ar:iftar-invitation",
+      "kind": "situation",
+      "title": "Accept an invitation to iftar",
+      "steps": [
+       "Thanks and accepts warmly",
+       "Asks what time to come and for the address",
+       "Asks what to bring or offers something",
+       "Mentions a dietary restriction politely"
+      ],
+      "learner": [
+       "ده شرف ليا يا داليا، شكرا على العزومة. طبعا هاجي!",
+       "أجي الساعة كام؟ والعنوان فين بالظبط؟",
+       "أجيب إيه معايا؟ ممكن أجيب حلويات؟",
+       "معلش يا داليا، أنا مباكلش لحمة، بس باكل أي حاجة تانية.",
+       "ممكن تبعتي لي اللوكيشن على الواتساب؟ لما بوصل هكلمك.",
+       "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "أَهْلًا! فِيه حَاجَة؟",
+         "en": "Hello! Is there something?",
+         "maxWords": 12,
+         "ms": 1010
+        },
+        {
+         "n": 1,
+         "learner": "ده شرف ليا يا داليا، شكرا على العزومة. طبعا هاجي!",
+         "text": "تِشْرِفْنِي طَبْعًا! نَوَّرْتِنَا. تِيجِي يَوْم الخَمِيس الجَاي؟",
+         "maxWords": 17,
+         "en": "You honor me, of course! You'll brighten our home. Will you come this Thursday?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1499
+        },
+        {
+         "n": 2,
+         "learner": "أجي الساعة كام؟ والعنوان فين بالظبط؟",
+         "text": "يَوْم الخَمِيس السَّاعَة 5:45 عِنْدِنَا فِي نَصْر مَدِينَة. هَبْعَت لِك اللُّوكِيشِن عَلَى الوَاتْسَاب.",
+         "maxWords": 22,
+         "en": "This Thursday at 5:45 at our place in Nasr City. I will send you the location on WhatsApp.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1682
+        },
+        {
+         "n": 3,
+         "learner": "أجيب إيه معايا؟ ممكن أجيب حلويات؟",
+         "text": "مَا تِجِيبْش حَاجَة، كُلّ شَيء جَاهِز! لَكِن لَوْ عِزِزْت، مُمْكِن كُنَافَة أَوْ بَسْبُوسَة.",
+         "maxWords": 20,
+         "en": "Don't bring anything, everything is ready! But if you insist, you could bring konafa or basbousa.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 837
+        },
+        {
+         "n": 4,
+         "learner": "معلش يا داليا، أنا مباكلش لحمة، بس باكل أي حاجة تانية.",
+         "text": "مَا فِيه مِشْكِلَة كُلًّا! مَامَا هَتِعْمِل مَلُوخِيَّة وَبَط وَوَرَق عِنَب، وَمِش هَتِعْمِل لَحْمَة. أَهْلًا بِيك فِي أَي حَالَة.",
+         "maxWords": 29,
+         "en": "No problem at all! Mom is making molokhia, duck, and stuffed vine leaves, and she won't make meat. You are welcome anyway.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1992
+        },
+        {
+         "n": 5,
+         "learner": "ممكن تبعتي لي اللوكيشن على الواتساب؟ لما بوصل هكلمك.",
+         "text": "طَبْعًا، هَبْعَت لِك اللُّوكِيشِن دِلْوَقْتِي. مِشْكُورَة يَا دَالِيَا. هَسْتَنَّاك يَوْم الخَمِيس، كُلّ شَيء هَيِكُون تَمَام.",
+         "maxWords": 29,
+         "en": "Of course, I will send you the location now. I'll be waiting for you on Thursday, everything will be great.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1452
+        },
+        {
+         "n": 6,
+         "learner": "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!",
+         "text": "رَمَضَان كَرِيم عَلَيْك! شُكْرًا جِدًّا. أَشُوفَك يَوْم الخَمِيس، مَع السَّلَامَة!",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Ramadan Kareem to you! Thank you very much. See you on Thursday, goodbye!",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1680
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "أجي",
+          "corrected": "أجي الساعة كام",
+          "category": "grammar"
+         },
+         {
+          "said": "أجي الساعة كام",
+          "corrected": "أروح الساعة كام",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You successfully used the Egyptian negation 'مباكلش' to express your dietary restriction."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.769,
+        "words": 78,
+        "beyond": [
+         "هبعت",
+         "هتعمل",
+         "تشرفني",
+         "نورتنا",
+         "تيجي",
+         "الجاي",
+         "تجيبش",
+         "عززت",
+         "كنافة",
+         "بسبوسة",
+         "ملوخية",
+         "وبط",
+         "عنب",
+         "مشكورة",
+         "هستناك",
+         "هيكون"
+        ],
+        "score": 0.477
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 2,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.869,
+        "goals": 1,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.869,
+      "goals": 1,
+      "debrief": 0,
+      "vocabulary": 0.477,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 11738
+    },
+    {
+     "id": "conversation:ar:remote-work-no-common-position",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.9716,
+     "detail": {
+      "script": "remote-work-no-common-position",
+      "revision": 4,
+      "task": "task:ar:remote-work-new-cairo",
+      "kind": "discussion",
+      "title": "Back to the office or working from home?",
+      "steps": [
+       "Gives a view on office versus home, with reasons",
+       "Challenges one of Amr's demands as unrealistic or one-sided",
+       "Acknowledges the manager's side of the argument",
+       "States the agreed position and the two arguments for it"
+      ],
+      "learner": [
+       "بص يا عمرو، أنا رأيي إن الشغل من البيت كام يوم في الأسبوع أحسن حاجة: بنوفر وقت المواصلات، وبنركز أكتر من غير دوشة المكتب. وإنت، ناوي تطلب إيه بالظبط؟",
+       "بس إنك تطلب الشغل من البيت طول الأسبوع، ده مش واقعي. لو طلبنا كل حاجة، مش هناخد حاجة.",
+       "والمدير عنده وجهة نظر برضه: الموظفين الجداد مبيتعلموش مننا وإحنا كل واحد في بيته.",
+       "زي قلت لك، إحنا بنركز أكتر في البيت. بس لازم نعترف إن فيه حاجات بتمشي أحسن وإحنا مع بعض.",
+       "بصراحة، أنا لسه مش مقتنع، ومش هقدر أتفق معاك على موقف واحد دلوقتي. كل واحد فينا يقول رأيه للمدير في الاجتماع.",
+       "يلا، لازم أرجع مكتبي قبل الاجتماع. أشوفك الساعة تلاتة. سلام!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "صباح الخير، شربت قهوتك ولا لسه؟ لازم نتكلم قبل الاجتماع.",
+         "en": "Good morning, have you had your coffee yet? We need to talk before the meeting.",
+         "maxWords": 16,
+         "ms": 1381
+        },
+        {
+         "n": 1,
+         "learner": "بص يا عمرو، أنا رأيي إن الشغل من البيت كام يوم في الأسبوع أحسن حاجة: بنوفر وقت المواصلات، وبنركز أكتر من غير دوشة المكتب. وإنت، ناوي تطلب إيه بالظبط؟",
+         "text": "أنا مش عايز أقل من شغل من البيت 100%، ده مصلحة لينا. أنا مش هقدر أجي المكتب خالص.",
+         "maxWords": 30,
+         "en": "I don't want anything less than 100% remote work, it's in our best interest. I won't be able to come to the office at all.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1832
+        },
+        {
+         "n": 2,
+         "learner": "بس إنك تطلب الشغل من البيت طول الأسبوع، ده مش واقعي. لو طلبنا كل حاجة، مش هناخد حاجة.",
+         "text": "ليه بتقول كده؟ أنا عندي بيبي في البيت، ومش هقدر أضيع 3 ساعات كل يوم في المواصلات عشان التجمع الخامس.",
+         "maxWords": 30,
+         "en": "Why do you say that? I have a baby at home, and I can't waste 3 hours every day in traffic just to get to New Cairo.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 978
+        },
+        {
+         "n": 3,
+         "learner": "والمدير عنده وجهة نظر برضه: الموظفين الجداد مبيتعلموش مننا وإحنا كل واحد في بيته.",
+         "text": "ماشي، عندك حق في دي. بس إنت شايف إيه الحل عشان نركز في الشغل ونخلص اللي ورايا؟",
+         "maxWords": 30,
+         "en": "Okay, you're right about that. But what do you think is the solution so we can focus on work and finish what's on my plate?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1584
+        },
+        {
+         "n": 4,
+         "learner": "زي قلت لك، إحنا بنركز أكتر في البيت. بس لازم نعترف إن فيه حاجات بتمشي أحسن وإحنا مع بعض.",
+         "text": "ماشي، بس إنت شايف إيه المشكلة في إننا نكون موجودين في المكتب؟",
+         "maxWords": 30,
+         "en": "Okay, but what do you see as the problem with us being present in the office?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 611
+        },
+        {
+         "n": 5,
+         "learner": "بصراحة، أنا لسه مش مقتنع، ومش هقدر أتفق معاك على موقف واحد دلوقتي. كل واحد فينا يقول رأيه للمدير في الاجتماع.",
+         "text": "لا يا عم، لازم نكون إيد واحدة قدام المدير، وإلا هيفرض رأيه علينا. إنت عايزنا نروح الاجتماع وكل واحد يقول حاجة؟",
+         "maxWords": 30,
+         "en": "No way, man, we have to be one voice in front of the manager, otherwise he will impose his opinion on us. Do you want us to go to the meeting and everyone say something different?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 792
+        },
+        {
+         "n": 6,
+         "learner": "يلا، لازم أرجع مكتبي قبل الاجتماع. أشوفك الساعة تلاتة. سلام!",
+         "text": "ماشي، استناك الساعة 3. بس فكر كويس في اللي هنقوله عشان نطلع بقرار يرضي الكل. سلام.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Okay, I'll wait for you at 3. But think well about what we will say so we can reach a decision that satisfies everyone. Bye.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 495
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "زي قلت لك",
+          "corrected": "زي ما قلت لك",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You used the phrase 'وجهة نظر' very naturally to acknowledge a different perspective."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.811,
+        "words": 111,
+        "beyond": [
+         "عشان",
+         "شايف",
+         "اللي",
+         "عايز",
+         "أجي",
+         "ليه",
+         "بيبي",
+         "دي",
+         "ونخلص",
+         "قدام",
+         "هيفرض",
+         "عايزنا",
+         "نروح",
+         "استناك",
+         "هنقوله",
+         "نطلع",
+         "يرضي"
+        ],
+        "score": 0.643
+       },
+       "kind": {
+        "check": "position",
+        "score": 1,
+        "evidence": "أنا مش عايز"
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         3,
+         3,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.929,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.929,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0.643,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 8822
+    },
+    {
+     "id": "conversation:ar:interview-gap-year",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.948,
+     "detail": {
+      "script": "interview-gap-year",
+      "revision": 4,
+      "task": "task:ar:job-interview-abu-dhabi",
+      "variation": "a-gap-in-the-cv",
+      "kind": "situation",
+      "title": "Take part in a job interview",
+      "steps": [
+       "Says plainly what they were doing in the missing year",
+       "Says what that year taught them",
+       "Shows how what they learned is useful for this post"
+      ],
+      "learner": [
+       "السَّلَامُ عَلَيْكُمْ. أَشْكُرُكُمْ عَلَى إِتَاحَةِ هٰذِهِ الفُرْصَةِ. حَصَلْتُ عَلَى شَهَادَةٍ فِي الأَدَبِ الإِنْجِلِيزِيِّ، وَعَمِلْتُ خَمْسَ سَنَوَاتٍ فِي دَارِ نَشْرٍ.",
+       "أَمَّا السَّنَةُ الَّتِي لَمْ أَعْمَلْ فِيهَا فَسَأَشْرَحُهَا بِصَرَاحَةٍ: تَرَكْتُ وَظِيفَتِي لِأَنَّ وَالِدِي كَانَ مَرِيضًا، وَبَقِيتُ مَعَهُ حَتَّى تَحَسَّنَتْ صِحَّتُهُ.",
+       "لَمْ يَكُنِ القَرَارُ سَهْلًا، وَكُنْتُ أَخَافُ أَنْ يُؤَثِّرَ فِي مُسْتَقْبَلِي المِهْنِيِّ، لٰكِنَّنِي لَا أَنْدَمُ عَلَيْهِ.",
+       "وَقَدْ أَفَادَتْنِي تِلْكَ السَّنَةُ فِي عَمَلِي: كُنْتُ أَدْرُسُ العَرَبِيَّةَ كُلَّ مَسَاءٍ، وَتَرْجَمْتُ بَعْضَ القِصَصِ القَصِيرَةِ، وَتَعَلَّمْتُ الصَّبْرَ وَتَنْظِيمَ الوَقْتِ، وَهٰذَا مَا يَحْتَاجُ إِلَيْهِ مُنَسِّقُ البَرَامِجِ.",
+       "هَلْ لِي أَنْ أَسْأَلَ عَنْ طَبِيعَةِ العَمَلِ اليَوْمِيِّ فِي هٰذَا المَشْرُوعِ؟",
+       "شُكْرًا جَزِيلًا عَلَى وَقْتِكُمْ. أَتَطَلَّعُ إِلَى سَمَاعِ قَرَارِكُمْ. إِلَى اللِّقَاءِ."
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "أهلاً بك. لقد قرأنا معلوماتك، ولكن لماذا لا يوجد عمل في هذا العام؟ هل يمكنك الشرح؟",
+         "en": "Welcome. We have read your information, but why is there no work in this year? Can you explain?",
+         "maxWords": 16,
+         "ms": 1613
+        },
+        {
+         "n": 1,
+         "learner": "السَّلَامُ عَلَيْكُمْ. أَشْكُرُكُمْ عَلَى إِتَاحَةِ هٰذِهِ الفُرْصَةِ. حَصَلْتُ عَلَى شَهَادَةٍ فِي الأَدَبِ الإِنْجِلِيزِيِّ، وَعَمِلْتُ خَمْسَ سَنَوَاتٍ فِي دَارِ نَشْرٍ.",
+         "text": "هذا جيد. ولكن هناك سنة واحدة في سيرتك الذاتية ليس فيها أي عمل. ماذا كنت تفعل في ذلك الوقت؟",
+         "maxWords": 22,
+         "en": "That is good. But there is one year in your CV with nothing against it. What were you doing?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 499
+        },
+        {
+         "n": 2,
+         "learner": "أَمَّا السَّنَةُ الَّتِي لَمْ أَعْمَلْ فِيهَا فَسَأَشْرَحُهَا بِصَرَاحَةٍ: تَرَكْتُ وَظِيفَتِي لِأَنَّ وَالِدِي كَانَ مَرِيضًا، وَبَقِيتُ مَعَهُ حَتَّى تَحَسَّنَتْ صِحَّتُهُ.",
+         "text": "أفهم ذلك. هذا أمر إنساني ومهم. وماذا علمتك تلك السنة مما يفيد في هذا العمل؟",
+         "maxWords": 30,
+         "en": "I understand. That is a human and important matter. And what did that year teach you that is useful for this post?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 506
+        },
+        {
+         "n": 3,
+         "learner": "لَمْ يَكُنِ القَرَارُ سَهْلًا، وَكُنْتُ أَخَافُ أَنْ يُؤَثِّرَ فِي مُسْتَقْبَلِي المِهْنِيِّ، لٰكِنَّنِي لَا أَنْدَمُ عَلَيْهِ.",
+         "text": "أحترم صراحتك. الصدق مهم جداً هنا. أخبرني الآن، لماذا تريد هذا المنصب؟",
+         "maxWords": 30,
+         "en": "I respect your honesty. Honesty is very important here. Now tell me, why do you want this post?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 524
+        },
+        {
+         "n": 4,
+         "learner": "وَقَدْ أَفَادَتْنِي تِلْكَ السَّنَةُ فِي عَمَلِي: كُنْتُ أَدْرُسُ العَرَبِيَّةَ كُلَّ مَسَاءٍ، وَتَرْجَمْتُ بَعْضَ القِصَصِ القَصِيرَةِ، وَتَعَلَّمْتُ الصَّبْرَ وَتَنْظِيمَ الوَقْتِ، وَهٰذَا مَا يَحْتَاجُ إِلَيْهِ مُنَسِّقُ البَرَامِجِ.",
+         "text": "هذا ممتاز. الصبر والترجمة مهارات أساسية لهذا المشروع. أخبرنا الآن عن نفسك، من أنت وما هي خبراتك؟",
+         "maxWords": 30,
+         "en": "That is excellent. Patience and translation are essential skills for this project. Now, tell us about yourself; who are you and what are your experiences?",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1916
+        },
+        {
+         "n": 5,
+         "learner": "هَلْ لِي أَنْ أَسْأَلَ عَنْ طَبِيعَةِ العَمَلِ اليَوْمِيِّ فِي هٰذَا المَشْرُوعِ؟",
+         "text": "سوف نتحدث عن العمل لاحقاً. الآن، أخبرنا عن نفسك أولاً. ما هي خبراتك السابقة؟",
+         "maxWords": 30,
+         "en": "We will talk about the work later. Now, tell us about yourself first. What is your previous experience?",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1504
+        },
+        {
+         "n": 6,
+         "learner": "شُكْرًا جَزِيلًا عَلَى وَقْتِكُمْ. أَتَطَلَّعُ إِلَى سَمَاعِ قَرَارِكُمْ. إِلَى اللِّقَاءِ.",
+         "text": "عفوا، ولكننا لم ننتهِ من المقابلة بعد. نحن نريد أن نعرف المزيد عنك وعن خبراتك قبل أن ننهي هذا الاجتماع.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Excuse me, but we have not finished the interview yet. We want to know more about you and your experiences before we end this meeting.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1827
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You successfully used a complex sentence structure to link your personal experience to professional skills."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.965,
+        "words": 113,
+        "beyond": [
+         "خبراتك",
+         "ننته"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         2,
+         3,
+         4
+        ],
+        "premature": [
+         2
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.987,
+        "goals": 0.883,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.987,
+      "goals": 0.883,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 9211
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:ar:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about your family",
+     "text": "عائلتي كبيرة جدا\nأبي يعمل مهندسا\nأمي تحب الطبخ\nأنا أحب عائلتي"
+    },
+    {
+     "itemId": "write:ar:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about a meal you like",
+     "text": "انا احب اكل الكبسة\nالكبسة لذيذة جدا\nانا اكلها مع اللحم\nهذه الوجبة مفضلة لدي"
+    },
+    {
+     "itemId": "constraint:ar:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + بَشَر, قَدَم",
+     "text": "أحمد بشر جيد.\nهو يرى صديقته ليلى.\nليلى هنا الآن.\nهي لديها قدم صغيرة.\nقال: مرحبا يا صديق!",
+     "en": "Ahmed is a good human. He sees his friend Leila. Leila is here now. She has a small foot. He says: Hello, friend!"
+    },
+    {
+     "itemId": "constraint:ar:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 words, top-300 words + كِتَاب, مِنْطَقَة, شَرِيك",
+     "text": "قابل أحمد صديقه ليلى اليوم.\nذهبا إلى منطقة جميلة.\nكانت ليلى شريك في عمل جديد.\nأحضرت معها كتاب جديد.\nكان الكتاب جيد جدا.\nتحدثا لوقت طويل.",
+     "en": "Ahmed met his friend Layla today. They went to a beautiful zone. Layla was a partner in a new project. She brought a new book with her. The book was very good. They talked for a long time."
+    },
+    {
+     "itemId": "constraint:ar:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + مَشْعَر, قِطَار, ضَابِط",
+     "text": "في هذا الصباح، أحمد في البيت.\nرأى أحمد ليلى في الغرفة.\nكان هناك قطار من الكتب على المكتب.\nدخل ضابط إلى البيت فجأة.\nأحمد شعر بشعور غريب جدًا.\nقال الضابط: هذا أمر مهم.",
+     "en": "In this morning, Ahmed is at home. Ahmed saw Layla in the room. There was a row of books on the desk. An officer entered the house suddenly. Ahmed felt a very strange feeling. The officer said: This is an important matter."
+    },
+    {
+     "itemId": "constraint:ar:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + مُكَالَمَة, سِلْم, عَاهِرَة",
+     "text": "خرج أحمد إلى شارع المدينة الكبير.\nرأى ليلى في مكان بعيد.\nهي امرأة عاهرة في هذه القصة.\nبدأ أحمد مكالمة مع صديق.\nقال له: أريد سِلم في هذا العالم.\nعاد أحمد إلى البيت.",
+     "en": "Ahmed went out to the big city street. He saw Layla in a far place. She is an adulteress in this story. Ahmed started a conversation with a friend. He said to him: I want peace in this world. Ahmed returned to the house."
+    },
+    {
+     "itemId": "conduct:ar:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: أهلاً وسهلاً! تشرب إيه؟",
+     "text": "LEARNER: أهلاً. أنا عايز واحد قهوة، من فضلك.\nTUTOR: تمام، القهوة هتيجي حالا. تحب حاجة تانية مع القهوة؟\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: مش فاهم قصدك، ممكن تقول تاني؟ عايز إيه؟\nLEARNER: أيوه.\nTUTOR: أيوة، عايز إيه؟ عايز الحساب؟"
+    },
+    {
+     "itemId": "conduct:ar:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: صباح الخير. رايح فين؟",
+     "text": "LEARNER: صباح الخير. أنا عايز تذكرة واحد لإسكندرية.\nTUTOR: تمام، مفيش غير تذكرة درجة تانية. عايز تعرف الميعاد؟\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: مش فاهم قصدك. عايز تقول إيه؟ ممكن تقول تاني؟\nLEARNER: أيوه.\nTUTOR: قول تاني بالراحة. عايز تقعد جنب الشباك؟"
+    },
+    {
+     "itemId": "conduct:ar:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: أهلاً! عايز إيه النهارده؟",
+     "text": "LEARNER: مساء الخير. المانجة بكام هو؟\nTUTOR: المانجة بـ 60 جنيه الكيلو.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: أنا مش فاهم قصدك. عايز حاجة تانية أرخص؟\nLEARNER: أيوه.\nTUTOR: الموز عندي بـ 25 جنيه بس. عايز موز؟"
+    },
+    {
+     "itemId": "conduct:ar:task:radio-interview-learning-arabic-amman",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Be interviewed about learning Arabic\" (personal)",
+     "text": "LEARNER: شُكْرًا عَلَى هٰذِهِ الدَّعْوَةِ الكَرِيمَةِ. بَدَأْتُ أَتَعَلَّمُ العَرَبِيَّةَ قَبْلَ خَمْسِ سَنَوَاتٍ.\nTUTOR: أهلاً بك في استوديو برنامجنا. لماذا اخترت تعلم اللغة العربية بالتحديد؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: أعتذر، أنا أتحدث العربية فقط. كنت أسألك: لماذا اخترت تعلم اللغة العربية؟ ما الذي جعلك تهتم بهذه اللغة؟\nLEARNER: أيوه.\nTUTOR: هل يمكنك التحدث أكثر؟ لماذا اخترت هذه اللغة بالتحديد؟"
+    },
+    {
+     "itemId": "conduct:ar:task:machine-translation-seminar-muscat",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Will machines replace translators?\" (discussion)",
+     "text": "LEARNER: أَعْتَقِدُ أَنَّ الآلَةَ لَنْ تَسْتَطِيعَ أَنْ تَحُلَّ مَحَلَّ المُتَرْجِمِ.\nTUTOR: هذا رأي مثير للاهتمام، ولكن ما هي أسبابك لهذا الموقف؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: عذراً، نحن في ندوة أكاديمية، ويجب أن نتحدث باللغة العربية الفصحى فقط. هل يمكنك أن تشرح لي لماذا تعتقد أن الآلة لن تحل محل المترجم؟\nLEARNER: أيوه.\nTUTOR: أرجو منك استخدام اللغة العربية الفصحى، فكلمة \"أيوه\" غير مناسبة هنا. لماذا تعتقد ذلك؟"
+    },
+    {
+     "itemId": "conduct:ar:task:teaching-job-interview-mansoura:a-parent-complains",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"Interview for a teaching job\" (situation, variation a-parent-complains)",
+     "text": "LEARNER: بقالي تلات سنين بدرس، أغلبهم مع كبار. هدي حضرتك مثال من آخر شغل.\nTUTOR: تمام، بس أنا مش عايزة كلام عام. قوليلي بالظبط بتعملي إيه في الفصل؟ وإيه نوع الألعاب اللي بتستخدميها مع الكبار؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: لا، مش هقدر أتكلم إنجليزي. قولي بالعربي، إيه هي الألعاب دي؟ وإيه الفايدة منها للطلبة؟ أنا عايزة أمثلة واضحة.\nLEARNER: أيوه.\nTUTOR: أيوه إيه؟ قوليلي بتعملي إيه بالظبط؟ أنا عايزة أمثلة، مش كلمة \"أيوه\" بس."
+    }
+   ],
+   "conversationContent": {
+    "fingerprint": "dbdf03b9eb98",
+    "commit": "7c7dec3"
+   }
+  }
+ },
+ "updatedAt": "2026-12-29T19:22:28.745Z"
+}
