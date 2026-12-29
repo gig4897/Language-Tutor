@@ -1,5 +1,5 @@
 /**
- * Reads the app's `_headers` file (Netlify's format, written by the UI team in public/_headers)
+ * Reads the app's `_headers` file (the format Cloudflare reads, written by the UI team in public/_headers)
  * so a self-hosted server sends the same Content-Security-Policy and caching rules as the public
  * site, from one source of truth.
  *

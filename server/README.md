@@ -81,7 +81,7 @@ the same file in its Worker (`cloudflare/worker.ts`).
 | `static-headers.ts`               | Applies `public/_headers` (CSP, caching) to the self-hosted app                       |
 | `build.config.ts`                 | Bundles `selfhost.ts` into one file for the container image                           |
 | `dev.ts`                          | `pnpm dev:api` on :8787 (Vite proxies `/api` to it)                                   |
-| `../netlify/functions/api.ts`     | Serverless entry; answers a JSON 404 for everything when `DATABASE_URL` is unset      |
+| `../cloudflare/worker.ts`         | The public site: static files, no API; passes on learners' own Workers AI requests    |
 | `email.ts`                        | The seam for email verification and password reset (no mail provider is configured)   |
 
 ## Configuration
