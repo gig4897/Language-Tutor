@@ -1,6 +1,6 @@
 /**
  * Postgres pool that suits both targets:
- *  - Netlify Functions + Neon: a small pool that is reused while the function instance is warm,
+ *  - a serverless host + Neon: a small pool that is reused while the function instance is warm,
  *    against Neon's pooled (PgBouncer) endpoint, with verified TLS.
  *  - plain Node + plain Postgres: the same pool, no TLS for a local or private-network database.
  */
