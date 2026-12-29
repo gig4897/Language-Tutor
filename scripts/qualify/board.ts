@@ -12,7 +12,7 @@ import { LANG_CODES } from '../../src/contracts/languages';
 import type { LangCode } from '../../src/contracts/languages';
 import { BOARD_LEVELS, MODEL_BOARD_PATH, zModelBoard } from '../../src/contracts/model-board';
 import type { BoardCell, BoardModel, ModelBoard } from '../../src/contracts/model-board';
-import { EXAM_VERSION, LIVE_PROMPTS_EDITION, THRESHOLDS, judge, recommend } from '../../src/qualify';
+import { EXAM_VERSION, LIVE_PROMPTS_EDITION, NOT_SAT, THRESHOLDS, judge, recommend } from '../../src/qualify';
 import type { ConversationSummary, Judgement, Recommendation, Thresholds } from '../../src/qualify';
 import { ROOT } from './lib';
 import { metaOf } from './models';
@@ -55,6 +55,8 @@ export const BOARD_RULES: string[] = [
 export const talkOf = (result: LangResult | undefined): ConversationSummary | null =>
   result?.conversation && (result.livePrompts ?? 1) === LIVE_PROMPTS_EDITION ? result.conversation : null;
 
+const SET_ASIDE = "Its conversations were played with an earlier version of the tutor's instructions, so they are not counted.";
+
 export interface CellView {
   judgement: Judgement;
   recommendation: Recommendation;
@@ -89,9 +91,11 @@ function cellOf(lang: LangCode, result: LangResult | undefined, current: boolean
   if (stale) notes.push(!view.current ? 'From an earlier exam paper; not tested again on the current one.' : 'From the short check, not the full exam.');
   if (judgement.beginnersOnly) notes.push(`Fit for beginners only: ${points(judgement.intermediate ?? 0)} on intermediate (B1–B2) material.`);
   if (judgement.conversation !== 'untested' && judgement.verdict !== judgement.paperVerdict) notes.push(`Held back by the conversation test (${points(judgement.conversationScore ?? 0)}).`);
+  const setAside = !stale && !!result.conversation && !talkOf(result);
+  if (setAside) notes.push(SET_ASIDE);
   // Why a fit model has no box: the first thing that stands in the way.
   if (!stale && judgement.paperVerdict === 'good' && !recommendation.recommended && !recommendation.provisional) {
-    for (const reason of recommendation.missing) if (!notes.some((note) => note.startsWith('Fit for beginners only') && reason.startsWith('Intermediate')) && notes.length < 3) notes.push(reason);
+    for (const reason of recommendation.missing) if (!(setAside && reason === NOT_SAT) && !notes.some((note) => note.startsWith('Fit for beginners only') && reason.startsWith('Intermediate')) && notes.length < 3) notes.push(reason);
   }
   if (!stale && judgement.conversation === 'unread' && recommendation.provisional) notes.push('Conversation test sat; its lines have not been read yet.');
   const lost = lostAnswers(result);

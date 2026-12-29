@@ -349,7 +349,7 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     return `${c.read ? '' : '_'}${pct(c.score)}${c.read ? '' : ' unread_'}<br><sub>${levels}</sub>`;
   };
   out.push(
-    `Conversation score, and under it the score at ${CONVERSATION_LEVELS.join(' · ')}. _Unread_ = automatic checks only. · = not sat.`,
+    `Conversation score, and under it the score at ${CONVERSATION_LEVELS.join(' · ')}. _Unread_ = automatic checks only, which are about ten points kinder than a reader. · = no result with the tutor's current instructions.`,
     '',
     table(['Model', 'Size', ...LANG_CODES.map(langName)], sat.map((file) => [`**${displayName(file)}**`, sizeLabel(file), ...LANG_CODES.map((lang) => cell(file, lang))])),
   );

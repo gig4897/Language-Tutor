@@ -120,7 +120,7 @@ describe('the board, on made-up results', () => {
     const old = result(0.95, 0.96, 0.93, { conversation: talk(0.97, true), livePrompts: LIVE_PROMPTS_EDITION - 1 });
     const cell = buildBoard([model('google/gemma-4-31b-it', { fr: old, es: { ...old, livePrompts: undefined } })]).models[0]?.results;
     for (const lang of ['fr', 'es'] as const) {
-      expect(cell?.[lang]).toMatchObject({ verdict: 'good', recommended: false, notes: ['It has not sat the conversation test.'] });
+      expect(cell?.[lang]).toMatchObject({ verdict: 'good', recommended: false, notes: [expect.stringMatching(/earlier version of the tutor's instructions, so they are not counted/)] });
       expect(cell?.[lang]?.conversation).toBeUndefined();
     }
   });

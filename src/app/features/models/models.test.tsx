@@ -110,7 +110,7 @@ describe('the models page — the table', () => {
     expect(spanish).toMatch(/Beginner95Intermediate91Conversation92Conversation at A196Conversation at A294Conversation at B191Conversation at B288/);
     expect(spanish).toMatch(/Its conversations were read line by line, by an AI reader\./);
     const hindi = cells[1]!.querySelector('[data-testid="sub-scores"]')!.textContent ?? '';
-    expect(hindi).toMatch(/Beginner93Intermediate90Has not sat the conversation test\.3 answers were lost to failed or timed-out requests and scored 0\./); // then the board's own note
+    expect(hindi).toMatch(/Beginner93Intermediate90No conversation result\.3 answers were lost to failed or timed-out requests and scored 0\./); // then the board's own note
     expect(cells[3]!.textContent).toMatch(/Fit for beginners only/); // the board's own note
     // Only that row opened.
     expect(rowOf(table, 'google/gemma-4-31b-it').querySelector('[data-testid="sub-scores"]')).toBeNull();

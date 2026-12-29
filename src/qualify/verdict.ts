@@ -228,6 +228,9 @@ export function judge(
   };
 }
 
+/** Said when a model has no conversation result, however good its paper. */
+export const NOT_SAT = 'It has not sat the conversation test.';
+
 export interface Recommendation {
   /** Fit at every level of training, the conversation test included and read, on a complete and current result. */
   recommended: boolean;
@@ -251,7 +254,7 @@ export function recommend(judgement: Judgement, result: { complete: boolean; cur
   if (judgement.paperVerdict !== 'good') missing.push(`Not fit on the exam paper (${percent(judgement.score)}).`);
   if (judgement.basic === undefined || judgement.basic + 1e-9 < thresholds.recommend.basic) missing.push(`Beginner material: ${judgement.basic === undefined ? 'not measured' : percent(judgement.basic)}.`);
   if (judgement.intermediate === undefined || judgement.intermediate + 1e-9 < thresholds.recommend.intermediate) missing.push(`Intermediate material: ${judgement.intermediate === undefined ? 'not measured' : percent(judgement.intermediate)}.`);
-  if (judgement.conversation === 'untested') missing.push('It has not sat the conversation test.');
+  if (judgement.conversation === 'untested') missing.push(NOT_SAT);
   else {
     if ((judgement.conversationScore ?? 0) + 1e-9 < thresholds.conversation.good) missing.push(`Conversation: ${percent(judgement.conversationScore)}.`);
     for (const level of CONVERSATION_LEVELS) {

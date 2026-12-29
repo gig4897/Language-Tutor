@@ -459,7 +459,7 @@ function Result({ view, detailed }: { view: CellView; detailed: boolean }) {
           {cell.conversation ? (
             <span className="mt-1 block text-xs text-muted">{cell.conversation.read ? 'Its conversations were read line by line, by an AI reader.' : 'Its conversations have not been read yet.'}</span>
           ) : (
-            <span className="mt-1 block text-xs text-muted">Has not sat the conversation test.</span>
+            <span className="mt-1 block text-xs text-muted">No conversation result.</span>
           )}
           {(cell.notes ?? []).map((note) => (
             <span key={note} className="mt-1 block text-xs text-ink">
@@ -639,7 +639,7 @@ function Details({ view }: { view: CellView }) {
       ) : (
         <p>No sub-scores published.</p>
       )}
-      <p className="mt-2">{cell.conversation ? (cell.conversation.read ? 'Its conversations were read line by line, by an AI reader.' : 'Its conversations have not been read yet.') : 'Has not sat the conversation test.'}</p>
+      <p className="mt-2">{cell.conversation ? (cell.conversation.read ? 'Its conversations were read line by line, by an AI reader.' : 'Its conversations have not been read yet.') : 'No conversation result.'}</p>
       {(cell.notes ?? []).map((note) => (
         <p key={note} className="mt-1 text-ink">
           {note}
