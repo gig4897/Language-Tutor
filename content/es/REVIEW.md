@@ -308,3 +308,59 @@ mejor* was read only as quoted by the search engine.
 - Prices, timetables, procedures and medical advice inside `tutorFacts` are scenario material.
   The doses and warning signs in `task:es:sprained-ankle-huaraz` and the pharmacy variations are
   ordinary first-line advice, but they were not checked against a clinical source.
+
+# Task variations, second reading (2026-12-29)
+
+An independent AI second reader, not the author, read the goal steps, facts, roles, twists and hint
+phrases of all 304 variations in `tasks.json`, together with the base facts and base phrases that a
+variation inherits. No reference work was looked up; no human native speaker has read them yet.
+
+## What was changed
+
+Hint phrases (9 variations):
+
+- `ask-way-san-telmo` / `to-puerto-madero`: "Disculpá, ¿cómo llego…?" → "Disculpa, ¿cómo llego…?";
+  `invite-friend-asado` / `fede-invites-you`: "¿A qué hora querés que llegue?" → "…quieres que
+  llegue?"; `party-small-talk-montevideo` / `second-meeting`: "¿Hace cuánto que venís…?" →
+  "…vienes…?". The learner is not asked to produce vos forms (see `README.md`).
+- `dentist-appointment-phone` / `nothing-after-five`: "El jueves puedo salir antes del trabajo." can be
+  read as "go out before work" → "…salir temprano del trabajo."
+- `tour-refund-san-pedro` / `voucher-only`: "Un vale por un año" reads as a voucher that buys a year →
+  "Un vale válido por un año…"
+- `plan-surprise-party-santo-domingo` / `rain-forecast`: "¿Y si lo pasamos…?" had no masculine noun to
+  refer to → "¿Y si pasamos la fiesta al garaje de tu tía?"
+- `meet-hostel-roommate-cusco` / `she-leaves-at-five` ("juntos / juntas") and `pick-series-lavapies` /
+  `no-evening-in-common` ("cada uno / cada una"): both genders given, as elsewhere in the pack.
+- `open-bank-account-san-jose` / `no-proof-of-address`: it inherited "¿Sirve el contrato de alquiler
+  como comprobante?" although the twist says there is no contract. It now has its own six phrases, four
+  of them new, which nobody else has read.
+
+Facts, a role and a twist (4 variations):
+
+- `future-plans-guadalajara` / `ten-years-ago`: Fernanda is 31, so ten years ago she was 21, but the knee
+  injury that ended her plan was "at twenty" → "at twenty-two".
+- `order-tapas-la-latina` / `friend-eats-no-meat`: warned about an ensaladilla that is not among today's
+  tapas and left out the boquerones, which are. It now names the boquerones as fish.
+- `ask-way-san-telmo` / `he-is-a-visitor-too`: the role said the first man "can only say" that he does
+  not know the city, while his facts have him suggest the kiosk. The role now says so too.
+- `try-on-jacket-fuencarral` / `zip-sticks`: "the last M" → "the last M in dark green"; the base facts
+  also have an M in navy.
+
+No goal or goal step was changed.
+
+## Still uncertain
+
+- **Settled afterwards:** `mostly-your-fault` now has its own phrases (the inherited ones pulled against
+  owning up), and the vos forms offered to the learner in the base phrases of
+  `ask-way-san-telmo`, `invite-friend-asado`, `choose-trip-patagonia-iguazu`, `party-small-talk-montevideo` and
+  `settle-flatmate-conflict-almagro` are now tú forms, as the README asks. "¿Desayunamos juntos
+  mañana?" in `meet-hostel-roommate-cusco` has no feminine marked. The five new phrases of
+  `mostly-your-fault` and the four of `no-proof-of-address` have not had a second reader.
+- **Inherited phrases that do not help much**, though they contradict nothing: present-tense family
+  phrases in `family-photos-host-antigua` / `family-when-you-were-ten`, past-tense trip phrases in
+  `trip-story-train-granada` / `dream-trip`, future plans in `future-plans-guadalajara` /
+  `ten-years-ago`.
+- For a native speaker: "di marcha atrás contra un poste" (Argentina), "¿Con cuánto tiempo tendría que
+  avisar?" (Spain, where *antelación* is usual), "cuando ven pantallas de noche" (Mexico) and "Me estoy
+  quedando en una pensión" (Costa Rica). All are correct; whether they are what people there would say
+  is the question.
