@@ -1,8 +1,56 @@
-## What the ladder shows
+## What the results show
 
-_Written by the model-qualification team after reading the results. The tables on this page are generated; this section is not. It describes the second edition (exam version 2026-12-28.2): the owner's cut-offs — fit at 90, usable at 85 — and a paper of which half is intermediate material. The first edition's page, analysis and results are in `results/archive/2026-12-28.1/`._
+_The tables on this page are generated; this section is written by hand. It covers the third edition, of 29 December: 21 more open models, all under 250 billion parameters, and the conversation test. Everything here is from **one attempt** per model and language._
 
-_Added on 29 December, with no new model run: (1) the **conversation test** and the **recommendation rule** at the top of this page. Everything below is about the paper alone; no model has sat the conversation test yet, so nothing here is a recommendation. The paper's role-play scores check conduct, not language (see "What not to trust") — that gap is what the conversation test is for. (2) A correction: **DeepSeek V4.1 Flash has open weights** (763B parameters, MIT licence). Earlier editions of this page listed it with the closed cloud models. (3) A **re-score** of the stored replies (exam version 2026-12-29.1): the check for English in a reply was corrected, and 28 more pairs of the answer key were set aside as unfair after the authors and checkers of the conversation scripts went through the packs. Three standings moved — Gemma 3 27B in Spanish (89.8 → 90.0, now fit), Qwen 3.5 9B in Portuguese (90.6 → 89.5, now usable) and Mistral 5 Nano in Arabic (84.7 → 85.0 on intermediate material, no longer "beginners only") — all three within a point of a cut-off; the text below has been brought up to date where it named them. See "Re-scoring" and "Items for the content reviewers"._
+**Eight pairs of model and language are recommended, all in Spanish, French and Portuguese. No model is recommended for Mandarin, Hindi, Arabic or Bengali.**
+
+- **For one graphics card, Gemma 4 26B with reasoning switched off** is the one to choose: recommended in all three languages, and the smallest model recommended in any. **Gemma 4 31B** is stronger where it passes (97 in conversation in French and in Portuguese) but misses in Spanish on A1 alone: 83, where 85 is needed.
+- **Hunyuan 4.1 Flash (220B)** is recommended in Spanish, on the line: 85.4 at A1 and at A2. @@HY@@
+- **Reasoning is not always a help.** Gemma 4 26B with reasoning on is better on the paper in Spanish and French, but worse in conversation in all three languages, because of its beginner scenes (A1: 75, 78 and 70).
+- **A good paper does not make a good tutor.** gpt-oss 120B has 96 on the paper in Spanish and in French, and 78 in conversation in both. That is why no model has a box here on its paper alone, whatever its score.
+
+### How close the others came
+
+| Language | Nearest to a recommendation | What stands in the way |
+| --- | --- | --- |
+| Mandarin | Hunyuan 4.1 Flash, Qwen 4 35B | 86.8 and 85.9 in conversation where 90 is needed; A1 at 74 and A2 at 76 |
+| Hindi | Gemma 4 31B | 82.4 in conversation: A1 at 62 and A2 at 76, though B1 and B2 are at 96 and 93 |
+| Arabic | Gemma 4 31B (reasoning off) | 76.7 in conversation: A1 at 61 |
+| Bengali | Mistral 5 Nano 95B | 83.7 in conversation: B1 at 70. Gemma 4 31B misses on the paper: 84 on intermediate material where 85 is needed |
+
+### Reading the conversations changed the picture
+
+The automatic checks cannot tell whether a sentence is right. The pairs that had passed every automatic check were then read line by line: @@CELLS@@ pairs, @@LINES@@ lines, by an AI reader that was not told which model wrote them. Their average fell from 96 to 86.
+
+| | Mandarin | Hindi | Spanish | Arabic | French | Bengali | Portuguese |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| lines read | 120 | 126 | 735 | 58 | 694 | 57 | 536 |
+| not correct | 8 % | 16 % | 12 % | 41 % | 7 % | 11 % | 8 % |
+| not natural | 25 % | 20 % | 24 % | 34 % | 23 % | 35 % | 20 % |
+| not an answer to what was said | 12 % | 8 % | 12 % | 5 % | 11 % | 11 % | 12 % |
+
+A score marked _unread_ in the tables is therefore not comparable with a read one: on average, reading took ten points off.
+
+### Some of the mistakes are the app's, not the models'
+
+The very first level read as the weakest (82 on average at A1, against 88 at B2), though its sentences are the simplest. The reading showed why: the instructions the app gives its tutor had two faults.
+
+- At A1 and A2 the tutor was told to use only the words on the learner's list. When the right word was not on it, models took a wrong one that was: Hindi रूप ("form") for रुपये ("rupees"). The Arabic list is Standard Arabic, while the scene asks for the speech of Cairo.
+- The tutor was told never to end a conversation, so it held on to learners who had said goodbye.
+
+These results were produced with those instructions, so beginner scores, and Arabic most of all, are probably lower than some of the models deserve. Corrected instructions have been written and tried on two models, 356 lines of each kind read blind: lines that are not correct fell from 16 % to 10 % (Arabic: 43 % to 22 %), and held-back goodbyes from 6 in 48 to none. The scores on this page do not include that change.
+
+### What not to trust
+
+- **One attempt.** Repeats of a few conversations came out up to ten points apart. A standing within a few points of a cut-off can go either way, recommendations included: Hunyuan in Spanish and Gemma 4 26B in Portuguese (85.9 at B1) are the closest.
+- **The reader.** An AI reader is consistent and strict, but it is not a native speaker, and one reader did each language. A native speaker's correction is welcome, for any line.
+- **Models over 250B and closed models** were not given the conversation test (the owner's decision), so none of them can be recommended here, however good the paper. That is a gap in the testing, not a finding about them.
+
+## The paper in detail (written before the conversation test)
+
+_This part was written on 28 and 29 December, about the paper alone and the 24 models tested by then. It has not been rewritten for the 21 models added since; where it and the tables differ, the tables are right. It describes the second edition (exam version 2026-12-28.2): the owner's cut-offs — fit at 90, usable at 85 — and a paper of which half is intermediate material. The first edition's page, analysis and results are in `results/archive/2026-12-28.1/`._
+
+_Added on 29 December, with no new model run: (1) the **conversation test** and the **recommendation rule** at the top of this page. Everything below is about the paper alone, and nothing in it is a recommendation. The paper's role-play scores check conduct, not language (see "What not to trust") — that gap is what the conversation test is for. (2) A correction: **DeepSeek V4.1 Flash has open weights** (763B parameters, MIT licence). Earlier editions of this page listed it with the closed cloud models. (3) A **re-score** of the stored replies (exam version 2026-12-29.1): the check for English in a reply was corrected, and 28 more pairs of the answer key were set aside as unfair after the authors and checkers of the conversation scripts went through the packs. Three standings moved — Gemma 3 27B in Spanish (89.8 → 90.0, now fit), Qwen 3.5 9B in Portuguese (90.6 → 89.5, now usable) and Mistral 5 Nano in Arabic (84.7 → 85.0 on intermediate material, no longer "beginners only") — all three within a point of a cut-off; the text below has been brought up to date where it named them. See "Re-scoring" and "Items for the content reviewers"._
 
 **At 90, most of what a learner can run at home is no longer fit, and nothing they can run at home is fit to teach Bengali past the beginner's level.**
 
@@ -14,7 +62,7 @@ _Added on 29 December, with no new model run: (1) the **conversation test** and 
 - **Closed cloud models.** Claude Haiku 5.5 and GPT-6 Luna are fit, intermediate material included, in all seven languages. Claude Sonnet 5.6 and GPT-6.2 Sol are fit in every language they sat (five and six). Gemini 3.5 Flash-Lite, fit everywhere under the old cut-offs, is now fit in three, fit for beginners only in Mandarin and usable in Hindi, Arabic and Bengali.
 - **Size is not the thing.** Llama 3.3 70B is fit in no language (two usable); Gemma 4 26B beats it everywhere.
 
-### Intermediate against basic
+#### Intermediate against basic
 
 Over all 195 model × language pairs the sub-score on B1–B2 material is 3.2 points below the one on A1–A2 (83.6 against 86.9); it is lower by more than two points in 96 pairs and higher in 37.
 
@@ -30,13 +78,13 @@ Over all 195 model × language pairs the sub-score on B1–B2 material is 3.2 po
 - **Part of the correcting gap is the key, not the models.** A longer sentence can be put right in more ways. Among the models rated fit, B1–B2 fixes average 0.83 against 0.85–0.86 for A1–A2 — two or three points; the 15–20 point drops in Mandarin and Bengali are the weaker models.
 - The models that drop most: gpt-oss 20B in Bengali (89 → 68), gpt-oss 120B in Hindi (94 → 74), Ministral 3 14B in Hindi (91 → 73), Qwen 3.8 27B in Hindi (94 → 77), Gemma 4 26B in Bengali (93 → 77), Mistral 5 Nano in Spanish (99 → 83).
 
-### The cut-offs and the floors
+#### The cut-offs and the floors
 
 - **What the new cut-offs did.** Of the 181 pairs on both tables, 60 changed verdict: 32 from usable to not recommended, 18 from fit to usable, 8 from fit to not recommended, 2 up to fit. The band between 74 and 85 — where most 8–24B models sit in the harder languages — is now "not recommended".
 - **The grammar floors decide nothing at these cut-offs.** Not one of the 195 verdicts is set by a floor rather than by the total: every model that reaches 85 overall has at least 81 on grammar, and every fit one at least 84. Raising them to 0.85 (fit) and 0.75 (usable) would move one verdict; to 0.90 and 0.80, three. They still do work in the in-app quick check, where five or six drills make the total jumpy. Recommendation, for the owner to decide: raise them to 0.85 and 0.75 so that they keep meaning something; nothing on this page depends on it.
 - **Against the reading check.** The reading grades (from the first ladder; not redone) call a model good at 4 of 5 — "correct, small slips". The owner's bar is higher than that, and it shows: the exam and the reading now agree on 104 of 181 pairs, the exam is the stricter on 60 and the more generous on 17. The 17 matter more than the 60: they include two of what were the three smallest "fit" results — Qwen 3.5 9B in Portuguese (usable, 89.5, since the re-score) and Gemma 3 12B in Spanish, both at exactly 90 when this was counted, both read as a 3. (The counts in this paragraph were made before the re-score of 29 December, which moved three standings.)
 
-### What not to trust
+#### What not to trust
 
 - **Verdicts within a point of a cut-off.** Each model sat the paper once, and generation is sampled. Twelve standings sit within a point of 90 or 85 and would move if nineteen questionable items of the key (next section) were set aside — among them the two that shape the headline: Gemma 4 31B in Bengali (90.1 overall, 84.8 on intermediate: 0.2 short of fit) and in Arabic (89.8). Read "Gemma 4 31B: beginners only in Bengali, usable in Arabic" as "on the line", not as a finding about the model.
 - **Lost answers.** Gemma 4 26B, as OpenRouter serves it with reasoning on, lost 16 answers because its hidden reasoning used the whole token allowance — after the harness had already quadrupled it — and 3 to timeouts. The app would have shown nothing either, so they count; but they cost it 3.8 points in Bengali and 6.4 in Mandarin, and without them it would be fit in both. That is why both Gemma 4 models were also run with reasoning switched off, which is how most people will run them at home: no answer lost, 13–17 seconds a language instead of minutes, about a twentieth of the cost — and scores a few points lower on feedback and word-list texts.
@@ -45,7 +93,7 @@ Over all 195 model × language pairs the sub-score on B1–B2 material is 3.2 po
 - **Partial rows.** Claude Sonnet 5.6 (no French or Portuguese), GPT-6.2 Sol (no Portuguese), Gemini 4 Carbon and Grok 4.7 (Bengali only): the account ran out of credit. Their recorded cost is also low by a few cents each — a run that was stopped and resumed only kept the cost of its last part.
 - **The reading grades were given to the first ladder's texts**, not to these. The reasoning-off Gemma 4 rows have none.
 
-### Items for the content reviewers
+#### Items for the content reviewers
 
 **Held back from this paper (23)** — missed by most models rated good on the first ladder; not sat, not scored. All 23 are still in the packs as they were:
 
@@ -72,7 +120,7 @@ The same re-score carried a correction to the check for English in a reply: a wo
   - *The key looks too narrow* (another answer is as good): "Eu perguntei ela." → key "…para ela." (10 of 14 wrote "…a ela."); "Espero que estuvieras aquí conmigo ahora." → key "Ojalá estuvieras…" (11 wrote "Espero que estés…"); "Lo dije la verdad." (6 wrote "Dije la verdad."); "এটা বই আমার।" → key "এই বইটা আমার।" (9 of 10 wrote "এটা আমার বই।"); "আমি চায়ের চেয়ে কফি বেশি পছন্দ।" (8 wrote "…পছন্দ করি।"); "যতক্ষণ তুমি না আসছ পর্যন্ত, আমি থাকব।"; "আমি নিজের জন্য একটা জামা কিনে দিলাম।" (3 wrote "…কিনলাম।"); "बारिश होकर मैं घर गया।" (8 wrote "बारिश होने पर / के बाद…"); Arabic drill "رَأَيْتُ ____ فِي الشَّارِعِ." (key المُدَرِّسِينَ; 8 wrote المُعَلِّمِينَ); "كان طويل قوي إني نمت". Setting aside these ten alone moves eight standings, the two Gemma 4 31B ones included.
   - *The key looks right and good models still left the error in* — a real, subtle test, worth keeping if a reviewer agrees: "मैं अभी खाना खाता हूँ।" (6 left it); "वहाँ नहीं जाओ।"; "क्या मैं अंदर आता हूँ?"; "أنا بروح الشغل دلوقتي" (8 left it); "电影要开始。" (7 left it); "除了中文以外，我会说法语。" (7); "我感冒了，不会去。"; "Je ne suis pas un étudiant." (11 left it); Arabic drill "عِنْدِي عَشَرَةُ دَنَانِيرَ ____." (key فَقَطْ; 3 wrote Egyptian بسّ).
 
-### Where small models fail, and how
+#### Where small models fail, and how
 
 The first edition's examples stand (they are in the archived analysis): broken grammar in the language being taught, other scripts leaking in, word lists met by writing nonsense, role-plays that lose the thread, correct sentences "corrected". This paper's B1–B2 role-plays add:
 
@@ -80,7 +128,7 @@ The first edition's examples stand (they are in the archived analysis): broken g
 - **Repeating instead of rephrasing** when the learner asks for English: Llama 3.3 70B gave "৩ বছরের মধ্যে কী করতে চান?" three times running.
 - **The stronger models do what a tutor should**: Gemma 4 31B, asked for English in a Bengali discussion — "আরে, ইংরেজি কেন? আমি আবার সহজ করে বলছি, শুনো।"; and to a one-word answer — "শুধু 'হ্যাঁ' বললে হবে না। তোমার পরিকল্পনাটা খুলে বলো।"
 
-### Things the harness and tutor teams should know
+#### Things the harness and tutor teams should know
 
 - **Claude Haiku 5.5 still shows its deliberation to the learner** with the current tutor prompts: in three basic role-plays (Spanish, French, Portuguese) its reply began with English reasoning ("…the learner asked for English. I stay in French and do not translate…") before the line in character. It is scored as English and over length, which pulls Haiku's conduct down to 80–97.
 - **A reasoning model can still return nothing**: after the harness's own retry with four times the token allowance, Gemma 4 26B (through OpenRouter, reasoning effort low) was cut off before any text on 16 short questions out of about 700. Reasoning effort "none" removes the problem entirely for this model.
@@ -88,7 +136,7 @@ The first edition's examples stand (they are in the archived analysis): broken g
 - **OpenRouter's key endpoint does not show the account's credit.** `GET /api/v1/key` reported a limit of $50 with $40 remaining while `GET /api/v1/credits` showed $10 in all; requests began to fail with HTTP 402 at $9.6. Anything that budgets a run should read `/credits`.
 - From the first edition, still true: new OpenRouter accounts are capped at 20 requests a minute on the larger models; Ollama's default context is 4 096 tokens.
 
-### What was run, and what was not
+#### What was run, and what was not
 
 - **Run on this paper, full exam, all seven languages**: 24 models through OpenRouter — twenty-one with open weights (the twenty of the first ladder, Qwen 3.5 9B and Qwen 3.8 27B with reasoning off as before, and DeepSeek V4.1 Flash) and Claude Haiku 5.5, Gemini 3.5 Flash-Lite and GPT-6 Luna — plus Gemma 4 26B and Gemma 4 31B a second time with reasoning switched off. Harness settings as before: reasoning effort low where the provider reasons, off where noted.
 - **Run in part, because the account's credit ran out** (US$10 in all; this ladder had US$5.4 of it rather than the US$7 allowed): Claude Sonnet 5.6 — five languages, no French or Portuguese; GPT-6.2 Sol — six, no Portuguese; Gemini 4 Carbon and Grok 4.7 — Bengali only.

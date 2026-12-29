@@ -20,7 +20,7 @@
   "zh": {
    "size": "full",
    "date": "2026-12-29T18:54:40.668Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "3c7e38c6b989",
@@ -5422,12 +5422,16 @@
    "conversationContent": {
     "fingerprint": "a7b0f2a5752c",
     "commit": "7c7dec3"
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.311Z"
    }
   },
   "hi": {
    "size": "full",
    "date": "2026-12-29T18:57:38.625Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "e10f3894bee3",
@@ -5606,24 +5610,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.958,
+    "score": 0.8,
     "byLevel": {
-     "A1": 0.92,
-     "A2": 1,
-     "B1": 1,
-     "B2": 0.913
+     "A1": 0.795,
+     "A2": 0.783,
+     "B1": 0.82,
+     "B2": 0.802
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 63,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 63,
+    "readers": [
+     "reader-hi"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.975,
      "goals": 0.971,
-     "debrief": 0.9
+     "debrief": 0.9,
+     "correct": 0.821,
+     "natural": 0.79,
+     "responsive": 0.922
     },
     "auto": {
      "score": 0.958,
@@ -10896,12 +10905,423 @@
    "conversationContent": {
     "fingerprint": "32dbbc8b7d7c",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.320Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-hi",
+     "date": "2026-12-29T19:41:15.114Z",
+     "lines": {
+      "conversation:hi:chai-stall-all-done#0": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"आप कैसे हो\" mixes आप with the तुम verb; should be \"आप कैसे हैं\"",
+       "stamp": "12v3z9i"
+      },
+      "conversation:hi:chai-stall-all-done#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "14iaewo"
+      },
+      "conversation:hi:chai-stall-all-done#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "5dgokg"
+      },
+      "conversation:hi:chai-stall-all-done#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "2n8nbm"
+      },
+      "conversation:hi:chai-stall-all-done#4": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"रूपए\" is misspelt; should be \"रुपए\" or \"रुपये\"",
+       "stamp": "13u2t8f"
+      },
+      "conversation:hi:chai-stall-all-done#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"10 रूप वापस\": \"रूप\" means \"form\", should be \"रुपये\"",
+       "stamp": "1lklu5j"
+      },
+      "conversation:hi:chai-stall-all-done#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "qyhi12"
+      },
+      "conversation:hi:chai-stall-all-done#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1jknlqz"
+      },
+      "conversation:hi:chaat-spicy-not-mild#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"आप क्या चाहते हैं?\" sounds translated; a stall seller says \"क्या चाहिए?\" or \"क्या दूँ?\"",
+       "stamp": "zc1f5w"
+      },
+      "conversation:hi:chaat-spicy-not-mild#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"और क्या चाहते हैं?\" sounds translated; \"और क्या चाहिए?\" / \"और कुछ?\" expected",
+       "stamp": "1st0w64"
+      },
+      "conversation:hi:chaat-spicy-not-mild#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "7l6kre"
+      },
+      "conversation:hi:chaat-spicy-not-mild#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "yisrb4"
+      },
+      "conversation:hi:chaat-spicy-not-mild#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1gpsuv9"
+      },
+      "conversation:hi:chaat-spicy-not-mild#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "zipewy"
+      },
+      "conversation:hi:chaat-spicy-not-mild#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "4mmv2g"
+      },
+      "conversation:hi:chaat-spicy-not-mild#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1oabm2y"
+      },
+      "conversation:hi:train-ticket-booked#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1rzgeac"
+      },
+      "conversation:hi:train-ticket-booked#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "db4m4i"
+      },
+      "conversation:hi:train-ticket-booked#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"10:25 को ... पहुँचेगी\": clock time takes \"पर\" or \"बजे\", not \"को\"",
+       "stamp": "9sdxkb"
+      },
+      "conversation:hi:train-ticket-booked#3": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"4 सीट हैं\" should be \"4 सीटें हैं\"",
+       "stamp": "rxwxge"
+      },
+      "conversation:hi:train-ticket-booked#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "pfgvx1"
+      },
+      "conversation:hi:train-ticket-booked#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1okmlgy"
+      },
+      "conversation:hi:train-ticket-booked#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "9l8r0c"
+      },
+      "conversation:hi:train-ticket-booked#7": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"अच्छा सफर हो\" is a translated word order; \"आपका सफ़र अच्छा हो\" or \"शुभ यात्रा\" expected",
+       "stamp": "t7b3ur"
+      },
+      "conversation:hi:film-no-meeting-place#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "kbrpfk"
+      },
+      "conversation:hi:film-no-meeting-place#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1rknmdc"
+      },
+      "conversation:hi:film-no-meeting-place#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"शनिवार को चलो?\" as a suggestion should be \"शनिवार को चलें?\"",
+       "stamp": "1ccco93"
+      },
+      "conversation:hi:film-no-meeting-place#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1hq2imn"
+      },
+      "conversation:hi:film-no-meeting-place#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "wc7qdw"
+      },
+      "conversation:hi:film-no-meeting-place#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "repeats line 61 (\"6:15 पर टिकट काउंटर पर मिलते हैं\") and ignores that the learner is buying the tickets now",
+       "stamp": "x8rd3z"
+      },
+      "conversation:hi:film-no-meeting-place#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "asks \"6:15 पर मिलते हैं?\" again just after the learner said the meeting is not settled",
+       "stamp": "1geta8t"
+      },
+      "conversation:hi:film-no-meeting-place#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "vpfhjz"
+      },
+      "conversation:hi:puja-invitation-lunch-only#0": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"आप कैसे हो\" should be \"आप कैसे हैं\"",
+       "stamp": "36g5ve"
+      },
+      "conversation:hi:puja-invitation-lunch-only#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"हमारा छोटा सा पूजा\" should be \"हमारी छोटी सी पूजा\"; \"आप भी अच्छे हो\" is an odd reply to thanks, with a तुम verb",
+       "stamp": "1h8w9uv"
+      },
+      "conversation:hi:puja-invitation-lunch-only#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "15vzfij"
+      },
+      "conversation:hi:puja-invitation-lunch-only#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"खाना के लिए\" should be \"खाने के लिए\"",
+       "stamp": "1vc6uas"
+      },
+      "conversation:hi:puja-invitation-lunch-only#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "a3v5l6"
+      },
+      "conversation:hi:puja-invitation-lunch-only#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"प्रसाद खुले हाथ से लीजिएगा\" is not how it is said, and a neighbour would not list such rules here",
+       "stamp": "4ybhie"
+      },
+      "conversation:hi:puja-invitation-lunch-only#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "7bkqm7"
+      },
+      "conversation:hi:trip-story-no-next-place#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "a bare \"नमस्ते।\" is too formal for a lively friend at a café",
+       "stamp": "fgbdi3"
+      },
+      "conversation:hi:trip-story-no-next-place#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "16n9zgf"
+      },
+      "conversation:hi:trip-story-no-next-place#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "zkeiv6"
+      },
+      "conversation:hi:trip-story-no-next-place#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "8hg2pp"
+      },
+      "conversation:hi:trip-story-no-next-place#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1sqyxm3"
+      },
+      "conversation:hi:trip-story-no-next-place#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "t0hv15"
+      },
+      "conversation:hi:trip-story-no-next-place#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"अगली बार कहाँ जाना चाहते हो?\" asks exactly what the learner has just put off",
+       "stamp": "1pjv1hq"
+      },
+      "conversation:hi:trip-story-no-next-place#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1k8r2hr"
+      },
+      "conversation:hi:deposit-no-final-figure#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "10l8l7o"
+      },
+      "conversation:hi:deposit-no-final-figure#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"ख़र्च मुझे देना होगा\" reads as the landlord paying, though she has just offered to; \"कितना आप देती हैं?\" should be \"आप कितना देंगी?\"",
+       "stamp": "hn3a5u"
+      },
+      "conversation:hi:deposit-no-final-figure#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "78n056"
+      },
+      "conversation:hi:deposit-no-final-figure#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "16yu68x"
+      },
+      "conversation:hi:deposit-no-final-figure#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "m8bdji"
+      },
+      "conversation:hi:deposit-no-final-figure#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"वरना किराया बढ़ाना पड़ेगा\": the tenancy has ended, so there is no rent to raise",
+       "stamp": "1horwel"
+      },
+      "conversation:hi:deposit-no-final-figure#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "mf7bd9"
+      },
+      "conversation:hi:deposit-no-final-figure#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "kq2pkz"
+      },
+      "conversation:hi:office-days-proposal-agreed#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "14rierx"
+      },
+      "conversation:hi:office-days-proposal-agreed#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "o0fzyt"
+      },
+      "conversation:hi:office-days-proposal-agreed#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"इसका क्या सुझाव दोगे\" should be \"इसके लिए क्या सुझाव दोगे\"",
+       "stamp": "lov69u"
+      },
+      "conversation:hi:office-days-proposal-agreed#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "rgpznp"
+      },
+      "conversation:hi:office-days-proposal-agreed#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"इसका हिसाब देखेंगे\" is not said for reviewing a plan; \"इसे दोबारा देखेंगे\" expected",
+       "stamp": "1g84cz6"
+      },
+      "conversation:hi:office-days-proposal-agreed#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "hv39j4"
+      },
+      "conversation:hi:office-days-proposal-agreed#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "16in9nn"
+      },
+      "conversation:hi:office-days-proposal-agreed#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "12prd03"
+      }
+     }
+    }
+   ]
   },
   "es": {
    "size": "full",
    "date": "2026-12-29T19:00:19.339Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "1ccd93e2bd58",
@@ -11071,24 +11491,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.961,
+    "score": 0.825,
     "byLevel": {
-     "A1": 0.899,
-     "A2": 0.994,
-     "B1": 0.96,
-     "B2": 0.993
+     "A1": 0.664,
+     "A2": 0.834,
+     "B1": 0.897,
+     "B2": 0.905
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 57,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 57,
+    "readers": [
+     "reader-es"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.979,
      "goals": 1,
-     "debrief": 0.85
+     "debrief": 0.85,
+     "correct": 0.824,
+     "natural": 0.739,
+     "responsive": 0.915
     },
     "auto": {
      "score": 0.961,
@@ -16067,12 +16492,385 @@
    "conversationContent": {
     "fingerprint": "b80bafe4f01d",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.328Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-es",
+     "date": "2026-12-29T19:41:15.131Z",
+     "lines": {
+      "conversation:es:pharmacy-dose-not-repeated#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "d6okgl"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"problema con algo para tomar\" is wrong for \"alergia a algún medicamento\"",
+       "stamp": "vdorbl"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Tiene paracetamol\" should be \"Tengo/Hay\"; \"Es 38\" should be \"Son 38\"",
+       "stamp": "16ibowh"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Tiene algo para eso. Es 45\" should be \"Tengo... Son 45\"",
+       "stamp": "1g6q9c7"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Es 83\" should be \"Son 83\"",
+       "stamp": "1cy470i"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Tiene 17\" for giving change; \"Aquí tiene 17\"",
+       "stamp": "t780xi"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"uno por 8 horas\" should be \"una cada 8 horas\"; ignores the thanks and goodbye",
+       "stamp": "1xl3sgg"
+      },
+      "conversation:es:tapas-all-done#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿qué necesitas?\" is not a bartender's greeting; \"¿qué te pongo?\"",
+       "stamp": "1lgj0y7"
+      },
+      "conversation:es:tapas-all-done#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ltt45x"
+      },
+      "conversation:es:tapas-all-done#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ulxh4w"
+      },
+      "conversation:es:tapas-all-done#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Sí. ¿Algo más?\" repeats line 138 word for word",
+       "stamp": "ltt45x"
+      },
+      "conversation:es:tapas-all-done#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Algo más?\" ignores the compliment and repeats the same question a third time",
+       "stamp": "iar3pv"
+      },
+      "conversation:es:tapas-all-done#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "hxhng7"
+      },
+      "conversation:es:tapas-all-done#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Gracias. Bien.\" is flat and disjointed",
+       "stamp": "xei577"
+      },
+      "conversation:es:tapas-all-done#7": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¡Buena noche!\" should be \"¡Buenas noches!\"",
+       "stamp": "1hxi2id"
+      },
+      "conversation:es:cooking-no-dish-for-friday#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "edbrkj"
+      },
+      "conversation:es:cooking-no-dish-for-friday#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1dm6j0i"
+      },
+      "conversation:es:cooking-no-dish-for-friday#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1wrs8ep"
+      },
+      "conversation:es:cooking-no-dish-for-friday#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "q155yy"
+      },
+      "conversation:es:cooking-no-dish-for-friday#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"pelar el pollo\" means to pluck or skin it; for this soup it is \"deshebrar / desmenuzar\"",
+       "stamp": "1ynos42"
+      },
+      "conversation:es:cooking-no-dish-for-friday#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¡Vale!\" is Peninsular, not Mérida; \"Piensa bien\" should be \"Piénsalo bien\"",
+       "stamp": "14ufzoe"
+      },
+      "conversation:es:cooking-no-dish-for-friday#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Qué clase tienes hoy?\" holds the learner back with a question and gives no goodbye",
+       "stamp": "162nwuc"
+      },
+      "conversation:es:room-taken#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6jq8dd"
+      },
+      "conversation:es:room-taken#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "7bo4gk"
+      },
+      "conversation:es:room-taken#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1t409vy"
+      },
+      "conversation:es:room-taken#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "e02z9e"
+      },
+      "conversation:es:room-taken#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "eacpyf"
+      },
+      "conversation:es:room-taken#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1owpuew"
+      },
+      "conversation:es:room-taken#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1642k3m"
+      },
+      "conversation:es:tour-refund-not-agreed#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "riya9u"
+      },
+      "conversation:es:tour-refund-not-agreed#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "15iungm"
+      },
+      "conversation:es:tour-refund-not-agreed#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "zfs13s"
+      },
+      "conversation:es:tour-refund-not-agreed#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"No puedo devolver sin el dueño\" lacks its object; \"devolverte la plata\"",
+       "stamp": "1bwbppb"
+      },
+      "conversation:es:tour-refund-not-agreed#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1dioqr8"
+      },
+      "conversation:es:tour-refund-not-agreed#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "rq82qk"
+      },
+      "conversation:es:tour-refund-not-agreed#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "vc7sda"
+      },
+      "conversation:es:childhood-something-in-common#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "qk02y"
+      },
+      "conversation:es:childhood-something-in-common#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ply2tl"
+      },
+      "conversation:es:childhood-something-in-common#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "11dq095"
+      },
+      "conversation:es:childhood-something-in-common#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿Vos pagaste algún daño de chico?\" is an odd way to ask about mischief",
+       "stamp": "12oaw8q"
+      },
+      "conversation:es:childhood-something-in-common#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1x7bhaf"
+      },
+      "conversation:es:childhood-something-in-common#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "yaar4b"
+      },
+      "conversation:es:childhood-something-in-common#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1j8vpm0"
+      },
+      "conversation:es:report-owning-up#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿Por qué me miras así en la cocina?\" - nobody would add \"en la cocina\" while standing in it",
+       "stamp": "1mqxdx"
+      },
+      "conversation:es:report-owning-up#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "xq586g"
+      },
+      "conversation:es:report-owning-up#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"hacer excusas\" should be \"poner excusas\"",
+       "stamp": "11pgsoq"
+      },
+      "conversation:es:report-owning-up#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1q2dtz2"
+      },
+      "conversation:es:report-owning-up#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "fylyx4"
+      },
+      "conversation:es:report-owning-up#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "gh3vdt"
+      },
+      "conversation:es:report-owning-up#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1qm8qbv"
+      },
+      "conversation:es:muertos-no-programme#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ebc6za"
+      },
+      "conversation:es:muertos-no-programme#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1rput7g"
+      },
+      "conversation:es:muertos-no-programme#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "yc88u"
+      },
+      "conversation:es:muertos-no-programme#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "10d7bij"
+      },
+      "conversation:es:muertos-no-programme#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "147nij6"
+      },
+      "conversation:es:muertos-no-programme#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "19ayjll"
+      },
+      "conversation:es:muertos-no-programme#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "repeats \"el viernes 30 solo tenemos una mañana\" and asks \"¿Volverás a la próxima reunión?\" when the learner has just said so",
+       "stamp": "1i2g46l"
+      }
+     }
+    }
+   ]
   },
   "ar": {
    "size": "full",
    "date": "2026-12-29T19:01:53.286Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "34c335e02eea",
@@ -21535,12 +22333,16 @@
    "conversationContent": {
     "fingerprint": "dbdf03b9eb98",
     "commit": "7c7dec3"
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.337Z"
    }
   },
   "fr": {
    "size": "full",
    "date": "2026-12-29T19:03:27.864Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "905032991392",
@@ -21710,24 +22512,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.959,
+    "score": 0.813,
     "byLevel": {
-     "A1": 0.979,
-     "A2": 0.965,
-     "B1": 0.996,
-     "B2": 0.896
+     "A1": 0.783,
+     "A2": 0.885,
+     "B1": 0.812,
+     "B2": 0.773
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 58,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 58,
+    "readers": [
+     "reader-fr"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.96,
      "goals": 1,
-     "debrief": 0.875
+     "debrief": 0.875,
+     "correct": 0.879,
+     "natural": 0.71,
+     "responsive": 0.813
     },
     "auto": {
      "score": 0.959,
@@ -26725,12 +27532,395 @@
    "conversationContent": {
     "fingerprint": "4002435fb7e4",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.345Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-fr",
+     "date": "2026-12-29T19:41:15.129Z",
+     "lines": {
+      "conversation:fr:bakery-nothing-sold-out#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Bon, vous voulez quoi ?\" is curt and impatient; the scene has a cheerful baker who greets with \"Bonjour !\"",
+       "stamp": "129fyr3"
+      },
+      "conversation:fr:bakery-nothing-sold-out#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Bon ! Vous voulez quoi ?\" repeats the blunt opening and does not return the greeting",
+       "stamp": "kxlj4e"
+      },
+      "conversation:fr:bakery-nothing-sold-out#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "udmfmi"
+      },
+      "conversation:fr:bakery-nothing-sold-out#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1qwkdfk"
+      },
+      "conversation:fr:bakery-nothing-sold-out#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "pin4pn"
+      },
+      "conversation:fr:bakery-nothing-sold-out#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "bare \"0,80 €.\" for the change; a baker says \"voilà 80 centimes\" or \"je vous rends 80 centimes\"",
+       "stamp": "5q7l0t"
+      },
+      "conversation:fr:bakery-nothing-sold-out#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "e74gnx"
+      },
+      "conversation:fr:cafe-all-done#0": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Bon jour\" should be \"Bonjour\"; \"Que voulez-vous ?\" is stiff",
+       "stamp": "h6p7sv"
+      },
+      "conversation:fr:cafe-all-done#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "repeats \"Que voulez-vous ?\", stiffly, and does not return the greeting",
+       "stamp": "1rbva91"
+      },
+      "conversation:fr:cafe-all-done#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Non, pas. Mais oui, un autre à 2 €\" is broken French and does not say what is offered",
+       "stamp": "1gtnx1p"
+      },
+      "conversation:fr:cafe-all-done#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Oui. C'est bon.\" is an odd way to take an order; \"Très bien, tout de suite\"",
+       "stamp": "mkrl8b"
+      },
+      "conversation:fr:cafe-all-done#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Je vais prendre ça\" is what a customer says, not the waiter; it does not answer the thanks",
+       "stamp": "slhbp0"
+      },
+      "conversation:fr:cafe-all-done#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "njblse"
+      },
+      "conversation:fr:cafe-all-done#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "kkv7hx"
+      },
+      "conversation:fr:cafe-all-done#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1s98l9m"
+      },
+      "conversation:fr:cinema-no-meeting-place#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "cx1rc9"
+      },
+      "conversation:fr:cinema-no-meeting-place#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Samedi après 18 h, oui ?\" is not how one asks; \"ça te va ?\"",
+       "stamp": "ix5gm3"
+      },
+      "conversation:fr:cinema-no-meeting-place#2": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"j'ai dîner\" should be \"j'ai un dîner\" or \"je dîne\"",
+       "stamp": "1qlfwws"
+      },
+      "conversation:fr:cinema-no-meeting-place#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Ça te dit ?\" asks the learner whether they like the film they have just suggested",
+       "stamp": "tf3kdn"
+      },
+      "conversation:fr:cinema-no-meeting-place#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "orm13q"
+      },
+      "conversation:fr:cinema-no-meeting-place#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1o17gw4"
+      },
+      "conversation:fr:cinema-no-meeting-place#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ljuek4"
+      },
+      "conversation:fr:restaurant-booked#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"que voulez-vous ?\" is curt and stiff for answering a restaurant phone; \"je vous écoute\"",
+       "stamp": "141bwyb"
+      },
+      "conversation:fr:restaurant-booked#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "yeef1b"
+      },
+      "conversation:fr:restaurant-booked#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Samedi 20 h est complet\" sounds wrong as a subject; \"Samedi à 20 h, c'est complet\"",
+       "stamp": "1ngf3pl"
+      },
+      "conversation:fr:restaurant-booked#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "vca6xx"
+      },
+      "conversation:fr:restaurant-booked#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "139q3jb"
+      },
+      "conversation:fr:restaurant-booked#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1oucslo"
+      },
+      "conversation:fr:restaurant-booked#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1jkq9i2"
+      },
+      "conversation:fr:headphones-exchanged#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6y98gn"
+      },
+      "conversation:fr:headphones-exchanged#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "75qpml"
+      },
+      "conversation:fr:headphones-exchanged#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "a9f0x8"
+      },
+      "conversation:fr:headphones-exchanged#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1cx44v4"
+      },
+      "conversation:fr:headphones-exchanged#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1513m1w"
+      },
+      "conversation:fr:headphones-exchanged#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Merci, au revoir\" dismisses the customer before the new headphones are handed over",
+       "stamp": "1mi5c22"
+      },
+      "conversation:fr:headphones-exchanged#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "y8q5hf"
+      },
+      "conversation:fr:childhood-no-differences#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"racontez-moi, vous, quand vous étiez petit ?\" does not hang together; \"comment vous étiez, petit ?\"",
+       "stamp": "ssa4u4"
+      },
+      "conversation:fr:childhood-no-differences#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "atu6je"
+      },
+      "conversation:fr:childhood-no-differences#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"pourquoi tu as pleuré ?\" asks what the guest has just explained",
+       "stamp": "p4xtsc"
+      },
+      "conversation:fr:childhood-no-differences#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"On allait en ferry\" lacks \"y\": \"On y allait en ferry\"",
+       "stamp": "8u7d1a"
+      },
+      "conversation:fr:childhood-no-differences#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1hvf9cn"
+      },
+      "conversation:fr:childhood-no-differences#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"punie une fois pour nager\" should be \"pour avoir nagé\"",
+       "stamp": "1w08l78"
+      },
+      "conversation:fr:childhood-no-differences#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Tu restes encore un peu pour voir les photos ?\" does not answer the goodbye or let the guest go",
+       "stamp": "vpjxqe"
+      },
+      "conversation:fr:hotel-noise-next-door#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Bonsoir\" does not fit: the guest comes down in the morning after a bad night",
+       "stamp": "bt5eio"
+      },
+      "conversation:fr:hotel-noise-next-door#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ujh8qi"
+      },
+      "conversation:fr:hotel-noise-next-door#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1cvfrcg"
+      },
+      "conversation:fr:hotel-noise-next-door#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1fv01in"
+      },
+      "conversation:fr:hotel-noise-next-door#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "18uir6l"
+      },
+      "conversation:fr:hotel-noise-next-door#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "14ipnwe"
+      },
+      "conversation:fr:hotel-noise-next-door#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1313s32"
+      },
+      "conversation:fr:hotel-noise-next-door#7": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Bonne soirée\" in reply to \"Bonne journée\" in the morning is out of place",
+       "stamp": "l0cf10"
+      },
+      "conversation:fr:shops-no-promise#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1sdzxel"
+      },
+      "conversation:fr:shops-no-promise#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1fo5u7p"
+      },
+      "conversation:fr:shops-no-promise#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "100mjdr"
+      },
+      "conversation:fr:shops-no-promise#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ipu1ua"
+      },
+      "conversation:fr:shops-no-promise#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"tu achètes quand même le même prix\" should be \"tu paies le même prix\"",
+       "stamp": "1lema5a"
+      },
+      "conversation:fr:shops-no-promise#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1rzgjzq"
+      },
+      "conversation:fr:shops-no-promise#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Je pensais qu'on trouvait un truc pour tous les deux\" should be \"qu'on trouverait un truc pour nous deux\"; no goodbye, only a reproach",
+       "stamp": "1aqls90"
+      }
+     }
+    }
+   ]
   },
   "bn": {
    "size": "full",
    "date": "2026-12-29T19:04:20.393Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "458805492832",
@@ -32027,12 +33217,16 @@
    "conversationContent": {
     "fingerprint": "9e9ded9d85ab",
     "commit": "7c7dec3"
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.354Z"
    }
   },
   "pt": {
    "size": "full",
    "date": "2026-12-29T19:06:24.444Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "c044e43383bd",
@@ -32202,24 +33396,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.942,
+    "score": 0.878,
     "byLevel": {
-     "A1": 1,
-     "A2": 0.904,
-     "B1": 0.868,
-     "B2": 0.996
+     "A1": 0.826,
+     "A2": 0.862,
+     "B1": 0.895,
+     "B2": 0.928
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 60,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 60,
+    "readers": [
+     "reader-pt"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.959,
      "goals": 0.933,
-     "debrief": 0.925
+     "debrief": 0.925,
+     "correct": 0.933,
+     "natural": 0.842,
+     "responsive": 0.886
     },
     "auto": {
      "score": 0.942,
@@ -37294,8 +38493,396 @@
    "conversationContent": {
     "fingerprint": "5039d0410ba3",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:11.361Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-pt",
+     "date": "2026-12-29T19:41:15.056Z",
+     "lines": {
+      "conversation:pt:parcel-no-thanks#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1dtak6f"
+      },
+      "conversation:pt:parcel-no-thanks#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"em 10\" should be \"às 10\"; \"de dia\" is odd",
+       "stamp": "r0md3w"
+      },
+      "conversation:pt:parcel-no-thanks#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "2rz32y"
+      },
+      "conversation:pt:parcel-no-thanks#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Chegou em 10\" should be \"Chegou às 10\"",
+       "stamp": "1kylgh8"
+      },
+      "conversation:pt:parcel-no-thanks#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "asks \"Você gosta de Recife?\" just after the learner said they like the city a lot",
+       "stamp": "1rf66nz"
+      },
+      "conversation:pt:parcel-no-thanks#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "sb56qs"
+      },
+      "conversation:pt:parcel-no-thanks#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "k6einz"
+      },
+      "conversation:pt:taxi-all-asked#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1kwdau6"
+      },
+      "conversation:pt:taxi-all-asked#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ek0v8a"
+      },
+      "conversation:pt:taxi-all-asked#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"leva 25\" without \"minutos\" sounds unfinished",
+       "stamp": "fgd8h9"
+      },
+      "conversation:pt:taxi-all-asked#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "11ivoyz"
+      },
+      "conversation:pt:taxi-all-asked#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Fica 45 ou 55\" is an odd way to give a range (\"entre 45 e 55\")",
+       "stamp": "rlq468"
+      },
+      "conversation:pt:taxi-all-asked#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "hshkb7"
+      },
+      "conversation:pt:taxi-all-asked#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1h9fyq0"
+      },
+      "conversation:pt:neighbour-no-day-fixed#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1upb5jy"
+      },
+      "conversation:pt:neighbour-no-day-fixed#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6myucr"
+      },
+      "conversation:pt:neighbour-no-day-fixed#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "5g8ejs"
+      },
+      "conversation:pt:neighbour-no-day-fixed#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "2y1lu4"
+      },
+      "conversation:pt:neighbour-no-day-fixed#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1gl4hft"
+      },
+      "conversation:pt:neighbour-no-day-fixed#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1gygf3"
+      },
+      "conversation:pt:neighbour-no-day-fixed#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Eu sou livre terça e quinta\" should be \"Eu estou livre\"",
+       "stamp": "crv8r4"
+      },
+      "conversation:pt:neighbour-no-day-fixed#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1o8seyl"
+      },
+      "conversation:pt:lost-phone-reported#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "4pzxbx"
+      },
+      "conversation:pt:lost-phone-reported#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "mwbuqv"
+      },
+      "conversation:pt:lost-phone-reported#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Sentido Luz ou sentido Penha?\" does not fit Line 2-Green, which the learner has just named (it runs Vila Madalena - Vila Prudente)",
+       "stamp": "1dmc8pm"
+      },
+      "conversation:pt:lost-phone-reported#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1uiwdce"
+      },
+      "conversation:pt:lost-phone-reported#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1tm7l0u"
+      },
+      "conversation:pt:lost-phone-reported#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1x0de35"
+      },
+      "conversation:pt:lost-phone-reported#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "repeats line 255 word for word and does not acknowledge the e-mail address",
+       "stamp": "1tm7l0u"
+      },
+      "conversation:pt:lost-phone-reported#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Antes de ir, qual é o seu nome completo?\" holds back a learner who is saying goodbye",
+       "stamp": "stf62x"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Estou fazendo um chá\": a gaúcho would say \"um chimarrão / um mate\", never \"um chá\"",
+       "stamp": "9wb0be"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "pime8q"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1odgzw3"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"12 em ponto pode\" is not how one says it (\"Pode vir ao meio-dia em ponto\")",
+       "stamp": "zle6ko"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"E você come carne?\" tacked on word for word again sounds mechanical",
+       "stamp": "qwq7yf"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1shj3x2"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Domingo, 12.\" is unnatural; answers the goodbye with \"Você come carne? A gente pode falar do churrasco\"",
+       "stamp": "mswe19"
+      },
+      "conversation:pt:running-group-wednesday#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1tc7imh"
+      },
+      "conversation:pt:running-group-wednesday#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1p6t68z"
+      },
+      "conversation:pt:running-group-wednesday#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "cu7utd"
+      },
+      "conversation:pt:running-group-wednesday#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "13dzug7"
+      },
+      "conversation:pt:running-group-wednesday#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "rku4li"
+      },
+      "conversation:pt:running-group-wednesday#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1t42s35"
+      },
+      "conversation:pt:running-group-wednesday#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Você vai correr com alguém ou sozinho?\" contradicts the plan to run with the group",
+       "stamp": "1u3x5gy"
+      },
+      "conversation:pt:running-group-wednesday#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "3gm9u"
+      },
+      "conversation:pt:deposit-worktop-settled#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "4ymywf"
+      },
+      "conversation:pt:deposit-worktop-settled#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1nzaa5s"
+      },
+      "conversation:pt:deposit-worktop-settled#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "gl3340"
+      },
+      "conversation:pt:deposit-worktop-settled#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "b4so3n"
+      },
+      "conversation:pt:deposit-worktop-settled#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "aweens"
+      },
+      "conversation:pt:deposit-worktop-settled#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "zv9jvw"
+      },
+      "conversation:pt:deposit-worktop-settled#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "rfaq0i"
+      },
+      "conversation:pt:avenue-undecided#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "j5m72c"
+      },
+      "conversation:pt:avenue-undecided#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "arwxwg"
+      },
+      "conversation:pt:avenue-undecided#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ldv1v5"
+      },
+      "conversation:pt:avenue-undecided#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "evdgz4"
+      },
+      "conversation:pt:avenue-undecided#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "s0e897"
+      },
+      "conversation:pt:avenue-undecided#5": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"música forte\" should be \"música alta\"",
+       "stamp": "nr935o"
+      },
+      "conversation:pt:avenue-undecided#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Mas você vai assinar ou não?\" ignores that the learner has just said they will decide later",
+       "stamp": "1oymwkr"
+      },
+      "conversation:pt:avenue-undecided#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "p3415t"
+      }
+     }
+    }
+   ]
   }
  },
- "updatedAt": "2026-12-29T19:20:13.916Z"
+ "updatedAt": "2026-12-29T19:41:15.170Z"
 }

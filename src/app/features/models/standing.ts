@@ -16,7 +16,7 @@ export const languageName = (lang: LangCode): string => SHORT_NAME[lang] ?? LANG
 /**
  * Where a model stands in one language:
  *   recommended  fit at every level, conversation included (solid box)
- *   provisional  meets everything tested so far; the conversation test is still to come (dashed box)
+ *   provisional  passed every automatic check; its conversations have still to be read (dashed box)
  *   beginners    fit overall, but not on intermediate material — as the board itself says
  *   fit          fit on the exam, but something keeps it from a recommendation (its notes say what)
  *   usable       expect mistakes

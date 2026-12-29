@@ -24,7 +24,7 @@ export const SAMPLE_BOARD: ModelBoard = {
   },
   "rules": [
     "A model is fit for a language when it scores 90 or more out of 100 on the exam; usable from 85.",
-    "We recommend a model for a language only when it is fit on beginner and intermediate material and in the conversation test, at every level from A1 to B2, and a person has read its conversations.",
+    "We recommend a model for a language only when it is fit on beginner and intermediate material and in the conversation test, at every level from A1 to B2, and its conversations have been read line by line.",
     "A result from an earlier paper, or from a run that did not finish, is shown but never recommended.",
     "Every result is shown. Any model can still be connected."
   ],
@@ -682,9 +682,8 @@ export const SAMPLE_BOARD: ModelBoard = {
 };
 
 /**
- * The same board as it stands before any model has sat the conversation test (today's real
- * state): no conversation scores, nothing solidly recommended — what was recommended, or
- * provisional, is provisional — and `conversationPending` set.
+ * The same board before any conversation has been read: nothing solidly recommended — what was
+ * recommended, or provisional, is provisional — and `conversationPending` set.
  */
 export function pendingBoard(board: ModelBoard = SAMPLE_BOARD): ModelBoard {
   return {

@@ -42,8 +42,9 @@ export const BOARD_RULES: string[] = [
   `Fit means ${cut(THRESHOLDS.good.overall)} or more out of 100 on the exam paper and, once a model has sat it, ${cut(THRESHOLDS.conversation.good)} or more in the conversation test. Usable means ${cut(THRESHOLDS.marginal.overall)} or more on both.`,
   `We recommend a model for a language only if it is fit at every level of training: ${cut(THRESHOLDS.recommend.basic)} or more on beginner (A1–A2) material, ${cut(THRESHOLDS.recommend.intermediate)} or more on intermediate (B1–B2) material, and ${cut(THRESHOLDS.conversation.level)} or more in conversation at each of ${BOARD_LEVELS.join(', ')}.`,
   'The conversation test is eight whole conversations per language through the app\'s own tutor, with a scripted learner. A recommendation needs every tutor line of them to have been read for correct, natural language that answers the learner.',
+  'So far that reading has been done by an AI reader that was not told which model wrote the lines. No native speaker has checked it yet.',
   'A recommendation also needs a complete result on the current exam paper. Results from an earlier paper, or from the short check, are shown but never recommended.',
-  'A dashed box means the model meets everything measured so far and has still to sit, or be read on, the conversation test.',
+  'A dashed box means the model has passed every automatic check, the conversation test included, and its conversations have still to be read. A model that has not sat the conversation test has no box, however well it did on paper.',
   'Every result is shown and any model can be used. The boxes are our advice, not a limit.',
 ];
 

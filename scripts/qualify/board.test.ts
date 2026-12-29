@@ -91,9 +91,10 @@ describe('the board, on made-up results', () => {
     expect(g26?.results.fr?.recommended).toBe(true);
     expect(g26?.results.bn).toMatchObject({ verdict: 'good', recommended: false, notes: ['Conversation at B2: 80.'] });
     expect(g26?.results.bn?.provisional).toBeUndefined();
-    // sat but unread, and not sat: provisional, with the reason on the unread one
+    // sat but unread: provisional, with the reason; not sat: no box at all, however good the paper
     expect(haiku?.results.fr).toMatchObject({ recommended: false, provisional: true, conversation: { read: false }, notes: ['Conversation test sat; its lines have not been read yet.'] });
-    expect(haiku?.results.es).toMatchObject({ recommended: false, provisional: true });
+    expect(haiku?.results.es).toMatchObject({ verdict: 'good', recommended: false, notes: ['It has not sat the conversation test.'] });
+    expect(haiku?.results.es?.provisional).toBeUndefined();
     expect(haiku?.results.es?.conversation).toBeUndefined();
     expect(haiku).toMatchObject({ open: false, recommendedAll: false });
     expect(haiku?.hardware).toBeUndefined();
@@ -107,7 +108,7 @@ describe('the board, on made-up results', () => {
     const cells = board.models[0]?.results;
     expect(cells?.fr).toMatchObject({ verdict: 'marginal', recommended: false, notes: ['Held back by the conversation test (87).', 'Conversation: 87.'] });
     expect(cells?.es).toMatchObject({ verdict: 'poor', recommended: false });
-    expect(cells?.pt).toMatchObject({ verdict: 'good', recommended: false, notes: ['Fit for beginners only: 84 on intermediate (B1–B2) material.'] });
+    expect(cells?.pt).toMatchObject({ verdict: 'good', recommended: false, notes: ['Fit for beginners only: 84 on intermediate (B1–B2) material.', 'It has not sat the conversation test.'] });
     expect(cells?.pt?.provisional).toBeUndefined();
     expect(cells?.zh).toMatchObject({ stale: true, recommended: false, notes: ['From the short check, not the full exam.'] });
     expect(board.models[1]).toMatchObject({ id: 'qwen/qwen3.5-9b', recommendedAll: false });

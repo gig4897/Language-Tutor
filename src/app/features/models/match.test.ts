@@ -103,7 +103,7 @@ describe('finding a connected model on the board', () => {
     const say = (id: string, lang: 'es' | 'pt' | 'zh' | 'fr' | 'bn' | 'hi', language: string) => boardSentence(boardWord(board, id, lang), language);
     // The result on the current paper is the one quoted, and how it was run is said.
     expect(say('qwen3.5:9b', 'es', 'Spanish')).toBe('Usable for Spanish in our results; expect mistakes. That is with reasoning off.');
-    expect(say('qwen/qwen3.5-9b', 'pt', 'Portuguese')).toBe('Provisionally recommended for Portuguese: it meets everything tested so far, and the conversation test is still to come. That is with reasoning off.');
+    expect(say('qwen/qwen3.5-9b', 'pt', 'Portuguese')).toBe('Provisionally recommended for Portuguese: it passed every automatic check, and its conversations have still to be read. That is with reasoning off.');
     // Only an older result exists for this language: it is quoted as such.
     expect(say('qwen3.5:9b', 'zh', 'Mandarin Chinese')).toBe('Not recommended for Mandarin Chinese in our results. You can still use it. That result is from an earlier paper or an unfinished run.');
     // A model run at home and its provider's row: the current result wins over the old one.
@@ -112,7 +112,7 @@ describe('finding a connected model on the board', () => {
     expect(say('gemma3:4b', 'bn', 'Bengali')).toMatch(/^Not recommended for Bengali .* earlier paper/);
     expect(say('gemma3:4b', 'hi', 'Hindi')).toMatch(/^Not tested for Hindi: /);
     // Tested only one way: that is what there is to say, with how.
-    expect(say('qwen3.8:27b', 'es', 'Spanish')).toBe('Provisionally recommended for Spanish: it meets everything tested so far, and the conversation test is still to come. That is with reasoning off.');
+    expect(say('qwen3.8:27b', 'es', 'Spanish')).toBe('Provisionally recommended for Spanish: it passed every automatic check, and its conversations have still to be read. That is with reasoning off.');
     expect(say('qwen3.8:14b', 'es', 'Spanish')).toMatch(/^Not tested: /);
   });
 
@@ -148,8 +148,8 @@ describe('finding a connected model on the board', () => {
     // The plain row's current result is quoted first; a variant's only when it is the one there is, and then with how it was run.
     expect(say('atlas2:9b', 'es', 'Spanish')).toBe('Not recommended for Spanish in our results. You can still use it.');
     expect(say('homelab-tutor', 'es', 'Spanish')).toBe('Not recommended for Spanish in our results. You can still use it.');
-    expect(say('homelab-tutor', 'fr', 'French')).toBe('Provisionally recommended for French: it meets everything tested so far, and the conversation test is still to come.');
-    expect(say('acme/atlas-2-9b-nothink', 'es', 'Spanish')).toBe('Provisionally recommended for Spanish: it meets everything tested so far, and the conversation test is still to come. That is with reasoning off.');
+    expect(say('homelab-tutor', 'fr', 'French')).toBe('Provisionally recommended for French: it passed every automatic check, and its conversations have still to be read.');
+    expect(say('acme/atlas-2-9b-nothink', 'es', 'Spanish')).toBe('Provisionally recommended for Spanish: it passed every automatic check, and its conversations have still to be read. That is with reasoning off.');
     expect(say('atlas2:9b', 'bn', 'Bengali')).toBe('Not recommended for Bengali in our results. You can still use it. That result is from an earlier paper or an unfinished run.');
     expect(say('atlas2:9b', 'hi', 'Hindi')).toBe('Not tested for Hindi: Atlas 2 9B is in our results, but did not sit the Hindi exam.');
     expect(say('borealis:7b', 'es', 'Spanish')).toBe('Usable for Spanish in our results; expect mistakes. That is with thinking switched off.');
@@ -187,7 +187,7 @@ describe('what the board says, in one line', () => {
 
   it('covers every standing, in words', () => {
     expect(say(MISTRAL, 'es', 'Spanish')).toBe('Recommended for Spanish in our results.');
-    expect(say(MISTRAL, 'hi', 'Hindi')).toBe('Provisionally recommended for Hindi: it meets everything tested so far, and the conversation test is still to come.');
+    expect(say(MISTRAL, 'hi', 'Hindi')).toBe('Provisionally recommended for Hindi: it passed every automatic check, and its conversations have still to be read.');
     expect(say(MISTRAL, 'ar', 'Arabic')).toBe('Fit for beginners only in Arabic, in our results.');
     expect(say(MISTRAL, 'zh', 'Mandarin Chinese')).toBe('Usable for Mandarin Chinese in our results; expect mistakes.');
     expect(say(MISTRAL, 'bn', 'Bengali')).toBe('Not recommended for Bengali in our results. You can still use it.');

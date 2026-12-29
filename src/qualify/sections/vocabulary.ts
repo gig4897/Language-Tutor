@@ -100,6 +100,9 @@ export function buildMcqs(bank: Bank, count: number, rng: Rng): Mcq[] {
 /** Is `line` the text of `option`? Exact by default; the exam passes the lenient answer comparison. */
 export type SameOption = (option: string, line: string) => boolean;
 
+/** How A, B, C and D are written in Arabic, Hindi and Bengali. */
+const OWN_LETTERS = [['أ', 'ا', 'إ', 'ए', 'এ'], ['ب', 'बी', 'বি'], ['ج', 'सी', 'সি'], ['د', 'डी', 'ডি']];
+
 function choiceIn(line: string, options: readonly string[], same?: SameOption): number {
   // "B", "b)", "(C)", "D. gloss", "A: gloss" — a letter standing on its own, not the article in "A word…".
   const letter = /^\(?([A-Da-d])(?:[).:：]|\s*$)/.exec(line);
@@ -107,6 +110,9 @@ function choiceIn(line: string, options: readonly string[], same?: SameOption): 
   const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/[.\s]+$/g, '').trim();
   const hit = options.findIndex((o) => norm(o) === norm(line) || (same?.(o, line) ?? false));
   if (hit >= 0) return hit;
+  // The letter's name in the language's own script: "ب" for B, "डी" for D. Knowing the word is what is asked.
+  const own = OWN_LETTERS.findIndex((names) => names.includes(line.replace(/^\(/, '').replace(/[).:：،।\s]+$/u, '')));
+  if (own >= 0) return own;
   // "The answer is C" / "Answer: C"
   const late = /\b(?:answer|option|choice)\b[^A-Da-d]{0,12}\(?([A-D])\)?(?:[).:\s]|$)/i.exec(line);
   return late ? LETTERS.indexOf((late[1] as string).toUpperCase() as (typeof LETTERS)[number]) : -1;

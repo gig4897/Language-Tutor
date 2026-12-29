@@ -600,8 +600,8 @@ describe('verdict and recommendation', () => {
     const j = judge('es', sections(0.95), null, THRESHOLDS, bands(0.95, 0.95));
     expect(j).toMatchObject({ verdict: 'good', paperVerdict: 'good', conversation: 'untested' });
     expect(j.conversationScore).toBeUndefined();
-    // everything else is met: provisional, never recommended
-    expect(recommend(j, full)).toEqual({ recommended: false, provisional: true, missing: [] });
+    // however good the paper, no box before it has held a conversation
+    expect(recommend(j, full)).toEqual({ recommended: false, provisional: false, missing: ['It has not sat the conversation test.'] });
   });
 
   it('fit needs 90 on the paper AND in conversation; usable needs 85 on both', () => {
@@ -629,7 +629,7 @@ describe('verdict and recommendation', () => {
     expect(recommend(j(talk(0.92, false, { A1: 0.98, A2: 0.96, B1: 0.92, B2: 0.82 })), full).provisional).toBe(false);
     // fit for beginners only
     expect(recommend(j(talk(0.95, true), bands(0.96, 0.84)), full).missing).toEqual(['Intermediate material: 84.']);
-    expect(recommend(j(null, bands(0.84, 0.95)), full).missing).toEqual(['Beginner material: 84.']);
+    expect(recommend(j(talk(0.95, true), bands(0.84, 0.95)), full).missing).toEqual(['Beginner material: 84.']);
     // conversation under 90 overall, though every level is over 85
     expect(recommend(j(talk(0.88, true)), full).missing).toEqual(['Conversation: 88.']);
     // not fit on the paper

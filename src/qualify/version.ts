@@ -21,8 +21,11 @@
  *                 checkers of the conversation scripts judged unfair (acceptable as said, or
  *                 with two fair corrections) are held back for review. Stored replies were
  *                 re-scored; no model was re-run. Three standings moved (docs/models, "Re-scoring").
+ *   2026-12-29.2  scoring only. A vocabulary answer that names the option's letter in Arabic,
+ *                 Hindi or Bengali script ("ب" for B) counts, as the word itself already did.
+ *                 Stored replies were re-scored; no model was re-run.
  */
-export const EXAM_VERSION = '2026-12-29.1';
+export const EXAM_VERSION = '2026-12-29.2';
 
 /**
  * The seed the paper is drawn with unless a caller passes its own. It is kept apart from the

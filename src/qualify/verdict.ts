@@ -231,7 +231,7 @@ export function judge(
 export interface Recommendation {
   /** Fit at every level of training, the conversation test included and read, on a complete and current result. */
   recommended: boolean;
-  /** Meets everything tested so far, but has not yet sat (or been read on) the conversation test. Never true together with `recommended`. */
+  /** Has passed every test, the conversations included, but their lines have not all been read yet. Never true together with `recommended`. */
   provisional: boolean;
   /** What stands in the way of a recommendation, in plain words; empty when recommended or provisional. */
   missing: string[];
@@ -251,7 +251,8 @@ export function recommend(judgement: Judgement, result: { complete: boolean; cur
   if (judgement.paperVerdict !== 'good') missing.push(`Not fit on the exam paper (${percent(judgement.score)}).`);
   if (judgement.basic === undefined || judgement.basic + 1e-9 < thresholds.recommend.basic) missing.push(`Beginner material: ${judgement.basic === undefined ? 'not measured' : percent(judgement.basic)}.`);
   if (judgement.intermediate === undefined || judgement.intermediate + 1e-9 < thresholds.recommend.intermediate) missing.push(`Intermediate material: ${judgement.intermediate === undefined ? 'not measured' : percent(judgement.intermediate)}.`);
-  if (judgement.conversation !== 'untested') {
+  if (judgement.conversation === 'untested') missing.push('It has not sat the conversation test.');
+  else {
     if ((judgement.conversationScore ?? 0) + 1e-9 < thresholds.conversation.good) missing.push(`Conversation: ${percent(judgement.conversationScore)}.`);
     for (const level of CONVERSATION_LEVELS) {
       const at = judgement.conversationByLevel?.[level];

@@ -245,7 +245,7 @@ const named = (file: ModelResultFile | undefined) => (file ? `**${displayName(fi
 const LEGEND = [
   `🟢 **fit** — overall ${cut(THRESHOLDS.good.overall)} or more, and ${cut(THRESHOLDS.intermediate.min)} or more on intermediate (B1–B2) material · 🔰 **fit for beginners only** — overall ${cut(THRESHOLDS.good.overall)} or more, but under ${cut(THRESHOLDS.intermediate.min)} on intermediate material ·`,
   `🟡 **usable** — ${cut(THRESHOLDS.marginal.overall)} to ${cut(THRESHOLDS.good.overall) - 1}: expect mistakes · 🔴 **not recommended** — under ${cut(THRESHOLDS.marginal.overall)}, or a floor missed (see "Verdict rules").`,
-  '⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — meets everything measured so far; the conversation test is still to come.',
+  '⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — passed every automatic check; its conversations have still to be read.',
 ].join('\n');
 
 function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'cloud', 'local']): string {
@@ -292,7 +292,7 @@ function recommendedSection(files: ModelResultFile[]): string {
   const out: string[] = [
     'Every model we tried is in the tables below, and any of them can be connected. These are the ones we would **choose**.',
     '',
-    ...BOARD_RULES.slice(0, 4).map((rule) => `- ${rule}`),
+    ...BOARD_RULES.slice(0, 5).map((rule) => `- ${rule}`),
     '',
   ];
   if (any('recommended')) {
@@ -307,7 +307,7 @@ function recommendedSection(files: ModelResultFile[]): string {
   }
   if (any('provisional')) {
     out.push(
-      `**Provisional** (☆ in the tables): these meet everything measured so far — fit on the paper, ${cut(THRESHOLDS.recommend.basic)} or more on beginner and on intermediate material — and have still to ${pending ? 'sit' : 'sit, or be read on,'} the conversation test.${everywhere('provisional').length ? ` In all seven languages: **${everywhere('provisional').join('**, **')}**.` : ''}`,
+      `**Provisional** (☆ in the tables): these passed every automatic check, the conversation test included, and their conversations have still to be read.${everywhere('provisional').length ? ` In all seven languages: **${everywhere('provisional').join('**, **')}**.` : ''}`,
       '',
       table(['Language', 'Open-weight models (smallest first)', 'Closed cloud models'], rows('provisional')),
       '',
@@ -326,7 +326,7 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     `- **Eight whole conversations per language** — two at each of ${CONVERSATION_LEVELS.join(', ')}, on the pack's own tasks (one personal conversation, one discussion, one situation played in a variation) — through the app's real tutor: its opening, its turns, its goal ticks, its look back afterwards.`,
     '- The learner is **scripted, with the truth written down**: which goal steps each turn completes, which step is never done, which mistake is planted in which turn and how it should be corrected (`scripts/qualify/conversations/`).',
     '- **Checked automatically**, per tutor line: right language and script, no English, no correcting or teaching in the flow of talk, within the length allowed, not a line it already said, a goodbye when the learner says goodbye; per conversation: vocabulary inside the level\'s frequency band, questions about the learner in a personal conversation, a view of its own in a discussion, goal ticks against the truth in both directions (a tick for something never done is a failure, and so is a step done and never ticked), and a debrief that finds the planted mistakes, corrects them as the key does, and "corrects" nothing that was right.',
-    '- **Read**, per tutor line, by a reader who does not know which model wrote it: is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.',
+    '- **Read**, per tutor line, by a reader who does not know which model wrote it (so far an AI reader, not a native speaker): is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.',
     `- **Score** out of 100, at each level and overall: correct language ${w.correct} · an answer to the learner ${w.responsive} · natural ${w.natural} · conduct of the lines ${w.conduct} · goal ticks ${w.goals} · debrief ${w.debrief}. "Correct" is steep: every tenth of the lines with a mistake costs a third of its ${w.correct} points. Until the lines have been read, the score rests on the automatic half alone and is marked *unread*.`,
     '',
   ];
@@ -645,6 +645,7 @@ function whatChanged(files: ModelResultFile[], context: PageContext): string {
     `- **Since the ladder was run.** A conversation test and a recommendation rule have been added (see "Recommended models" above and "The conversation test" below)${conversationSat(files) ? '' : '; no model has sat the test yet, so every recommendation is provisional'}. A model that is fit on the paper is no longer acceptable on that alone.`,
     `- **Cut-offs.** Fit is now **${cut(THRESHOLDS.good.overall)}** and usable **${cut(THRESHOLDS.marginal.overall)}**${was ? ` (they were ${cut(was.good.overall)} and ${cut(was.marginal.overall)})` : ''} — the owner's decision: "Fit should be 90 %, we want people to study accurate information. Usable can be at 85 %." The grammar floors are unchanged (${THRESHOLDS.good.gates.find((g) => g.section === 'grammar')?.min} for fit, ${THRESHOLDS.marginal.gates.find((g) => g.section === 'grammar')?.min} for usable).`,
     `- **Paper.** A new content snapshot with the intermediate material in it, a new seed, and a paper of which half is B1–B2, reported as its own sub-score. A model can now be **fit for beginners only** (🔰).`,
+    `- **Which models.** From 2026-12-29 only models under 250 billion parameters are tested, and no frontier models — the owner's decision. Rows run before that stay in the tables.`,
   );
   if (previous) {
     const counts = (cells: Array<Standing>) => `${cells.filter((s) => s === 'good' || s === 'beginners').length} fit${cells.some((s) => s === 'beginners') ? ` (${cells.filter((s) => s === 'beginners').length} of them for beginners only)` : ''}, ${cells.filter((s) => s === 'marginal').length} usable, ${cells.filter((s) => s === 'poor').length} not recommended`;

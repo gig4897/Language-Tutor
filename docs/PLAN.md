@@ -108,10 +108,20 @@ exam built from the vetted content, so most of it is scored automatically:
 - **Speed** — time to first token, tokens per second.
 
 A judged sample (a strong model grading naturalness) checks that the automatic scores track real
-quality. Results are published in `docs/models/` as a model × language table (good / marginal /
-poor), and a short version of the same exam runs in the app when a learner connects a model, so
-they are told "good for Spanish, expect mistakes in Bengali" before they start. Thresholds are
-calibrated against a ladder of real models (small local models up to frontier cloud models).
+quality. Results are published in `docs/models/` as a model × language table, and a short version of
+the same exam runs in the app when a learner connects a model, so they are told "good for Spanish,
+expect mistakes in Bengali" before they start.
+
+The owner's decisions on the bar:
+
+- **Fit is 90 out of 100, usable is 85.** Half of the full exam is intermediate (B1–B2) material.
+- **A conversation test on top of the paper**: eight scripted conversations a language through the
+  real tutor. A model is *recommended* for a language only if it is fit on the paper and in
+  conversation (90 or more), scores 85 or more on both beginner and intermediate material and in
+  conversation at each of A1, A2, B1 and B2, and every tutor line of those conversations has been
+  read for correct, natural language.
+- **Every result is shown and any model can be connected**; the recommended ones get a box.
+- **Models tested are under 250 billion parameters**, no frontier models.
 
 ## 5. Architecture
 

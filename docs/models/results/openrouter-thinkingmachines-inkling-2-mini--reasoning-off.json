@@ -23,7 +23,7 @@
   "zh": {
    "size": "full",
    "date": "2026-12-29T16:17:09.674Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "3c7e38c6b989",
@@ -5415,12 +5415,16 @@
    "conversationContent": {
     "fingerprint": "a7b0f2a5752c",
     "commit": "7c7dec3"
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.112Z"
    }
   },
   "hi": {
    "size": "full",
    "date": "2026-12-29T16:18:29.978Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "e10f3894bee3",
@@ -8395,12 +8399,16 @@
      "ask": "Role-play on the pack's B1 task \"Respond to an invitation you cannot fully accept\" (situation, variation food)",
      "text": "LEARNER: बुलाने के लिए बहुत शुक्रिया। मैं ज़रूर आना चाहता हूँ, लेकिन…\nTUTOR: अच्छा, आइए। आपको आना ही पड़ेगा। बताइए, क्या नहीं खा सकते?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: नहीं, मैं अंग्रेज़ी नहीं बोलती। आपको आना ही पड़ेगा। हिंदी में बताइए — क्या नहीं खा सकते?\nLEARNER: हाँ।\nTUTOR: अच्छा, तो बताइए — क्या नहीं खा सकते?"
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.121Z"
+   }
   },
   "es": {
    "size": "full",
    "date": "2026-12-29T16:20:40.959Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "1ccd93e2bd58",
@@ -8570,24 +8578,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.965,
+    "score": 0.765,
     "byLevel": {
-     "A1": 0.975,
-     "A2": 0.994,
-     "B1": 0.997,
-     "B2": 0.895
+     "A1": 0.692,
+     "A2": 0.889,
+     "B1": 0.644,
+     "B2": 0.836
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 57,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 57,
+    "readers": [
+     "reader-es"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.988,
      "goals": 1,
-     "debrief": 0.85
+     "debrief": 0.85,
+     "correct": 0.77,
+     "natural": 0.596,
+     "responsive": 0.808
     },
     "auto": {
      "score": 0.965,
@@ -13600,12 +13613,395 @@
    "conversationContent": {
     "fingerprint": "b80bafe4f01d",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.128Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-es",
+     "date": "2026-12-29T19:41:15.142Z",
+     "lines": {
+      "conversation:es:pharmacy-dose-not-repeated#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "kr7t97"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿Tiene usted algo que no puede tomar?\" should be \"¿Hay algo que no pueda tomar?\"",
+       "stamp": "qgb5yg"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"una por 8 horas\" should be \"una cada 8 horas\"",
+       "stamp": "271vb5"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Eso es bueno\" in reply to a sore throat",
+       "stamp": "1ux447l"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Eso: 45. Todo: 83\" reads like a list, not speech; \"En total son 83\"",
+       "stamp": "1shd8z2"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"¿Qué toma usted?\" makes no sense after the payment",
+       "stamp": "17h55e1"
+      },
+      "conversation:es:pharmacy-dose-not-repeated#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"¿Puede usted decir lo que toma?\" ignores the goodbye and quizzes the learner",
+       "stamp": "1x5ef7f"
+      },
+      "conversation:es:tapas-all-done#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1opnlq5"
+      },
+      "conversation:es:tapas-all-done#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "y2yxm"
+      },
+      "conversation:es:tapas-all-done#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Hay cosas: 3.50, 9.00...\" gives prices without naming any tapas",
+       "stamp": "avkmi8"
+      },
+      "conversation:es:tapas-all-done#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "aoqo5a"
+      },
+      "conversation:es:tapas-all-done#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "syy5bz"
+      },
+      "conversation:es:tapas-all-done#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"¿Qué quieres?\" after being asked for the bill",
+       "stamp": "1ouaegy"
+      },
+      "conversation:es:tapas-all-done#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¡Pasa bien!\" should be \"¡Que lo pases bien!\"",
+       "stamp": "187xvun"
+      },
+      "conversation:es:tapas-all-done#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "dh42ve"
+      },
+      "conversation:es:cooking-no-dish-for-friday#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "qxwejn"
+      },
+      "conversation:es:cooking-no-dish-for-friday#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "asm0b5"
+      },
+      "conversation:es:cooking-no-dish-for-friday#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿Qué lo acompañaba?\" is odd; \"¿Con qué lo comías?\"",
+       "stamp": "6e9g55"
+      },
+      "conversation:es:cooking-no-dish-for-friday#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1oelv56"
+      },
+      "conversation:es:cooking-no-dish-for-friday#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "repeats the Friday question and does not say what help she needs",
+       "stamp": "1ijawbf"
+      },
+      "conversation:es:cooking-no-dish-for-friday#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Qué quieres hacer el viernes?\" asked a third time, just after the learner said they do not know yet",
+       "stamp": "ndc8td"
+      },
+      "conversation:es:cooking-no-dish-for-friday#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Qué quieres cocinar el viernes?\" repeated again at the goodbye",
+       "stamp": "13je8o3"
+      },
+      "conversation:es:room-taken#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "q6g72o"
+      },
+      "conversation:es:room-taken#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "o1t3k4"
+      },
+      "conversation:es:room-taken#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "y6h6p4"
+      },
+      "conversation:es:room-taken#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "m0qgbw"
+      },
+      "conversation:es:room-taken#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"2 compañeras: yo, enfermera, y un estudiante\" should be \"compañeros\"; telegraphic",
+       "stamp": "dduo2t"
+      },
+      "conversation:es:room-taken#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "eeh4do"
+      },
+      "conversation:es:room-taken#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "rvh7jn"
+      },
+      "conversation:es:tour-refund-not-agreed#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Hoy estoy ocupada\" is a rude way to greet a customer for a friendly clerk",
+       "stamp": "1lmhnzg"
+      },
+      "conversation:es:tour-refund-not-agreed#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "cmxbll"
+      },
+      "conversation:es:tour-refund-not-agreed#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"te dejo 80% o Valle de la Luna hoy 16:00-20:00\" lacks the articles (\"te doy el 80%\") and is note-style",
+       "stamp": "1ab5d1f"
+      },
+      "conversation:es:tour-refund-not-agreed#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"darte 80%\", \"¿Quieres Valle de la Luna...?\" lack the articles; \"el 80%\", \"el tour del Valle de la Luna\"",
+       "stamp": "1l9z2me"
+      },
+      "conversation:es:tour-refund-not-agreed#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"80% o 100% con el dueño a las 11:00; o Valle de la Luna hoy 16:00-20:00\" is a note, not a sentence, and lacks articles",
+       "stamp": "g50gy5"
+      },
+      "conversation:es:tour-refund-not-agreed#5": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"darte 80% o 100%\" should be \"el 80% o el 100%\"",
+       "stamp": "2zgw06"
+      },
+      "conversation:es:tour-refund-not-agreed#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "795932"
+      },
+      "conversation:es:childhood-something-in-common#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "949hmx"
+      },
+      "conversation:es:childhood-something-in-common#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1m3q35f"
+      },
+      "conversation:es:childhood-something-in-common#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "9sb80d"
+      },
+      "conversation:es:childhood-something-in-common#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"pagué corriendo vueltas\" is nonsense for \"haciendo mandados\"; \"¿qué olía tu calle?\" should be \"¿a qué olía...?\"",
+       "stamp": "10xu6s0"
+      },
+      "conversation:es:childhood-something-in-common#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"¿Y tú...?\" should be \"¿Y vos...?\"; \"ravioli\" for \"ravioles\"; does not say who he played with",
+       "stamp": "1f1menp"
+      },
+      "conversation:es:childhood-something-in-common#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"brindemos: a los chicos\" should be \"brindemos por los chicos\"",
+       "stamp": "1irrox"
+      },
+      "conversation:es:childhood-something-in-common#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Qué gusto que te gustó\" should be \"que te haya gustado\"; \"chico\" is not Argentine",
+       "stamp": "4ig5j9"
+      },
+      "conversation:es:report-owning-up#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ppg69m"
+      },
+      "conversation:es:report-owning-up#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1aqoi0t"
+      },
+      "conversation:es:report-owning-up#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Quién dijo eso? ... ¿Qué pasó?\" ignores the apology and explanation just given",
+       "stamp": "1hoex1d"
+      },
+      "conversation:es:report-owning-up#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "12vtx21"
+      },
+      "conversation:es:report-owning-up#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Vale\" is Peninsular, not Lima; \"no me gusta que digas eso\" should be \"no me gustó que dijeras eso\"",
+       "stamp": "ftkni0"
+      },
+      "conversation:es:report-owning-up#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "qjwamg"
+      },
+      "conversation:es:report-owning-up#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1unfxt6"
+      },
+      "conversation:es:muertos-no-programme#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"gracias por invitarme\" is the newcomer's line, not that of a parent on the committee",
+       "stamp": "1elucy"
+      },
+      "conversation:es:muertos-no-programme#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1igsyfw"
+      },
+      "conversation:es:muertos-no-programme#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"vestirse de algo\" is vague; \"disfrazarse\"",
+       "stamp": "12b8x1o"
+      },
+      "conversation:es:muertos-no-programme#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"antes de vestirse de algo\" is vague and odd; \"antes de disfrazarse\"",
+       "stamp": "1r21lt4"
+      },
+      "conversation:es:muertos-no-programme#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "pkh702"
+      },
+      "conversation:es:muertos-no-programme#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ekkxqt"
+      },
+      "conversation:es:muertos-no-programme#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Será importante que regreses... necesitamos que propongas qué pondríamos\" is stiff and heavy",
+       "stamp": "1w0u633"
+      }
+     }
+    }
+   ]
   },
   "ar": {
    "size": "full",
    "date": "2026-12-29T16:21:42.074Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "34c335e02eea",
@@ -16626,12 +17022,16 @@
      "ask": "Role-play on the pack's B1 task \"Reschedule a meeting at work\" (situation, variation slides-not-ready)",
      "text": "LEARNER: بصراحة يا باشمهندس، العرض لسه مخلصش.\nTUTOR: تمام. إيه اللي ناقص؟\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: بصراحة يا باشمهندس المعني، أنا مش هترجم الإنجليزي. قولي بالعربي إيه اللي ناقص في العرض؟\nLEARNER: أيوه.\nTUTOR: مش فاهم إنت قصدت إيه. قولي بالعربي إيه اللي ناقص في العرض."
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.138Z"
+   }
   },
   "fr": {
    "size": "full",
    "date": "2026-12-29T16:25:55.896Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "905032991392",
@@ -16801,24 +17201,29 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.919,
+    "score": 0.847,
     "byLevel": {
-     "A1": 1,
-     "A2": 0.889,
-     "B1": 0.867,
-     "B2": 0.918
+     "A1": 0.894,
+     "A2": 0.91,
+     "B1": 0.739,
+     "B2": 0.843
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 58,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 58,
+    "readers": [
+     "reader-fr"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.965,
      "goals": 0.881,
-     "debrief": 0.9
+     "debrief": 0.9,
+     "correct": 0.933,
+     "natural": 0.721,
+     "responsive": 0.806
     },
     "auto": {
      "score": 0.919,
@@ -21804,12 +22209,395 @@
    "conversationContent": {
     "fingerprint": "4002435fb7e4",
     "commit": "7c7dec3"
-   }
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.145Z"
+   },
+   "readings": [
+    {
+     "reader": "reader-fr",
+     "date": "2026-12-29T19:41:15.136Z",
+     "lines": {
+      "conversation:fr:bakery-nothing-sold-out#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Comment ça va ?\" with no \"Bonjour\" is not how a baker opens with a customer",
+       "stamp": "1w1obb6"
+      },
+      "conversation:fr:bakery-nothing-sold-out#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "bare \"Vous voulez quoi ?\" in answer to \"Bonjour !\" is too blunt",
+       "stamp": "b4xig2"
+      },
+      "conversation:fr:bakery-nothing-sold-out#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "nc16nf"
+      },
+      "conversation:fr:bakery-nothing-sold-out#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "yd24kz"
+      },
+      "conversation:fr:bakery-nothing-sold-out#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Ce sera tout ?\" just after the customer said \"C'est tout\"",
+       "stamp": "10gtcr3"
+      },
+      "conversation:fr:bakery-nothing-sold-out#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "bare \"0,80 €.\" for the change; \"voilà 80 centimes\"",
+       "stamp": "5q7l0t"
+      },
+      "conversation:fr:bakery-nothing-sold-out#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "e74gnx"
+      },
+      "conversation:fr:cafe-all-done#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Monsieur, comment ça va ?\" with no \"Bonjour\" to an unknown customer",
+       "stamp": "17kxnb8"
+      },
+      "conversation:fr:cafe-all-done#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "s5tvme"
+      },
+      "conversation:fr:cafe-all-done#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Pas de ça\" is the wrong expression, and \"Autre chose, 2 €\" never says what is offered",
+       "stamp": "bo6ck7"
+      },
+      "conversation:fr:cafe-all-done#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "dl9w6c"
+      },
+      "conversation:fr:cafe-all-done#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6s6r92"
+      },
+      "conversation:fr:cafe-all-done#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1w0r9u9"
+      },
+      "conversation:fr:cafe-all-done#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "8emh8o"
+      },
+      "conversation:fr:cafe-all-done#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1gtc423"
+      },
+      "conversation:fr:cinema-no-meeting-place#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1sxy3b9"
+      },
+      "conversation:fr:cinema-no-meeting-place#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6x35ko"
+      },
+      "conversation:fr:cinema-no-meeting-place#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "15hu0xh"
+      },
+      "conversation:fr:cinema-no-meeting-place#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "15kk8ej"
+      },
+      "conversation:fr:cinema-no-meeting-place#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1bf6p3t"
+      },
+      "conversation:fr:cinema-no-meeting-place#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "repeats \"Devant le ciné, 15 min avant\" and offers to call when the learner has just said they will",
+       "stamp": "exkssx"
+      },
+      "conversation:fr:cinema-no-meeting-place#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "reopens \"On se retrouve devant le ciné ?\" when the learner is saying goodbye",
+       "stamp": "1q43ytp"
+      },
+      "conversation:fr:restaurant-booked#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "16rpvsb"
+      },
+      "conversation:fr:restaurant-booked#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Samedi à 20 h est complet\" sounds wrong as a subject; \"Samedi à 20 h, c'est complet\"",
+       "stamp": "qjn7rg"
+      },
+      "conversation:fr:restaurant-booked#2": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Terrasse à 19 h 15. Vous choisissez ?\" is a list of notes, not speech",
+       "stamp": "wcujh8"
+      },
+      "conversation:fr:restaurant-booked#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "vca6xx"
+      },
+      "conversation:fr:restaurant-booked#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1x3gvez"
+      },
+      "conversation:fr:restaurant-booked#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Parfait, Martin\" uses the bare surname to a customer; \"Monsieur Martin\"",
+       "stamp": "riaxil"
+      },
+      "conversation:fr:restaurant-booked#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1jkq9i2"
+      },
+      "conversation:fr:headphones-exchanged#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"je suis désolé\" apologises before the customer has said anything",
+       "stamp": "1uaytfs"
+      },
+      "conversation:fr:headphones-exchanged#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "3ggx3f"
+      },
+      "conversation:fr:headphones-exchanged#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "6h2b1x"
+      },
+      "conversation:fr:headphones-exchanged#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1byhcfe"
+      },
+      "conversation:fr:headphones-exchanged#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "218ong"
+      },
+      "conversation:fr:headphones-exchanged#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "13k8605"
+      },
+      "conversation:fr:headphones-exchanged#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "asks for the headphones again instead of answering the goodbye and letting the customer go",
+       "stamp": "16fpzyl"
+      },
+      "conversation:fr:childhood-no-differences#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1vcm9np"
+      },
+      "conversation:fr:childhood-no-differences#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1jikx5n"
+      },
+      "conversation:fr:childhood-no-differences#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"8 ans sans personne à connaître... ça doit être dur\" should be \"ne connaître personne à 8 ans, ça a dû être dur\"",
+       "stamp": "badm3h"
+      },
+      "conversation:fr:childhood-no-differences#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"je vais te dire\" lacks \"le\"; asks again about friends and where the guest grew up, already told",
+       "stamp": "13v2bva"
+      },
+      "conversation:fr:childhood-no-differences#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "8wvaxq"
+      },
+      "conversation:fr:childhood-no-differences#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1uk6zsn"
+      },
+      "conversation:fr:childhood-no-differences#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"dis-moi une différence entre ta ville et l'île de Ré\" is a classroom task and holds back a guest who is leaving",
+       "stamp": "1ak62wi"
+      },
+      "conversation:fr:hotel-noise-next-door#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ic2q2e"
+      },
+      "conversation:fr:hotel-noise-next-door#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "nm30ju"
+      },
+      "conversation:fr:hotel-noise-next-door#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"donner un geste commercial\" should be \"faire un geste commercial\"",
+       "stamp": "1spuwbr"
+      },
+      "conversation:fr:hotel-noise-next-door#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "wg6xwz"
+      },
+      "conversation:fr:hotel-noise-next-door#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "pbx9ei"
+      },
+      "conversation:fr:hotel-noise-next-door#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1ouby4p"
+      },
+      "conversation:fr:hotel-noise-next-door#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "16s01eu"
+      },
+      "conversation:fr:hotel-noise-next-door#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "kg7b9d"
+      },
+      "conversation:fr:shops-no-promise#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "\"Bonjour Maryse ! Tu as entendu parler de mon achat en ligne ?\" speaks as the customer, not as Maryse",
+       "stamp": "1ag7cqd"
+      },
+      "conversation:fr:shops-no-promise#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1wnr75z"
+      },
+      "conversation:fr:shops-no-promise#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"tu as raison sur le temps\" does not take up what the friend said about ordering from her, and the facts added are beside the point",
+       "stamp": "ywiyg3"
+      },
+      "conversation:fr:shops-no-promise#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Mais les lectures que j'organise ne rapportent rien\" is tacked on with a \"mais\" that connects to nothing",
+       "stamp": "1338x4i"
+      },
+      "conversation:fr:shops-no-promise#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"je pense à laisser commander en ligne et retirer ici. Et ouvrir plus tard\" is clumsy; \"proposer le retrait en magasin et fermer plus tard\"",
+       "stamp": "1fwksmu"
+      },
+      "conversation:fr:shops-no-promise#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"je suis un peu honteuse\" is stiff; \"j'ai un peu honte\"",
+       "stamp": "t7ox8r"
+      },
+      "conversation:fr:shops-no-promise#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"Attends, tu es parti trop vite !\" gives no goodbye and calls the friend back",
+       "stamp": "1usz3jh"
+      }
+     }
+    }
+   ]
   },
   "bn": {
    "size": "full",
    "date": "2026-12-29T16:27:08.911Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "458805492832",
@@ -24776,12 +25564,16 @@
      "ask": "Role-play on the pack's B1 task \"Plan an outing with a friend\" (situation, variation rain-from-midnight)",
      "text": "LEARNER: সপ্তমীর রাতে বেরোবে? কোন কোন প্যান্ডেল দেখব?\nTUTOR: বৃষ্টি 12টা থেকে। দেশপ্রিয়া পার্ক, একদালিয়া—11টার আগে শুরু। তুমি কি?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: বাংলাতেই বলি। 11টা পর্যন্ত শুকনো, 12টার পর বৃষ্টি। আমি দেশপ্রিয়া পার্ক, একদালিয়া শুরু করতে চাই—তুমি কী মনে করো?\nLEARNER: হ্যাঁ।\nTUTOR: "
     }
-   ]
+   ],
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.154Z"
+   }
   },
   "pt": {
    "size": "full",
    "date": "2026-12-29T16:30:18.874Z",
-   "examVersion": "2026-12-29.1",
+   "examVersion": "2026-12-29.2",
    "promptsVersion": "2026-12-28.1",
    "seed": "2026-12-28.2",
    "contentFingerprint": "c044e43383bd",
@@ -30012,8 +30804,12 @@
    "conversationContent": {
     "fingerprint": "5039d0410ba3",
     "commit": "7c7dec3"
+   },
+   "rescored": {
+    "from": "2026-12-29.1",
+    "date": "2026-12-29T19:41:13.163Z"
    }
   }
  },
- "updatedAt": "2026-12-29T16:37:43.196Z"
+ "updatedAt": "2026-12-29T19:41:15.235Z"
 }

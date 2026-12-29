@@ -60,8 +60,8 @@ export const zBoardCell = z.object({
    */
   recommended: z.boolean(),
   /**
-   * Meets everything that has been tested so far but has not yet sat (or been read on) the
-   * conversation test. Drawn with a dashed box. Never true together with `recommended`.
+   * Has passed every automatic check, the conversation test included, but its conversations have
+   * not all been read yet. Drawn with a dashed box. Never true together with `recommended`.
    */
   provisional: z.boolean().optional(),
   /**
@@ -107,7 +107,7 @@ export const zModelBoard = z.object({
   thresholds: z.object({ fit: zScore, usable: zScore }),
   /** The rules behind a recommendation, one plain sentence each, shown with the table. */
   rules: z.array(z.string().min(1)),
-  /** True while no model has sat the conversation test yet (recommendations are provisional). */
+  /** True while no model has sat the conversation test yet (nothing is recommended). */
   conversationPending: z.boolean().optional(),
   /** The languages the conversation test exists for so far. */
   conversationLangs: z.array(z.enum(LANG_CODES)).optional(),
