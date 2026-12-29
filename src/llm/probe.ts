@@ -64,8 +64,35 @@ async function getJson(access: EndpointAccess, path: string): Promise<unknown> {
   return response.json();
 }
 
+/** On Cloudflare but no tutor: its decision models, safety classifiers, and bases for fine-tunes. */
+const CLOUDFLARE_NOT_CHAT = /^@cf\/cloudflare\/|guard|-lora$/;
+
+/**
+ * Cloudflare has no `/v1/models`. Its catalogue is a search route beside the OpenAI-style one,
+ * with ids under `name` and facts in a list of properties.
+ */
+async function listCloudflareModels(access: EndpointAccess): Promise<ListedModel[]> {
+  const baseUrl = access.baseUrl.replace(/\/v1\/?$/, '');
+  const json = (await getJson(
+    { ...access, baseUrl },
+    '/models/search?per_page=100&task=Text%20Generation',
+  )) as { result?: unknown } | null;
+  const out: ListedModel[] = [];
+  for (const entry of Array.isArray(json?.result) ? (json.result as unknown[]) : []) {
+    const { name, properties } = (entry ?? {}) as { name?: unknown; properties?: unknown };
+    if (typeof name !== 'string' || CLOUDFLARE_NOT_CHAT.test(name)) continue;
+    const facts = Array.isArray(properties)
+      ? (properties as Array<{ property_id?: unknown; value?: unknown }>)
+      : [];
+    const context = facts.find((fact) => fact?.property_id === 'context_window')?.value;
+    out.push({ id: name, contextTokens: positiveInt(Number(context)) });
+  }
+  return out;
+}
+
 /** Ask the endpoint which models it serves (`GET {baseUrl}/models`). */
 export async function listModels(access: EndpointAccess): Promise<ListedModel[]> {
+  if (access.endpoint.preset === 'cloudflare') return listCloudflareModels(access);
   const json = await getJson(
     access,
     access.protocol === 'anthropic' ? '/models?limit=1000' : '/models',

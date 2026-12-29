@@ -38,7 +38,9 @@ Main risk: Google owns every component separately and could unify them (but neve
   CC BY-SA 4.0. Images: per-file licences recorded in each manifest.
 - **Fluency is measured, never assumed (owner decision).** The score moves only when the learner is scored while learning — never with time spent, never with time away, and not by set exams. A setback shows when the learner comes back and their answers are worse. The history shows every day.
 - **Model qualification:** models are tested per language to find what meets minimum requirements.
-- Public site: Netlify, **app only** (static; no database, no accounts). Neon is not used.
+- Public site: Netlify, **app only** (static; no database, no accounts). Neon is not used. Its one
+  moving part passes a learner's own Cloudflare Workers AI requests on with their own token,
+  because Cloudflare refuses web pages; it holds no key and keeps nothing (`server/cloudflare.ts`).
 
 ## 3. The method: task-based Four Strands with spaced retrieval
 

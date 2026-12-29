@@ -301,6 +301,26 @@ const redirectError = () =>
 /** How long to spend finding out whether a failure was a redirect. */
 const REDIRECT_CHECK_MS = 5000;
 
+/**
+ * Providers that refuse requests from web pages, and where on the app's own origin such a request
+ * is passed on instead (server/cloudflare.ts holds the same path). A connection keeps the
+ * provider's real address: only the sending changes, so errors, labels and the key's owner are
+ * the provider's throughout.
+ */
+const RELAYED: ReadonlyArray<{ from: string; to: string }> = [
+  { from: 'https://api.cloudflare.com/client/v4/accounts/', to: '/api/cloudflare/' },
+];
+
+/** The address to send to: the same one, unless this page needs a request passed on. */
+export function relayedUrl(url: string, pageOrigin: string | undefined): string {
+  // Outside a web page (scripts, tests without an origin) nothing stops a direct request.
+  if (!pageOrigin || pageOrigin === 'null') return url;
+  for (const { from, to } of RELAYED) {
+    if (url.startsWith(from)) return new URL(to + url.slice(from.length), pageOrigin).href;
+  }
+  return url;
+}
+
 export function createTransport(options: TransportOptions = {}): Transport {
   // Always call fetch with the global as `this`: a bare reference to window.fetch throws
   // "Illegal invocation" when called unbound.
@@ -337,6 +357,7 @@ export function createTransport(options: TransportOptions = {}): Transport {
     }
     return gate;
   };
+  const relayed = (url: string) => relayedUrl(url, pageOrigin);
   /** Origins where declaring the address space made the request fail and leaving it out worked. */
   const withoutSpace = new Set<string>();
   let accepted: boolean | undefined;
@@ -380,7 +401,10 @@ export function createTransport(options: TransportOptions = {}): Transport {
         signal: signal ? AbortSignal.any([signal, limit]) : limit,
       };
       return isRedirect(
-        await doFetch(url, space ? ({ ...init, targetAddressSpace: space } as RequestInit) : init),
+        await doFetch(
+          relayed(url),
+          space ? ({ ...init, targetAddressSpace: space } as RequestInit) : init,
+        ),
       );
     } catch {
       return false;
@@ -436,7 +460,7 @@ export function createTransport(options: TransportOptions = {}): Transport {
       }
       let response: Response;
       try {
-        response = await perform(url, init, space, origin, signal);
+        response = await perform(relayed(url), init, space, origin, signal);
       } catch (err) {
         release?.();
         if (secret && err instanceof TypeError && !signal?.aborted && !isOffline()) {

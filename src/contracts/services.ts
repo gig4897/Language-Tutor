@@ -110,6 +110,12 @@ export interface ServerInfo {
   model: boolean;
   /** A same-origin pass-through to a self-hosted speech server, at `/api/speech/v1`. */
   speech: boolean;
+  /**
+   * Providers (preset ids) whose requests whatever served this app passes on, with the learner's
+   * own key, because the provider refuses requests from web pages (`ProviderPreset.needsRelay`).
+   * The public site does this too: it is the one thing it does besides serving files.
+   */
+  relays?: string[];
   /** Whether this server still accepts new accounts (its owner can close sign-ups). */
   signup?: boolean;
   version?: string;

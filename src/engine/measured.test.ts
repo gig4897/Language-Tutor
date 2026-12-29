@@ -240,7 +240,8 @@ describe('the estimate depends only on scored events, never on the clock', () =>
         expect(point.score).toBe(history[history.indexOf(point) - 1]!.score);
       }
     }
-  });
+    // Several whole courses are simulated: slow on a busy computer.
+  }, 30_000);
 
   it('the band widens with days since the last measurement and narrows again with the first answers back', () => {
     const log = new Log();

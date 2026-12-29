@@ -168,8 +168,15 @@ export interface ProviderPreset {
   blurb: string;
   /** True for self-hosted servers (Ollama, LM Studio, llama.cpp, custom). */
   selfHosted: boolean;
-  /** Setup steps shown for self-hosted presets (allowed origins, HTTPS tunnel). */
+  /** Setup steps: allowed origins and an HTTPS tunnel for one's own server, or how to get a key. */
   setup?: string[];
+  /** The address holds an account id the learner copies from the provider: `{account}` in `baseUrl`. */
+  account?: { label: string; hint: string; /** What an id looks like (a regular expression). */ pattern: string };
+  /**
+   * The provider refuses requests from web pages, so whatever served the app passes them on.
+   * Offered only where that happens (`ServerInfo.relays` names this preset).
+   */
+  needsRelay?: boolean;
   /** Speech models this provider serves on the same key (OpenAI-compatible audio endpoints). */
   speech?: {
     ttsModel?: string;

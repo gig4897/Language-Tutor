@@ -50,6 +50,12 @@ export function AboutPrivacy() {
             <span className="text-ink">What you send to the tutor</span> — text, audio and photos — goes only to the model you connected, unless you choose your browser’s own speech service, which sends your audio (or the tutor’s
             words) to the browser’s maker.
           </li>
+          {server.relays?.includes('cloudflare') ? (
+            <li>
+              <span className="text-ink">With Cloudflare Workers AI</span>, requests pass through {server.available ? 'your server' : 'this site'} on the way, because Cloudflare does not accept them from a web page. It keeps no copy of
+              them or of your token.
+            </li>
+          ) : null}
           <li>
             <span className="text-ink">The course was drafted and cross-checked by AI</span>, not reviewed by human experts. It is plain text in the repository, so anyone can correct it.
           </li>

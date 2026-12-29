@@ -16,9 +16,11 @@ moves only when you are scored while learning — never for time spent, and neve
 
 ## What it does
 
-- **Any model.** OpenRouter (one-tap sign-in), OpenAI, Anthropic, Gemini, Groq, Mistral and other
-  OpenAI-compatible providers, or your own Ollama / LM Studio server. Keys are stored encrypted on
-  your device and requests go straight from your browser to the provider.
+- **Any model.** OpenRouter (one-tap sign-in), OpenAI, Anthropic, Gemini, Groq, Mistral, your own
+  Cloudflare Workers AI account and other OpenAI-compatible providers, or your own Ollama / LM
+  Studio server. Keys are stored encrypted on your device and requests go straight from your
+  browser to the provider. (Cloudflare refuses requests from web pages, so those pass through
+  whatever served the app, which keeps no copy.)
 - **A real method.** Paul Nation's Four Strands, delivered as tasks with a real-world goal, with
   spaced retrieval (FSRS) for memory. Scheduling and scoring are done in code, not by the model.
 - **Conversations that do not run out.** 76 task scenarios per language from beginner to

@@ -9,6 +9,7 @@
  *   Gemini (OpenAI-compatible)           [{"error":{"code":400,"message","status"}}]   ← an array, and 400 for a bad key
  *   Mistral                              {"detail":"Invalid API Key"}  or  {"message":{"detail":[…]}}
  *   xAI                                  {"code":"invalid-argument","error":"Incorrect API key…"}  ← 400 for a bad key
+ *   Cloudflare Workers AI                {"errors":[{"message":"AiError: AiError: {\"error\":{…}} (id)","code":5007}]}  ← the model server's own error, as text inside its message
  *   Ollama (native paths)                {"error":"model 'x' not found"}
  */
 import { ModelError } from '@/contracts/model';
@@ -72,11 +73,21 @@ export const NETWORK_HINTS = {
     'The server did not recognise that model or address — check the model name, and that the address ends with /v1.',
   keyMissing: 'This connection needs its key again — open the connection and paste the key.',
   redirect: 'The address answered with a redirect — use the final address it leads to instead.',
+  cloudflareToken:
+    'Cloudflare did not accept this token — check that it is complete, that it belongs to this account ID, and that it has both permissions: Workers AI – Read and Workers AI – Edit.',
+  cloudflareAccount:
+    'Cloudflare does not know this account ID — copy it again from the same page as the token.',
+  cloudflarePaidModel:
+    'Cloudflare offers this model only on its paid Workers plan — choose another model, or upgrade in your Cloudflare dashboard.',
+  cloudflareAllowance:
+    'Today’s free Workers AI allowance on your Cloudflare account is used up — it renews at midnight UTC. Until then, use another model, or upgrade in your Cloudflare dashboard.',
   empty: 'The model returned nothing — try again, or switch to a different model.',
   thisServer: 'Could not reach this server — check your connection to it, then try again.',
   signIn: 'Sign in to this server, then try again.',
   serverNoModel:
     'This server has no model set up — whoever runs it needs to connect one in its settings, or you can connect a model of your own here.',
+  serverOrigin:
+    'This server was not set up for the address you opened it at — whoever runs it needs to add that address to its APP_ORIGIN setting.',
   serverModelDown:
     'This server could not reach its model — check that the model server is running, then try again.',
   serverModelSettings:
@@ -93,6 +104,7 @@ const OWN_SERVER: Record<string, { code: ModelErrorCode; hint: string }> = {
   upstream_timeout: { code: 'network', hint: NETWORK_HINTS.timeout },
   upstream_rejected: { code: 'unavailable', hint: NETWORK_HINTS.serverModelSettings },
   upstream_redirect: { code: 'unavailable', hint: NETWORK_HINTS.serverModelSettings },
+  bad_origin: { code: 'unavailable', hint: NETWORK_HINTS.serverOrigin },
 };
 
 export interface ParsedErrorBody {
@@ -116,6 +128,24 @@ function str(value: unknown): string | undefined {
   if (typeof value === 'string' && value) return value;
   if (typeof value === 'number') return String(value);
   return undefined;
+}
+
+/**
+ * Cloudflare hands on a model server's error as text: `AiError: AiError: {"error":{"message",
+ * "param"}} (request id)`. Take out what the model server said.
+ */
+function unwrapAiError(text: string): { message: string; param?: string } {
+  const said = text.replace(/^(AiError:\s*)+/, '').replace(/\s*\([0-9a-f-]{36}\)\s*$/, '');
+  if (said.startsWith('{')) {
+    try {
+      const inner = (JSON.parse(said) as { error?: { message?: unknown; param?: unknown } }).error;
+      if (inner?.message)
+        return { message: asText(inner.message).slice(0, 600), param: str(inner.param) };
+    } catch {
+      /* cut short or not JSON after all: keep the text */
+    }
+  }
+  return { message: said.slice(0, 600) };
 }
 
 /** Pull a message / type / code / param out of whatever error shape a provider returned. */
@@ -148,6 +178,10 @@ export function parseErrorBody(text: string): ParsedErrorBody {
   }
   if (typeof err === 'string') {
     return { message: err.slice(0, 600), code: str(root.code), type: str(root.type) };
+  }
+  if (Array.isArray(root.errors) && root.errors[0] && typeof root.errors[0] === 'object') {
+    const first = root.errors[0] as Record<string, unknown>;
+    return { code: str(first.code), ...unwrapAiError(asText(first.message)) };
   }
   const message = root.message ?? root.detail ?? root.msg;
   if (message !== undefined) {
@@ -194,6 +228,32 @@ export function httpError(status: number, bodyText: string, ctx: ErrorContext = 
       'This server only passes requests on for people who are signed in (HTTP 401).',
       NETWORK_HINTS.signIn,
     );
+  }
+
+  if (ctx.preset === 'cloudflare') {
+    if (/object identifier is invalid/i.test(probe))
+      return make('auth', `Account not found (HTTP ${status}).`, NETWORK_HINTS.cloudflareAccount);
+    if (/workers free plan/i.test(probe))
+      return make(
+        'quota',
+        `Not on the free plan (HTTP ${status}).`,
+        NETWORK_HINTS.cloudflarePaidModel,
+      );
+    if (/\bneurons\b|free allocation/i.test(probe))
+      return make(
+        'quota',
+        `Daily allowance used up (HTTP ${status})${said}`,
+        NETWORK_HINTS.cloudflareAllowance,
+      );
+    if (status === 401 || status === 403 || /authentication error/i.test(probe))
+      return make(
+        'auth',
+        `Cloudflare rejected the token (HTTP ${status}).`,
+        NETWORK_HINTS.cloudflareToken,
+      );
+    // gpt-oss and the other text-only models say this of a message that holds a picture.
+    if (/type mismatch of '\/messages\/\d+\/content'/i.test(probe))
+      return make('unsupported', `This model does not accept images (HTTP ${status})`);
   }
 
   // Auth first. Messages about keys can echo part of the key, so the provider text is not passed on.

@@ -66,8 +66,11 @@ export interface Candidate {
   why: string;
 }
 
+/** Providers of these refuse a request with reasoning switched off (HTTP 400, seen 2026-12-29), so they sit as they come. */
+const ALWAYS_REASONS = new Set(['meta/muse-glimmer-1.5', 'liquid/lfm-2.5-24b-a2b']);
+
 const hostable = (id: string, name: string, family: string, paramsB: number, source: string, price: [number, number], reasons: boolean, why: string, note?: string): Candidate => ({
-  id, name, family, open: true, paramsB, source, ...(note ? { note } : {}), group: 'hostable', price, reasons, ...(reasons ? { noThink: true } : {}), why,
+  id, name, family, open: true, paramsB, source, ...(note ? { note } : {}), group: 'hostable', price, reasons, ...(reasons && !ALWAYS_REASONS.has(id) ? { noThink: true } : {}), why,
 });
 const workstation = (id: string, name: string, family: string, paramsB: number, source: string, price: [number, number], reasons: boolean, why: string, note?: string): Candidate => ({
   id, name, family, open: true, paramsB, source, ...(note ? { note } : {}), group: 'workstation', price, reasons, why,

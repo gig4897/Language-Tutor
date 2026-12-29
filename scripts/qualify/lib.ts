@@ -12,6 +12,7 @@ import { createContentRepo } from '../../src/content';
 import type { ContentRepo } from '../../src/contracts/content';
 import { LANG_CODES, LANGUAGES } from '../../src/contracts/languages';
 import type { LangCode } from '../../src/contracts/languages';
+import type { ItemResult } from '../../src/qualify/types';
 
 export const ROOT = resolve(import.meta.dirname, '../..');
 export const SNAPSHOT_DIR = join(ROOT, '.cache/qualify/snapshot');
@@ -49,7 +50,8 @@ export function freezeContent(dir = SNAPSHOT_DIR): void {
     }
     const dict = join(ROOT, 'public/packs', lang, 'dict');
     if (existsSync(dict)) cpSync(dict, join(out, 'dict'), { recursive: true });
-    for (const name of ['grammar.json', 'tasks.json']) {
+    // The phrases too: a conversation whose first line the model cannot pitch opens on the pack's own greeting.
+    for (const name of ['grammar.json', 'tasks.json', 'chunks.json']) {
       const authored = join(ROOT, 'content', lang, name);
       if (existsSync(authored)) cpSync(authored, join(out, 'authored', name));
     }
@@ -160,6 +162,15 @@ export function describeContent(useSnapshot: boolean): SnapshotInfo {
     }
   }
   return { frozenAt, commit: contentCommit(useSnapshot), languages };
+}
+
+/**
+ * A conversation that never began. The tutor always has the pack's greeting to fall back on, so
+ * this says the content was incomplete, not that the model did badly: it is sat again.
+ */
+export function neverOpened(item: ItemResult): boolean {
+  const record = (item.detail as { record?: { error?: string } } | undefined)?.record;
+  return item.section === 'conversation' && !!record?.error?.startsWith('opening: unverifiable');
 }
 
 export function hasSnapshot(dir = SNAPSHOT_DIR): boolean {

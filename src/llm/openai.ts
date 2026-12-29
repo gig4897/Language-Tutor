@@ -307,6 +307,7 @@ export class OpenAICompatibleModel implements ProbeableModel {
     if (options.temperature !== undefined && !this.q.noTemperature)
       body.temperature = options.temperature;
     if (this.q.reasoningEffort) body.reasoning_effort = this.q.reasoningEffort;
+    if (this.q.templateThinking === false) body.chat_template_kwargs = { enable_thinking: false };
     if (extras.responseFormat) body.response_format = extras.responseFormat;
     return body;
   }
@@ -390,6 +391,10 @@ export class OpenAICompatibleModel implements ProbeableModel {
     }
     if ('max_completion_tokens' in body && unknownField && hay.includes('max_completion_tokens')) {
       this.learn({ tokenParam: 'max_tokens' });
+      return true;
+    }
+    if ('chat_template_kwargs' in body && hay.includes('chat_template')) {
+      this.learn({ templateThinking: null });
       return true;
     }
     if ('reasoning_effort' in body && EFFORT_NAMED.test(hay)) {

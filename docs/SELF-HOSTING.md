@@ -137,7 +137,7 @@ your server.
 ## 5. Connect your own model
 
 Each person can always connect a model themselves inside the app (a cloud key stays on their
-device and is never sent to your server). If you run a model server at home, your Continuo
+device and is never sent to your server, with one exception: Cloudflare, below). If you run a model server at home, your Continuo
 server can pass requests through to it, so every signed-in device can use it with no further
 setup — including phones away from home.
 
@@ -195,6 +195,13 @@ give its address the same way. If it wants a key, add `MODEL_UPSTREAM_KEY=…`; 
 the server and is never shown to the app. A self-hosted OpenAI-compatible **speech** server
 (text-to-speech / transcription) is connected the same way with `SPEECH_UPSTREAM` and
 `SPEECH_UPSTREAM_KEY`.
+
+**Cloudflare Workers AI** needs no setting on the server. Each person connects their own
+Cloudflare account in the app: **Paste a key → Cloudflare Workers AI**, which asks for the
+account ID and a Workers AI token and says where to find both. Cloudflare does not accept
+requests from a web page, so your server passes them on, with that person's own token, to
+`api.cloudflare.com` and nowhere else; it does not store or log them. The server therefore needs
+to reach that address. A free Cloudflare account includes an allowance that renews every day.
 
 A slow computer can take a while to answer. The server waits up to five minutes for a model to
 start replying.
