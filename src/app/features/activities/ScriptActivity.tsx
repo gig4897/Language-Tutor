@@ -411,13 +411,14 @@ function PickByEar({ prompt, lang, player, answered, onChoice, onSelf, onContinu
   const played = useRef(false);
   const spoken = spokenForm(prompt.stimulus.text);
 
-  // Play it once as the prompt appears (the tap that brought the learner here allows sound).
+  // Play it once as the prompt appears (the tap that brought the learner here allows sound), or as
+  // soon as there turns out to be a voice.
   useEffect(() => {
-    if (!player || played.current) return;
+    if (!player || played.current || answered) return;
     played.current = true;
     void player.play('stimulus', spoken);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [byEar]);
 
   const cue = byEar ? (
     <div className="flex flex-col items-center gap-3">

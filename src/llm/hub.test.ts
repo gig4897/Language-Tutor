@@ -302,7 +302,9 @@ describe('model hub: presets', () => {
 
 describe('model hub: lifecycle', () => {
   it('saves, lists, activates and removes connections, notifying subscribers', async () => {
-    const { hub } = makeHub();
+    // The list is in the order saved: a clock that moves on, so two saves never share a millisecond.
+    let clock = 1;
+    const { hub } = makeHub(undefined, { now: () => clock++ });
     const listener = vi.fn();
     const unsubscribe = hub.subscribe(listener);
     expect(await hub.list()).toEqual([]);

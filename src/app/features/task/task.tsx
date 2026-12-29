@@ -84,6 +84,16 @@ export default function TaskActivity({ plan, content, state: learner, context, o
   const theirs = useMemo(() => talk.lines.flatMap((line) => (line.who === 'tutor' ? [line.text] : [])), [talk.lines]);
   const hints = useMemo(() => availableHints(lang, scenario.usefulChunks, said, (text) => tools.normalize(lang, text), theirs), [lang, scenario.usefulChunks, said, tools, theirs]);
 
+  // "Start" pressed before the voices were known: say the opening line once they are, unless the
+  // conversation has moved on by then.
+  const openingOwed = useRef(false);
+  useEffect(() => {
+    if (!openingOwed.current || status === null) return;
+    openingOwed.current = false;
+    if (speaking && talk.lines.length <= 1) speak.speak(content.opening.text, lang, lineKey(0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the speech status arrives
+  }, [status]);
+
   /* ───────────── what this leaves behind ───────────── */
 
   const snapshot = useRef<{ talk: ConversationState; debrief: TaskDebrief | undefined }>({ talk, debrief });
@@ -201,6 +211,7 @@ export default function TaskActivity({ plan, content, state: learner, context, o
           setStarted(true);
           // This tap is the gesture that unlocks audio on phones: the opening line is spoken now.
           if (speaking) speak.speak(content.opening.text, lang, lineKey(0));
+          else openingOwed.current = status === null;
         }}
       />
     );

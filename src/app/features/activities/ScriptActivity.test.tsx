@@ -121,6 +121,19 @@ describe('script', () => {
     expect('selfChecked' in eventsOf(typed.outcome(), 'item.review')[0]!).toBe(false); // typed and compared: checked
   });
 
+  it('plays the sound to pick by ear once the voices are known, when they were not at first', async () => {
+    const only: ScriptContent = { kind: 'script', units: [], prompts: [content.prompts[1]!] };
+    let known!: () => void;
+    const holdStatus = new Promise<void>((resolve) => {
+      known = resolve;
+    });
+    const h = mount(ScriptActivity, { plan, content: only, state: makeState('ar'), holdStatus });
+    expect(h.speech.spoken).toHaveLength(0);
+    known();
+    expect(await screen.findByText('Which one did you hear?')).toBeInTheDocument();
+    await waitFor(() => expect(h.speech.spoken.map((said) => said.text)).toEqual(['ب']));
+  });
+
   it('asks by sound description instead of audio when sound is off', async () => {
     const only: ScriptContent = { kind: 'script', units: [], prompts: [content.prompts[1]!] };
     const h = mount(ScriptActivity, { plan, content: only, state: makeState('ar'), a11y: { noAudio: true } });

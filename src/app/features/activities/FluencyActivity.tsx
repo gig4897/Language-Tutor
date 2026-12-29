@@ -142,20 +142,30 @@ function Shadow(props: ActivityProps<FluencyContent>) {
   const tally = useRef({ said: 0, understood: 0, checked: 0 });
   const step = at >= 0 ? steps[at] : undefined;
 
+  /** A sentence shown before the voices were known, to be played once they are. */
+  const owed = useRef<ShadowStep | null>(null);
+
   const playStep = useCallback(
     (target: ShadowStep | undefined) => {
+      owed.current = target && abilities.checkingSound ? target : null;
       if (!target || !audio) return;
       void player.play(`s${target.round}-${target.index}`, target.sentence.text, { rate: target.round > 0 ? 1.1 : 1 }).then((result) => {
         if (result === 'ended') clock.touch();
       });
     },
-    [audio, clock, player],
+    [abilities.checkingSound, audio, clock, player],
   );
+
+  useEffect(() => {
+    if (!owed.current || abilities.checkingSound) return;
+    playStep(owed.current);
+  }, [abilities.checkingSound, playStep]);
 
   const go = (next: number) => {
     setFeedback(null);
     setAttempt(0);
     if (next >= steps.length) {
+      owed.current = null;
       player.stop();
       const { said, understood, checked } = tally.current;
       finish(checked > 0 ? `${said} sentences said, ${understood} of ${checked} understood by the recogniser` : `${said} sentences said aloud`);
@@ -167,6 +177,7 @@ function Shadow(props: ActivityProps<FluencyContent>) {
   };
 
   const onResult = (result: SpokenResult) => {
+    owed.current = null;
     clock.touch();
     tally.current.said += attempt === 0 ? 1 : 0;
     if (result.via === 'self') {
@@ -233,7 +244,7 @@ function Shadow(props: ActivityProps<FluencyContent>) {
           <p className="text-sm text-muted">
             {content.sentences.length} {content.sentences.length === 1 ? 'sentence' : 'sentences'} you already know{rounds > 1 ? ', twice through' : ''}.{' '}
             {abilities.canSpeak ? 'After each one you will hear whether a speech recogniser understood you — that is all it can tell.' : (abilities.micReason ?? '')}
-            {audio ? '' : ' There is no sound to play right now, so read each sentence aloud instead.'}
+            {audio || abilities.checkingSound ? '' : ' There is no sound to play right now, so read each sentence aloud instead.'}
           </p>
         </div>
       )}
@@ -356,6 +367,10 @@ function Retell(props: ActivityProps<FluencyContent>) {
   /** The learner looked at the text during the first telling: it is then practice, not a test. */
   const peekedFirst = useRef(false);
   const startedAt = useRef(0);
+  /** The round was started before the app knew whether there is a microphone. */
+  const micOwed = useRef(false);
+  /** Which telling the microphone is open for: one that comes late must not touch the next round. */
+  const telling = useRef(0);
   const grading = useRef<{ pending: boolean; settled: Promise<void>; stop: AbortController } | null>(null);
   /** 'none' until a first telling was handed to the grader. */
   const [scoring, setScoring] = useState<'none' | 'speaking' | 'writing'>('none');
@@ -416,6 +431,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
     // The clock and the button can both end a round; only the first counts.
     if (!alive.current || !running.current) return;
     running.current = false;
+    micOwed.current = false;
     setPhase('after');
     setPeek(false);
     done.current += 1;
@@ -442,7 +458,61 @@ function Retell(props: ActivityProps<FluencyContent>) {
     return () => clearInterval(timer);
   }, [phase, end]);
 
-  const startRound = async () => {
+  /** Listen to the telling under way, for what is left of its time. */
+  const hear = async () => {
+    const mine = ++telling.current;
+    const toldIn = roundNow.current;
+    const isCurrent = () => alive.current && telling.current === mine;
+    setProblem(null);
+    setMic('listening');
+    try {
+      const leftMs = Math.max(0, deadline.current - Date.now());
+      // Pauses are part of retelling: only the clock (or the learner) ends the turn.
+      const active = await speech.listen({ lang, maxMs: leftMs + 500, silenceMs: leftMs, onLevel: (value) => isCurrent() && setLevel(value) });
+      if (!isCurrent() || !running.current) {
+        // It opened too late: the round is over.
+        active.cancel();
+        if (isCurrent()) setMic('idle');
+        return;
+      }
+      listening.current = active;
+      const transcript = await active.done;
+      if (!alive.current) return;
+      // Scored for the round it was told in, wherever the learner has got to since.
+      grade(transcript.text, 'speaking', transcript.durationMs, toldIn);
+      if (!isCurrent()) return;
+      listening.current = null;
+      setHeard(transcript.text.trim());
+      setMic('idle');
+      setLevel(0);
+      // The recogniser stopped by itself (its own time limit): that ends the round too.
+      if (running.current) {
+        running.current = false;
+        done.current += 1;
+        clock.touch();
+      }
+      setPhase('after');
+    } catch (error) {
+      if (!isCurrent()) return;
+      listening.current = null;
+      setMic('idle');
+      setLevel(0);
+      if ((error as { code?: unknown } | null)?.code === 'aborted') return;
+      const hint = (error as { hint?: unknown } | null)?.hint;
+      setProblem(typeof hint === 'string' && hint ? hint : 'The microphone could not be used. Carry on aloud, or type instead.');
+    }
+  };
+
+  // Start was pressed while the app was still checking for a microphone: listen as soon as there
+  // turns out to be one. The round is under way meanwhile, so nobody waits for the check.
+  useEffect(() => {
+    if (!micOwed.current || abilities.checkingMic) return;
+    micOwed.current = false;
+    if (useMic && running.current) void hear();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the check is done
+  }, [abilities.checkingMic]);
+
+  const startRound = () => {
     player.stop();
     setHeard(null);
     setTyped('');
@@ -454,40 +524,8 @@ function Retell(props: ActivityProps<FluencyContent>) {
     setLeft(seconds);
     running.current = true;
     setPhase('running');
-    if (!useMic) return;
-    setMic('listening');
-    try {
-      // Pauses are part of retelling: only the clock (or the learner) ends the turn.
-      const active = await speech.listen({ lang, maxMs: seconds * 1000 + 500, silenceMs: seconds * 1000, onLevel: (value) => alive.current && setLevel(value) });
-      if (!alive.current) {
-        active.cancel();
-        return;
-      }
-      listening.current = active;
-      const transcript = await active.done;
-      listening.current = null;
-      if (!alive.current) return;
-      setHeard(transcript.text.trim());
-      setMic('idle');
-      setLevel(0);
-      // `round` is the round this telling was started in, wherever the learner has got to since.
-      grade(transcript.text, 'speaking', transcript.durationMs, round);
-      // The recogniser stopped by itself (its own time limit): that ends the round too.
-      if (running.current) {
-        running.current = false;
-        done.current += 1;
-        clock.touch();
-      }
-      setPhase('after');
-    } catch (error) {
-      listening.current = null;
-      if (!alive.current) return;
-      setMic('idle');
-      setLevel(0);
-      if ((error as { code?: unknown } | null)?.code === 'aborted') return;
-      const hint = (error as { hint?: unknown } | null)?.hint;
-      setProblem(typeof hint === 'string' && hint ? hint : 'The microphone could not be used. Carry on aloud, or type instead.');
-    }
+    if (useMic) void hear();
+    else micOwed.current = mode === 'speak' && abilities.checkingMic;
   };
 
   const nextRound = () => {
@@ -511,13 +549,26 @@ function Retell(props: ActivityProps<FluencyContent>) {
       });
       return;
     }
+    // A transcript still on its way belongs to the round just told.
+    telling.current += 1;
+    listening.current = null;
+    setMic('idle');
+    setLevel(0);
     setRound(round + 1);
     setPhase('read');
   };
 
   /** What this round counts for, said before it starts. */
   const counts =
-    round > 0 ? 'This round is for speed and is not scored.' : mode === 'type' ? 'This first telling counts towards your writing.' : useMic ? 'This first telling counts towards your speaking.' : 'Said aloud to yourself, nothing is scored.';
+    round > 0
+      ? 'This round is for speed and is not scored.'
+      : mode === 'type'
+        ? 'This first telling counts towards your writing.'
+        : useMic
+          ? 'This first telling counts towards your speaking.'
+          : abilities.checkingMic
+            ? ''
+            : 'Said aloud to yourself, nothing is scored.';
 
   const text = (
     <ol className="flex flex-col gap-1" aria-label="The text to retell">
@@ -601,7 +652,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
               autoFocus
             />
           ) : useMic ? (
-            <MicButton state={mic} level={level} onStart={() => {}} onStop={end} onTypeInstead={() => setMode('type')} size="md" />
+            <MicButton state={mic} level={level} onStart={() => void hear()} onStop={end} onTypeInstead={() => setMode('type')} size="md" />
           ) : (
             <Instruction className="text-center">Tell it back aloud, in your own words.</Instruction>
           )}
@@ -657,7 +708,7 @@ function Retell(props: ActivityProps<FluencyContent>) {
         {phase === 'read' ? (
           <>
             {round === 0 ? <NotNow /> : <NotNow label="Stop here" />}
-            <Button onClick={() => void startRound()}>{round === 0 ? `Start — ${seconds} seconds` : `Again — ${seconds} seconds`}</Button>
+            <Button onClick={startRound}>{round === 0 ? `Start — ${seconds} seconds` : `Again — ${seconds} seconds`}</Button>
           </>
         ) : phase === 'running' ? (
           <Button variant="secondary" onClick={end}>
@@ -682,7 +733,7 @@ function RetellMode({ mode, canSpeak, micReason, onChange }: { mode: Mode; canSp
       <Button size="sm" variant={mode === 'type' ? 'tonal' : 'ghost'} aria-pressed={mode === 'type'} leading={<Keyboard className="size-4" aria-hidden="true" />} onClick={() => onChange('type')}>
         Type it
       </Button>
-      {mode === 'speak' && !canSpeak ? <p className="basis-full text-sm text-muted">{micReason ?? 'The microphone is not available here.'} Say it aloud to yourself — it still does the job.</p> : null}
+      {mode === 'speak' && !canSpeak && micReason ? <p className="basis-full text-sm text-muted">{micReason} Say it aloud to yourself — it still does the job.</p> : null}
     </div>
   );
 }

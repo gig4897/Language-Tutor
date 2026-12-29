@@ -717,6 +717,35 @@ describe('speaking and typing', () => {
     expect(speech.listens).toBe(0);
   });
 
+  it('speaks the opening line even when Start is pressed before the voices are known', async () => {
+    const speech = fakeSpeech({ canListen: false });
+    const known = deferred<void>();
+    const status = speech.status.bind(speech);
+    speech.status = async (lang) => (await known.promise, status(lang));
+    const { user } = mount([reply('Oui ?', 1)], { speech });
+    await start(user);
+    expect(speech.spoken).toEqual([]);
+    known.resolve();
+    await waitFor(() => expect(speech.spoken).toEqual(['Bonjour ! Vous désirez ?']));
+    await say(user, 'Bonjour');
+    await waitFor(() => expect(speech.spoken).toEqual(['Bonjour ! Vous désirez ?', 'Oui ?']));
+  });
+
+  it('leaves the opening line unspoken when the conversation has moved on by then', async () => {
+    setA11y({ noMic: true }); // typing is open at once, without waiting for the check
+    const speech = fakeSpeech();
+    const known = deferred<void>();
+    const status = speech.status.bind(speech);
+    speech.status = async (lang) => (await known.promise, status(lang));
+    const { user } = mount([reply('Oui ?', 1)], { speech });
+    await start(user);
+    await say(user, 'Bonjour');
+    await waitFor(() => expect(rows('tutor')).toHaveLength(2));
+    known.resolve();
+    expect(await screen.findByRole('button', { name: 'Turn the voice off' })).toBeInTheDocument();
+    expect(speech.spoken).toEqual([]);
+  });
+
   it('lets the learner turn the voice off for this conversation', async () => {
     const speech = fakeSpeech({ canListen: false });
     const { user } = mount([reply('Oui ?', 1)], { speech });

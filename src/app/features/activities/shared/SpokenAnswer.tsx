@@ -154,7 +154,7 @@ export function SpokenAnswer({ lang, targets, onResult, selfReport, prompt, type
         <MicButton state={state} level={level} onStart={() => void start()} onStop={stop} onTypeInstead={() => setTyping(true)} prompt={prompt} size="md" />
       ) : (
         <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-sm text-muted">{abilities.micReason ?? 'The microphone is not available here.'} Say it aloud anyway — it still counts.</p>
+          <p className="text-sm text-muted">{abilities.micReason ? `${abilities.micReason} ` : ''}Say it aloud anyway — it still counts.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button variant="ghost" onClick={() => setTyping(true)}>
               Type instead
