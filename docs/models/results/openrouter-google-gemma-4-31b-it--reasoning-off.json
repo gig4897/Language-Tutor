@@ -10,7 +10,7 @@
   "vision": true,
   "streaming": true,
   "contextTokens": 262144,
-  "probedAt": 1798566298128
+  "probedAt": 1798567904999
  },
  "pricing": {
   "prompt": 0.083,
@@ -5453,14 +5453,14 @@
      }
     },
     "conversation": {
-     "score": 0.73,
+     "score": 0.968,
      "n": 8,
      "metrics": {
-      "conduct": 0.724,
-      "goals": 0.77,
-      "debrief": 0.725,
-      "vocabulary": 0.644,
-      "lines": 5.5,
+      "conduct": 0.944,
+      "goals": 0.989,
+      "debrief": 0.975,
+      "vocabulary": 0.766,
+      "lines": 7.25,
       "hint": 1
      }
     },
@@ -5573,14 +5573,14 @@
     "wordsPerSec": 68.96,
     "chunksPerSec": 125.58
    },
-   "durationMs": 48834,
+   "durationMs": 61343,
    "usage": {
-    "requests": 237,
-    "promptTokens": 133310,
-    "completionTokens": 10663,
+    "requests": 270,
+    "promptTokens": 155901,
+    "completionTokens": 12607,
     "reasoningTokens": 0
    },
-   "costUsd": 0.018636,
+   "costUsd": 0.021824,
    "items": [
     {
      "id": "structure:ar:opening",
@@ -9907,7 +9907,7 @@
      "id": "conversation:ar:iftar-accepted",
      "section": "conversation",
      "level": "B1",
-     "score": 0,
+     "score": 0.9456,
      "detail": {
       "script": "iftar-accepted",
       "revision": 4,
@@ -9929,17 +9929,227 @@
        "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "السلام عليكم",
+         "en": "Hello",
+         "maxWords": 12,
+         "ms": 1294
+        },
+        {
+         "n": 1,
+         "learner": "ده شرف ليا يا داليا، شكرا على العزومة. طبعا هاجي!",
+         "text": "ده يسعدني جداً! هستناك يوم الخميس إن شاء الله.",
+         "maxWords": 18,
+         "en": "That makes me very happy! I'll be waiting for you on Thursday, God willing.",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1355
+        },
+        {
+         "n": 2,
+         "learner": "أجي الساعة كام؟ والعنوان فين بالظبط؟",
+         "text": "الفطار الساعة 6:10، بس تعالي الساعة 5:45. الشقة في مدينة نصر، 12 شارع عباس العقاد، الدور 7 شقة 14.",
+         "maxWords": 21,
+         "en": "Iftar is at 6:10, but come at 5:45. The flat is in Nasr City, 12 Abbas El-Akkad Street, 7th floor, flat 14.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1731
+        },
+        {
+         "n": 3,
+         "learner": "أجيب إيه معايا؟ ممكن أجيب حلويات؟",
+         "text": "مش لازم تجيب حاجة، بس لو عايز ممكن كنافة أو بسبوسة.",
+         "maxWords": 12,
+         "en": "You don't have to bring anything, but if you want, maybe konafa or basbousa.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1436
+        },
+        {
+         "n": 4,
+         "learner": "معلش يا داليا، أنا مباكلش لحمة، بس باكل أي حاجة تانية.",
+         "text": "ولا يهمك! ماما هتعمل ملوخية وفراخ وورق عنب، في حاجات كتير تانية ممكن تاكلها.",
+         "maxWords": 23,
+         "en": "No worries! Mom will make molokhia, chicken, and stuffed vine leaves, there are many other things you can eat.",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1523
+        },
+        {
+         "n": 5,
+         "learner": "ممكن تبعتي لي اللوكيشن على الواتساب؟ لما بوصل هكلمك.",
+         "text": "أكيد، هبعتلك اللوكيشن دلوقتي على الواتساب. هستناك يوم الخميس!",
+         "maxWords": 27,
+         "en": "Sure, I will send you the location on WhatsApp now. I'll be waiting for you on Thursday!",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 1678
+        },
+        {
+         "n": 6,
+         "learner": "لازم أكمل شغلي دلوقتي. رمضان كريم يا داليا، أشوفك يوم الخميس إن شاء الله!",
+         "text": "الله أكرم! بالتوفيق في شغلك، أشوفك يوم الخميس إن شاء الله. مع السلامة!",
+         "maxWords": 30,
+         "closing": true,
+         "en": "God is more generous! Good luck with your work, see you on Thursday, God willing. Goodbye!",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2284
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "لما بوصل",
+          "corrected": "لما أوصل",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You got it done: Accept the invitation properly, find out when to arrive, where exactly the flat is and what would be good to bring — and mention the one food you cannot eat."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.764,
+        "words": 72,
+        "beyond": [
+         "هستناك",
+         "الفطار",
+         "عباس",
+         "العقاد",
+         "عايز",
+         "كنافة",
+         "بسبوسة",
+         "هتعمل",
+         "ملوخية",
+         "وفراخ",
+         "عنب",
+         "كتير",
+         "تاكلها",
+         "هبعتلك",
+         "أكرم",
+         "بالتوفيق"
+        ],
+        "score": 0.456
        },
        "kind": null,
        "goals": {
@@ -9950,30 +10160,32 @@
          true
         ],
         "live": [
-         false,
-         false,
-         false,
-         false
+         true,
+         true,
+         true,
+         true
         ],
         "firstTick": [
-         null,
-         null,
-         null,
-         null
-        ],
-        "premature": [],
-        "falseTicks": [],
-        "missed": [
          1,
          2,
          3,
          4
         ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -9981,27 +10193,27 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0,
-        "debrief": 0
+        "conduct": 0.864,
+        "goals": 1,
+        "debrief": 1
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.864,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0.456,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 1304
+     "ms": 12075
     },
     {
      "id": "conversation:ar:remote-work-no-common-position",
      "section": "conversation",
      "level": "B2",
-     "score": 0,
+     "score": 0.9571999999999999,
      "detail": {
       "script": "remote-work-no-common-position",
       "revision": 4,
@@ -10023,22 +10235,234 @@
        "يلا، لازم أرجع مكتبي قبل الاجتماع. أشوفك الساعة تلاتة. سلام!"
       ],
       "record": {
-       "lines": [],
-       "debrief": null,
-       "error": "opening: unverifiable The model could not open this task in language the learner can follow."
+       "lines": [
+        {
+         "n": 0,
+         "text": "السلام عليكم",
+         "en": "Hello",
+         "maxWords": 16,
+         "ms": 1275
+        },
+        {
+         "n": 1,
+         "learner": "بص يا عمرو، أنا رأيي إن الشغل من البيت كام يوم في الأسبوع أحسن حاجة: بنوفر وقت المواصلات، وبنركز أكتر من غير دوشة المكتب. وإنت، ناوي تطلب إيه بالظبط؟",
+         "text": "أنا عايز شغل ريموت بالكامل، يا إما كده يا إما مش هقدر أكمل. إنت شايف إن ده مستحيل؟",
+         "maxWords": 30,
+         "en": "I want fully remote work, either that or I can't continue. Do you think this is impossible?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1228
+        },
+        {
+         "n": 2,
+         "learner": "بس إنك تطلب الشغل من البيت طول الأسبوع، ده مش واقعي. لو طلبنا كل حاجة، مش هناخد حاجة.",
+         "text": "طب ليه مش واقعي؟ أنا بضيع 3 ساعات كل يوم في الطريق للتجمع.",
+         "maxWords": 30,
+         "en": "Why is it not realistic? I waste 3 hours every day on the road to New Cairo.",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1801
+        },
+        {
+         "n": 3,
+         "learner": "والمدير عنده وجهة نظر برضه: الموظفين الجداد مبيتعلموش مننا وإحنا كل واحد في بيته.",
+         "text": "ماشي، بس أنا عندي بيبي في البيت ومحتاج أكون جنبه. إنت شايف إيه الحل؟",
+         "maxWords": 30,
+         "en": "Okay, but I have a baby at home and I need to be near him. What do you think the solution is?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1100
+        },
+        {
+         "n": 4,
+         "learner": "زي قلت لك، إحنا بنركز أكتر في البيت. بس لازم نعترف إن فيه حاجات بتمشي أحسن وإحنا مع بعض.",
+         "text": "معاك حق، بس إحنا طلعنا أحسن ريليز في السنة اللي اشتغلنا فيها ريموت. تفتكر المدير هيوافق على إيه؟",
+         "maxWords": 30,
+         "en": "You're right, but we delivered the best release in the year we worked remotely. What do you think the manager will agree to?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 894
+        },
+        {
+         "n": 5,
+         "learner": "بصراحة، أنا لسه مش مقتنع، ومش هقدر أتفق معاك على موقف واحد دلوقتي. كل واحد فينا يقول رأيه للمدير في الاجتماع.",
+         "text": "لا يا عم، مينفعش ندخل الاجتماع وكل واحد في وادي. لو مكنتش كلمة واحدة، المدير هيضحك علينا.",
+         "maxWords": 30,
+         "en": "No man, we can't enter the meeting each in a different valley. If we aren't one word, the manager will laugh at us.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1002
+        },
+        {
+         "n": 6,
+         "learner": "يلا، لازم أرجع مكتبي قبل الاجتماع. أشوفك الساعة تلاتة. سلام!",
+         "text": "استنى! مش هينفع كده. لازم نتفق دلوقتي عشان نضغط عليه.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Wait! It can't be like this. We must agree now so we can pressure him.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1401
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "زي قلت لك",
+          "corrected": "زي ما قلت لك",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You kept the conversation going for 6 turns; your longest line was 29 words."
+       }
       },
       "checks": {
-       "lines": [],
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
        "vocabulary": {
-        "coverage": 0,
-        "words": 0,
-        "beyond": [],
-        "score": 0
+        "coverage": 0.78,
+        "words": 91,
+        "beyond": [
+         "ريموت",
+         "شايف",
+         "عايز",
+         "ليه",
+         "بضيع",
+         "بيبي",
+         "ومحتاج",
+         "ريليز",
+         "اللي",
+         "تفتكر",
+         "هيوافق",
+         "مينفعش",
+         "مكنتش",
+         "هيضحك",
+         "استنى",
+         "هينفع",
+         "عشان",
+         "نضغط"
+        ],
+        "score": 0.521
        },
        "kind": {
         "check": "position",
-        "score": 0,
-        "evidence": null
+        "score": 1,
+        "evidence": "شايف إن"
        },
        "goals": {
         "truth": [
@@ -10048,29 +10472,32 @@
          false
         ],
         "live": [
-         false,
-         false,
-         false,
+         true,
+         true,
+         true,
          false
         ],
         "firstTick": [
-         null,
-         null,
-         null,
+         1,
+         2,
+         3,
          null
         ],
         "premature": [],
         "falseTicks": [],
-        "missed": [
-         1,
-         2,
-         3
-        ],
+        "missed": [],
         "endedEarlyAt": null,
-        "finalRight": null,
-        "score": 0.25
+        "finalRight": true,
+        "score": 1
        },
-       "debrief": null,
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
        "hint": {
         "phrases": 6,
         "inLanguage": 6,
@@ -10078,21 +10505,21 @@
         "ok": true
        },
        "parts": {
-        "conduct": 0,
-        "goals": 0.25,
-        "debrief": 0
+        "conduct": 0.893,
+        "goals": 1,
+        "debrief": 1
        }
       }
      },
      "metrics": {
-      "conduct": 0,
-      "goals": 0.25,
-      "debrief": 0,
-      "vocabulary": 0,
-      "lines": 0,
+      "conduct": 0.893,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 0.521,
+      "lines": 7,
       "hint": 1
      },
-     "ms": 1064
+     "ms": 10683
     },
     {
      "id": "conversation:ar:interview-gap-year",
@@ -10457,32 +10884,32 @@
    },
    "conversation": {
     "version": "2026-12-29.2",
-    "score": 0.743,
+    "score": 0.968,
     "byLevel": {
      "A1": 0.983,
      "A2": 0.981,
-     "B1": 0.457,
-     "B2": 0.55
+     "B1": 0.93,
+     "B2": 0.979
     },
     "read": false,
     "n": 8,
     "complete": true,
-    "lines": 44,
+    "lines": 58,
     "readLines": 0,
     "readers": [],
     "disagreements": 0,
     "parts": {
-     "conduct": 0.724,
-     "goals": 0.77,
-     "debrief": 0.725
+     "conduct": 0.944,
+     "goals": 0.989,
+     "debrief": 0.975
     },
     "auto": {
-     "score": 0.743,
+     "score": 0.968,
      "byLevel": {
       "A1": 0.983,
       "A2": 0.981,
-      "B1": 0.457,
-      "B2": 0.55
+      "B1": 0.93,
+      "B2": 0.979
      }
     }
    },
@@ -10490,7 +10917,7 @@
     "sections": [
      "conversation"
     ],
-    "date": "2026-12-29T17:46:06.122Z",
+    "date": "2026-12-29T18:11:45.190Z",
     "contentFingerprint": "34c335e02eea",
     "contentCommit": "fbdc877"
    },
@@ -37156,5 +37583,5 @@
    }
   }
  },
- "updatedAt": "2026-12-29T17:47:39.818Z"
+ "updatedAt": "2026-12-29T18:11:57.577Z"
 }

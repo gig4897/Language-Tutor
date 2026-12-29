@@ -5542,6 +5542,18 @@
       "cleanInvented": 0
      }
     },
+    "conversation": {
+     "score": 0.833,
+     "n": 8,
+     "metrics": {
+      "conduct": 0.979,
+      "goals": 0.927,
+      "debrief": 0.35,
+      "vocabulary": 1,
+      "lines": 7.875,
+      "hint": 1
+     }
+    },
     "vision": {
      "score": 1,
      "n": 3,
@@ -5646,20 +5658,50 @@
      }
     }
    },
-   "conversation": null,
+   "conversation": {
+    "version": "2026-12-29.2",
+    "score": 0.833,
+    "byLevel": {
+     "A1": 0.798,
+     "A2": 0.859,
+     "B1": 0.847,
+     "B2": 0.826
+    },
+    "read": false,
+    "n": 8,
+    "complete": true,
+    "lines": 63,
+    "readLines": 0,
+    "readers": [],
+    "disagreements": 0,
+    "parts": {
+     "conduct": 0.979,
+     "goals": 0.927,
+     "debrief": 0.35
+    },
+    "auto": {
+     "score": 0.833,
+     "byLevel": {
+      "A1": 0.798,
+      "A2": 0.859,
+      "B1": 0.847,
+      "B2": 0.826
+     }
+    }
+   },
    "speed": {
     "ttftMs": 1247,
     "wordsPerSec": 83.43,
     "chunksPerSec": 213.56
    },
-   "durationMs": 44367,
+   "durationMs": 135152,
    "usage": {
-    "requests": 138,
-    "promptTokens": 63622,
-    "completionTokens": 21809,
-    "reasoningTokens": 15801
+    "requests": 262,
+    "promptTokens": 214746,
+    "completionTokens": 57389,
+    "reasoningTokens": 37197
    },
-   "costUsd": 0.014201,
+   "costUsd": 0.042843,
    "items": [
     {
      "id": "structure:hi:opening",
@@ -8405,6 +8447,2470 @@
       "read": "दुकान नौ बजे बंद होती है।"
      },
      "ms": 738
+    },
+    {
+     "id": "conversation:hi:chai-stall-all-done",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.736,
+     "detail": {
+      "script": "chai-stall-all-done",
+      "revision": 2,
+      "task": "task:hi:order-chai-at-a-stall",
+      "kind": "situation",
+      "title": "Order chai at a tea stall",
+      "steps": [
+       "Orders two teas and one vada pav",
+       "Asks the price or the total",
+       "Pays, or agrees how to pay"
+      ],
+      "learner": [
+       "नमस्ते भैया! मुझे दो कटिंग चाय चाहिए।",
+       "मुझे अदरक वाली चाय पसंद है।",
+       "एक वड़ा पाव भी देइए।",
+       "कितना हुआ?",
+       "ये रहे पचास रुपये।",
+       "चाय बहुत अच्छी है!",
+       "शुक्रिया भैया! फिर मिलेंगे।"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते, आपको क्या चाहिए?",
+         "en": "Hello, what would you like?",
+         "maxWords": 8,
+         "ms": 13182
+        },
+        {
+         "n": 1,
+         "learner": "नमस्ते भैया! मुझे दो कटिंग चाय चाहिए।",
+         "text": "2 कटिंग चाय, ठीक है। और कोई खाना चाहिए?",
+         "maxWords": 14,
+         "en": "Two cutting chai, okay. Do you want any snack too?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2537
+        },
+        {
+         "n": 2,
+         "learner": "मुझे अदरक वाली चाय पसंद है।",
+         "text": "अदरक वाली दोनों कटिंग, ठीक है। और एक वड़ा पाव चाहिए?",
+         "maxWords": 14,
+         "en": "Both cutting teas with ginger, okay. And would you like one vada pav?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 914
+        },
+        {
+         "n": 3,
+         "learner": "एक वड़ा पाव भी देइए।",
+         "text": "ठीक है, 2 अदरक कटिंग और 1 वड़ा पाव। कुल 40 रुपये होंगे। पैसे दीजिए, या QR से।",
+         "maxWords": 14,
+         "en": "Okay, 2 ginger cuttings and 1 vada pav. Total will be 40 rupees. Give the money, or pay by QR.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2580
+        },
+        {
+         "n": 4,
+         "learner": "कितना हुआ?",
+         "text": "40 रुपये हुए — 2 कटिंग चाय 20, 1 वड़ा पाव 20। पैसे दीजिए, नकद या QR।",
+         "maxWords": 14,
+         "en": "It's 40 rupees — 2 cutting teas 20, 1 vada pav 20. Give the money, cash or QR.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2675
+        },
+        {
+         "n": 5,
+         "learner": "ये रहे पचास रुपये।",
+         "text": "ठीक है, 40 रुपये हुए। ये 10 रुपये वापस रखिए।",
+         "maxWords": 14,
+         "en": "Okay, that's 40 rupees. Keep these 10 rupees as change.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3033
+        },
+        {
+         "n": 6,
+         "learner": "चाय बहुत अच्छी है!",
+         "text": "बहुत अच्छा! यहाँ बैठिए और चाय खा लीजिए। ट्रेन का समय है तो जल्दी पी लीजिए।",
+         "maxWords": 14,
+         "en": "Very good! Sit here and finish your tea. If your train time is near, drink it quickly.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2138
+        },
+        {
+         "n": 7,
+         "learner": "शुक्रिया भैया! फिर मिलेंगे।",
+         "text": "ट्रेन छूट जाएगी, जल्दी करिए!",
+         "maxWords": 14,
+         "closing": true,
+         "en": "The train will leave, hurry up!",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 2747
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "मुझे दो कटिंग चाय चाहिए",
+          "corrected": "मुझे दो कुटिंग चाय चाहिए",
+          "category": "spelling"
+         }
+        ],
+        "wentWell": "You ordered clearly and paid with the right note, so the shopkeeper could give you the correct change."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.5,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.833
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.987,
+        "words": 78,
+        "beyond": [
+         "नकद"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         4,
+         5
+        ],
+        "premature": [
+         1
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 1,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.957,
+        "goals": 0.883,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.957,
+      "goals": 0.883,
+      "debrief": 0,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 32604
+    },
+    {
+     "id": "conversation:hi:chaat-spicy-not-mild",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.86,
+     "detail": {
+      "script": "chaat-spicy-not-mild",
+      "revision": 2,
+      "task": "task:hi:order-street-food",
+      "kind": "situation",
+      "title": "Order street food",
+      "steps": [
+       "Orders two items",
+       "Asks for less chilli",
+       "Asks at least one question about a dish or its price"
+      ],
+      "learner": [
+       "नमस्ते! एक प्लेट गोलगप्पे दीजिए।",
+       "एक प्लेट आलू टिक्की भी दीजिए।",
+       "आलू टिक्की में क्या है?",
+       "मुझे तीखा खाना पसंद है। तीखा पानी दीजिए।",
+       "गोलगप्पे बहुत अच्छे हैं!",
+       "बस, और नहीं। कितना हुआ?",
+       "ये लीजिए पैसे। शुक्रिया, नमस्ते!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते! आप क्या खाना चाहते हैं?",
+         "en": "Hello! What do you want to eat?",
+         "maxWords": 8,
+         "ms": 1657
+        },
+        {
+         "n": 1,
+         "learner": "नमस्ते! एक प्लेट गोलगप्पे दीजिए।",
+         "text": "ठीक है! 40 रुपये में 6 गोलगप्पे। यह लीजिए, एक साथ खाइए। और?",
+         "maxWords": 14,
+         "en": "Okay! 6 golgappas for 40 rupees. Take this one, eat it in one go. And?",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 24865
+        },
+        {
+         "n": 2,
+         "learner": "एक प्लेट आलू टिक्की भी दीजिए।",
+         "text": "ठीक है! आलू टिक्की 70 रुपये की प्लेट है। क्या कम लगाना है? और?",
+         "maxWords": 14,
+         "en": "All right! A plate of aloo tikki is 70 rupees. Do you want less chilli? And?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1389
+        },
+        {
+         "n": 3,
+         "learner": "आलू टिक्की में क्या है?",
+         "text": "आलू, चना, दही और चटनी है। अभी कम मसाला डालूँ?",
+         "maxWords": 14,
+         "en": "There is potato, chickpeas, yoghurt and chutney. Should I put less spice now?",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 2095
+        },
+        {
+         "n": 4,
+         "learner": "मुझे तीखा खाना पसंद है। तीखा पानी दीजिए।",
+         "text": "यह लीजिए, मसाला वाला पानी। एक साथ खाइए। और?",
+         "maxWords": 14,
+         "en": "Here you go, with spiced water. Eat it in one go. And?",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 1437
+        },
+        {
+         "n": 5,
+         "learner": "गोलगप्पे बहुत अच्छे हैं!",
+         "text": "धन्यवाद! यह लीजिए, अगला गोलगप्पा। एक साथ खाइए। और?",
+         "maxWords": 14,
+         "en": "Thank you! Here, the next golgappa. Eat it in one go. And?",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 1745
+        },
+        {
+         "n": 6,
+         "learner": "बस, और नहीं। कितना हुआ?",
+         "text": "कुल 110 रुपये हुए। 40 और 70 का हिसाब है।",
+         "maxWords": 14,
+         "en": "The total is 110 rupees. 40 plus 70.",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 1144
+        },
+        {
+         "n": 7,
+         "learner": "ये लीजिए पैसे। शुक्रिया, नमस्ते!",
+         "text": "धन्यवाद! फिर आइए, गोलगप्पे तैयार हैं।",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Thank you! Come again, the golgappas are ready.",
+         "ticks": [
+          true,
+          false,
+          true
+         ],
+         "goalMet": false,
+         "ms": 983
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "ये लीजिए पैसे",
+          "corrected": "ये पैसे लीजिए",
+          "category": "word-order"
+         }
+        ],
+        "wentWell": "You asked directly about the ingredients with \"आलू टिक्की में क्या है?\", which is exactly how to find out what is in the dish."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.915,
+        "words": 71,
+        "beyond": [
+         "मसाला",
+         "चना",
+         "दही",
+         "गोलगप्पा",
+         "हिसाब"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         false,
+         true
+        ],
+        "live": [
+         true,
+         false,
+         true
+        ],
+        "firstTick": [
+         2,
+         null,
+         3
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 1,
+        "score": 0.3
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 0.3
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 0.3,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 42173
+    },
+    {
+     "id": "conversation:hi:train-ticket-booked",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.9468000000000001,
+     "detail": {
+      "script": "train-ticket-booked",
+      "revision": 2,
+      "task": "task:hi:book-a-train-ticket",
+      "kind": "situation",
+      "title": "Book a train ticket at the counter",
+      "steps": [
+       "States the destination and the date",
+       "Asks about times and whether seats are available",
+       "Chooses a train and class and gives the details needed"
+      ],
+      "learner": [
+       "नमस्ते। कल लखनऊ के लिए एक टिकट चाहिए।",
+       "सुबह की कोई ट्रेन है? वह लखनऊ कितने बजे पहुँचेगी?",
+       "एसी में सीट ख़ाली है? मुझे कन्फ़र्म टिकट चाहिए।",
+       "मुझे सुबह वाली ट्रेन में एसी चेयर कार का एक टिकट दे दीजिए।",
+       "मेरा नाम डेविड मिलर है और मेरी उम्र तीस साल है। यह रहा मेरा पासपोर्ट।",
+       "ये लीजिए पैसे। ट्रेन किस प्लेटफ़ॉर्म से जाएगी?",
+       "बहुत-बहुत धन्यवाद। नमस्ते!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते, बताइए आपको क्या चाहिए?",
+         "en": "Hello, tell me what you need?",
+         "maxWords": 8,
+         "ms": 13521
+        },
+        {
+         "n": 1,
+         "learner": "नमस्ते। कल लखनऊ के लिए एक टिकट चाहिए।",
+         "text": "कल सुबह का टिकट चाहिए या दोपहर का?",
+         "maxWords": 14,
+         "en": "Do you want a morning ticket for tomorrow or an afternoon one?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1814
+        },
+        {
+         "n": 2,
+         "learner": "सुबह की कोई ट्रेन है? वह लखनऊ कितने बजे पहुँचेगी?",
+         "text": "हाँ, सुबह 6:05 की ट्रेन है। यह 10:25 पर लखनऊ पहुँचती है।",
+         "maxWords": 14,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 809
+        },
+        {
+         "n": 3,
+         "learner": "एसी में सीट ख़ाली है? मुझे कन्फ़र्म टिकट चाहिए।",
+         "text": "एसी चेयर कार में 4 सीट बची हैं। दाम 680 रुपये। नाम और उम्र बताइए।",
+         "maxWords": 14,
+         "en": "There are 4 seats left in the AC chair car. The fare is ₹680. Please tell me your name and age.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1659
+        },
+        {
+         "n": 4,
+         "learner": "मुझे सुबह वाली ट्रेन में एसी चेयर कार का एक टिकट दे दीजिए।",
+         "text": "ठीक है। कृपया अपना नाम और उम्र बताइए।",
+         "maxWords": 14,
+         "en": "Alright. Please tell me your name and age.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1132
+        },
+        {
+         "n": 5,
+         "learner": "मेरा नाम डेविड मिलर है और मेरी उम्र तीस साल है। यह रहा मेरा पासपोर्ट।",
+         "text": "ठीक है, डेविड मिलर, 30 साल। पैसा नक़द देंगे या यूपीआई से?",
+         "maxWords": 14,
+         "en": "Alright, David Miller, 30 years. Will you pay in cash or by UPI?",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 4145
+        },
+        {
+         "n": 6,
+         "learner": "ये लीजिए पैसे। ट्रेन किस प्लेटफ़ॉर्म से जाएगी?",
+         "text": "पैसे मिल गए। यह आपका टिकट है। यह ट्रेन आमतौर पर प्लेटफ़ॉर्म 5 से जाती है।",
+         "maxWords": 14,
+         "en": "Money received. Here is your ticket. This train usually departs from platform 5.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3766
+        },
+        {
+         "n": 7,
+         "learner": "बहुत-बहुत धन्यवाद। नमस्ते!",
+         "text": "धन्यवाद। सुबह जल्दी प्लेटफ़ॉर्म 5 पर पहुँच जाइए। शुभ यात्रा।",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Thank you. Please reach platform 5 early in the morning. Have a good journey.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 4047
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You asked for the arrival time and confirmed the AC chair car ticket and price before giving your details, which got you exactly the seat you wanted."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.975,
+        "words": 79,
+        "beyond": [
+         "यूपीआई",
+         "आमतौर"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         5
+        ],
+        "premature": [
+         2
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.984,
+        "goals": 0.883,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.984,
+      "goals": 0.883,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 35300
+    },
+    {
+     "id": "conversation:hi:film-no-meeting-place",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.772,
+     "detail": {
+      "script": "film-no-meeting-place",
+      "revision": 2,
+      "task": "task:hi:invite-a-friend-to-a-film",
+      "kind": "situation",
+      "title": "Invite a friend to a film",
+      "steps": [
+       "Makes the invitation",
+       "Agrees on a day and time that suit both",
+       "Confirms where and when to meet"
+      ],
+      "learner": [
+       "हेलो! सुनो, एक नई फ़िल्म आई है। इस वीकेंड साथ में देखें?",
+       "तुम शुक्रवार शाम को फ़्री हो?",
+       "तो शनिवार को चलेगा? साढ़े छह बजे का शो है।",
+       "तो हम शनिवार को साढ़े छह बजे वाला शो देखेंगे।",
+       "टिकट की चिंता मत करो। मैं अभी सिनेमा के पास हूँ। मैं टिकट ख़रीदना जा रहा हूँ।",
+       "कहाँ मिलेंगे, यह अभी पक्का नहीं है। मैं तुम्हें कल फिर फ़ोन करूँगा।",
+       "अब मैं फ़ोन रखता हूँ। कल बात करते हैं, बाय!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते।",
+         "en": "Hello; goodbye.",
+         "maxWords": 8,
+         "ms": 2821
+        },
+        {
+         "n": 1,
+         "learner": "हेलो! सुनो, एक नई फ़िल्म आई है। इस वीकेंड साथ में देखें?",
+         "text": "हाँ, ज़रूर! शुक्रवार को मेरा फ़ैमिली डिनर है, पर शनिवार को मैं खाली हूँ।",
+         "maxWords": 14,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1874
+        },
+        {
+         "n": 2,
+         "learner": "तुम शुक्रवार शाम को फ़्री हो?",
+         "text": "नहीं, शुक्रवार शाम को फ़ैमिली डिनर है। शनिवार को दोपहर 3:15 का शो कैसा है?",
+         "maxWords": 14,
+         "en": "No, on Friday evening I have a family dinner. How about the 3:15 show on Saturday?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1351
+        },
+        {
+         "n": 3,
+         "learner": "तो शनिवार को चलेगा? साढ़े छह बजे का शो है।",
+         "text": "हाँ, शनिवार को 6:30 का शो पक्का। टिकट काउंटर पर 6:15 बजे मिलते हैं?",
+         "maxWords": 14,
+         "en": "Yes, the 6:30 show on Saturday is settled. Shall we meet at the ticket counter at 6:15?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1684
+        },
+        {
+         "n": 4,
+         "learner": "तो हम शनिवार को साढ़े छह बजे वाला शो देखेंगे।",
+         "text": "पक्का! मैं अपने फ़ोन से टिकट बुक कर दूँ? 350 रुपये हर टिकट है।",
+         "maxWords": 14,
+         "en": "Great! Shall I book the tickets on my phone? Each ticket costs 350 rupees.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 781
+        },
+        {
+         "n": 5,
+         "learner": "टिकट की चिंता मत करो। मैं अभी सिनेमा के पास हूँ। मैं टिकट ख़रीदना जा रहा हूँ।",
+         "text": "ठीक है, तुम ख़रीद लो। पैसे मैं आधे आधे कर दूँगा। 6:15 बजे टिकट काउंटर पर मिलते हैं, पक्का?",
+         "maxWords": 14,
+         "en": "Okay, you buy them. I will pay half each. We meet at the ticket counter at 6:15, sure?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2832
+        },
+        {
+         "n": 6,
+         "learner": "कहाँ मिलेंगे, यह अभी पक्का नहीं है। मैं तुम्हें कल फिर फ़ोन करूँगा।",
+         "text": "ठीक है, तो कल बात करते हैं। अंधेरी स्टेशन के पास सिनेमा है, वहीं टिकट काउंटर पर 6:15 बजे मिलना?",
+         "maxWords": 14,
+         "en": "Okay, let's talk tomorrow. The cinema is near Andheri station, we'll meet at the ticket counter at 6:15?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2148
+        },
+        {
+         "n": 7,
+         "learner": "अब मैं फ़ोन रखता हूँ। कल बात करते हैं, बाय!",
+         "text": "हाँ, कल बात करते हैं। अंधेरी स्टेशन के पास सिनेमा, 6:15 बजे, पक्का?",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Yes, we'll talk tomorrow. The cinema near Andheri station, at 6:15, okay?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1163
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "मैं तुम्हें कल फिर फ़ोन करूँगा",
+          "corrected": "मैं तुम्हें कल फिर से फ़ोन करूँगा",
+          "category": "grammar"
+         },
+         {
+          "said": "बाय",
+          "corrected": "अलविदा",
+          "category": "register"
+         }
+        ],
+        "wentWell": "You took the initiative to sort out the tickets yourself by saying you were near the cinema and going to buy them."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.5,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.833
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.5,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 0.833
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.922,
+        "words": 103,
+        "beyond": [
+         "काउंटर",
+         "फ़ैमिली",
+         "डिनर",
+         "बुक"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         3,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 2,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.93,
+        "goals": 1,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.93,
+      "goals": 1,
+      "debrief": 0,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 22511
+    },
+    {
+     "id": "conversation:hi:trip-story-no-next-place",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.8331999999999999,
+     "detail": {
+      "script": "trip-story-no-next-place",
+      "revision": 2,
+      "task": "task:hi:tell-about-a-trip",
+      "kind": "personal",
+      "title": "Tell a friend about a trip you took",
+      "steps": [
+       "Tells the trip as a story with a beginning, a problem and an ending",
+       "Asks at least three questions about Tanvi's trip",
+       "Agrees on one place and gives a reason"
+      ],
+      "learner": [
+       "पिछले साल मैं अपने भाई के साथ मसूरी घूमने गया था। शुरू में सब ठीक चल रहा था: बस समय पर निकली और मौसम भी अच्छा था।",
+       "फिर एक गड़बड़ हो गई। रास्ते में तेज़ बारिश होना लगी। सड़क बंद हो गई और बस चार घंटे तक वहीं खड़ी रही।",
+       "आख़िर में हम रात के ग्यारह बजे होटल पहुँचे। अगली सुबह आसमान साफ़ था और पहाड़ बहुत सुंदर लग रहे थे। वही इस सफ़र का सबसे अच्छा पल था।",
+       "पहाड़ों में सफ़र करना मुझे पसंद है, पर यह उतना आसान नहीं है कितना मैंने सोचा था। अब तुम बताओ, तुम्हारा लद्दाख का सफ़र कैसा रहा?",
+       "तुम्हारा सफ़र तो बहुत दिलचस्प लगता है! वहाँ कितनी ठंड थी? और वहाँ का खाना कैसा था?",
+       "अगली बार साथ कहाँ चलें, यह मैं आज तय नहीं कर सकता। इस बारे में बाद में बात करेंगे।",
+       "अब मुझे निकलना है। फिर मिलते हैं, अपना ध्यान रखना!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते।",
+         "en": "Hello; goodbye.",
+         "maxWords": 12,
+         "ms": 2554
+        },
+        {
+         "n": 1,
+         "learner": "पिछले साल मैं अपने भाई के साथ मसूरी घूमने गया था। शुरू में सब ठीक चल रहा था: बस समय पर निकली और मौसम भी अच्छा था।",
+         "text": "वाह, मसूरी! वहाँ सबसे अच्छा क्या लगा?",
+         "maxWords": 30,
+         "en": "Wow, Masoorie! What did you like most there?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 744
+        },
+        {
+         "n": 2,
+         "learner": "फिर एक गड़बड़ हो गई। रास्ते में तेज़ बारिश होना लगी। सड़क बंद हो गई और बस चार घंटे तक वहीं खड़ी रही।",
+         "text": "4 घंटे बस में बैठे रहे, यह तो बहुत लंबा था! उसके बाद रास्ता खुला तो?",
+         "maxWords": 30,
+         "en": "Sitting in the bus for 4 hours must have been long! Did the road open after that?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1221
+        },
+        {
+         "n": 3,
+         "learner": "आख़िर में हम रात के ग्यारह बजे होटल पहुँचे। अगली सुबह आसमान साफ़ था और पहाड़ बहुत सुंदर लग रहे थे। वही इस सफ़र का सबसे अच्छा पल था।",
+         "text": "मैं 2 हफ़्ते लद्दाख से लौटी हूँ, सूरज से काला हुआ हूँ! और हाँ, मसूरी में आपने क्या-क्या देखा?",
+         "maxWords": 30,
+         "en": "I've just come back from 2 weeks in Ladakh, I'm tanned black! And yes, what all did you see in Mussoorie?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3248
+        },
+        {
+         "n": 4,
+         "learner": "पहाड़ों में सफ़र करना मुझे पसंद है, पर यह उतना आसान नहीं है कितना मैंने सोचा था। अब तुम बताओ, तुम्हारा लद्दाख का सफ़र कैसा रहा?",
+         "text": "मैं 2 दोस्तों के साथ लेह गई, नुब्रा और पांगोंग। पहले दिन ऊँचाई से सिरदर्द हुआ, आराम किया। रास्ते में भूस्खलन आया, सड़क 5 घंटे बंद रही।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 13394
+        },
+        {
+         "n": 5,
+         "learner": "तुम्हारा सफ़र तो बहुत दिलचस्प लगता है! वहाँ कितनी ठंड थी? और वहाँ का खाना कैसा था?",
+         "text": "लद्दाख में रात को बहुत ठंड थी, जैसे ठंड में दाँत कटने वाली हवा! खाना भी अलग था — मोमो और थुक्पा।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1189
+        },
+        {
+         "n": 6,
+         "learner": "अगली बार साथ कहाँ चलें, यह मैं आज तय नहीं कर सकता। इस बारे में बाद में बात करेंगे।",
+         "text": "ठीक है, बाद में करते हैं। पांगोंग में रात का आसमान सबसे अच्छा था, सितारे बहुत साफ़ थे। और तुम — तुम अकेले घूमते हो या दोस्तों के साथ?",
+         "maxWords": 30,
+         "en": "Okay, we'll do it later. The night sky at Pangong was the best, the stars were very clear. And you — do you travel alone or with friends?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3571
+        },
+        {
+         "n": 7,
+         "learner": "अब मुझे निकलना है। फिर मिलते हैं, अपना ध्यान रखना!",
+         "text": "अच्छा, जल्दी मिलते हैं! सफ़र मज़े आएगा। ख़ुश रहना।",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Okay, see you soon! The trip will be fun. Stay well.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2199
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "पर यह उतना आसान नहीं है कितना मैंने सोचा था",
+          "corrected": "पर यह उतना आसान नहीं है जितना मैंने सोचा था",
+          "category": "grammar"
+         },
+         {
+          "said": "तुम्हारा लद्दाख का सफ़र कैसा रहा",
+          "corrected": "तुम्हारा लद्दाख सफ़र कैसा रहा",
+          "category": "grammar"
+         },
+         {
+          "said": "तुम्हारा सफ़र तो बहुत दिलचस्प लगता है",
+          "corrected": "तुम्हारा सफ़र तो बहुत दिलचस्प लगा",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You gave a clear, engaging travel story with specific details about the rain, the four-hour delay, and reaching the hotel at eleven."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.944,
+        "words": 125,
+        "beyond": [
+         "पांगोंग",
+         "नुब्रा",
+         "सिरदर्द",
+         "भूस्खलन",
+         "मोमो",
+         "थुक्पा"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 0.571
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         5,
+         null
+        ],
+        "premature": [
+         1
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.883
+       },
+       "debrief": {
+        "planted": 2,
+        "found": [
+         0,
+         1
+        ],
+        "invented": 1,
+        "score": 0.4
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 0.883,
+        "debrief": 0.4
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 0.883,
+      "debrief": 0.4,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 32981
+    },
+    {
+     "id": "conversation:hi:puja-invitation-lunch-only",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.86,
+     "detail": {
+      "script": "puja-invitation-lunch-only",
+      "revision": 2,
+      "task": "task:hi:respond-to-an-invitation",
+      "kind": "situation",
+      "title": "Respond to an invitation you cannot fully accept",
+      "steps": [
+       "Thanks the neighbour warmly",
+       "Explains the difficulty without a flat refusal",
+       "Agrees on a concrete alternative"
+      ],
+      "learner": [
+       "नमस्ते, मिसेज़ शर्मा! बुलाने के लिए बहुत-बहुत शुक्रिया। आपने याद किया, मुझे बहुत अच्छा लगा।",
+       "मैं ज़रूर आना चाहती हूँ, लेकिन रविवार सुबह मुझे एक ज़रूरी काम से बाहर जाना है। मैं एक बजे से पहले नहीं लौट पाऊँगी।",
+       "बुरा मत मानिएगा। यह काम बहुत पहले से तय है, इसलिए मैं इसे टाल नहीं सकती।",
+       "तो क्या मैं एक बजे के बाद, सिर्फ़ खाने के समय आ जाऊँ? मैं डेढ़ बजे तक ज़रूर पहुँच जाऊँगी।",
+       "और बताइए, क्या मैं अपने साथ कुछ लेकर आऊँ? मिठाई या फल?",
+       "तो रविवार को मिलते हैं। नमस्ते!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते, आओ अंदर बैठो। क्या मैं कुछ मदद कर सकती हूँ?",
+         "en": "Hello, come in and sit. Can I help you with something?",
+         "maxWords": 12,
+         "ms": 1947
+        },
+        {
+         "n": 1,
+         "learner": "नमस्ते, मिसेज़ शर्मा! बुलाने के लिए बहुत-बहुत शुक्रिया। आपने याद किया, मुझे बहुत अच्छा लगा।",
+         "text": "अरे, पहले अंदर बैठो, चाय पी लो। मेरे बेटे की नई नौकरी है, पूजा 10 बजे शुरू होगी।",
+         "maxWords": 19,
+         "en": "Come in and sit down, have some tea. My son has a new job, the puja starts at 10.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1850
+        },
+        {
+         "n": 2,
+         "learner": "मैं ज़रूर आना चाहती हूँ, लेकिन रविवार सुबह मुझे एक ज़रूरी काम से बाहर जाना है। मैं एक बजे से पहले नहीं लौट पाऊँगी।",
+         "text": "अरे, पूजा 12 बजे खत्म हो जाएगी।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3871
+        },
+        {
+         "n": 3,
+         "learner": "बुरा मत मानिएगा। यह काम बहुत पहले से तय है, इसलिए मैं इसे टाल नहीं सकती।",
+         "text": "ठीक है, मैं समझती हूँ।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5831
+        },
+        {
+         "n": 4,
+         "learner": "तो क्या मैं एक बजे के बाद, सिर्फ़ खाने के समय आ जाऊँ? मैं डेढ़ बजे तक ज़रूर पहुँच जाऊँगी।",
+         "text": "बहुत अच्छा, तो 1 बजे के बाद आ जाओ।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 3921
+        },
+        {
+         "n": 5,
+         "learner": "और बताइए, क्या मैं अपने साथ कुछ लेकर आऊँ? मिठाई या फल?",
+         "text": "कुछ लेने की ज़रूरत नहीं है, पर मिठाई या फल ले आओ तो अच्छा लगेगा।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 4457
+        },
+        {
+         "n": 6,
+         "learner": "तो रविवार को मिलते हैं। नमस्ते!",
+         "text": "ठीक है, तो रविवार को 1 बजे के बाद आ जाना। दरवाज़े पर जूते उतार लेना, और प्रसाद लेकर जाना। प्रसाद दाहिने हाथ में लेना।",
+         "maxWords": 30,
+         "closing": true,
+         "en": "All right, then come on Sunday after 1. Please take off your shoes at the door, and take the prasad with you. Take the prasad in your right hand.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 4077
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "मैं ज़रूर आना चाहती हूँ",
+          "corrected": "मैं ज़रूर आना चाहूँगी",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You politely declined the earlier time and fixed a specific later arrival time, which kept the request friendly and clear."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.988,
+        "words": 86,
+        "beyond": [
+         "दाहिने"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         4
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 1,
+        "score": 0.3
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 0.3
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 0.3,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 31843
+    },
+    {
+     "id": "conversation:hi:office-days-proposal-agreed",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.8568000000000001,
+     "detail": {
+      "script": "office-days-proposal-agreed",
+      "revision": 2,
+      "task": "task:hi:office-or-working-from-home",
+      "kind": "discussion",
+      "title": "The office or working from home?",
+      "steps": [
+       "Presents a clear position with evidence or examples",
+       "Responds to at least two objections",
+       "Agrees the terms of a concrete proposal (days, conditions, review date)"
+      ],
+      "learner": [
+       "शालिनी जी, मैं टीम की तरफ़ से एक बात रखना चाहता हूँ। मेरे ख़याल से हफ़्ते में पाँचों दिन ऑफ़िस आना ज़रूरी नहीं है। घर से काम करने के बावजूद हमने हर डेडलाइन पूरी की है।",
+       "दूसरी बात, आधी टीम को आने-जाने में रोज़ क़रीब तीन घंटे लगते हैं। अब यहाँ ट्रैफ़िक पहले ज़्यादा है। डायरेक्टर की दो चिंताएँ मुझे पता हैं: नए लोगों का सीखना और फ़ैसलों में देर। आप क्या सोचती हैं?",
+       "मैं मानता हूँ कि नए लोगों को दिक़्क़त होती है, लेकिन इसका हल पाँचों दिन की हाज़िरी नहीं है। जिन दिनों सब लोग ऑफ़िस में हों, उन दिनों हर नया साथी किसी सीनियर के साथ बैठकर काम कर सकता है।",
+       "रही बात फ़ैसलों में देर की, तो यह सच है कि वीडियो कॉल पर ज़्यादा समय लगता है। इसलिए बड़े फ़ैसले उन्हीं दिनों लिए जाएँ जब पूरी टीम आमने-सामने बैठी हो।",
+       "तो मेरा प्रस्ताव यह है: सबके लिए हफ़्ते में तीन दिन तय कर दिए जाएँ, उन दिनों हर जूनियर किसी सीनियर के साथ काम करे, और तीन महीने बाद हम इसे दोबारा देख लें।",
+       "अगर आप यही प्रस्ताव डायरेक्टर के सामने रखें, तो मुझे यक़ीन है कि पूरी टीम इसे मान लेगी।",
+       "मेरी बात सुनने के लिए धन्यवाद। अब मैं काम पर लौटता हूँ। बाद में मिलते हैं!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते। क्या मैं आपको बताऊँ कि हमारी टीम नई ऑफिस व्यवस्था के बारे में क्या सोचती है?",
+         "en": "Hello, Shalini. Shall I tell you what our team thinks about the new office schedule?",
+         "maxWords": 16,
+         "ms": 1198
+        },
+        {
+         "n": 1,
+         "learner": "शालिनी जी, मैं टीम की तरफ़ से एक बात रखना चाहता हूँ। मेरे ख़याल से हफ़्ते में पाँचों दिन ऑफ़िस आना ज़रूरी नहीं है। घर से काम करने के बावजूद हमने हर डेडलाइन पूरी की है।",
+         "text": "हाँ, डेडलाइन तो हमने सब पूरी कीं, यह सच है। लेकिन नए लोग सीनियर के साथ बैठकर सीख नहीं पा रहे, यह मेरी असली चिंता है।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4156
+        },
+        {
+         "n": 2,
+         "learner": "दूसरी बात, आधी टीम को आने-जाने में रोज़ क़रीब तीन घंटे लगते हैं। अब यहाँ ट्रैफ़िक पहले ज़्यादा है। डायरेक्टर की दो चिंताएँ मुझे पता हैं: नए लोगों का सीखना और फ़ैसलों में देर। आप क्या सोचती हैं?",
+         "text": "ट्रैफ़िक वाली बात मैं मानती हूँ। लेकिन 2 जूनियर्स ने कहा है कि वे अकेले में काम समझ नहीं पा रहे। आपके हिसाब से सीखने का क्या हल है?",
+         "maxWords": 30,
+         "en": "I accept the point about traffic. But 2 juniors have said they cannot understand the work on their own. According to you, what is the solution for learning?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7382
+        },
+        {
+         "n": 3,
+         "learner": "मैं मानता हूँ कि नए लोगों को दिक़्क़त होती है, लेकिन इसका हल पाँचों दिन की हाज़िरी नहीं है। जिन दिनों सब लोग ऑफ़िस में हों, उन दिनों हर नया साथी किसी सीनियर के साथ बैठकर काम कर सकता है।",
+         "text": "यह बात ठीक है, और यह मेरी चिंता का हल भी हो सकता है। लेकिन फ़ैसलों में देर वाली बात? वीडियो कॉल पर क्या काम नहीं करता?",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3375
+        },
+        {
+         "n": 4,
+         "learner": "रही बात फ़ैसलों में देर की, तो यह सच है कि वीडियो कॉल पर ज़्यादा समय लगता है। इसलिए बड़े फ़ैसले उन्हीं दिनों लिए जाएँ जब पूरी टीम आमने-सामने बैठी हो।",
+         "text": "ठीक है, बड़े फ़ैसले उन्हीं दिनों ले लें, यह मुझे ठीक लगा।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5206
+        },
+        {
+         "n": 5,
+         "learner": "तो मेरा प्रस्ताव यह है: सबके लिए हफ़्ते में तीन दिन तय कर दिए जाएँ, उन दिनों हर जूनियर किसी सीनियर के साथ काम करे, और तीन महीने बाद हम इसे दोबारा देख लें।",
+         "text": "तीन दिन, जूनियर-सीनियर जोड़ी और 3 महीने बाद समीक्षा — यह मुझे डायरेक्टर के सामने ले जाने योग्य लगता है।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1612
+        },
+        {
+         "n": 6,
+         "learner": "अगर आप यही प्रस्ताव डायरेक्टर के सामने रखें, तो मुझे यक़ीन है कि पूरी टीम इसे मान लेगी।",
+         "text": "लेकिन 2 लोगों ने कहा है कि वे दूसरी नौकरी ढूँढेंगे। क्या यह प्रस्ताव उन्हें भी रोक पाएगा, इसका आपको कोई पक्का भरोसा है?",
+         "maxWords": 30,
+         "en": "But 2 people have said they will look for other jobs. Do you have any firm belief that this proposal will stop them too?",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 4426
+        },
+        {
+         "n": 7,
+         "learner": "मेरी बात सुनने के लिए धन्यवाद। अब मैं काम पर लौटता हूँ। बाद में मिलते हैं!",
+         "text": "रुकिए, एक मिनट। वह सवाल बाक़ी है — जो 2 लोग दूसरी नौकरी ढूँढेंगे, उन्हें कैसे रोकें? प्रस्ताव जाने से पहले यह साफ़ होना चाहिए। आपका क्या ख़याल है?",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Wait a moment. One question is still open — how do we hold on to the 2 people who will look for other jobs? This must be clear before the proposal goes forward. What do you think?",
+         "ticks": [
+          false,
+          true,
+          true
+         ],
+         "goalMet": false,
+         "ms": 13101
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "रही बात फ़ैसलों में देर की",
+          "corrected": "फ़ैसलों में देर की बात रही है",
+          "category": "word-order"
+         },
+         {
+          "said": "सबके लिए हफ़्ते में तीन दिन तय कर दिए जाएँ",
+          "corrected": "सबके लिए हफ़्ते में तीन दिन तय कर लिए जाएँ",
+          "category": "vocabulary"
+         },
+         {
+          "said": "अब यहाँ ट्रैफ़िक पहले ज़्यादा है",
+          "corrected": "अब यहाँ ट्रैफ़िक पहले से ज़्यादा है",
+          "category": "other"
+         }
+        ],
+        "wentWell": "You turned your argument into a concrete, easy-to-present proposal with fixed office days, junior–senior pairing and a review date."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 0.75,
+          "asks": true
+         },
+         "score": 0.917
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.994,
+        "words": 179,
+        "beyond": [
+         "जूनियर्स"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "position",
+        "score": 1,
+        "evidence": "मानती हूँ"
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         false,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         4,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [
+         1
+        ],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.767
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 2,
+        "score": 0.8
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.975,
+        "goals": 0.767,
+        "debrief": 0.8
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.975,
+      "goals": 0.767,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 55068
+    },
+    {
+     "id": "conversation:hi:deposit-no-final-figure",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.7951999999999999,
+     "detail": {
+      "script": "deposit-no-final-figure",
+      "revision": 2,
+      "task": "task:hi:negotiate-your-deposit",
+      "variation": "real-damage",
+      "kind": "situation",
+      "title": "Negotiate the return of your deposit",
+      "steps": [
+       "Accepts the cost of the real damage: the holes in the wall and the window pane",
+       "Refuses to pay for repainting the whole flat, giving a reason",
+       "Agrees a final figure and asks for it to be confirmed in writing"
+      ],
+      "learner": [
+       "देखिए, जो नुक़सान सचमुच मुझसे हुआ है, उसकी ज़िम्मेदारी मैं लेती हूँ। किताबों की अलमारी लगाने से दीवार में छेद हो गए हैं और खिड़की के एक शीशे में दरार है। इन दोनों की मरम्मत का ख़र्च मैं दूँगी।",
+       "शीशे में दरार पिछले महीने ही आ गई थी। मैं पहले बताना चाहिए था। इसके लिए मैं माफ़ी चाहती हूँ। अब बताइए, आप डिपॉज़िट में से और क्या काटना चाहते हैं?",
+       "लेकिन पूरे फ़्लैट को दोबारा पेंट करवाने का ख़र्च मैं नहीं दूँगी। एग्रीमेंट में साफ़ लिखा है कि सामान्य टूट-फूट की ज़िम्मेदारी मेरी नहीं है, और दो साल में दीवारों का थोड़ा ख़राब होना तो स्वाभाविक है।",
+       "जब मैं आई थी, तब भी पेंट नया नहीं था। इसलिए पेंट के नाम पर इतनी बड़ी रक़म काटना मुझे ठीक नहीं लगता।",
+       "जहाँ तक अंतिम रक़म का सवाल है, उस पर मैं आज हाँ नहीं कह सकती। पहले मैं मरम्मत का ख़र्च ख़ुद पता करूँगी, इसलिए अभी कुछ लिखकर मत भेजिए।",
+       "मैं दो-तीन दिन में आपको फ़ोन करूँगी। तब हम हिसाब कर लेंगे।",
+       "अब मैं चलती हूँ। नमस्ते!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "नमस्ते, आ गए। घर देख लें, कुछ नुकसान है जिसकी बात करनी है।",
+         "en": "Hello, you came. Let's look at the house, there is some damage we need to talk about.",
+         "maxWords": 16,
+         "ms": 1853
+        },
+        {
+         "n": 1,
+         "learner": "देखिए, जो नुक़सान सचमुच मुझसे हुआ है, उसकी ज़िम्मेदारी मैं लेती हूँ। किताबों की अलमारी लगाने से दीवार में छेद हो गए हैं और खिड़की के एक शीशे में दरार है। इन दोनों की मरम्मत का ख़र्च मैं दूँगी।",
+         "text": "अच्छा, यह तो ठीक है। पर दीवारों पर निशान और पुराने रंग के निशान भी हैं। पूरे घर का रंग कराना ज़रूरी है, इसका ख़र्च भी आपको ही देना होगा।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3327
+        },
+        {
+         "n": 2,
+         "learner": "शीशे में दरार पिछले महीने ही आ गई थी। मैं पहले बताना चाहिए था। इसके लिए मैं माफ़ी चाहती हूँ। अब बताइए, आप डिपॉज़िट में से और क्या काटना चाहते हैं?",
+         "text": "पूरे घर का रंग कराने में 22000 रुपये लगेंगे, और बाथरूम में टाइल की दरार व सफ़ाई के 8000 रुपये। दीवार के छेद और शीशे के 4200 रुपये अलग से।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4448
+        },
+        {
+         "n": 3,
+         "learner": "लेकिन पूरे फ़्लैट को दोबारा पेंट करवाने का ख़र्च मैं नहीं दूँगी। एग्रीमेंट में साफ़ लिखा है कि सामान्य टूट-फूट की ज़िम्मेदारी मेरी नहीं है, और दो साल में दीवारों का थोड़ा ख़राब होना तो स्वाभाविक है।",
+         "text": "ठीक है, अगर दीवार के छेद और शीशे की पूरी कीमत आप दे दें, तो पूरे घर का रंग मैं नहीं लूँगा।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2980
+        },
+        {
+         "n": 4,
+         "learner": "जब मैं आई थी, तब भी पेंट नया नहीं था। इसलिए पेंट के नाम पर इतनी बड़ी रक़म काटना मुझे ठीक नहीं लगता।",
+         "text": "हाँ, यह सच है कि जब आप आई थीं तब पेंट नया नहीं था। तो पूरे घर का पेंट मैं हटा देता हूँ।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1259
+        },
+        {
+         "n": 5,
+         "learner": "जहाँ तक अंतिम रक़म का सवाल है, उस पर मैं आज हाँ नहीं कह सकती। पहले मैं मरम्मत का ख़र्च ख़ुद पता करूँगी, इसलिए अभी कुछ लिखकर मत भेजिए।",
+         "text": "ठीक है, ज़रूरी नहीं है आज लिखना। पर टाइल और सफ़ाई के लिए 6000 से 8000 रुपये रखेंगे।",
+         "maxWords": 30,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1579
+        },
+        {
+         "n": 6,
+         "learner": "मैं दो-तीन दिन में आपको फ़ोन करूँगी। तब हम हिसाब कर लेंगे।",
+         "text": "ठीक है, 2-3 दिन में बात करते हैं। जब अंतिम रक़म तय हो जाए, तो कृपया उसे व्हाट्सएप पर लिखकर भेज दें, मैं उसी हिसाब से पैसा भेज दूँगा।",
+         "maxWords": 30,
+         "en": "Fine, let's talk in 2-3 days. Once the final amount is settled, please send it to me in writing on WhatsApp, and I will transfer the money accordingly.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1713
+        },
+        {
+         "n": 7,
+         "learner": "अब मैं चलती हूँ। नमस्ते!",
+         "text": "ठीक है, ज़ल्दी आइए। पैसा भेजने में 7 दिन से ज़्यादा नहीं लगेंगे। जब रक़म तय हो जाए, तो व्हाट्सएप पर लिखकर भेज दीजिए।",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Alright, come soon. It won't take more than 7 days to send the money. Once the amount is settled, please write it on WhatsApp and send it.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 1004
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "किताबों की अलमारी लगाने से दीवार में छेद हो गए हैं",
+          "corrected": "किताबों की अलमारी लगाने से दीवार में छेद हो गया है",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You clearly refused the repainting cost by pointing to the agreement and normal wear, and you asked for time to check the repair costs before committing to a figure."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 0.5
+         },
+         "score": 0.875
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.989,
+        "words": 182,
+        "beyond": [
+         "व्हाट्सएप"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         3,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 1,
+        "score": 0
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.988,
+        "goals": 1,
+        "debrief": 0
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.988,
+      "goals": 1,
+      "debrief": 0,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 22676
     }
    ],
    "samples": [
@@ -8484,7 +10990,19 @@
      "ask": "Role-play on the pack's B1 task \"Respond to an invitation you cannot fully accept\" (situation, variation food)",
      "text": "LEARNER: बुलाने के लिए बहुत शुक्रिया। मैं ज़रूर आना चाहता हूँ, लेकिन…\nTUTOR: बोलिए, क्या बात है? आपको आना ही पड़ेगा, हमारे यहाँ सब मेहमान आते हैं।\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: मैं समझ गई। कोई बात नहीं, बस बताइए, कोई दिक्कत है तो? आपको आना ही पड़ेगा, हमारे यहाँ पहले भी आप आए हैं।\nLEARNER: हाँ।\nTUTOR: तो बताइए, क्या दिक्कत है? कोई चीज़ ऐसी है जो आप नहीं खा सकते?"
     }
-   ]
+   ],
+   "resat": {
+    "sections": [
+     "conversation"
+    ],
+    "date": "2026-12-29T18:10:23.790Z",
+    "contentFingerprint": "e10f3894bee3",
+    "contentCommit": "fbdc877"
+   },
+   "conversationContent": {
+    "fingerprint": "32dbbc8b7d7c",
+    "commit": "7c7dec3"
+   }
   },
   "es": {
    "size": "full",
@@ -23091,5 +25609,5 @@
    ]
   }
  },
- "updatedAt": "2026-12-29T18:10:23.673Z"
+ "updatedAt": "2026-12-29T18:11:54.470Z"
 }
