@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { CANDIDATES, MARGIN, MAX_PARAMS_B, TOKENS, candidateUsd, estimateUsd, inScope } from './candidates';
+import { LIVE_PROMPTS_EDITION } from '../../src/qualify';
 import { conversationUsd, describePlan, langsDue, stepsFor } from './ladder';
 import { neverOpened } from './lib';
 import { MODEL_META, metaOf } from './models';
@@ -109,6 +110,10 @@ describe('the wider run: who is tested and what it costs', () => {
     const due = () => stepsFor([file]).find((step) => step.model === file.model);
 
     es.items = [...es.items, talk('one'), talk('two')];
+    // sat with the tutor's earlier instructions: due again
+    es.livePrompts = undefined;
+    expect(due()?.langs).toContain('es');
+    es.livePrompts = LIVE_PROMPTS_EDITION;
     expect(due()?.langs).not.toContain('es');
     // a debrief that failed is the model's own doing and stands
     es.items = [...es.items, talk('three', 'debrief: bad-output')];

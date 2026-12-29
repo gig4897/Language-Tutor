@@ -26,7 +26,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { LANG_CODES } from '../../src/contracts/languages';
 import type { LangCode } from '../../src/contracts/languages';
-import { judge } from '../../src/qualify';
+import { LIVE_PROMPTS_EDITION, judge } from '../../src/qualify';
 import { CANDIDATES, MARGIN, MAX_PARAMS_B, TOKENS, candidateUsd, estimateUsd, inScope } from './candidates';
 import type { Candidate } from './candidates';
 import { runCli } from './cli';
@@ -68,6 +68,7 @@ export function langsDue(file: ModelResultFile): LangCode[] {
 
 /** Has it talked in this language, from the first line to the last? */
 const holdsConversation = (file: ModelResultFile, lang: LangCode) => {
+  if ((file.languages[lang]?.livePrompts ?? 1) !== LIVE_PROMPTS_EDITION) return false;
   const items = file.languages[lang]?.items ?? [];
   return items.some((item) => item.section === 'conversation') && !items.some(neverOpened);
 };

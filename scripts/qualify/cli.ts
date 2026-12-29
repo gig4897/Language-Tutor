@@ -62,6 +62,7 @@ import { createEngine } from '../../src/engine';
 import { createLanguageTools } from '../../src/lang';
 import { classifyReach, createMemoryStorage, createModelHub } from '../../src/llm';
 import {
+  LIVE_PROMPTS_EDITION,
   EXAM_VERSION, ExamCancelled, PAPER_SEED, SECTIONS, applyJudgements, buildJudgeSheet, disagreementsOf, judge, loadBank, mergeReadings, regrade, runExam, sheetIdOf, summarise, zJudgementFile,
 } from '../../src/qualify';
 import type { Bank, ConversationDeps, ConversationFile, ExamCheckpoint, ExamResult, ItemResult, SectionId } from '../../src/qualify';
@@ -72,6 +73,7 @@ import {
   openRouterPrice, openRouterUsage, renderTextPng, restoreSnapshot, slugOf, snapshotDate,
 } from './lib';
 import type { SnapshotInfo } from './lib';
+import { talkOf } from './board';
 import { writeReadme } from './report';
 import type { LangResult, ModelResultFile, RescoreRecord } from './report';
 
@@ -378,7 +380,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     const partialPath = join(PARTIAL_DIR, `${slug}.${lang}.${size}.json`);
     let resume: ExamCheckpoint | undefined = flag('resume') && existsSync(partialPath) ? (JSON.parse(readFileSync(partialPath, 'utf8')) as ExamCheckpoint) : undefined;
     // Only the conversations that never began are sat again; the others were played on the same content and stand.
-    if (flag('resume') && flag('merge') && !resume && done && !done.error && done.examVersion === EXAM_VERSION && done.size === size && done.items.some(neverOpened)
+    if (flag('resume') && flag('merge') && !resume && done && !done.error && done.examVersion === EXAM_VERSION && done.size === size && done.items.some(neverOpened) && (done.livePrompts ?? 1) === LIVE_PROMPTS_EDITION
       && done.conversationContent?.fingerprint === contentFingerprint(lang, talkSnapshot, CONVERSATION_SNAPSHOT_DIR)) {
       resume = { version: done.examVersion, lang, size, seed: done.seed, items: done.items.filter((item) => item.section === 'conversation' && !neverOpened(item)) };
       say(`[${stamp()}] ${lang}: ${done.items.filter(neverOpened).length} conversation(s) that never opened are sat again`);
@@ -481,6 +483,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     }
     if (entry.conversation && result.items.some((item) => item.section === 'conversation')) {
       entry.conversationContent = { fingerprint: contentFingerprint(lang, talkSnapshot, CONVERSATION_SNAPSHOT_DIR), commit: contentCommit(talkSnapshot, CONVERSATION_SNAPSHOT_DIR) ?? undefined };
+      entry.livePrompts = LIVE_PROMPTS_EDITION;
     }
     file.languages[lang] = entry;
     save();
@@ -537,7 +540,7 @@ async function judgeSheets({ flag, arg, say }: Cli): Promise<number> {
   for (const { file } of resultFiles(resultsDir)) {
     if (model && !file.slug.includes(model) && file.model !== model) continue;
     for (const [lang, entry] of Object.entries(file.languages) as Array<[LangCode, LangResult]>) {
-      if (!entry?.conversation || entry.error || (only && !only.includes(lang))) continue;
+      if (!talkOf(entry) || !entry || entry.error || (only && !only.includes(lang))) continue;
       if (completeReadings(entry) >= wanted) continue;
       const tasks = await content.tasks(lang);
       let script: ConversationFile | undefined;

@@ -171,7 +171,7 @@ export function boardSentence(word: BoardWord, language: string): string {
     case 'recommended':
       return `Recommended for ${language} in our results.${how}`;
     case 'provisional':
-      return `Provisionally recommended for ${language}: it meets everything tested so far, and the conversation test is still to come.${how}`;
+      return `Provisionally recommended for ${language}: it passed every automatic check, and its conversations have still to be read.${how}`;
     case 'beginners':
       return `Fit for beginners only in ${language}, in our results.${how}${old}`;
     case 'fit':

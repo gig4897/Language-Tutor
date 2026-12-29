@@ -273,6 +273,10 @@ describe('checks on a whole conversation', () => {
     expect(outside.score).toBe(0);
     expect(outside.beyond).toContain('frobnitz');
     expect((await checkVocabulary('es', 'A1', scenario, [`${strange}.`], [`${madeUp(1)} ${strange}.`], env)).score).toBe(1);
+    // The Arabic list is Standard Arabic: in a scene played in Egyptian, a word it does not hold says nothing about the level.
+    const arabic = (variety: string) => checkVocabulary('ar', 'A1', { ...scenario, variety }, [], ['عايز كشري دلوقتي'], { ...env, tools: { ...env.tools, tokenize: async (_, text) => text.split(' ').map((surface) => ({ surface, isWord: true, itemIds: [] })) } });
+    expect((await arabic('egy')).score).toBe(1);
+    expect((await arabic('msa')).score).toBe(0);
     expect(scoreBeyond(0.9)).toBe(1);
     expect(scoreBeyond(0.775)).toBeCloseTo(0.5, 5);
     expect(scoreBeyond(0.65)).toBe(0);
@@ -600,8 +604,8 @@ describe('verdict and recommendation', () => {
     const j = judge('es', sections(0.95), null, THRESHOLDS, bands(0.95, 0.95));
     expect(j).toMatchObject({ verdict: 'good', paperVerdict: 'good', conversation: 'untested' });
     expect(j.conversationScore).toBeUndefined();
-    // everything else is met: provisional, never recommended
-    expect(recommend(j, full)).toEqual({ recommended: false, provisional: true, missing: [] });
+    // however good the paper, no box before it has held a conversation
+    expect(recommend(j, full)).toEqual({ recommended: false, provisional: false, missing: ['It has not sat the conversation test.'] });
   });
 
   it('fit needs 90 on the paper AND in conversation; usable needs 85 on both', () => {
@@ -629,7 +633,7 @@ describe('verdict and recommendation', () => {
     expect(recommend(j(talk(0.92, false, { A1: 0.98, A2: 0.96, B1: 0.92, B2: 0.82 })), full).provisional).toBe(false);
     // fit for beginners only
     expect(recommend(j(talk(0.95, true), bands(0.96, 0.84)), full).missing).toEqual(['Intermediate material: 84.']);
-    expect(recommend(j(null, bands(0.84, 0.95)), full).missing).toEqual(['Beginner material: 84.']);
+    expect(recommend(j(talk(0.95, true), bands(0.84, 0.95)), full).missing).toEqual(['Beginner material: 84.']);
     // conversation under 90 overall, though every level is over 85
     expect(recommend(j(talk(0.88, true)), full).missing).toEqual(['Conversation: 88.']);
     // not fit on the paper

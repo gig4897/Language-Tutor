@@ -14,7 +14,7 @@ import type { LangCode } from '../../src/contracts/languages';
 import type { ModelCapabilities } from '../../src/contracts/model';
 import { CONVERSATION_LEVELS, CONVERSATION_WEIGHTS, EXAM_VERSION, SECTIONS, THRESHOLDS, UNDER_REVIEW } from '../../src/qualify';
 import type { Band, BandSummary, ConversationSummary, ItemResult, Reading, Sample, SectionId, SectionSummary, SpeedSummary, Thresholds } from '../../src/qualify';
-import { BOARD_RULES, viewOf, writeBoard } from './board';
+import { BOARD_RULES, talkOf, viewOf, writeBoard } from './board';
 import { ARCHIVE_DIR, JUDGED_PATH, README_PATH, RESCORE_PATH, RESULTS_DIR, ROOT, SNAPSHOT_INFO_PATH, describeContent, hasSnapshot } from './lib';
 import type { SnapshotInfo } from './lib';
 import { metaOf } from './models';
@@ -35,6 +35,8 @@ export interface LangResult {
   conversation?: ConversationSummary | null;
   /** The content the conversation test was played on (it is frozen apart from the paper's). */
   conversationContent?: { fingerprint: string; commit?: string };
+  /** The edition of the tutor's live instructions the conversations were played with (none recorded: 1). */
+  livePrompts?: number;
   /** Readers' judgements of the conversation test's lines. */
   readings?: Reading[];
   speed: SpeedSummary | null;
@@ -221,7 +223,7 @@ function verdictOf(lang: LangCode, result: LangResult | undefined, thresholds: T
   return { ...judgement, standing, recommended: view.recommendation.recommended, provisional: view.recommendation.provisional };
 }
 
-/** ⭐ recommended · ☆ provisional (everything measured so far is met; the conversation test is still to come). */
+/** ⭐ recommended · ☆ provisional (every automatic check is passed; its conversations have still to be read). */
 const boxOf = (v: { recommended: boolean; provisional: boolean } | null) => (v?.recommended ? ' ⭐' : v?.provisional ? ' ☆' : '');
 
 function table(header: string[], rows: string[][]): string {
@@ -245,7 +247,7 @@ const named = (file: ModelResultFile | undefined) => (file ? `**${displayName(fi
 const LEGEND = [
   `🟢 **fit** — overall ${cut(THRESHOLDS.good.overall)} or more, and ${cut(THRESHOLDS.intermediate.min)} or more on intermediate (B1–B2) material · 🔰 **fit for beginners only** — overall ${cut(THRESHOLDS.good.overall)} or more, but under ${cut(THRESHOLDS.intermediate.min)} on intermediate material ·`,
   `🟡 **usable** — ${cut(THRESHOLDS.marginal.overall)} to ${cut(THRESHOLDS.good.overall) - 1}: expect mistakes · 🔴 **not recommended** — under ${cut(THRESHOLDS.marginal.overall)}, or a floor missed (see "Verdict rules").`,
-  '⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — meets everything measured so far; the conversation test is still to come.',
+  '⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — passed every automatic check; its conversations have still to be read.',
 ].join('\n');
 
 function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'cloud', 'local']): string {
@@ -276,7 +278,7 @@ const current = (files: ModelResultFile[]) => sorted(files);
 /** Open weights: what the list says, and for a model we know nothing about, whether it ran on someone's own machine. */
 const isOpen = (file: ModelResultFile) => metaOf(file.model)?.open ?? isSelfHosted(file);
 /** Has any model sat the conversation test? Until then every recommendation is provisional. */
-const conversationSat = (files: ModelResultFile[]) => files.some((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+const conversationSat = (files: ModelResultFile[]) => files.some((f) => LANG_CODES.some((lang) => !!talkOf(f.languages[lang])));
 
 function boxed(files: ModelResultFile[], lang: LangCode, kind: 'recommended' | 'provisional', open: boolean): ModelResultFile[] {
   return current(files).filter((f) => isOpen(f) === open && verdictOf(lang, f.languages[lang])?.[kind]);
@@ -292,7 +294,7 @@ function recommendedSection(files: ModelResultFile[]): string {
   const out: string[] = [
     'Every model we tried is in the tables below, and any of them can be connected. These are the ones we would **choose**.',
     '',
-    ...BOARD_RULES.slice(0, 4).map((rule) => `- ${rule}`),
+    ...BOARD_RULES.slice(0, 5).map((rule) => `- ${rule}`),
     '',
   ];
   if (any('recommended')) {
@@ -307,7 +309,7 @@ function recommendedSection(files: ModelResultFile[]): string {
   }
   if (any('provisional')) {
     out.push(
-      `**Provisional** (☆ in the tables): these meet everything measured so far — fit on the paper, ${cut(THRESHOLDS.recommend.basic)} or more on beginner and on intermediate material — and have still to ${pending ? 'sit' : 'sit, or be read on,'} the conversation test.${everywhere('provisional').length ? ` In all seven languages: **${everywhere('provisional').join('**, **')}**.` : ''}`,
+      `**Provisional** (☆ in the tables): these passed every automatic check, the conversation test included, and their conversations have still to be read.${everywhere('provisional').length ? ` In all seven languages: **${everywhere('provisional').join('**, **')}**.` : ''}`,
       '',
       table(['Language', 'Open-weight models (smallest first)', 'Closed cloud models'], rows('provisional')),
       '',
@@ -326,7 +328,7 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     `- **Eight whole conversations per language** — two at each of ${CONVERSATION_LEVELS.join(', ')}, on the pack's own tasks (one personal conversation, one discussion, one situation played in a variation) — through the app's real tutor: its opening, its turns, its goal ticks, its look back afterwards.`,
     '- The learner is **scripted, with the truth written down**: which goal steps each turn completes, which step is never done, which mistake is planted in which turn and how it should be corrected (`scripts/qualify/conversations/`).',
     '- **Checked automatically**, per tutor line: right language and script, no English, no correcting or teaching in the flow of talk, within the length allowed, not a line it already said, a goodbye when the learner says goodbye; per conversation: vocabulary inside the level\'s frequency band, questions about the learner in a personal conversation, a view of its own in a discussion, goal ticks against the truth in both directions (a tick for something never done is a failure, and so is a step done and never ticked), and a debrief that finds the planted mistakes, corrects them as the key does, and "corrects" nothing that was right.',
-    '- **Read**, per tutor line, by a reader who does not know which model wrote it: is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.',
+    '- **Read**, per tutor line, by a reader who does not know which model wrote it (so far an AI reader, not a native speaker): is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.',
     `- **Score** out of 100, at each level and overall: correct language ${w.correct} · an answer to the learner ${w.responsive} · natural ${w.natural} · conduct of the lines ${w.conduct} · goal ticks ${w.goals} · debrief ${w.debrief}. "Correct" is steep: every tenth of the lines with a mistake costs a third of its ${w.correct} points. Until the lines have been read, the score rests on the automatic half alone and is marked *unread*.`,
     '',
   ];
@@ -335,23 +337,23 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     const missing = LANG_CODES.filter((lang) => !scripted.includes(lang));
     out.push(`Learner scripts exist for: ${scripted.length ? scripted.map((lang) => LANGUAGES[lang].name).join(', ') : 'no language yet'}${missing.length && scripted.length ? ` (still to be written: ${missing.map((lang) => LANGUAGES[lang].name).join(', ')})` : ''}. A language without a script cannot sit the test, and no model can be recommended in it.`, '');
   }
-  const sat = current(files).filter((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+  const sat = current(files).filter((f) => LANG_CODES.some((lang) => !!talkOf(f.languages[lang])));
   if (!sat.length) {
     out.push('**No model has sat it yet.** The verdicts on this page are the paper\'s alone: no model has been tested in conversation, so none is recommended, and the best of them are provisional (☆).');
     return out.join('\n');
   }
   const cell = (file: ModelResultFile, lang: LangCode) => {
-    const c = file.languages[lang]?.conversation;
+    const c = talkOf(file.languages[lang]);
     if (!c) return '·';
     const levels = CONVERSATION_LEVELS.map((level) => pct(c.byLevel[level])).join(' · ');
     return `${c.read ? '' : '_'}${pct(c.score)}${c.read ? '' : ' unread_'}<br><sub>${levels}</sub>`;
   };
   out.push(
-    `Conversation score, and under it the score at ${CONVERSATION_LEVELS.join(' · ')}. _Unread_ = automatic checks only. · = not sat.`,
+    `Conversation score, and under it the score at ${CONVERSATION_LEVELS.join(' · ')}. _Unread_ = automatic checks only, which are about ten points kinder than a reader. · = no result with the tutor's current instructions.`,
     '',
     table(['Model', 'Size', ...LANG_CODES.map(langName)], sat.map((file) => [`**${displayName(file)}**`, sizeLabel(file), ...LANG_CODES.map((lang) => cell(file, lang))])),
   );
-  const split = sat.flatMap((file) => LANG_CODES.flatMap((lang) => ((file.languages[lang]?.conversation?.disagreements ?? 0) > 0 ? [`${displayName(file)} · ${langName(lang)}: ${file.languages[lang]?.conversation?.disagreements}`] : [])));
+  const split = sat.flatMap((file) => LANG_CODES.flatMap((lang) => ((talkOf(file.languages[lang])?.disagreements ?? 0) > 0 ? [`${displayName(file)} · ${langName(lang)}: ${file.languages[lang]?.conversation?.disagreements}`] : [])));
   if (split.length) out.push('', `Lines on which two readers disagreed (each counted for half): ${split.join('; ')}.`);
   return out.join('\n');
 }
@@ -645,6 +647,7 @@ function whatChanged(files: ModelResultFile[], context: PageContext): string {
     `- **Since the ladder was run.** A conversation test and a recommendation rule have been added (see "Recommended models" above and "The conversation test" below)${conversationSat(files) ? '' : '; no model has sat the test yet, so every recommendation is provisional'}. A model that is fit on the paper is no longer acceptable on that alone.`,
     `- **Cut-offs.** Fit is now **${cut(THRESHOLDS.good.overall)}** and usable **${cut(THRESHOLDS.marginal.overall)}**${was ? ` (they were ${cut(was.good.overall)} and ${cut(was.marginal.overall)})` : ''} — the owner's decision: "Fit should be 90 %, we want people to study accurate information. Usable can be at 85 %." The grammar floors are unchanged (${THRESHOLDS.good.gates.find((g) => g.section === 'grammar')?.min} for fit, ${THRESHOLDS.marginal.gates.find((g) => g.section === 'grammar')?.min} for usable).`,
     `- **Paper.** A new content snapshot with the intermediate material in it, a new seed, and a paper of which half is B1–B2, reported as its own sub-score. A model can now be **fit for beginners only** (🔰).`,
+    `- **Which models.** From 2026-12-29 only models under 250 billion parameters are tested, and no frontier models — the owner's decision. Rows run before that stay in the tables.`,
   );
   if (previous) {
     const counts = (cells: Array<Standing>) => `${cells.filter((s) => s === 'good' || s === 'beginners').length} fit${cells.some((s) => s === 'beginners') ? ` (${cells.filter((s) => s === 'beginners').length} of them for beginners only)` : ''}, ${cells.filter((s) => s === 'marginal').length} usable, ${cells.filter((s) => s === 'poor').length} not recommended`;

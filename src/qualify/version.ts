@@ -21,8 +21,11 @@
  *                 checkers of the conversation scripts judged unfair (acceptable as said, or
  *                 with two fair corrections) are held back for review. Stored replies were
  *                 re-scored; no model was re-run. Three standings moved (docs/models, "Re-scoring").
+ *   2026-12-29.2  scoring only. A vocabulary answer that names the option's letter in Arabic,
+ *                 Hindi or Bengali script ("ب" for B) counts, as the word itself already did.
+ *                 Stored replies were re-scored; no model was re-run.
  */
-export const EXAM_VERSION = '2026-12-29.1';
+export const EXAM_VERSION = '2026-12-29.2';
 
 /**
  * The seed the paper is drawn with unless a caller passes its own. It is kept apart from the
@@ -43,5 +46,7 @@ export const PAPER_SEED = '2026-12-28.2';
  *                 word; accents ignored in Latin script; an Arabic proclitic allowed on a
  *                 phrase's first word); a planted mistake may have up to three accepted
  *                 corrections; the corrected "English" check; names from the task are not English.
+ *   2026-12-29.3  in a scene played in Egyptian Arabic only words the Standard Arabic list holds are
+ *                 weighed against the level. (Sat with edition 2 of the tutor's live instructions.)
  */
-export const CONVERSATION_VERSION = '2026-12-29.2';
+export const CONVERSATION_VERSION = '2026-12-29.3';

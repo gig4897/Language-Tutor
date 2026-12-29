@@ -80,7 +80,7 @@ test('J1 · phone, today’s board: provisional in one sentence, dashed boxes, o
     assert.deepEqual(headings, ['What we recommend, for now', 'All results', 'How to read it']);
     const note = (await page.getByTestId('recommendation-note').innerText()).replace(/\s+/g, ' ');
     console.log(`  note: ${note}`);
-    assert.equal(note, 'These are provisional: the models below pass everything tested so far, and the conversation test is still to be run.');
+    assert.equal(note, 'These are provisional: the models below pass every automatic check, and their conversations have still to be read.');
     const everywhere = page.getByTestId('recommended-everywhere').getByRole('listitem');
     assert.deepEqual(await everywhere.evaluateAll((items) => items.map((item) => item.getAttribute('data-box'))), ['dashed', 'dashed']);
     assert.match((await everywhere.first().innerText()).replace(/\s+/g, ' '), /Gemma 4 31B Open Provisional in all seven languages\./);
@@ -89,7 +89,7 @@ test('J1 · phone, today’s board: provisional in one sentence, dashed boxes, o
     assert.equal(await page.locator('[data-box="solid"], [data-row-box="solid"]').count(), 0, 'nothing is solidly recommended yet');
     const key = (await page.getByRole('list', { name: 'What the boxes mean' }).innerText()).replace(/\s+/g, ' ');
     assert.match(key, /Solid box: recommended \(none yet\)/);
-    assert.match(key, /Dashed box: provisional — the conversation test is still to come/);
+    assert.match(key, /Dashed box: provisional — its conversations have still to be read/);
     assert.doesNotMatch(key, /boxed row/, 'there are no rows on a phone');
 
     // Language by language, folded on a phone: the first is open, each says how many it holds.
@@ -144,7 +144,7 @@ test('J1 · phone, today’s board: provisional in one sentence, dashed boxes, o
     // Sub-scores on demand.
     await dashedCard.getByText('Show sub-scores').click();
     const details = (await dashedCard.getByTestId('sub-scores').innerText()).replace(/\s+/g, ' ');
-    assert.match(details, /Beginner 93 Intermediate 90 Has not sat the conversation test\./);
+    assert.match(details, /Beginner 93 Intermediate 90 No conversation result\./);
 
     // "Recommended only" keeps the provisional ones (and says so).
     await results.getByRole('switch', { name: 'Recommended only' }).click();
@@ -237,7 +237,7 @@ test('J2 · desktop, a full board: a solid box on each recommended cell, dashed 
     assert.match(await row.innerText(), /Recommended in all seven/);
 
     // The recommendations above say the same, with one sentence about the dashes.
-    assert.equal((await page.getByTestId('recommendation-note').innerText()).replace(/\s+/g, ' '), 'A dashed box is provisional: that model passes everything tested so far and has not finished the conversation test.');
+    assert.equal((await page.getByTestId('recommendation-note').innerText()).replace(/\s+/g, ' '), 'A dashed box is provisional: that model passes every automatic check, and its conversations have still to be read.');
     assert.deepEqual(await page.getByTestId('recommended-everywhere').getByRole('listitem').evaluateAll((items) => items.map((item) => item.getAttribute('data-box'))), ['solid', 'solid']);
     await shot(page, 'j-05-desktop-recommended', { fullPage: false });
     await table.scrollIntoViewIfNeeded();
@@ -251,7 +251,7 @@ test('J2 · desktop, a full board: a solid box on each recommended cell, dashed 
     await mistral.getByRole('button', { name: 'Hide sub-scores for Mistral Small 3.2 24B' }).waitFor();
     const spanish = (await mistral.locator('td').nth(2).getByTestId('sub-scores').innerText()).replace(/\s+/g, ' ');
     console.log(`  Mistral Small, Spanish: ${spanish}`);
-    assert.match(spanish, /Beginner 95 Intermediate 91 Conversation 92 Conversation at A1 96 Conversation at A2 94 Conversation at B1 91 Conversation at B2 88 Its conversations were read by a person\./);
+    assert.match(spanish, /Beginner 95 Intermediate 91 Conversation 92 Conversation at A1 96 Conversation at A2 94 Conversation at B1 91 Conversation at B2 88 Its conversations were read line by line, by an AI reader\./);
     assert.match((await mistral.locator('td').nth(3).innerText()).replace(/\s+/g, ' '), /Fit for beginners only/);
     await mistral.scrollIntoViewIfNeeded();
     await shot(page, 'j-08-desktop-sub-scores', { fullPage: false });
@@ -312,7 +312,7 @@ test('J3 · where a model is picked or connected, one line of what the board say
     const cases = [
       ['gemma4:31b', 'recommended', /^Recommended for French in our results\./],
       ['google/gemma-4-31b-it', 'recommended', /^Recommended for French/],
-      ['gemma3:12b', 'provisional', /^Provisionally recommended for French: it meets everything tested so far, and the conversation test is still to come\./],
+      ['gemma3:12b', 'provisional', /^Provisionally recommended for French: it passed every automatic check, and its conversations have still to be read\./],
       ['qwen3.5:9b-q4_K_M', 'poor', /^Not recommended for French in our results\. You can still use it\./],
       ['gemma4:12b', 'not-tested', /^Not tested: this model is not in our results/],
       ['my-own-finetune', 'not-tested', /^Not tested:/],

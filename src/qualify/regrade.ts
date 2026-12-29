@@ -110,12 +110,12 @@ function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools, bank
   }
 
   if (item.section === 'vocabulary') {
-    // Only the "which word means…" direction has options in the language; a reply that wrote the
-    // word out is read leniently. A stored reply can only gain from this.
+    // A reply that wrote the word out, or named the letter in the language's own script, is read
+    // leniently. A stored reply can only gain from this.
     const detail = item.detail as { options?: unknown; expected?: unknown; reply?: unknown } | undefined;
-    if (item.score >= 1 || !item.id.includes(':to-target:') || !Array.isArray(detail?.options) || !isText(detail.expected) || !isText(detail.reply)) return item;
+    if (item.score >= 1 || !Array.isArray(detail?.options) || !isText(detail.expected) || !isText(detail.reply)) return item;
     const options = (detail.options as unknown[]).filter(isText);
-    const picked = parseChoice(detail.reply, options, (option, line) => matchAnswer(lang, tools, [option], line).correct);
+    const picked = parseChoice(detail.reply, options, item.id.includes(':to-target:') ? (option, line) => matchAnswer(lang, tools, [option], line).correct : undefined);
     return picked >= 0 && 'ABCD'[picked] === detail.expected ? { ...item, score: 1 } : item;
   }
 

@@ -161,8 +161,21 @@ export async function checkVocabulary(lang: LangCode, level: ConversationLevel, 
   }
   const text = tutorLines.filter((line) => line.trim()).join('\n');
   if (!text) return { coverage: 0, words: 0, beyond: [], score: 0 };
+  if (lang === 'ar' && scenario.variety === 'egy') return checkEgyptian(text, known, env);
   const report = await measureCoverage(lang, text, known, new Set(), [...names].sort((a, b) => b.length - a.length), env.tools, env.content);
   return { coverage: round(report.coverage), words: report.words, beyond: report.unknown.slice(0, 20), score: scoreBeyond(report.coverage) };
+}
+
+/**
+ * The Arabic word list is Standard Arabic, so it cannot say how hard an Egyptian word is: only the
+ * words it does hold are weighed. Before this, a tutor lost points for speaking the dialect it was
+ * asked for.
+ */
+async function checkEgyptian(text: string, known: ReadonlySet<string>, env: VocabularyEnv): Promise<VocabularyCheck> {
+  const listed = (await env.tools.tokenize('ar', text)).filter((token) => token.isWord && token.itemIds.length > 0);
+  const beyond = listed.filter((token) => !token.itemIds.slice(0, 3).some((id) => known.has(id)));
+  const coverage = listed.length ? round(1 - beyond.length / listed.length) : 1;
+  return { coverage, words: listed.length, beyond: [...new Set(beyond.map((token) => token.surface))].slice(0, 20), score: scoreBeyond(coverage) };
 }
 
 /* ───────────────────────────── kind of conversation ───────────────────────────── */

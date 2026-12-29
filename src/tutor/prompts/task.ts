@@ -137,7 +137,7 @@ export function kindRules(scenario: Pick<TaskScenario, 'kind'>): string | null {
 
 export const openingPrompt = {
   id: 'task-opening',
-  version: 1,
+  version: 2,
   schema: openingSchema,
 
   build(brief: TaskBrief, maxWords: number): ChatMessage[] {
@@ -153,7 +153,7 @@ export const openingPrompt = {
           bullets([
             `At most ${maxWords} ${brief.lang === 'zh' ? 'characters' : 'words'}. A natural greeting or opening for this situation, with at most one question.`,
             `The learner is at CEFR ${brief.pitch.cefr}.`,
-            ...vocabularyRules(brief.pitch, { live: true, lang: brief.lang }),
+            ...vocabularyRules(brief.pitch, { live: true, variety: brief.variety, lang: brief.lang }),
             `Register: ${brief.scenario.register}.`,
             'Do not tell them what to say or what their goal is.',
             // In a shop, on the phone or in the street, one of the two needs something. (Not so
@@ -164,7 +164,7 @@ export const openingPrompt = {
             ...(brief.twist ? [TWO_VOICES] : []),
             scriptRule(brief.lang, brief.vowelling),
           ]) +
-          `\n${allowedBlock(brief.pitch)}\n${JSON_ONLY} Format:\n{"text":"<your line in ${name}>",${brief.rom ? '"rom":"<the same line in Latin letters>",' : ''}"en":"<its English meaning>"}`,
+          `\n${allowedBlock(brief.pitch, { live: true })}\n${JSON_ONLY} Format:\n{"text":"<your line in ${name}>",${brief.rom ? '"rom":"<the same line in Latin letters>",' : ''}"en":"<its English meaning>"}`,
       ),
     ];
   },
@@ -179,7 +179,7 @@ export const openingPrompt = {
       ...openingPrompt.build(brief, maxWords),
       ...(previous ? [{ role: 'assistant' as const, content: JSON.stringify(previous) }] : []),
       user(
-        `${unknown.length ? `The learner does not know: ${unknown.join(', ')}. Say it with simpler words.` : 'That was not usable. Try again, following every rule.'} Same JSON format, JSON only.`,
+        `${unknown.length ? `The learner does not know: ${unknown.join(', ')}. Say it with simpler words if there are natural ones. Never put in a word that means something else.` : 'That was not usable. Try again, following every rule.'} Same JSON format, JSON only.`,
       ),
     ];
   },
@@ -189,7 +189,7 @@ export const openingPrompt = {
 
 export const taskSystemPrompt = {
   id: 'task-system',
-  version: 1,
+  version: 2,
 
   build(brief: TaskBrief): string {
     const s = brief.scenario;
@@ -203,17 +203,19 @@ export const taskSystemPrompt = {
         : null,
       kindRules(s),
       s.cultureNote ? `HOW YOUR CHARACTER BEHAVES: ${s.cultureNote}` : null,
-      `THE LEARNER is at CEFR ${brief.pitch.cefr}.\n${bullets(vocabularyRules(brief.pitch, { live: true, lang: brief.lang }))}${allowedBlock(brief.pitch)}`,
+      `THE LEARNER is at CEFR ${brief.pitch.cefr}.\n${bullets(vocabularyRules(brief.pitch, { live: true, variety: brief.variety, lang: brief.lang }))}${allowedBlock(brief.pitch, { live: true })}`,
       `HOW YOU SPEAK\n${bullets([
         `Only ${language}. Never English, never translations. Register: ${s.register}.`,
         scriptRule(brief.lang, brief.vowelling),
-        'Short, simple sentences. At most one question at a time.',
+        'Speak as people of this place, age and job speak: their everyday words and their way of saying "you". Keep to it.',
+        'Short, simple sentences, but whole and correct ones, never notes or fragments a native speaker would not say. At most one question at a time.',
         'Write prices, times and other numbers as digits (45), not as words.',
         'React to what the learner MEANS, the way a real person in your role would.',
         'Never correct, praise, explain or comment on their language. Never teach.',
         'Never tell them what to say, offer them the words they need, or finish their sentences. Let them do the work.',
         'If you cannot tell what they mean, say so in character and ask them to say it another way.',
-        'Do not end the conversation or wrap things up yourself.',
+        'Never repeat a line you have already said, and never ask what the learner has already told you.',
+        'Do not end the conversation yourself. But when the learner says goodbye, let them go: one short goodbye, and no question.',
         ...(brief.twist ? [TWO_VOICES] : []),
         ...(isMedical(s) ? [NO_INVENTED_DOSES] : []),
       ])}`,
@@ -223,6 +225,16 @@ export const taskSystemPrompt = {
       .join('\n\n');
   },
 };
+
+/**
+ * The edition of the instructions a live conversation is played with. Bump it (with the versions
+ * above) when they change in a way that changes what the tutor says: a model's conversation test
+ * only counts for the edition it was sat with (scripts/qualify).
+ *   1  first edition
+ *   2  the learner's words are what to build from, not the only words allowed; people let the
+ *      learner go at a goodbye; no repeats; the everyday speech of the place
+ */
+export const LIVE_PROMPTS_EDITION = 2;
 
 /* ───────────── one turn ───────────── */
 
@@ -244,7 +256,7 @@ export function renderTranscript(transcript: TurnBrief['transcript']): string {
 
 export const turnPrompt = {
   id: 'task-turn',
-  version: 1,
+  version: 2,
 
   build(brief: TurnBrief): ChatMessage[] {
     const name = shortName(brief.lang);
@@ -253,7 +265,7 @@ export const turnPrompt = {
       system(brief.systemPrompt),
       user(
         `CONVERSATION SO FAR\n${renderTranscript(brief.transcript)}\n\n` +
-          `Now write what ${YOU} say next: one reply in ${name}, at most ${brief.maxWords} ${unit}, in character. Numbers as digits. Do not write the learner's part.\n` +
+          `Now write what ${YOU} say next: one reply in correct, natural ${name}, at most ${brief.maxWords} ${unit}, in character. Numbers as digits. Do not write the learner's part.\n` +
           `Then, on new lines, add exactly this block:\n` +
           `${STATE_MARK}\n` +
           `en: <English translation of your reply>\n` +

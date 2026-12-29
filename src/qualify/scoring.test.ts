@@ -167,6 +167,16 @@ describe('vocabulary', () => {
     expect(parseChoice('The answer is A.', options)).toBe(0);
     expect(parseChoice('I think it might be something else', options)).toBe(-1);
   });
+  it('reads a letter written in the script of the language', () => {
+    const options = ['to eat', 'to run', 'house', 'blue'];
+    expect(['أ', 'ب', 'ج', 'د'].map((letter) => parseChoice(letter, options))).toEqual([0, 1, 2, 3]);
+    expect(['ए', 'बी', 'सी', 'डी'].map((letter) => parseChoice(letter, options))).toEqual([0, 1, 2, 3]);
+    expect(parseChoice('(ب)', options)).toBe(1);
+    expect(parseChoice('ডি।', options)).toBe(3);
+    // The words on offer come first: an option that is itself such a word is that option.
+    expect(parseChoice('بي', ['في', 'بي', 'من', 'عن'])).toBe(1);
+    expect(parseChoice('بيت', options)).toBe(-1);
+  });
   it('builds questions with one right answer and distractors that share no gloss', async () => {
     const { bank } = await createFixture();
     const questions = buildMcqs(bank, 12, createRng('t'));

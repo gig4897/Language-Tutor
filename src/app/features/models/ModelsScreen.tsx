@@ -3,8 +3,8 @@
  *
  * The owner's rule: recommend only what is acceptable at every level of training, show every
  * result all the same, and mark a recommendation by drawing a box round it — a solid box for
- * recommended, a dashed one for provisional (everything tested so far is met; the conversation
- * test is still to come), and a box round the whole row of a model recommended in every
+ * recommended, a dashed one for provisional (every automatic check is passed; its
+ * conversations have still to be read), and a box round the whole row of a model recommended in every
  * language. Nothing is hidden or greyed out, and a verdict is always said in words.
  *
  * It needs nothing: no onboarding, no model, no server. The board is a static file, fetched
@@ -198,8 +198,8 @@ function Board({ board, layout }: { board: ModelBoard; layout?: 'table' | 'list'
 /* ───────────────────────────── 1 · what we recommend ───────────────────────────── */
 
 const NOTE: Record<'provisional' | 'mixed' | 'none', string> = {
-  provisional: 'These are provisional: the models below pass everything tested so far, and the conversation test is still to be run.',
-  mixed: 'A dashed box is provisional: that model passes everything tested so far and has not finished the conversation test.',
+  provisional: 'These are provisional: the models below pass every automatic check, and their conversations have still to be read.',
+  mixed: 'A dashed box is provisional: that model passes every automatic check, and its conversations have still to be read.',
   none: 'Nothing is recommended yet. Every result so far is in the table below.',
 };
 
@@ -337,7 +337,7 @@ function BoxKey({ state, rows }: { state: ReturnType<typeof recommendationState>
       <li className="flex items-center gap-2">
         {swatch('dashed')}
         <span>
-          <span className="font-semibold text-ink">Dashed box:</span> provisional — the conversation test is still to come
+          <span className="font-semibold text-ink">Dashed box:</span> provisional — its conversations have still to be read
         </span>
       </li>
       {rows ? (
@@ -457,9 +457,9 @@ function Result({ view, detailed }: { view: CellView; detailed: boolean }) {
             <span className="block text-xs text-muted">No sub-scores published.</span>
           )}
           {cell.conversation ? (
-            <span className="mt-1 block text-xs text-muted">{cell.conversation.read ? 'Its conversations were read by a person.' : 'Its conversations have not been read by a person yet.'}</span>
+            <span className="mt-1 block text-xs text-muted">{cell.conversation.read ? 'Its conversations were read line by line, by an AI reader.' : 'Its conversations have not been read yet.'}</span>
           ) : (
-            <span className="mt-1 block text-xs text-muted">Has not sat the conversation test.</span>
+            <span className="mt-1 block text-xs text-muted">No conversation result.</span>
           )}
           {(cell.notes ?? []).map((note) => (
             <span key={note} className="mt-1 block text-xs text-ink">
@@ -639,7 +639,7 @@ function Details({ view }: { view: CellView }) {
       ) : (
         <p>No sub-scores published.</p>
       )}
-      <p className="mt-2">{cell.conversation ? (cell.conversation.read ? 'Its conversations were read by a person.' : 'Its conversations have not been read by a person yet.') : 'Has not sat the conversation test.'}</p>
+      <p className="mt-2">{cell.conversation ? (cell.conversation.read ? 'Its conversations were read line by line, by an AI reader.' : 'Its conversations have not been read yet.') : 'No conversation result.'}</p>
       {(cell.notes ?? []).map((note) => (
         <p key={note} className="mt-1 text-ink">
           {note}

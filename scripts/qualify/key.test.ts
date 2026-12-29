@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { createLanguageTools } from '../../src/lang';
-import { EXAM_VERSION, THRESHOLDS, UNDER_REVIEW, isScorableError, loadBank, vettedPairs } from '../../src/qualify';
+import { EXAM_VERSION, LIVE_PROMPTS_EDITION, THRESHOLDS, UNDER_REVIEW, isScorableError, loadBank, vettedPairs } from '../../src/qualify';
 import { checkTurn } from '../../src/qualify/sections/conduct';
 import { countWords, englishLeak, purityOf } from '../../src/qualify/text';
 import type { BandSummary } from '../../src/qualify';
@@ -119,6 +119,7 @@ describe('the published page', () => {
   const band = (score: number): BandSummary => ({ score, n: 40, parts: { grammar: { score, n: 16 }, fix: { score, n: 10 }, keep: { score, n: 6 } } });
   /** A result whose quality sections all score `total`, with the given sub-scores. */
   const result = (total: number, basic?: number, intermediate?: number, extra: Partial<LangResult> = {}): LangResult => ({
+  livePrompts: LIVE_PROMPTS_EDITION,
     size: 'full', date: '2026-12-28T16:00:00.000Z', examVersion: EXAM_VERSION, promptsVersion: 'p1', seed: 's', contentFingerprint: 'aaa', contentCommit: 'fbdc877',
     sections: Object.fromEntries(['structure', 'grammar', 'correction', 'vocabulary', 'constraint', 'conduct', 'debrief'].map((id) => [id, { score: total, n: 8, metrics: {} }])),
     ...(basic !== undefined && intermediate !== undefined ? { bands: { basic: band(basic), intermediate: band(intermediate) } } : {}),
@@ -158,8 +159,7 @@ describe('the published page', () => {
     expect(page).toMatch(/🟢 \*\*fit\*\* — overall 90 or more, and 85 or more on intermediate/);
     expect(page).toMatch(/🟡 \*\*usable\*\* — 85 to 89/);
     // Gemma 3 27B: fit in French; fit for beginners only in Spanish (92 overall, 84 on intermediate).
-    // (The fit cell is also provisional — ☆ — since nothing has sat the conversation test.)
-    expect(page).toMatch(/\*\*Gemma 3 27B\*\*.*\| 27B \| · \| · \| 🔰 92<br><sub>99 · 84<\/sub> \| · \| 🟢 93 ☆<br><sub>95 · 91<\/sub> \|/);
+    expect(page).toMatch(/\*\*Gemma 3 27B\*\*.*\| 27B \| · \| · \| 🔰 92<br><sub>99 · 84<\/sub> \| · \| 🟢 93<br><sub>95 · 91<\/sub> \|/);
     // Gemma 3 12B: usable in French at 87, not recommended in Spanish at 80.
     expect(page).toMatch(/\*\*Gemma 3 12B\*\*.*🔴 80.*🟡 87/);
     // The intermediate table answers "who can teach B1–B2 in language X" with its 🟢 cells.
@@ -173,14 +173,13 @@ describe('the published page', () => {
     expect(nearly).toMatch(/🟡 89<br><sub>90 · 84<\/sub>/);
   });
 
-  it('opens with the recommendation: none before the conversation test, the provisional ones named', () => {
+  it('opens with the recommendation: none before the conversation test', () => {
     const top = page.slice(page.indexOf('## Recommended models'), page.indexOf('## What changed in this edition'));
     expect(page.indexOf('## Recommended models')).toBeLessThan(page.indexOf('## What changed in this edition'));
     expect(top).toMatch(/\*\*No model is recommended yet\.\*\* A recommendation needs the conversation test, and no model has sat it/);
     expect(top).toMatch(/We recommend a model for a language only if it is fit at every level of training: 85 or more on beginner \(A1–A2\) material, 85 or more on intermediate \(B1–B2\) material, and 85 or more in conversation at each of A1, A2, B1, B2\./);
-    // French: Gemma 3 27B and Haiku meet everything measured so far. Spanish: Gemma 3 27B is fit for beginners only, so it is not listed.
-    expect(top).toMatch(/\| French \| Gemma 3 27B \(27B\) \| Claude Haiku 5\.5 \|/);
-    expect(top).toMatch(/\| Spanish \| — \| Claude Haiku 5\.5 \|/);
+    // Good papers alone name nobody.
+    expect(top).not.toMatch(/Gemma|Haiku|☆ in the tables/);
     expect(top).not.toContain('⭐ in the tables');
     expect(page).toMatch(/⭐ \*\*recommended\*\* — fit at every level of training.*☆ \*\*provisional\*\*/);
     expect(page).toMatch(/## The conversation test[\s\S]*\*\*No model has sat it yet\.\*\*/);
@@ -200,8 +199,9 @@ describe('the published page', () => {
     const top = read.slice(read.indexOf('## Recommended models'), read.indexOf('## What changed in this edition'));
     expect(top).toMatch(/\*\*Recommended\*\* \(⭐ in the tables\)/);
     expect(top).toMatch(/\| French \| Gemma 3 27B \(27B\) \| — \|/);
-    // sat but not read (Spanish), and not sat at all (Haiku): provisional
-    expect(top).toMatch(/\*\*Provisional\*\*[\s\S]*\| Spanish \| Gemma 3 27B \(27B\) \| Claude Haiku 5\.5 \|/);
+    // sat but not read (Spanish): provisional; not sat at all (Haiku): no mark
+    expect(top).toMatch(/\*\*Provisional\*\*[\s\S]*\| Spanish \| Gemma 3 27B \(27B\) \| — \|/);
+    expect(top).not.toContain('Haiku');
     const verdicts = read.slice(read.indexOf('## Verdicts'), read.indexOf('## Which models are fit'));
     expect(verdicts).toMatch(/\*\*Gemma 3 27B\*\*.*🟢 94 ☆<br>.*🟢 93 ⭐<br>/);
     // 88 in conversation: the paper says fit, the verdict is usable; B2 at 80: fit, but no box

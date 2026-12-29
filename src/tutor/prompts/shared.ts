@@ -6,7 +6,7 @@
 import type { ChatMessage, LangCode } from '@/contracts';
 
 /** Bump when any prompt's wording or schema changes (shown in debug output, useful in bug reports). */
-export const PROMPTS_VERSION = '2026-12-28.1';
+export const PROMPTS_VERSION = '2026-12-29.1';
 
 const NAMES: Record<LangCode, string> = {
   zh: 'Mandarin Chinese (Simplified characters)',
@@ -121,11 +121,13 @@ export function maxSentenceWords(level: number): number {
 /**
  * Vocabulary rules as bullet lines. `strict` is for fluency texts, where nothing new may appear;
  * `newWords` says the prompt also lists new words to weave in; `live` is for conversation, where
- * the character's facts (prices, times) must stay usable — as digits, which always count as known.
+ * the character's facts (prices, times) must stay usable — as digits, which always count as known —
+ * and where the list is a preference, not a fence. Held to "ONLY these words", good models swapped
+ * in listed words that were wrong: Hindi रूप ("form") for रुपये (rupees), which was not on the list.
  */
 export function vocabularyRules(
   pitch: Pitch,
-  options: { strict?: boolean; newWords?: boolean; live?: boolean; lang: LangCode },
+  options: { strict?: boolean; newWords?: boolean; live?: boolean; variety?: string; lang: LangCode },
 ): string[] {
   const rules: string[] = [];
   if (pitch.beginner) {
@@ -134,10 +136,18 @@ export function vocabularyRules(
     );
     if (pitch.allowed?.length)
       rules.push(`Words they already know: ${pitch.allowed.slice(0, 40).join(', ')}.`);
+  } else if (pitch.allowed?.length && options.live) {
+    rules.push(
+      'The words they know are listed under WORDS THEY KNOW. Build what you say from those (any form of them), plus names and numbers, and keep it simple.',
+      'Being right comes first. When the word you need is not on the list, use the ordinary word people really say here. Never use a listed word for something it does not mean, and never leave a sentence vague or broken to stay on the list.',
+    );
+    if (options.lang === 'ar' && options.variety === 'egy')
+      rules.push(
+        'The list is in Standard Arabic and you speak Egyptian: say everything the way people in Cairo say it (عايز, not يريد; بس, not فقط; إيه, not ماذا).',
+      );
   } else if (pitch.allowed) {
-    const plus = options.live
-      ? ', plus names and numbers'
-      : options.newWords && !options.strict
+    const plus =
+      options.newWords && !options.strict && !options.live
         ? ', plus the new words and the names given'
         : '';
     rules.push(
@@ -161,9 +171,9 @@ export function vocabularyRules(
   return rules;
 }
 
-export function allowedBlock(pitch: Pitch): string {
+export function allowedBlock(pitch: Pitch, options: { live?: boolean } = {}): string {
   return pitch.allowed?.length && !pitch.beginner
-    ? `\nALLOWED WORDS: ${pitch.allowed.join(', ')}\n`
+    ? `\n${options.live ? 'WORDS THEY KNOW' : 'ALLOWED WORDS'}: ${pitch.allowed.join(', ')}\n`
     : '';
 }
 

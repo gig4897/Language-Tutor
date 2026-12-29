@@ -108,9 +108,9 @@ describe('the models page — the table', () => {
     const cells = Array.from(row.querySelectorAll('td'));
     const spanish = cells[2]!.querySelector('[data-testid="sub-scores"]')!.textContent ?? '';
     expect(spanish).toMatch(/Beginner95Intermediate91Conversation92Conversation at A196Conversation at A294Conversation at B191Conversation at B288/);
-    expect(spanish).toMatch(/Its conversations were read by a person\./);
+    expect(spanish).toMatch(/Its conversations were read line by line, by an AI reader\./);
     const hindi = cells[1]!.querySelector('[data-testid="sub-scores"]')!.textContent ?? '';
-    expect(hindi).toMatch(/Beginner93Intermediate90Has not sat the conversation test\.3 answers were lost to failed or timed-out requests and scored 0\./); // then the board's own note
+    expect(hindi).toMatch(/Beginner93Intermediate90No conversation result\.3 answers were lost to failed or timed-out requests and scored 0\./); // then the board's own note
     expect(cells[3]!.textContent).toMatch(/Fit for beginners only/); // the board's own note
     // Only that row opened.
     expect(rowOf(table, 'google/gemma-4-31b-it').querySelector('[data-testid="sub-scores"]')).toBeNull();
@@ -197,7 +197,7 @@ describe('the models page — what we recommend', () => {
     expect(cards.map((card) => card.querySelector('details')!.hasAttribute('open'))).toEqual([true, false, false, false, false, false, false]);
     expect(cards.map((card) => card.querySelector('summary')!.textContent)).toEqual(['Mandarin3 models', 'Hindi4 models', 'Spanish5 models', 'Arabic3 models', 'French5 models', 'Bengali2 models', 'Portuguese4 models']);
     // Some are solid and some dashed: one sentence says what the dashes mean.
-    expect(within(section).getByTestId('recommendation-note')).toHaveTextContent('A dashed box is provisional: that model passes everything tested so far and has not finished the conversation test.');
+    expect(within(section).getByTestId('recommendation-note')).toHaveTextContent('A dashed box is provisional: that model passes every automatic check, and its conversations have still to be read.');
   });
 
   it('puts the learner’s own language first, or the one asked for in the link', async () => {
@@ -214,11 +214,11 @@ describe('the models page — what we recommend', () => {
     expect(within(await results()).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Model', 'Hindi']);
   });
 
-  it('reads well before any model has sat the conversation test: provisional, said in one sentence, dashed everywhere', async () => {
+  it('reads well before any conversation has been read: provisional, said in one sentence, dashed everywhere', async () => {
     const today = pendingBoard();
     open(today);
     const section = await screen.findByRole('region', { name: 'What we recommend, for now' });
-    expect(within(section).getByTestId('recommendation-note')).toHaveTextContent('These are provisional: the models below pass everything tested so far, and the conversation test is still to be run.');
+    expect(within(section).getByTestId('recommendation-note')).toHaveTextContent('These are provisional: the models below pass every automatic check, and their conversations have still to be read.');
     expect(within(within(section).getByTestId('recommended-everywhere')).getAllByRole('listitem').map((item) => [item.getAttribute('data-box'), item.textContent])).toEqual([
       ['dashed', 'Gemma 4 31BOpenProvisional in all seven languages.'],
       ['dashed', 'Claude Sonnet 5.6CloudProvisional in all seven languages.'],
@@ -256,7 +256,7 @@ describe('the models page — how to read it', () => {
     expect(within(section).getByTestId('exam-version')).toHaveTextContent('Exam version 2026.12-b · results published 28 December 2026.');
     expect(within(section).getByTestId('not-a-lock')).toHaveTextContent('Any model can still be connected. A recommendation is advice, not a lock.');
     expect(within(section).getByRole('link', { name: 'Connect a model' })).toHaveAttribute('href', '/connect');
-    expect(screen.getByRole('list', { name: 'What the boxes mean' })).toHaveTextContent(/Solid box: recommended.*Dashed box: provisional — the conversation test is still to come.*A boxed row: in all seven languages/);
+    expect(screen.getByRole('list', { name: 'What the boxes mean' })).toHaveTextContent(/Solid box: recommended.*Dashed box: provisional — its conversations have still to be read.*A boxed row: in all seven languages/);
     expect(screen.getByTestId('row-key')).toHaveAttribute('data-drawn', 'solid');
   });
 

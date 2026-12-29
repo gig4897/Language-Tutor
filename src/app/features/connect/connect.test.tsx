@@ -436,7 +436,7 @@ describe('connect — what the published results say', () => {
 
   it('covers provisional, beginners only, usable, not recommended and not tested — and never blocks a choice', async () => {
     const cases: Array<[model: string, lang: 'hi' | 'ar' | 'zh' | 'bn' | 'es', standing: string, text: RegExp]> = [
-      ['mistral-small3.2:24b', 'hi', 'provisional', /^Provisionally recommended for Hindi: it meets everything tested so far, and the conversation test is still to come\./],
+      ['mistral-small3.2:24b', 'hi', 'provisional', /^Provisionally recommended for Hindi: it passed every automatic check, and its conversations have still to be read\./],
       ['mistral-small3.2:24b', 'ar', 'beginners', /^Fit for beginners only in Arabic, in our results\./],
       ['mistral-small3.2:24b', 'zh', 'usable', /^Usable for Mandarin Chinese in our results; expect mistakes\./],
       ['mistral-small3.2:24b', 'bn', 'poor', /^Not recommended for Bengali in our results\. You can still use it\./],

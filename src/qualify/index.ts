@@ -16,10 +16,11 @@
  * See README.md in this directory.
  */
 export { CONVERSATION_VERSION, EXAM_VERSION, PAPER_SEED } from './version';
+export { LIVE_PROMPTS_EDITION } from './tutor-seam';
 export { runExam, runFullExam, runPreparedExam, runQuickCheck, summarise, summariseBands } from './run';
 export { BLUEPRINTS, assembleExam, buildExam, estimate } from './build';
 export type { Blueprint, BuildOptions } from './build';
-export { THRESHOLDS, judge, overallScore, recommend, speedScore, toFitness } from './verdict';
+export { NOT_SAT, THRESHOLDS, judge, overallScore, recommend, speedScore, toFitness } from './verdict';
 export type { ConversationState, Gate, Judgement, Recommendation, Thresholds } from './verdict';
 export { createCanvasRenderer } from './render';
 export { BANDS, ExamCancelled, SECTIONS, bandOf } from './types';
