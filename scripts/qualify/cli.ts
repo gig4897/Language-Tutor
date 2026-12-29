@@ -520,7 +520,8 @@ async function judgeSheets({ flag, arg, say }: Cli): Promise<number> {
   const wanted = Number(arg('readers') ?? 1);
   const only = arg('langs')?.split(',');
   const model = arg('model');
-  const content = createDiskContentRepo(!flag('live-content') && hasSnapshot());
+  // The scene and the goal a reader sees are those the conversation was played on, not the paper's.
+  const content = createDiskContentRepo(!flag('live-content') && hasSnapshot(CONVERSATION_SNAPSHOT_DIR), CONVERSATION_SNAPSHOT_DIR);
   const tools = createLanguageTools(content);
   mkdirSync(join(dir, 'sheets'), { recursive: true });
   const indexPath = join(dir, 'index.json');
