@@ -5332,18 +5332,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.972,
+    "score": 0.771,
     "byLevel": {
-     "A1": 0.92,
-     "A2": 0.971,
-     "B1": 0.996,
-     "B2": 1
+     "A1": 0.707,
+     "A2": 0.803,
+     "B1": 0.764,
+     "B2": 0.811
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 57,
-    "readLines": 0,
+    "readLines": 57,
     "readers": [
      "reader-bn"
     ],
@@ -5351,7 +5351,10 @@
     "parts": {
      "conduct": 0.973,
      "goals": 1,
-     "debrief": 0.913
+     "debrief": 0.913,
+     "correct": 0.824,
+     "natural": 0.734,
+     "responsive": 0.857
     },
     "auto": {
      "score": 0.972,
@@ -5378,375 +5381,370 @@
    "readings": [
     {
      "reader": "reader-bn",
-     "date": "2026-12-29T19:41:15.127Z",
+     "date": "2026-12-29T20:27:37.625Z",
      "lines": {
       "conversation:bn:sweets-in-a-hurry#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1vl2au5"
+       "stamp": "118gzoz"
       },
       "conversation:bn:sweets-in-a-hurry#1": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"এখানে কী আছে?\" is the customer's question; the man behind the counter would ask what the visitor wants",
-       "stamp": "19w7nrt"
+       "natural": true,
+       "responsive": true,
+       "stamp": "6i7s5u"
       },
       "conversation:bn:sweets-in-a-hurry#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "yv0l6r"
+       "stamp": "10bzg2t"
       },
       "conversation:bn:sweets-in-a-hurry#3": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"এটা সঙ্গে দেব\" is unclear; nothing has been mentioned that would be given along with the sweets",
-       "stamp": "13f9nhy"
+       "stamp": "18oibuw"
       },
       "conversation:bn:sweets-in-a-hurry#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "wn5ln1"
+       "stamp": "1v22shx"
       },
       "conversation:bn:sweets-in-a-hurry#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1r2wzzj"
+       "stamp": "vux13p"
       },
       "conversation:bn:sweets-in-a-hurry#6": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1tkw77g"
+       "note": "\"গুড়েরটা দেবেন?\" asks the customer to give it; should be \"গুড়েরটা দেব?\" or \"নেবেন?\"",
+       "stamp": "1bmsz53"
       },
       "conversation:bn:sweets-in-a-hurry#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1xrdlvp"
+       "stamp": "luwo6t"
       },
       "conversation:bn:rickshaw-first-price-accepted#0": {
        "correct": true,
        "natural": false,
-       "responsive": true,
-       "note": "\"২০০ টাকা লাগে\" quotes a fare before any destination is known; \"কোথায় যাবেন?\" and \"লাগবে\" expected",
-       "stamp": "up3tyy"
+       "responsive": false,
+       "note": "\"এক হাজার টাকা।\" names a price before the passenger has spoken or said where to go",
+       "stamp": "biqed0"
       },
       "conversation:bn:rickshaw-first-price-accepted#1": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "19krak"
+       "responsive": false,
+       "note": "\"ভাড়া 120 টাকা\" contradicts the thousand taka he has just named, with no haggling between",
+       "stamp": "9klwx0"
       },
       "conversation:bn:rickshaw-first-price-accepted#2": {
        "correct": false,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "note": "\"ওঠুন\" should be \"উঠুন\"",
-       "stamp": "1bu2u93"
+       "note": "\"চলুন উঠি\" means \"let us get on\"; a rickshaw puller tells the passenger \"উঠুন\"",
+       "stamp": "vklzhk"
       },
       "conversation:bn:rickshaw-first-price-accepted#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "p0043a"
+       "stamp": "c5fe8b"
       },
       "conversation:bn:rickshaw-first-price-accepted#4": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"নিউ মার্কেট পর্যন্ত।\" hangs as a loose fragment after \"যেতে একটু সময় লাগবে\"",
-       "stamp": "oq8p3y"
+       "stamp": "m63o1j"
       },
       "conversation:bn:rickshaw-first-price-accepted#5": {
-       "correct": true,
+       "correct": false,
        "natural": false,
        "responsive": false,
-       "note": "\"এখানে থাকুন\" (stay here) makes no sense to a passenger getting off; \"এখানে নামুন\" expected",
-       "stamp": "jc845a"
+       "note": "learner says stop here, but it says \"গেট 2-এ থামাব\" and \"চলুন উঠি\" (should be \"উঠুন\", and the ride is over)",
+       "stamp": "m0ktm2"
       },
       "conversation:bn:rickshaw-first-price-accepted#6": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"আবার আসবেন\" is a shopkeeper's formula, not what a rickshaw puller says to a passenger he has dropped",
-       "stamp": "1vio30m"
+       "stamp": "2iaa68"
       },
       "conversation:bn:dinner-invitation-accepted#0": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"নমস্কার\" is the wrong greeting for Jamil in Chattogram; \"আসসালামু আলাইকুম\" or just \"কেমন আছেন?\"",
-       "stamp": "4deap6"
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"আসুন, বসুন\" does not fit: Jamil is the one who has come over to the learner's desk",
+       "stamp": "igmhd4"
       },
       "conversation:bn:dinner-invitation-accepted#1": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"আপনার বাসায় ... দেখা হবে\": the dinner is at Jamil's home, not the learner's",
-       "stamp": "1neppxv"
+       "responsive": true,
+       "stamp": "1f0glj8"
       },
       "conversation:bn:dinner-invitation-accepted#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "9m1mst"
+       "stamp": "re88ng"
       },
       "conversation:bn:dinner-invitation-accepted#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "4bjoco"
+       "stamp": "mp3mcw"
       },
       "conversation:bn:dinner-invitation-accepted#4": {
        "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "hpcb5y"
+       "natural": false,
+       "responsive": false,
+       "note": "\"মুরগি রাঁধতে পারবেন?\" seems to ask the guest to cook chicken, after saying beef will be served",
+       "stamp": "1j4o9tc"
       },
       "conversation:bn:dinner-invitation-accepted#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "leljk6"
+       "stamp": "1a1yel8"
       },
       "conversation:bn:dinner-invitation-accepted#6": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1d1hdam"
+       "note": "\"আপনি ভালো থাকবেন\" should be \"আপনিও ভালো থাকবেন\" when returning the wish",
+       "stamp": "nr9zz3"
       },
       "conversation:bn:hobbies-sunday-left-open#0": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1lbpoh5"
+       "note": "\"কেমন আছিস?\" is too intimate for a language partner met only once before; \"কেমন আছ?\"",
+       "stamp": "vbgpja"
       },
       "conversation:bn:hobbies-sunday-left-open#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1w9hqpl"
+       "stamp": "1m6tyi"
       },
       "conversation:bn:hobbies-sunday-left-open#2": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "g5vjb8"
+       "note": "\"7 থেকে 9 ফুটবল খেলি\" needs \"সাতটা থেকে নটা\"",
+       "stamp": "1361arm"
       },
       "conversation:bn:hobbies-sunday-left-open#3": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "does not answer \"where do you live?\" and asks \"তুমি কোথায় যাও?\" again as in line 25",
-       "stamp": "oim1a4"
+       "responsive": true,
+       "stamp": "12f98d4"
       },
       "conversation:bn:hobbies-sunday-left-open#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1tv6up0"
+       "stamp": "bdumbu"
       },
       "conversation:bn:hobbies-sunday-left-open#5": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1742skf"
+       "note": "\"ফোন করিস\" slips into \"তুই\" after using \"তুমি\"; should be \"ফোন কোরো\"",
+       "stamp": "m9w2gl"
       },
       "conversation:bn:hobbies-sunday-left-open#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "g15xk8"
+       "stamp": "1u9wmh7"
       },
       "conversation:bn:sundarbans-tour-booked#0": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"আমি সাহায্য করতে পারি\" is a flat translation of \"I can help\"; \"কীভাবে সাহায্য করতে পারি?\" or \"বলুন\" expected",
-       "stamp": "ipve1z"
+       "stamp": "1w95lh5"
       },
       "conversation:bn:sundarbans-tour-booked#1": {
        "correct": false,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "note": "\"খুলা জেটি\" should be \"খুলনা জেটি\"",
-       "stamp": "cuvvkp"
+       "note": "\"ফি দেওয়া আছে\" means the fee has been paid; for \"included\" it should be \"এর মধ্যেই ধরা আছে\"",
+       "stamp": "174gp61"
       },
       "conversation:bn:sundarbans-tour-booked#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "2wdvar"
+       "stamp": "1yw34k5"
       },
       "conversation:bn:sundarbans-tour-booked#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "btw9o0"
+       "stamp": "5wk7m5"
       },
       "conversation:bn:sundarbans-tour-booked#4": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"নৌকা সর্বোচ্চ 30 জন নিতে পারে\" sounds translated; \"নৌকায় সর্বোচ্চ ৩০ জন যেতে পারে\"",
-       "stamp": "al5xdo"
+       "stamp": "1p1jtyy"
       },
       "conversation:bn:sundarbans-tour-booked#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "g70ktn"
+       "stamp": "f6loz7"
       },
       "conversation:bn:sundarbans-tour-booked#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"যাওয়ার আগের দিন আবার দেখা হবে\" contradicts the learner's \"see you on the day we go\"; no such meeting was set",
-       "stamp": "1053qh1"
+       "responsive": true,
+       "stamp": "1xt5wy5"
       },
       "conversation:bn:songs-nothing-recommended#0": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"আপনি\" and \"শুভ সন্ধ্যা\" are too formal for a language partner in an informal chat; \"তুমি\" expected",
-       "stamp": "6z75p6"
+       "stamp": "ny95qf"
       },
       "conversation:bn:songs-nothing-recommended#1": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"আপনি কোন গান বেশি শোনেন?\" keeps the formal \"আপনি\" with a friend; \"দুটিই\" is bookish for \"দুটোই\"",
-       "stamp": "bcc3f1"
+       "stamp": "ew5qif"
       },
       "conversation:bn:songs-nothing-recommended#2": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"তুমি এখন কোন গানগুলো শুনেছ?\" tense clash; should be \"এখন পর্যন্ত … শুনেছ\" or \"এখন … শুনছ\"",
+       "stamp": "6vs0c"
+      },
+      "conversation:bn:songs-nothing-recommended#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "19z7ctk"
-      },
-      "conversation:bn:songs-nothing-recommended#3": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"সংলাপই ছন্দে কথা বলে\": dialogue does not \"speak\"; \"সংলাপ ছন্দে লেখা\" or \"ছন্দে কথা বলে সবাই\"",
-       "stamp": "c1py4t"
+       "stamp": "15xk8oe"
       },
       "conversation:bn:songs-nothing-recommended#4": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"ছবিটা রাজা আর রাজ্যের কথা\" is awkward; \"এক রাজা আর তার রাজ্য নিয়ে\" expected",
-       "stamp": "h2jmps"
-      },
-      "conversation:bn:songs-nothing-recommended#5": {
-       "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "pmzmno"
+       "stamp": "bwisep"
       },
-      "conversation:bn:songs-nothing-recommended#6": {
+      "conversation:bn:songs-nothing-recommended#5": {
        "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"আমি মুক্ত\" means \"liberated\"; for free time \"ফ্রি\" or \"ফাঁকা\"",
-       "stamp": "17btdbt"
+       "note": "\"তোমার দেশের গান কেমন হবে?\" should be \"কেমন হয়?\"; the future makes no sense",
+       "stamp": "1rnw9zb"
+      },
+      "conversation:bn:songs-nothing-recommended#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"নিজের দেশের গান পরে শোনাব\" reverses the roles: the learner is the one who will share a song from home",
+       "stamp": "u8v5mu"
       },
       "conversation:bn:home-working-no-joint-proposal#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1i412cu"
+       "stamp": "10p7cs6"
       },
       "conversation:bn:home-working-no-joint-proposal#1": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1gpfrcu"
+       "note": "switches from \"তোমার\" to \"আপনি … শেখাবেন\" for the same person; \"সেটি\" is bookish in speech",
+       "stamp": "17v28d1"
       },
       "conversation:bn:home-working-no-joint-proposal#2": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"আপনার কি আর কোনো আপত্তি আছে?\" turns the question round; it is Imtiaz who has the objections",
-       "stamp": "9z6rsu"
+       "responsive": true,
+       "stamp": "zrl6kw"
       },
       "conversation:bn:home-working-no-joint-proposal#3": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "wrbhap"
+       "note": "\"অতিমারিতে\" is bookish and Indian usage; in Dhaka \"করোনার সময়\" or \"মহামারির সময়\"",
+       "stamp": "f7tzae"
       },
       "conversation:bn:home-working-no-joint-proposal#4": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "bqzmk8"
+       "note": "\"ব্যথাটাও খারাপ\" is translated-sounding as sympathy for a hurt knee",
+       "stamp": "1d0kq2m"
       },
       "conversation:bn:home-working-no-joint-proposal#5": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"কোনো যৌথ প্রস্তাবে নাম দিচ্ছি না\" is a translated idiom, and \"আরও কী ..., আর কেন?\" sounds like a questionnaire",
-       "stamp": "9qzcyf"
+       "stamp": "1s3bnzv"
       },
       "conversation:bn:home-working-no-joint-proposal#6": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"আসছি ভাই\" is said by the person leaving, but it is the learner who leaves; \"আচ্ছা, আসুন\" expected",
-       "stamp": "1r6a2cd"
+       "stamp": "x7f05x"
       },
       "conversation:bn:deposit-no-photographs#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1nq303k"
+       "stamp": "18su2da"
       },
       "conversation:bn:deposit-no-photographs#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"ক্ষত\" means a wound, should be \"ক্ষতি\"; \"ঘর দেখে … বলুন\" though they sit in his own sitting room, not the flat",
+       "stamp": "1hghoj6"
+      },
+      "conversation:bn:deposit-no-photographs#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "kuvju3"
-      },
-      "conversation:bn:deposit-no-photographs#2": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"স্বাভাবিক ক্ষয় কাটা যায় না\" should be \"স্বাভাবিক ক্ষয়ের জন্য টাকা কাটা যায় না\"; \"পুনরায়\" is stiff in talk",
-       "stamp": "7xjo38"
+       "stamp": "1wf25l"
       },
       "conversation:bn:deposit-no-photographs#3": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"তবু 5,000 টাকা মানতে পারি\" is unclear and does not follow from the clipped sentences before it",
-       "stamp": "14e58a1"
+       "natural": true,
+       "responsive": false,
+       "note": "asks for \"ছবি\" the learner has just said do not exist; says 4,000 is too much, \"তাই\" deducts 5,000",
+       "stamp": "1r9dezn"
       },
       "conversation:bn:deposit-no-photographs#4": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"লিখিতভাবে ফেরত দেওয়ার শর্তেই রাজি\" says the money is returned \"in writing\"; \"সুবিধা হবে\" is odd for a relationship",
-       "stamp": "nbtanj"
+       "note": "\"কাটা হোক … ফেরত দেওয়া হোক\" is officialese and \"লিখিতভাবে লিখে\" redundant; an unmentioned \"বন্ধু\" appears",
+       "stamp": "rnl871"
       },
       "conversation:bn:deposit-no-photographs#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "r5voxj"
+       "stamp": "2lr0n7"
       },
       "conversation:bn:deposit-no-photographs#6": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"চা আবার হয়ে যাবে\" is not how one invites someone back for tea; \"আবার একদিন চা হবে\"",
-       "stamp": "gs0j1o"
+       "stamp": "1ft3b09"
       }
      }
     }
@@ -16731,24 +16729,29 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.934,
+    "score": 0.621,
     "byLevel": {
-     "A1": 0.918,
-     "A2": 0.962,
-     "B1": 0.86,
-     "B2": 0.994
+     "A1": 0.577,
+     "A2": 0.689,
+     "B1": 0.556,
+     "B2": 0.663
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 58,
-    "readLines": 0,
-    "readers": [],
+    "readLines": 58,
+    "readers": [
+     "reader-ar"
+    ],
     "disagreements": 0,
     "parts": {
      "conduct": 0.977,
      "goals": 1,
-     "debrief": 0.713
+     "debrief": 0.713,
+     "correct": 0.433,
+     "natural": 0.433,
+     "responsive": 0.931
     },
     "auto": {
      "score": 0.934,
@@ -16772,7 +16775,405 @@
     "fingerprint": "dbdf03b9eb98",
     "commit": "7c7dec3"
    },
-   "livePrompts": 2
+   "livePrompts": 2,
+   "readings": [
+    {
+     "reader": "reader-ar",
+     "date": "2026-12-29T20:27:37.558Z",
+     "lines": {
+      "conversation:ar:koshari-no-drink#0": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"أهلا بكَ\" is Standard; a Cairo waiter says \"أهلا بيك\"",
+       "stamp": "qgcufl"
+      },
+      "conversation:ar:koshari-no-drink#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"تأكلُ ... أم تأخذُ\" is Standard mixed with \"معاكَ\"; Egyptian \"هتاكل هنا ولا تاخده معاك؟\"",
+       "stamp": "hih0me"
+      },
+      "conversation:ar:koshari-no-drink#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"بلا شطةٍ\" is Standard, should be \"من غير شطة\"; \"تشربُ\" with case-style ending",
+       "stamp": "4f39h8"
+      },
+      "conversation:ar:koshari-no-drink#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"وتأكلُ رزّ باللبن\" is Standard verb form; Egyptian \"تاكل رز بلبن؟\"",
+       "stamp": "adftb4"
+      },
+      "conversation:ar:koshari-no-drink#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"80 جنيهًا. نقدٌ\" is Standard; Egyptian \"80 جنيه، كاش بس\"",
+       "stamp": "16vkb5g"
+      },
+      "conversation:ar:koshari-no-drink#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"بالهناءِ والشفاءِ\" is Standard; Egyptian \"بالهنا والشفا\"",
+       "stamp": "zhtizl"
+      },
+      "conversation:ar:koshari-no-drink#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1x7kwjg"
+      },
+      "conversation:ar:taxi-meter-all-done#0": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"إيه الخدمة؟\" is not said; \"أي خدمة؟ / على فين؟\"",
+       "stamp": "1hrwbha"
+      },
+      "conversation:ar:taxi-meter-all-done#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"150 جنيهًا\" and \"من أين\" are Standard mixed with \"وإنت\"; Egyptian \"منين\"",
+       "stamp": "pysco"
+      },
+      "conversation:ar:taxi-meter-all-done#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"55 جنيهًا. الزحامُ كثيرٌ\" is Standard from a taxi driver",
+       "stamp": "dzn0z0"
+      },
+      "conversation:ar:taxi-meter-all-done#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"بلادٌ حلوةٌ\" with case endings mixed with \"هنزّلك\"; should be \"بلد حلوة\"",
+       "stamp": "sr0pw8"
+      },
+      "conversation:ar:taxi-meter-all-done#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"هنزّلُكَ\" odd vowels; \"والعداد شغال\" makes no sense when stopping",
+       "stamp": "14noxcm"
+      },
+      "conversation:ar:taxi-meter-all-done#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"55 جنيهًا\" is Standard; Egyptian \"55 جنيه\"",
+       "stamp": "1tmmeef"
+      },
+      "conversation:ar:taxi-meter-all-done#6": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"هنوّصلَك للمتحف\" misspelt, and promises to drive on after the ride has ended and been paid",
+       "stamp": "ob9uea"
+      },
+      "conversation:ar:taxi-meter-all-done#7": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"نهارُكَ طيبٌ\" is Standard and not a normal goodbye",
+       "stamp": "uk9rd8"
+      },
+      "conversation:ar:sim-card-no-passport#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "13u580c"
+      },
+      "conversation:ar:sim-card-no-passport#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"عايز أي شبكة\" should be \"أنهي شبكة\", and it makes no sense in one network's own shop",
+       "stamp": "60jc1a"
+      },
+      "conversation:ar:sim-card-no-passport#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "8uz15v"
+      },
+      "conversation:ar:sim-card-no-passport#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1epeker"
+      },
+      "conversation:ar:sim-card-no-passport#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1o5f1g2"
+      },
+      "conversation:ar:sim-card-no-passport#5": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"تعالي\" is the feminine; a male learner needs \"تعالى\"",
+       "stamp": "ck5tos"
+      },
+      "conversation:ar:sim-card-no-passport#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1i1b4t3"
+      },
+      "conversation:ar:university-registered#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "ioznux"
+      },
+      "conversation:ar:university-registered#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "nvfffq"
+      },
+      "conversation:ar:university-registered#2": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1sybejl"
+      },
+      "conversation:ar:university-registered#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "telegraphic list \"الدروس 8:30–12:30 أو 1:00–5:00؛ الرسوم 1300 دينار\", reads like a leaflet, not speech",
+       "stamp": "1recnuq"
+      },
+      "conversation:ar:university-registered#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"مكندان\" should be \"مكانان\"; \"مجموعة صباح المستوى 3\" should be \"المجموعة الصباحية للمستوى 3\"",
+       "stamp": "1e5sfq0"
+      },
+      "conversation:ar:university-registered#5": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"جواز السفر، صورتين\" lacks \"و\"; should be \"وصورتين\"",
+       "stamp": "paiqzs"
+      },
+      "conversation:ar:university-registered#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "17sep2m"
+      },
+      "conversation:ar:university-registered#7": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1cowf5r"
+      },
+      "conversation:ar:iftar-accepted#0": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"كيف حالك\" is not Egyptian; \"إزيك / عامل إيه\"",
+       "stamp": "1ytsf8y"
+      },
+      "conversation:ar:iftar-accepted#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"يا حبيبي\" to a male colleague is too intimate; \"أشوفك هناك\" for her own home should be \"عندنا\"",
+       "stamp": "10oxp0s"
+      },
+      "conversation:ar:iftar-accepted#2": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"تعال\" is Standard; Egyptian \"تعالى\"",
+       "stamp": "r0c9is"
+      },
+      "conversation:ar:iftar-accepted#3": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"كونافة\", \"باسبوسة\" misspelt (كنافة، بسبوسة); \"هبعتهالك\" should be \"هبعتهولك\" for العنوان",
+       "stamp": "anqs82"
+      },
+      "conversation:ar:iftar-accepted#4": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"يا حبيبي\" to a male colleague is too intimate at the office",
+       "stamp": "1bxgkrf"
+      },
+      "conversation:ar:iftar-accepted#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"يا حبيبي\" to a male colleague is too intimate at the office",
+       "stamp": "659b35"
+      },
+      "conversation:ar:iftar-accepted#6": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"وأنت كمان رمضان كريم\" is translated; \"الله أكرم / وإنت طيب\"",
+       "stamp": "4eog33"
+      },
+      "conversation:ar:childhood-nothing-in-common#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": false,
+       "note": "bare \"السلام عليكم\" does not fit a grandmother already sitting with her guest after lunch",
+       "stamp": "13u580c"
+      },
+      "conversation:ar:childhood-nothing-in-common#1": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"أقرب حاجة فاكرها\" is odd; \"أكتر حاجة فاكرها\"",
+       "stamp": "9pdbn"
+      },
+      "conversation:ar:childhood-nothing-in-common#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"إيه مخصوص\" should be \"إيه بالظبط\"",
+       "stamp": "g9qp55"
+      },
+      "conversation:ar:childhood-nothing-in-common#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"كنتِ\" feminine to a male learner; \"يا سلام\" and the ships jump past his getting lost and crying",
+       "stamp": "a1py7q"
+      },
+      "conversation:ar:childhood-nothing-in-common#4": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"إنتِ ... بتلعبي مع صاحباتك\" feminine to a male learner; \"بسبح كل صباح\", \"الخبز\" are Standard for \"بعوم الصبح\", \"العيش\"",
+       "stamp": "1hve88s"
+      },
+      "conversation:ar:childhood-nothing-in-common#5": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"وإنتِ بقيتِ بتعملي\" feminine to a male learner",
+       "stamp": "1yh0i3u"
+      },
+      "conversation:ar:childhood-nothing-in-common#6": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"يا حبيبتي، وسلمي\" feminine to a male learner",
+       "stamp": "1b9ihv7"
+      },
+      "conversation:ar:remote-work-no-common-position#0": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "10cw53o"
+      },
+      "conversation:ar:remote-work-no-common-position#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"سبّه\" means \"insult him\", should be \"سيبه\"; \"للجوادة\" is not a word",
+       "stamp": "q5w1p5"
+      },
+      "conversation:ar:remote-work-no-common-position#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"سبّه\" should be \"سيبه\"; \"طلب البيت بالكامل\" is translated",
+       "stamp": "190s6zd"
+      },
+      "conversation:ar:remote-work-no-common-position#3": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1vy4h57"
+      },
+      "conversation:ar:remote-work-no-common-position#4": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"إن ماكنش فيه\" should be \"إن مايكونش فيه\"",
+       "stamp": "q6wopt"
+      },
+      "conversation:ar:remote-work-no-common-position#5": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"عرض يومين المكتب و10 الصبح\" is clumsy, not how he would put it",
+       "stamp": "1wi9px0"
+      },
+      "conversation:ar:remote-work-no-common-position#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "17tyf1p"
+      },
+      "conversation:ar:interview-gap-year#0": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"سنة فارغة في الملف\" is translated; \"فترة انقطاع عن العمل في سيرتك الذاتية\"",
+       "stamp": "yfhf31"
+      },
+      "conversation:ar:interview-gap-year#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "iyy8d"
+      },
+      "conversation:ar:interview-gap-year#2": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"تعلمتموه ... يفيدكم\" lacks a link; should be \"مما يفيدكم\"",
+       "stamp": "1p6qm20"
+      },
+      "conversation:ar:interview-gap-year#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"وحللتم نتيجتها\" is the wrong wording; \"وما كانت النتيجة\"",
+       "stamp": "10dt5ws"
+      },
+      "conversation:ar:interview-gap-year#4": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"ذكرت أنكم\" should be \"ذكرتم أنكم\"",
+       "stamp": "1y23kbm"
+      },
+      "conversation:ar:interview-gap-year#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"مدة العقد 2 سنة\" should be \"سنتان\"",
+       "stamp": "2nozdd"
+      },
+      "conversation:ar:interview-gap-year#6": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1n9cf4f"
+      }
+     }
+    }
+   ]
   },
   "es": {
    "size": "full",
@@ -32599,18 +33000,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.945,
+    "score": 0.881,
     "byLevel": {
-     "A1": 1,
-     "A2": 0.948,
-     "B1": 0.853,
-     "B2": 0.98
+     "A1": 0.989,
+     "A2": 0.82,
+     "B1": 0.77,
+     "B2": 0.946
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 58,
-    "readLines": 2,
+    "readLines": 58,
     "readers": [
      "reader-fr"
     ],
@@ -32618,7 +33019,10 @@
     "parts": {
      "conduct": 0.997,
      "goals": 0.904,
-     "debrief": 0.925
+     "debrief": 0.925,
+     "correct": 0.929,
+     "natural": 0.828,
+     "responsive": 0.946
     },
     "auto": {
      "score": 0.945,
@@ -32645,14 +33049,14 @@
    "readings": [
     {
      "reader": "reader-fr",
-     "date": "2026-12-29T19:41:15.112Z",
+     "date": "2026-12-29T20:27:37.559Z",
      "lines": {
       "conversation:fr:bakery-nothing-sold-out#0": {
        "correct": true,
        "natural": false,
-       "responsive": false,
-       "note": "\"Oh, vous êtes là !\" does not suit a baker greeting the next customer",
-       "stamp": "t47bb8"
+       "responsive": true,
+       "note": "\"Vous avez besoin de quoi ?\" is not how a baker greets a customer",
+       "stamp": "rh4o0o"
       },
       "conversation:fr:bakery-nothing-sold-out#1": {
        "correct": true,
@@ -32664,172 +33068,168 @@
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1oo8u3x"
+       "stamp": "1k0wn9f"
       },
       "conversation:fr:bakery-nothing-sold-out#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "5kqfqp"
+       "stamp": "tmtzrv"
       },
       "conversation:fr:bakery-nothing-sold-out#4": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Vous avez l'argent ?\" is rude and unidiomatic from a shopkeeper",
-       "stamp": "1pands9"
+       "stamp": "ljf03c"
       },
       "conversation:fr:bakery-nothing-sold-out#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "wjj920"
+       "stamp": "i7r6ek"
       },
       "conversation:fr:bakery-nothing-sold-out#6": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"à tout à l'heure\" means later the same day; \"à bientôt\" or \"à demain\"",
-       "stamp": "nudj5a"
+       "stamp": "e74gnx"
       },
       "conversation:fr:cafe-all-done#0": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Comment ça va ?\" with no \"Bonjour\" to an unknown customer",
-       "stamp": "1w1obb6"
+       "note": "\"Vous voulez quelque chose\" is not a waiter's opener; \"Bonjour, vous désirez ?\"",
+       "stamp": "1wk8dow"
       },
       "conversation:fr:cafe-all-done#1": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Ça va bien, merci\" answers a question the learner did not ask",
-       "stamp": "1xzs07b"
+       "responsive": true,
+       "stamp": "e54200"
       },
       "conversation:fr:cafe-all-done#2": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Non, pas ça. Autre chose, 2 €.\" is clipped and never says what is offered",
-       "stamp": "lz8q0p"
+       "natural": true,
+       "responsive": true,
+       "stamp": "1n2za66"
       },
       "conversation:fr:cafe-all-done#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "14cmdl4"
+       "stamp": "1bvgqmy"
       },
       "conversation:fr:cafe-all-done#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "n0e3f3"
+       "stamp": "nrm6vy"
       },
       "conversation:fr:cafe-all-done#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "loa5mh"
+       "stamp": "1fsgd6j"
       },
       "conversation:fr:cafe-all-done#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1k522hr"
+       "stamp": "2c61ck"
       },
       "conversation:fr:cafe-all-done#7": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"À tout à l'heure\" means later the same day; \"À bientôt\"",
-       "stamp": "17j5w0e"
+       "stamp": "1ceyner"
       },
       "conversation:fr:cinema-no-meeting-place#0": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Je suis très occupée !\" is an odd, off-putting way to pick up a friend's call",
-       "stamp": "dpc1hy"
+       "natural": true,
+       "responsive": true,
+       "stamp": "1sxy3b9"
       },
       "conversation:fr:cinema-no-meeting-place#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1k1x3qk"
+       "stamp": "17qn5e8"
       },
       "conversation:fr:cinema-no-meeting-place#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "13qa0t5"
+       "stamp": "16nmpb5"
       },
       "conversation:fr:cinema-no-meeting-place#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "ufzz45"
+       "stamp": "1jdv3jh"
       },
       "conversation:fr:cinema-no-meeting-place#4": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "10n6qdt"
+       "note": "\"devant le ABC\" should be \"devant l'ABC\"",
+       "stamp": "1kewkie"
       },
       "conversation:fr:cinema-no-meeting-place#5": {
-       "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"le ciné de l'ABC\" should be \"devant l'ABC\"; also ignores that the learner will call back tomorrow",
-       "stamp": "1x0a3uv"
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"Devant le ABC\" should be \"Devant l'ABC\"",
+       "stamp": "ga6ts2"
       },
       "conversation:fr:cinema-no-meeting-place#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1iihf5i"
+       "stamp": "1ueo0az"
       },
       "conversation:fr:restaurant-booked#0": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Bonjour, le restaurant !\" is not how a restaurant answers; it gives its name",
-       "stamp": "1c65wa9"
+       "note": "\"Comment puis-je vous aider ?\" is call-centre style, not a busy bouchon owner",
+       "stamp": "6y98gn"
       },
       "conversation:fr:restaurant-booked#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1vw6k4f"
+       "stamp": "1rfz1hk"
       },
       "conversation:fr:restaurant-booked#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "gz9jet"
+       "stamp": "1oyua2w"
       },
       "conversation:fr:restaurant-booked#3": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1o6nive"
+       "note": "\"Choisissez 19 h 15 ou 21 h 30\" orders the customer; \"J'ai 19 h 15 ou 21 h 30\"",
+       "stamp": "1lx0v2i"
       },
       "conversation:fr:restaurant-booked#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1n5j66v"
+       "stamp": "1y30q0f"
       },
       "conversation:fr:restaurant-booked#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "dhyu00"
+       "stamp": "fp6bfk"
       },
       "conversation:fr:restaurant-booked#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1dbqett"
+       "stamp": "ihgzq7"
       },
       "conversation:fr:headphones-exchanged#0": {
        "correct": true,
@@ -32841,180 +33241,179 @@
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1v22xts"
+       "stamp": "14ih28v"
       },
       "conversation:fr:headphones-exchanged#2": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "1myf63b"
+       "note": "\"les tester\" should be \"le tester\" (le casque)",
+       "stamp": "119d961"
       },
       "conversation:fr:headphones-exchanged#3": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Vous devez d'abord tester le casque\" gives the assistant's job to the customer",
-       "stamp": "kp4gv6"
+       "responsive": true,
+       "stamp": "t3o3d1"
       },
       "conversation:fr:headphones-exchanged#4": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "1ade13a"
+       "note": "\"les écouteurs\" (earbuds) is the wrong word for \"le casque\"",
+       "stamp": "13porz0"
       },
       "conversation:fr:headphones-exchanged#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "9xjvb5"
+       "stamp": "1usd9ht"
       },
       "conversation:fr:headphones-exchanged#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Attendez, le test n'est pas encore fait\" does not answer the goodbye or let the customer go",
-       "stamp": "1xw5iqm"
+       "responsive": true,
+       "stamp": "f1539t"
       },
       "conversation:fr:childhood-no-differences#0": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"montrez-moi ce vieil album\" reverses the scene: the album is Jeanne's",
-       "stamp": "1xbrxfh"
+       "responsive": true,
+       "stamp": "1muat5n"
       },
       "conversation:fr:childhood-no-differences#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "97ujfv"
+       "stamp": "fjiqr3"
       },
       "conversation:fr:childhood-no-differences#2": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"jusqu'à 12 ans\" should be \"jusqu'à mes 12 ans\"",
-       "stamp": "qms855"
+       "stamp": "iszudh"
       },
       "conversation:fr:childhood-no-differences#3": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"je vais partout à bicyclette\" should be \"j'allais partout à bicyclette\"",
-       "stamp": "wo7acv"
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "does not say where she grew up, which was the first question; \"mais il n'y avait pas d'école le jeudi\" is beside the point",
+       "stamp": "g9x48v"
       },
       "conversation:fr:childhood-no-differences#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "2pq5wl"
+       "stamp": "11s1bfw"
       },
       "conversation:fr:childhood-no-differences#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "xghd6h"
+       "stamp": "cmipee"
       },
       "conversation:fr:childhood-no-differences#6": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"vous fuyez\", \"Revenez\" switch to \"vous\" after calling the guest \"tu\" throughout",
-       "stamp": "otu899"
+       "note": "\"J'ai aimé nos histoires\" sounds translated; \"Ça m'a fait plaisir de bavarder avec toi\"",
+       "stamp": "liqxhw"
       },
       "conversation:fr:hotel-noise-next-door#0": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Que souhaitez-vous me dire ce matin ?\" is not how a hotel manager opens; \"Que puis-je faire pour vous ?\"",
-       "stamp": "ec2qd7"
+       "stamp": "pjlqgj"
       },
       "conversation:fr:hotel-noise-next-door#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "wkq6gd"
+       "stamp": "1elrhwk"
       },
       "conversation:fr:hotel-noise-next-door#2": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "v7yopt"
+       "note": "\"examiner le bruit et le chauffage\" is odd; one does not \"examiner\" a noise",
+       "stamp": "1ij3f86"
       },
       "conversation:fr:hotel-noise-next-door#3": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Je ne vous en veux pas\" is condescending from a manager to a wronged guest",
-       "stamp": "1bwx55r"
+       "note": "\"Le bruit dans la chambre voisine mérite néanmoins une intervention\" is stilted; no manager says it like that",
+       "stamp": "8cmba3"
       },
       "conversation:fr:hotel-noise-next-door#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "tejxmf"
+       "stamp": "57cn4x"
       },
       "conversation:fr:hotel-noise-next-door#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "wuufly"
+       "stamp": "t4wyde"
       },
       "conversation:fr:hotel-noise-next-door#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "9pn464"
+       "stamp": "7ojram"
       },
       "conversation:fr:hotel-noise-next-door#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1cikx70"
+       "stamp": "b3hm7m"
       },
       "conversation:fr:shops-no-promise#0": {
        "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "5jx6ll"
+       "natural": false,
+       "responsive": false,
+       "note": "\"Tu vois, je ne suis pas gentille !\" makes no sense as a reaction to the online order",
+       "stamp": "19n58i1"
       },
       "conversation:fr:shops-no-promise#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1irbnab"
+       "stamp": "loky6z"
       },
       "conversation:fr:shops-no-promise#2": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "1hmw7c9"
+       "responsive": false,
+       "note": "\"je ne peux pas rester ouverte plus tard\" does not answer the admission about not knowing of the 48-hour orders",
+       "stamp": "k77dh3"
       },
       "conversation:fr:shops-no-promise#3": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"ouvrir plus tard le jeudi\" says a later opening time; \"fermer plus tard\" or \"rester ouverte plus tard\"",
-       "stamp": "9psws1"
+       "note": "\"mon site peut être meilleur\" copies English; \"mon site pourrait être mieux\"",
+       "stamp": "6a76ew"
       },
       "conversation:fr:shops-no-promise#4": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"ouvrir plus tard le jeudi\" says a later opening time; \"fermer plus tard\" or \"rester ouverte plus tard\"",
-       "stamp": "fz0lcs"
+       "stamp": "jua4uf"
       },
       "conversation:fr:shops-no-promise#5": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1bm1x7u"
+       "note": "\"pourquoi refuses-tu d'essayer le retrait ici ?\" is stiff and administrative between friends",
+       "stamp": "ui7juy"
       },
       "conversation:fr:shops-no-promise#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Attends encore 2 minutes !\" and a new question do not let the friend go",
-       "stamp": "p9wjhy"
+       "responsive": true,
+       "stamp": "toc6xp"
       }
      }
     }
@@ -38288,18 +38687,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.969,
+    "score": 0.863,
     "byLevel": {
-     "A1": 1,
-     "A2": 0.937,
-     "B1": 0.96,
-     "B2": 0.98
+     "A1": 0.889,
+     "A2": 0.883,
+     "B1": 0.837,
+     "B2": 0.843
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 60,
-    "readLines": 1,
+    "readLines": 60,
     "readers": [
      "reader-pt"
     ],
@@ -38307,7 +38706,10 @@
     "parts": {
      "conduct": 1,
      "goals": 0.985,
-     "debrief": 0.875
+     "debrief": 0.875,
+     "correct": 0.904,
+     "natural": 0.801,
+     "responsive": 0.917
     },
     "auto": {
      "score": 0.969,
@@ -38334,197 +38736,197 @@
    "readings": [
     {
      "reader": "reader-pt",
-     "date": "2026-12-29T19:41:15.134Z",
+     "date": "2026-12-29T20:27:37.636Z",
      "lines": {
       "conversation:pt:parcel-no-thanks#0": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "mixes \"senhor\" and \"você\" in one greeting; \"Como o senhor está?\" expected",
-       "stamp": "37exwj"
-      },
-      "conversation:pt:parcel-no-thanks#1": {
-       "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "152f2jy"
+       "stamp": "1o9f15q"
+      },
+      "conversation:pt:parcel-no-thanks#1": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"É hoje, por volta das 10\" should be \"Foi hoje\" / \"Chegou hoje\"",
+       "stamp": "557ogt"
       },
       "conversation:pt:parcel-no-thanks#2": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Aqui, precisa fazer isso\" is vague and unnatural for \"assina aqui\"",
-       "stamp": "y8ax72"
+       "stamp": "1em47h1"
       },
       "conversation:pt:parcel-no-thanks#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "145z5kf"
+       "stamp": "16gmk5"
       },
       "conversation:pt:parcel-no-thanks#4": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": false,
-       "note": "\"Como você está gostando\" and \"Vai ter um tempo diferente hoje, depois\" sound translated; asks what the learner has just answered",
-       "stamp": "cw4g6b"
+       "note": "asks \"Você está gostando de Recife?\" right after the learner said so",
+       "stamp": "tlscs"
       },
       "conversation:pt:parcel-no-thanks#5": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "1hqc6zl"
+       "responsive": false,
+       "note": "\"Você pode pegar a encomenda agora\" repeats line 31 and ignores what the learner said",
+       "stamp": "gxc3co"
       },
       "conversation:pt:parcel-no-thanks#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "11ymgzz"
+       "stamp": "4ovr0p"
       },
       "conversation:pt:taxi-all-asked#0": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1gxbcit"
+       "note": "\"O que você precisa?\" is not what a taxi driver asks; \"Para onde vamos?\"",
+       "stamp": "1or1fou"
       },
       "conversation:pt:taxi-all-asked#1": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Bom, senhor. Vamos sair?\" is not how a driver accepts a fare",
-       "stamp": "hddexu"
+       "stamp": "1o5a01y"
       },
       "conversation:pt:taxi-all-asked#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1mbiyk7"
+       "stamp": "df5cjl"
       },
       "conversation:pt:taxi-all-asked#3": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"você precisa de um pouco de tempo?\" is unclear and unnatural as a reply to tiredness",
-       "stamp": "1auxokb"
+       "note": "\"Pois é, você está cansado\" just states the learner's words back at them, then jumps to the fare",
+       "stamp": "1e9uj9r"
       },
       "conversation:pt:taxi-all-asked#4": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"Posso pegar cartão\" should be \"Aceito cartão\"",
-       "stamp": "1ezavir"
+       "stamp": "r9is7t"
       },
       "conversation:pt:taxi-all-asked#5": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "asks \"É a primeira vez no Rio?\" after the learner already said so; ignores the beach",
-       "stamp": "1i5jc21"
+       "responsive": true,
+       "stamp": "pyr1cv"
       },
       "conversation:pt:taxi-all-asked#6": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1r6ocaq"
+       "note": "\"Tenha uma boa viagem\" is for someone leaving; the passenger has just arrived",
+       "stamp": "10ojhz4"
       },
       "conversation:pt:neighbour-no-day-fixed#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1wqergy"
+       "stamp": "ifnewr"
       },
       "conversation:pt:neighbour-no-day-fixed#1": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Obrigada, senhora!\" from an older woman to a young neighbour, then \"você\", is the wrong form of address",
-       "stamp": "1mazt7n"
+       "note": "\"Não preciso de ajuda\" is cold and textbook; \"Não precisa, obrigada\"",
+       "stamp": "5h7tq"
       },
       "conversation:pt:neighbour-no-day-fixed#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1evyusj"
+       "stamp": "14c5yvv"
       },
       "conversation:pt:neighbour-no-day-fixed#3": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "stwkdj"
+       "note": "\"Que filme você vê?\" sounds clipped for a habit; \"Que tipo de filme você gosta de ver?\"",
+       "stamp": "ft183v"
       },
       "conversation:pt:neighbour-no-day-fixed#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "11dg8wa"
+       "stamp": "4y06es"
       },
       "conversation:pt:neighbour-no-day-fixed#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1a0rnl9"
+       "stamp": "rluge6"
       },
       "conversation:pt:neighbour-no-day-fixed#6": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "asks for free days and hours this week just after the learner said they do not know them",
-       "stamp": "14j6e1f"
+       "note": "asks \"Em que dia você fica livre esta semana?\" when the learner has just said they don't know this week",
+       "stamp": "9zbkhb"
       },
       "conversation:pt:neighbour-no-day-fixed#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1qlagsf"
+       "stamp": "1kihopx"
       },
       "conversation:pt:lost-phone-reported#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "35lmjo"
+       "stamp": "xw3nsu"
       },
       "conversation:pt:lost-phone-reported#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "22vbtp"
+       "stamp": "r7h2ub"
       },
       "conversation:pt:lost-phone-reported#2": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "rbofqu"
+       "note": "\"No qual sentido você ia\" should be \"Em qual sentido\"",
+       "stamp": "1xuic0p"
       },
       "conversation:pt:lost-phone-reported#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "fp9u25"
+       "stamp": "11fuqc3"
       },
       "conversation:pt:lost-phone-reported#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "iro4qr"
+       "stamp": "1suov6l"
       },
       "conversation:pt:lost-phone-reported#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1kl8cbl"
+       "stamp": "ks7q5y"
       },
       "conversation:pt:lost-phone-reported#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1vb075"
+       "stamp": "143thcj"
       },
       "conversation:pt:lost-phone-reported#7": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Ainda preciso do seu nome completo\" ignores the thanks and goodbye",
-       "stamp": "sjebtx"
+       "responsive": true,
+       "stamp": "1qlgd65"
       },
       "conversation:pt:barbecue-meat-not-mentioned#0": {
        "correct": true,
@@ -38536,186 +38938,183 @@
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1mi3r7r"
+       "stamp": "1hhht4x"
       },
       "conversation:pt:barbecue-meat-not-mentioned#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "118p1bo"
+       "stamp": "hifty7"
       },
       "conversation:pt:barbecue-meat-not-mentioned#3": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "6osryt"
+       "note": "\"Fechado para o pudim!\" is not idiomatic; \"Fechado, então, o pudim é seu!\"",
+       "stamp": "b7utkd"
       },
       "conversation:pt:barbecue-meat-not-mentioned#4": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"Envio o endereço por aqui\" is chat wording; they are talking face to face",
-       "stamp": "qycinu"
-      },
-      "conversation:pt:barbecue-meat-not-mentioned#5": {
-       "correct": false,
        "natural": true,
        "responsive": true,
-       "note": "\"uns 10 pessoas\" should be \"umas 10 pessoas\"",
-       "stamp": "rat5uj"
+       "stamp": "1cuxpub"
+      },
+      "conversation:pt:barbecue-meat-not-mentioned#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1puopw4"
       },
       "conversation:pt:barbecue-meat-not-mentioned#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "no farewell in reply to \"Até mais\"; repeats the offer of \"queijo coalho e pão de alho\"",
-       "stamp": "f6xnzw"
+       "responsive": true,
+       "stamp": "1hvyapp"
       },
       "conversation:pt:running-group-wednesday#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1kwia72"
+       "stamp": "176j2kr"
       },
       "conversation:pt:running-group-wednesday#1": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "1mvmv9u"
+       "responsive": false,
+       "note": "\"Que bom te ver de novo!\" contradicts the learner, who is there for the first time",
+       "stamp": "3foz4o"
       },
       "conversation:pt:running-group-wednesday#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1wxl7h1"
+       "stamp": "10egp5o"
       },
       "conversation:pt:running-group-wednesday#3": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "rivjwi"
+       "note": "\"às jueves\" is Spanish; \"às quintas\"",
+       "stamp": "1m2uumm"
       },
       "conversation:pt:running-group-wednesday#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1m00sj3"
+       "stamp": "ozqoki"
       },
       "conversation:pt:running-group-wednesday#5": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "bz8c4n"
+       "note": "\"A quarta-feira tem treino\" should be \"Na quarta-feira tem treino\"",
+       "stamp": "1vjojjh"
       },
       "conversation:pt:running-group-wednesday#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "173vxft"
+       "stamp": "1su91pe"
       },
       "conversation:pt:running-group-wednesday#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "pm9ai3"
+       "stamp": "u5k4q8"
       },
       "conversation:pt:deposit-worktop-settled#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1yqhhba"
+       "stamp": "1vx6g2j"
       },
       "conversation:pt:deposit-worktop-settled#1": {
-       "correct": false,
+       "correct": true,
        "natural": true,
        "responsive": true,
-       "note": "\"um novo, instalado\" should be \"uma nova, instalada\" (a bancada)",
-       "stamp": "4w5r62"
+       "stamp": "10bw38v"
       },
       "conversation:pt:deposit-worktop-settled#2": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"O contrato vale para as marcas das paredes\" is obscure, and \"caiu sobre ela\" makes the pan fall on the crack instead of the worktop",
-       "stamp": "138hmgd"
+       "stamp": "t9h51w"
       },
       "conversation:pt:deposit-worktop-settled#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "hub8f2"
+       "stamp": "14cqcym"
       },
       "conversation:pt:deposit-worktop-settled#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1iu6p1u"
+       "stamp": "bdn042"
       },
       "conversation:pt:deposit-worktop-settled#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1er1fu6"
+       "stamp": "1b4iait"
       },
       "conversation:pt:deposit-worktop-settled#6": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "clipped like a text message (\"confirmo o Pix em 5 dias\"), with no word of farewell to \"tudo de bom\"",
-       "stamp": "1v133e1"
+       "stamp": "7u6hmt"
       },
       "conversation:pt:avenue-undecided#0": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "asks what is on the learner's phone; Fernanda is the one showing the petition on hers",
-       "stamp": "1iffm8j"
+       "responsive": true,
+       "stamp": "1ty6w5d"
       },
       "conversation:pt:avenue-undecided#1": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1ex5kfa"
+       "note": "\"leva 2 vezes mais para chegar\" should be \"leva o dobro do tempo\"",
+       "stamp": "1azisiw"
       },
       "conversation:pt:avenue-undecided#2": {
-       "correct": true,
-       "natural": true,
-       "responsive": false,
-       "note": "\"Você assinaria se a música terminasse às 18h?\" makes no sense to someone who already wants to sign",
-       "stamp": "1ey5gbn"
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"abaixo da minha janela\" should be \"embaixo da minha janela\"",
+       "stamp": "1ympm61"
       },
       "conversation:pt:avenue-undecided#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1yczf9x"
+       "stamp": "8ozyl4"
       },
       "conversation:pt:avenue-undecided#4": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"O que mudaria de ideia?\" should be \"O que faria você mudar de ideia?\"",
-       "stamp": "csjauq"
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"E você, assinaria se...?\" puts her own condition to a friend who already wanted to sign",
+       "stamp": "dzfxay"
       },
       "conversation:pt:avenue-undecided#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "aiicth"
+       "stamp": "ilpqnl"
       },
       "conversation:pt:avenue-undecided#6": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Você assina mesmo se eu aceitar essas condições?\" is muddled and presses someone who has just said they will decide later",
-       "stamp": "1k4bz92"
+       "natural": true,
+       "responsive": true,
+       "stamp": "ypy2dh"
       },
       "conversation:pt:avenue-undecided#7": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Me conta como foi a decisão\" sounds translated (\"Me conta o que você decidiu\")",
-       "stamp": "1tfj43o"
+       "note": "\"até a semana!\" is not a Brazilian goodbye; \"a gente se fala na semana\"",
+       "stamp": "17gr5jb"
       }
      }
     }
@@ -38723,5 +39122,5 @@
    "livePrompts": 2
   }
  },
- "updatedAt": "2026-12-29T19:41:15.184Z"
+ "updatedAt": "2026-12-29T20:27:37.685Z"
 }

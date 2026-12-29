@@ -192,8 +192,9 @@ held back in `review.ts`.
 (`paperVerdict`) and the conversation's, and says which state the test is in (`untested`,
 `unread`, `read`). `recommend` is narrower: `good` on the paper, 0.85 on each of the basic and
 intermediate sub-scores, 0.90 in conversation overall and 0.85 at each of A1, A2, B1 and B2,
-read, on a complete result of the current paper. Everything met as far as it has been measured,
-with the conversation test or its reading still to come, is `provisional`.
+read, on a complete result of the current paper. Every automatic check passed, the conversation
+test included, with only the reading still to come, is `provisional`. A model with no
+conversation result is neither.
 
 **Running it** (`scripts/qualify/run.ts`): `--full` includes the test for every language that has
 a script; `--sections conversation --merge` sits it alone on top of a paper already sat;

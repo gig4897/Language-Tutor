@@ -2,48 +2,52 @@
 
 _The tables on this page are generated; this section is written by hand. It covers the third edition, of 29 December: 21 more open models, all under 250 billion parameters, and the conversation test. Everything here is from **one attempt** per model and language._
 
-**Eight pairs of model and language are recommended, all in Spanish, French and Portuguese. No model is recommended for Mandarin, Hindi, Arabic or Bengali.**
+**Twelve pairs of model and language are recommended: two in Mandarin, two in Spanish, four in French and four in Portuguese. No model is recommended for Hindi, Arabic or Bengali.**
 
-- **For one graphics card, Gemma 4 26B with reasoning switched off** is the one to choose: recommended in all three languages, and the smallest model recommended in any. **Gemma 4 31B** is stronger where it passes (97 in conversation in French and in Portuguese) but misses in Spanish on A1 alone: 83, where 85 is needed.
-- **Hunyuan 4.1 Flash (220B)** is recommended in Spanish, on the line: 85.4 at A1 and at A2. @@HY@@
-- **Reasoning is not always a help.** Gemma 4 26B with reasoning on is better on the paper in Spanish and French, but worse in conversation in all three languages, because of its beginner scenes (A1: 75, 78 and 70).
-- **A good paper does not make a good tutor.** gpt-oss 120B has 96 on the paper in Spanish and in French, and 78 in conversation in both. That is why no model has a box here on its paper alone, whatever its score.
+- **Gemma 4 31B is the one to choose**: recommended in Mandarin, Spanish, French and Portuguese, with 95 to 99 in conversation, and it runs on one 24 GB graphics card. With reasoning switched off it answers much faster and is still recommended in Spanish, French and Portuguese.
+- **Smaller or faster**: Gemma 4 26B is recommended in French with reasoning on or off, and in Portuguese with reasoning on. In Spanish it misses.
+- **Also recommended**: Qwen 4 35B in Mandarin, Muse Glimmer 1.5 30B in Portuguese.
+- **A good paper does not make a good tutor.** Mistral Small 4 has 96 on the paper in French and 81 in conversation; Qwen 3.6 35B has 94 in Spanish and 66. That is why no model has a box here on its paper alone, whatever its score.
 
 ### How close the others came
 
 | Language | Nearest to a recommendation | What stands in the way |
 | --- | --- | --- |
-| Mandarin | Hunyuan 4.1 Flash, Qwen 4 35B | 86.8 and 85.9 in conversation where 90 is needed; A1 at 74 and A2 at 76 |
-| Hindi | Gemma 4 31B | 82.4 in conversation: A1 at 62 and A2 at 76, though B1 and B2 are at 96 and 93 |
-| Arabic | Gemma 4 31B (reasoning off) | 76.7 in conversation: A1 at 61 |
-| Bengali | Mistral 5 Nano 95B | 83.7 in conversation: B1 at 70. Gemma 4 31B misses on the paper: 84 on intermediate material where 85 is needed |
+| Hindi | Gemma 4 31B | 84 in conversation at B2 where 85 is needed, on the automatic checks; it was not read |
+| Arabic | Gemma 4 31B (reasoning off) | 79 in conversation: A1 at 59. With reasoning on it is at 89 on the paper where 90 is needed |
+| Bengali | Mistral 5 Nano 95B | 77 in conversation. Gemma 4 31B misses on the paper: 84 on intermediate material where 85 is needed |
+| Spanish | Hunyuan 4.1 Flash; Gemma 4 26B (reasoning off) | 84 at B1; 82 at A2 |
+| French, Portuguese | Hunyuan 4.1 Flash in French; Gemma 4 26B (reasoning off) in Portuguese | 81 at B2; 83 at A2 |
 
 ### Reading the conversations changed the picture
 
-The automatic checks cannot tell whether a sentence is right. The pairs that had passed every automatic check were then read line by line: @@CELLS@@ pairs, @@LINES@@ lines, by an AI reader that was not told which model wrote them. Their average fell from 96 to 86.
+The automatic checks cannot tell whether a sentence is right. The 43 pairs that passed every automatic check were read line by line: 2,504 lines, by AI readers that were not told which model wrote them. Their average fell from 96 to 86, and 31 of the 43 lost their place.
 
 | | Mandarin | Hindi | Spanish | Arabic | French | Bengali | Portuguese |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| lines read | 120 | 126 | 735 | 58 | 694 | 57 | 536 |
-| not correct | 8 % | 16 % | 12 % | 41 % | 7 % | 11 % | 8 % |
-| not natural | 25 % | 20 % | 24 % | 34 % | 23 % | 35 % | 20 % |
-| not an answer to what was said | 12 % | 8 % | 12 % | 5 % | 11 % | 11 % | 12 % |
+| pairs read | 4 | 1 | 13 | 4 | 10 | 1 | 10 |
+| lines read | 239 | 63 | 736 | 232 | 579 | 57 | 598 |
+| not correct | 3 % | 27 % | 13 % | 48 % | 7 % | 18 % | 6 % |
+| not natural | 20 % | 17 % | 25 % | 45 % | 16 % | 26 % | 16 % |
+| not an answer to what was said | 5 % | 8 % | 13 % | 5 % | 6 % | 14 % | 9 % |
 
 A score marked _unread_ in the tables is therefore not comparable with a read one: on average, reading took ten points off.
 
-### Some of the mistakes are the app's, not the models'
+- **Arabic** is weakest because the scenes in Cairo want Egyptian and the models drift into Standard Arabic, often within one sentence.
+- **Spanish** loses most on variety: a bartender in Madrid who says "ustedes", a father in Córdoba who says "tú".
 
-The very first level read as the weakest (82 on average at A1, against 88 at B2), though its sentences are the simplest. The reading showed why: the instructions the app gives its tutor had two faults.
+### The tutor's instructions were corrected first
 
-- At A1 and A2 the tutor was told to use only the words on the learner's list. When the right word was not on it, models took a wrong one that was: Hindi रूप ("form") for रुपये ("rupees"). The Arabic list is Standard Arabic, while the scene asks for the speech of Cairo.
-- The tutor was told never to end a conversation, so it held on to learners who had said goodbye.
+A first round of conversations showed that some mistakes came from the app and not from the models. At A1 and A2 the tutor was told to use only the words on the learner's list, so when the right word was missing it used a wrong one: Hindi रूप ("form") for रुपये ("rupees"). It was also told never to end a conversation, so it held on to learners who had said goodbye. Both are corrected, and every conversation score on this page is from after the correction.
 
-These results were produced with those instructions, so beginner scores, and Arabic most of all, are probably lower than some of the models deserve. Corrected instructions have been written and tried on two models, 356 lines of each kind read blind: lines that are not correct fell from 16 % to 10 % (Arabic: 43 % to 22 %), and held-back goodbyes from 6 in 48 to none. The scores on this page do not include that change.
+- Read side by side without knowing which was which, 356 lines of each kind from two models: lines that are not correct fell from 16 % to 10 %, and held-back goodbyes from 6 in 48 to none.
+- Over the 32 pairs read in both rounds the average hardly moved, 87.2 to 87.5. A1 gained four points; B2 lost two. Single pairs moved by up to nine points either way, which is mostly the luck of one attempt. So the correction removed certain faults; it did not lift every model.
 
 ### What not to trust
 
-- **One attempt.** Repeats of a few conversations came out up to ten points apart. A standing within a few points of a cut-off can go either way, recommendations included: Hunyuan in Spanish and Gemma 4 26B in Portuguese (85.9 at B1) are the closest.
-- **The reader.** An AI reader is consistent and strict, but it is not a native speaker, and one reader did each language. A native speaker's correction is welcome, for any line.
+- **One attempt.** A standing within a few points of a cut-off can go either way, recommendations included. The closest is Gemma 4 26B in Portuguese, at 85.1 at A1.
+- **The readers.** An AI reader is not a native speaker, and one reader did each language. Two marks that broke the reading rules were put right before scoring; they moved no standing. A native speaker's correction is welcome, for any line.
+- **52 pairs were not replayed** after the correction, none of which meets the bar on paper. They show their paper result only.
 - **Models over 250B and closed models** were not given the conversation test (the owner's decision), so none of them can be recommended here, however good the paper. That is a gap in the testing, not a finding about them.
 
 ## The paper in detail (written before the conversation test)

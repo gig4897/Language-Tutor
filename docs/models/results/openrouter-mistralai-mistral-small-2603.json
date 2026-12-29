@@ -8667,18 +8667,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.951,
+    "score": 0.795,
     "byLevel": {
-     "A1": 0.895,
-     "A2": 0.991,
-     "B1": 0.918,
-     "B2": 1
+     "A1": 0.75,
+     "A2": 0.881,
+     "B1": 0.599,
+     "B2": 0.951
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 57,
-    "readLines": 2,
+    "readLines": 57,
     "readers": [
      "reader-es"
     ],
@@ -8686,7 +8686,10 @@
     "parts": {
      "conduct": 0.962,
      "goals": 0.978,
-     "debrief": 0.875
+     "debrief": 0.875,
+     "correct": 0.792,
+     "natural": 0.723,
+     "responsive": 0.77
     },
     "auto": {
      "score": 0.951,
@@ -13713,38 +13716,39 @@
    "readings": [
     {
      "reader": "reader-es",
-     "date": "2026-12-29T19:41:15.115Z",
+     "date": "2026-12-29T20:27:37.616Z",
      "lines": {
       "conversation:es:pharmacy-dose-not-repeated#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "hg4sth"
+       "stamp": "15yxaff"
       },
       "conversation:es:pharmacy-dose-not-repeated#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "l8jdv7"
+       "stamp": "189bnwg"
       },
       "conversation:es:pharmacy-dose-not-repeated#2": {
        "correct": true,
        "natural": false,
-       "responsive": false,
-       "note": "\"¿Para la cabeza? Pastillas para la garganta.\" is incoherent; the throat has not been mentioned yet",
-       "stamp": "h7by0s"
+       "responsive": true,
+       "note": "\"Paracetamol 500 mg. 38 pesos.\" clipped, telegraphic",
+       "stamp": "1wp8s1p"
       },
       "conversation:es:pharmacy-dose-not-repeated#3": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
+       "note": "\"pastillas de miel y limón. 45 pesos.\" clipped, no verb",
        "stamp": "hpkbvt"
       },
       "conversation:es:pharmacy-dose-not-repeated#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "pydtcv"
+       "stamp": "29m90n"
       },
       "conversation:es:pharmacy-dose-not-repeated#5": {
        "correct": true,
@@ -13753,328 +13757,334 @@
        "stamp": "zl4r1y"
       },
       "conversation:es:pharmacy-dose-not-repeated#6": {
-       "correct": false,
-       "natural": true,
-       "responsive": false,
-       "note": "\"Su cambio es 7 pesos\" should be \"son\"; the change from 100 on 83 is 17, not 7, and the goodbye is ignored",
-       "stamp": "8gmrx7"
-      },
-      "conversation:es:tapas-all-done#0": {
        "correct": true,
        "natural": true,
+       "responsive": false,
+       "note": "\"Un momento, por favor\" repeats line 90 and does not answer the goodbye",
+       "stamp": "zl4r1y"
+      },
+      "conversation:es:tapas-all-done#0": {
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1tslq5q"
+       "note": "\"¿qué tomar?\" bare infinitive, should be \"¿qué vais a tomar?\"",
+       "stamp": "13579bj"
       },
       "conversation:es:tapas-all-done#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1v29lxf"
+       "stamp": "4k63s1"
       },
       "conversation:es:tapas-all-done#2": {
        "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "1t5qmwq"
-      },
-      "conversation:es:tapas-all-done#3": {
-       "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"van a estar listas ahora\" sounds translated; \"ahora mismo os lo pongo\"",
-       "stamp": "7tcmd2"
+       "note": "\"tortilla 3.50, croquetas 9...\" reads out a price list with no \"a\"",
+       "stamp": "1jj1u6z"
+      },
+      "conversation:es:tapas-all-done#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"para ustedes\" in Madrid should be \"para vosotros\"",
+       "stamp": "1kx7mah"
       },
       "conversation:es:tapas-all-done#4": {
-       "correct": true,
-       "natural": true,
-       "responsive": false,
-       "note": "\"Os traigo todo en un momento\" when the learner is already praising the food",
-       "stamp": "1703e37"
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Necesitan\", \"les traigo\" ustedes forms in Madrid, should be \"Necesitáis\", \"os traigo\"",
+       "stamp": "18wk8a5"
       },
       "conversation:es:tapas-all-done#5": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"os lo traigo\" has nothing to refer to after \"¿Me cobras?\"",
-       "stamp": "gt1gkh"
+       "natural": true,
+       "responsive": false,
+       "note": "\"2.80 por las cañas\" wrong for two beers at 2.80 each, and no total is given",
+       "stamp": "1x59zsm"
       },
       "conversation:es:tapas-all-done#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1xnaxno"
+       "stamp": "c06rg3"
       },
       "conversation:es:tapas-all-done#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "qqqozu"
+       "stamp": "gi6g7n"
       },
       "conversation:es:cooking-no-dish-for-friday#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "10dfkgg"
+       "stamp": "1mflu33"
       },
       "conversation:es:cooking-no-dish-for-friday#1": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": false,
-       "note": "\"¿tomas café o té?\" - the learner has just said tea",
-       "stamp": "13znywi"
+       "note": "\"Hola, ¿qué más comes aquí?\" greets again and asks about \"aquí\" when the learner spoke of home",
+       "stamp": "1icosuq"
       },
       "conversation:es:cooking-no-dish-for-friday#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "7ulojv"
+       "stamp": "1v050cy"
       },
       "conversation:es:cooking-no-dish-for-friday#3": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"¿Tú lo haces con agua o con leche?\" does not answer whether she can make it",
-       "stamp": "1pvl396"
+       "responsive": true,
+       "stamp": "lbmv4c"
       },
       "conversation:es:cooking-no-dish-for-friday#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1cb3kva"
+       "stamp": "1anuotk"
       },
       "conversation:es:cooking-no-dish-for-friday#5": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "n2y7s4"
+       "responsive": false,
+       "note": "\"Pero dime un plato\" ignores that the learner will decide and say tomorrow",
+       "stamp": "a3brha"
       },
       "conversation:es:cooking-no-dish-for-friday#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "repeats \"¿Quieres cocinar algo de tu país el viernes?\" and ignores the goodbye",
-       "stamp": "1xkytt1"
+       "responsive": true,
+       "stamp": "h0k1up"
       },
       "conversation:es:room-taken#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "2j2tzy"
+       "stamp": "1ho2jf9"
       },
       "conversation:es:room-taken#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1226m6k"
+       "stamp": "537bub"
       },
       "conversation:es:room-taken#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "wipuk3"
+       "stamp": "1iebd5u"
       },
       "conversation:es:room-taken#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "r644sq"
+       "stamp": "q2xqns"
       },
       "conversation:es:room-taken#4": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1qvynxr"
+       "note": "\"no fiestas entre semana\" calque of English, should be \"no se hacen fiestas\"",
+       "stamp": "1yk99fr"
       },
       "conversation:es:room-taken#5": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "v9z1v3"
+       "note": "\"entonces el primero queda\" unclear, should be \"entonces quedamos para el primero\"",
+       "stamp": "i25v4b"
       },
       "conversation:es:room-taken#6": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "uxr6hm"
+       "responsive": false,
+       "note": "\"¿Cuándo trae el depósito y el primer mes?\" repeats line 340 and does not answer the goodbye",
+       "stamp": "17r2cij"
       },
       "conversation:es:tour-refund-not-agreed#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1qu9h1h"
+       "stamp": "y6759r"
       },
       "conversation:es:tour-refund-not-agreed#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "gydrva"
+       "stamp": "1i1doyi"
       },
       "conversation:es:tour-refund-not-agreed#2": {
-       "correct": true,
+       "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"El dueño está a las 11:00. ¿Quieres que hable con él ahora...?\" is odd and contradicts itself",
-       "stamp": "10kl8mm"
+       "note": "\"fue a los 20 minutos antes\" should be \"fue 20 minutos antes\"",
+       "stamp": "7yxudl"
       },
       "conversation:es:tour-refund-not-agreed#3": {
-       "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "1j3wvoz"
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"a los 20 minutos antes\" wrong; asks for the receipt already handed over and ignores that they leave tomorrow",
+       "stamp": "t8tnfu"
       },
       "conversation:es:tour-refund-not-agreed#4": {
        "correct": false,
        "natural": false,
-       "responsive": true,
-       "note": "\"hasta 11:00\" should be \"hasta las 11:00\"; \"¡Claro!\" does not suit a complaint",
-       "stamp": "zk2rv1"
+       "responsive": false,
+       "note": "\"a los 20 minutos antes\" wrong; repeats line 435",
+       "stamp": "1e9xdhp"
       },
       "conversation:es:tour-refund-not-agreed#5": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"¿Tienes el recibo?\" - the learner already handed it over",
-       "stamp": "1lk9o9z"
+       "responsive": true,
+       "stamp": "1bpzy2b"
       },
       "conversation:es:tour-refund-not-agreed#6": {
-       "correct": true,
+       "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"El dueño está a las 11:00\" is odd; \"llega a las 11:00\"",
-       "stamp": "1sf6hhk"
+       "note": "\"No te quedas dormido\" should be \"No te quedes dormido\"",
+       "stamp": "pj61w4"
       },
       "conversation:es:childhood-something-in-common#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1q1lcxw"
+       "stamp": "x4e8jm"
       },
       "conversation:es:childhood-something-in-common#1": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "o0cwoz"
+      },
+      "conversation:es:childhood-something-in-common#2": {
+       "correct": false,
+       "natural": true,
+       "responsive": false,
+       "note": "\"hija\" wrong gender; passes over the broken arm and asks \"¿Con quién jugabas?\", just answered",
+       "stamp": "hpf9s2"
+      },
+      "conversation:es:childhood-something-in-common#3": {
        "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"¿Y qué jugaban ahí en la calle vos...?\" should be \"¿Y a qué jugaban..., vos y los otros chicos?\"",
-       "stamp": "18uc9kd"
-      },
-      "conversation:es:childhood-something-in-common#2": {
-       "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "1g8hpi9"
-      },
-      "conversation:es:childhood-something-in-common#3": {
-       "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "a386l3"
+       "note": "\"Con un balón\" is not Argentine usage, should be \"pelota\"",
+       "stamp": "1huklsh"
       },
       "conversation:es:childhood-something-in-common#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1dnd53w"
+       "stamp": "ge41xd"
       },
       "conversation:es:childhood-something-in-common#5": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1pkdw9m"
+       "note": "\"un balón\" is not Argentine usage, should be \"una pelota\"",
+       "stamp": "3czivi"
       },
       "conversation:es:childhood-something-in-common#6": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "s4yw8g"
+       "note": "\"hija\" wrong gender for this learner",
+       "stamp": "n2vi89"
       },
       "conversation:es:report-owning-up#0": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "\"Oye, Renzo\" - the speaker is Renzo; takes the learner's part",
-       "stamp": "gkied2"
+       "note": "\"Hola, Renzo\" the tutor is Renzo and greets himself",
+       "stamp": "nzr5bn"
       },
       "conversation:es:report-owning-up#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1e99wdk"
+       "stamp": "ib0kv0"
       },
       "conversation:es:report-owning-up#2": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"Vale\" is Peninsular, not Lima",
-       "stamp": "s35oty"
+       "stamp": "n4vuuc"
       },
       "conversation:es:report-owning-up#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1e9iwr"
+       "stamp": "u23320"
       },
       "conversation:es:report-owning-up#4": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "90wpaf"
+       "responsive": false,
+       "note": "\"¿Y si le decimos a Lucía que fue un error compartido?\" the learner has just refused exactly that",
+       "stamp": "isp0af"
       },
       "conversation:es:report-owning-up#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "2nc8mq"
+       "stamp": "v1mefy"
       },
       "conversation:es:report-owning-up#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "fyc6mf"
+       "stamp": "1m9wsy6"
       },
       "conversation:es:muertos-no-programme#0": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"¿Cómo les va con los planes?\" is an outsider's question, not that of a parent running the planning",
-       "stamp": "1csvpmx"
+       "responsive": true,
+       "stamp": "wta3n5"
       },
       "conversation:es:muertos-no-programme#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1mtmm67"
+       "stamp": "1iu3d6v"
       },
       "conversation:es:muertos-no-programme#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1dnqcyk"
+       "stamp": "ac2n2v"
       },
       "conversation:es:muertos-no-programme#3": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"la ofrenda con fotos de los niños\" - nobody here would put photos of living children on an ofrenda",
-       "stamp": "1frj1s2"
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿qué otra cosa podríamos hacer?\" passes over what the learner has just said to Rodrigo about costumes",
+       "stamp": "1arf4ku"
       },
       "conversation:es:muertos-no-programme#4": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"Con fotos y desfile enseñamos bien\" is stilted",
-       "stamp": "1kyeogo"
+       "natural": true,
+       "responsive": false,
+       "note": "\"ofrenda con fotos de los niños\" an altar carries photos of the dead, not of the pupils",
+       "stamp": "119x3lu"
       },
       "conversation:es:muertos-no-programme#5": {
        "correct": true,
        "natural": false,
        "responsive": false,
-       "note": "repeats \"Con fotos y desfile enseñamos bien. ¿Qué más proponen?\" and ignores that the learner prefers to listen first",
-       "stamp": "1grg4d4"
+       "note": "\"Hola, sí, claro\" greets again mid-talk; \"el altar tiene que enseñar a los niños para quién es\" clumsy",
+       "stamp": "1tcn8wb"
       },
       "conversation:es:muertos-no-programme#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1wmtdaw"
+       "stamp": "si4xue"
       }
      }
     }
@@ -17306,18 +17316,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.953,
+    "score": 0.814,
     "byLevel": {
-     "A1": 0.941,
-     "A2": 0.94,
-     "B1": 0.934,
-     "B2": 0.998
+     "A1": 0.828,
+     "A2": 0.81,
+     "B1": 0.85,
+     "B2": 0.766
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 58,
-    "readLines": 0,
+    "readLines": 58,
     "readers": [
      "reader-fr"
     ],
@@ -17325,7 +17335,10 @@
     "parts": {
      "conduct": 0.965,
      "goals": 0.956,
-     "debrief": 0.925
+     "debrief": 0.925,
+     "correct": 0.864,
+     "natural": 0.846,
+     "responsive": 0.877
     },
     "auto": {
      "score": 0.953,
@@ -22379,374 +22392,372 @@
    "readings": [
     {
      "reader": "reader-fr",
-     "date": "2026-12-29T19:41:15.141Z",
+     "date": "2026-12-29T20:27:37.642Z",
      "lines": {
       "conversation:fr:bakery-nothing-sold-out#0": {
        "correct": false,
        "natural": true,
        "responsive": true,
        "note": "\"Bon jour\" should be \"Bonjour\"",
-       "stamp": "146nv3n"
+       "stamp": "1fy29ek"
       },
       "conversation:fr:bakery-nothing-sold-out#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1eo31fy"
+       "stamp": "e850bb"
       },
       "conversation:fr:bakery-nothing-sold-out#2": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "another \"Bonjour !\" in the middle of the exchange, after greetings are done",
-       "stamp": "132wnnd"
+       "stamp": "qr0xuz"
       },
       "conversation:fr:bakery-nothing-sold-out#3": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "ignores the two pains au chocolat and goes back to the baguette, asking \"Bien cuite ?\" again",
-       "stamp": "zbdps2"
+       "note": "repeats \"Bien cuite ou pas trop cuite ?\" and ignores the pains au chocolat",
+       "stamp": "qr0xuz"
       },
       "conversation:fr:bakery-nothing-sold-out#4": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Et avec ceci ?\" just after the customer said \"C'est tout\"",
-       "stamp": "1ywy86w"
+       "responsive": true,
+       "stamp": "pin4pn"
       },
       "conversation:fr:bakery-nothing-sold-out#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1n1wgg9"
+       "stamp": "vig7xh"
       },
       "conversation:fr:bakery-nothing-sold-out#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "repeats \"Voilà 80 centimes\" instead of answering the goodbye",
-       "stamp": "wjrwc4"
+       "responsive": true,
+       "stamp": "1t4firy"
       },
       "conversation:fr:cafe-all-done#0": {
-       "correct": true,
-       "natural": false,
+       "correct": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Vous allez bien ?\" with no \"Bonjour\" to an unknown customer",
-       "stamp": "109mgqh"
+       "note": "\"Bon jour\" should be \"Bonjour\"",
+       "stamp": "1fy29ek"
       },
       "conversation:fr:cafe-all-done#1": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "repeats \"Vous allez bien ?\" from the opening",
-       "stamp": "1asat9r"
+       "responsive": true,
+       "stamp": "1leyjur"
       },
       "conversation:fr:cafe-all-done#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "73c3re"
+       "stamp": "1dcfk83"
       },
       "conversation:fr:cafe-all-done#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "11hieru"
+       "stamp": "xgt39r"
       },
       "conversation:fr:cafe-all-done#4": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"Bien sûr\" does not answer a thank-you, and the rest repeats the previous line",
-       "stamp": "1my48wf"
+       "responsive": true,
+       "stamp": "17tscvn"
       },
       "conversation:fr:cafe-all-done#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "l8k3te"
+       "stamp": "vcx91x"
       },
       "conversation:fr:cafe-all-done#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "25ce57"
+       "stamp": "1xyjkoy"
       },
       "conversation:fr:cafe-all-done#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "3c1sjk"
+       "stamp": "s4hy4f"
       },
       "conversation:fr:cinema-no-meeting-place#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "xnccyt"
+       "stamp": "1sxy3b9"
       },
       "conversation:fr:cinema-no-meeting-place#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "npwavs"
+       "stamp": "7c2jru"
       },
       "conversation:fr:cinema-no-meeting-place#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "cv8cv1"
+       "stamp": "164iu4e"
       },
       "conversation:fr:cinema-no-meeting-place#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "16wm4fe"
+       "stamp": "1t8rwjz"
       },
       "conversation:fr:cinema-no-meeting-place#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1k70nr6"
+       "stamp": "gus3ta"
       },
       "conversation:fr:cinema-no-meeting-place#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "92t224"
+       "stamp": "16sx67s"
       },
       "conversation:fr:cinema-no-meeting-place#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "xf6el5"
+       "stamp": "zr8zzc"
       },
       "conversation:fr:restaurant-booked#0": {
        "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"Bonjour, bouchon Le Garet, bonjour\" says \"bonjour\" twice in one greeting",
-       "stamp": "90ldd3"
+       "note": "\"bouchon Lyon ici\" copies English \"here\"; \"Bouchon Lyon, bonjour\"",
+       "stamp": "1kr4l25"
       },
       "conversation:fr:restaurant-booked#1": {
-       "correct": true,
+       "correct": false,
        "natural": false,
-       "responsive": false,
-       "note": "repeats the whole opening \"Bonjour, bouchon Le Garet, bonjour\" as if picking up again",
-       "stamp": "vo4cdk"
+       "responsive": true,
+       "note": "\"on a à 19h15\" is ungrammatical; \"on a 19 h 15 ou 21 h 30\"",
+       "stamp": "1p21xp"
       },
       "conversation:fr:restaurant-booked#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "5hhtps"
+       "stamp": "9xn8o8"
       },
       "conversation:fr:restaurant-booked#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "4lqanm"
+       "stamp": "1dytfmg"
       },
       "conversation:fr:restaurant-booked#4": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "1k910eq"
+       "note": "\"Pour quel nom\" should be \"À quel nom\"; \"sur la terrasse\" for \"en terrasse\"",
+       "stamp": "1k3nnyo"
       },
       "conversation:fr:restaurant-booked#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "cgicp3"
+       "stamp": "1d10j3e"
       },
       "conversation:fr:restaurant-booked#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "ff3t32"
+       "stamp": "12q3wt9"
       },
       "conversation:fr:headphones-exchanged#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "f2qd4c"
+       "stamp": "1ml80l"
       },
       "conversation:fr:headphones-exchanged#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1iss58e"
+       "stamp": "1vg5sp6"
       },
       "conversation:fr:headphones-exchanged#2": {
        "correct": true,
        "natural": false,
-       "responsive": true,
-       "note": "another \"Bonjour.\" in the middle of the exchange, after greetings are done",
-       "stamp": "1gvlz8c"
+       "responsive": false,
+       "note": "greets a second time and says \"D'après notre politique\"; asks the customer to test (\"Vous voulez tester\") after being told to test it",
+       "stamp": "3dez18"
       },
       "conversation:fr:headphones-exchanged#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "49eacz"
+       "stamp": "1gkhaem"
       },
       "conversation:fr:headphones-exchanged#4": {
        "correct": true,
        "natural": false,
-       "responsive": true,
-       "note": "\"Je teste le casque maintenant\" is repeated mechanically from the line before",
-       "stamp": "zsr83g"
+       "responsive": false,
+       "note": "\"D'accord\" does not answer \"Est-ce que vous avez...?\"; repeats the previous line and \"Vous voulez le tester maintenant ?\"",
+       "stamp": "4o2972"
       },
       "conversation:fr:headphones-exchanged#5": {
-       "correct": false,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Le prix est 45 euros\" should be \"est de 45 euros\"; a price difference for the same model makes no sense",
-       "stamp": "1d0qz4f"
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "1phynq8"
       },
       "conversation:fr:headphones-exchanged#6": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "demands \"la différence de 45 euros\" for the same model, with no goodbye",
-       "stamp": "xzdsx0"
+       "note": "the learner said goodbye; \"Donnez-moi l'ancien blanc\" repeats the demand and gives no farewell",
+       "stamp": "199zj2n"
       },
       "conversation:fr:childhood-no-differences#0": {
-       "correct": true,
-       "natural": false,
+       "correct": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Alors, comme ça, vous étiez comment\" misuses \"comme ça\", which introduces news one has heard",
-       "stamp": "1y04yy7"
+       "note": "\"petite\" is feminine; the guest is a man (\"arrivé\"), so \"petit\"",
+       "stamp": "cw0n72"
       },
       "conversation:fr:childhood-no-differences#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "pp65o1"
+       "stamp": "sptd6v"
       },
       "conversation:fr:childhood-no-differences#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1leektc"
+       "stamp": "11wa5ln"
       },
       "conversation:fr:childhood-no-differences#3": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "1g060z6"
+       "responsive": false,
+       "note": "goes back to \"le pauvre petit ! Ta mère était là, ou une copine ?\" when the learner has asked about her own childhood",
+       "stamp": "134g21c"
       },
       "conversation:fr:childhood-no-differences#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "sn3qq9"
+       "stamp": "150uos5"
       },
       "conversation:fr:childhood-no-differences#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "kl3s57"
+       "stamp": "ipe9hq"
       },
       "conversation:fr:childhood-no-differences#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "62867t"
+       "stamp": "1wj86b6"
       },
       "conversation:fr:hotel-noise-next-door#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1ml80l"
+       "stamp": "1lvuhqd"
       },
       "conversation:fr:hotel-noise-next-door#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "2zfnjc"
+       "stamp": "5oa7jc"
       },
       "conversation:fr:hotel-noise-next-door#2": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1o0onr6"
+       "note": "\"nous parlons aux voisins tout de suite\" is flat and clipped for a formal hotel; \"nous allons en parler aux clients de la chambre voisine\"",
+       "stamp": "j1it3h"
       },
       "conversation:fr:hotel-noise-next-door#3": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Je comprends votre frustration\" is a calque, and the sentences on the neighbours and heating repeat the previous line",
-       "stamp": "x2ecu1"
-      },
-      "conversation:fr:hotel-noise-next-door#4": {
-       "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "jt6aoo"
+       "stamp": "t256ox"
       },
-      "conversation:fr:hotel-noise-next-door#5": {
-       "correct": true,
+      "conversation:fr:hotel-noise-next-door#4": {
+       "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"Ou la 312 avec vue sur le lac est aussi libre\" is badly joined; \"La 312, avec vue sur le lac, est libre aussi\"",
-       "stamp": "1umj784"
+       "note": "\"20 % de réduction sur hier soir\" should be \"sur la nuit dernière\"",
+       "stamp": "s9xgax"
+      },
+      "conversation:fr:hotel-noise-next-door#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"les 20 % sur hier soir\" should be \"sur la nuit dernière\"",
+       "stamp": "2xzzyx"
       },
       "conversation:fr:hotel-noise-next-door#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "6pewze"
+       "stamp": "1a1z5o9"
       },
       "conversation:fr:hotel-noise-next-door#7": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "repeats \"La chambre 215 est prête\" and gives no goodbye in return",
-       "stamp": "1041hzj"
+       "note": "\"Je m'occupe de tout immédiatement\" does not return the guest's goodbye",
+       "stamp": "kb2lw1"
       },
       "conversation:fr:shops-no-promise#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "xzog98"
+       "stamp": "nnmcew"
       },
       "conversation:fr:shops-no-promise#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1vdkjh0"
+       "stamp": "1k335af"
       },
       "conversation:fr:shops-no-promise#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1yfhp3d"
+       "stamp": "6yqt59"
       },
       "conversation:fr:shops-no-promise#3": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "4xbojg"
+       "responsive": false,
+       "note": "\"Le jeudi, je ferme à 19 h, oui\" ignores the criticism of the site and oddly speaks only of Thursday",
+       "stamp": "1u234o0"
       },
       "conversation:fr:shops-no-promise#4": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "18on88x"
+       "note": "\"venir chercher ici\" lacks its object; \"venir chercher le livre ici\"",
+       "stamp": "4kcy2"
       },
       "conversation:fr:shops-no-promise#5": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "repeats \"Le temps, c'est important\", ignores the refusal to promise, and \"mais c'est aussi le contact humain\" does not connect",
-       "stamp": "1ezuk92"
+       "natural": true,
+       "responsive": true,
+       "stamp": "1fb8a7c"
       },
       "conversation:fr:shops-no-promise#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1bqr7oz"
+       "stamp": "109yqxa"
       }
      }
     }
@@ -31437,5 +31448,5 @@
    "livePrompts": 2
   }
  },
- "updatedAt": "2026-12-29T19:41:15.190Z"
+ "updatedAt": "2026-12-29T20:27:37.692Z"
 }

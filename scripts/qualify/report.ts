@@ -223,7 +223,7 @@ function verdictOf(lang: LangCode, result: LangResult | undefined, thresholds: T
   return { ...judgement, standing, recommended: view.recommendation.recommended, provisional: view.recommendation.provisional };
 }
 
-/** ⭐ recommended · ☆ provisional (everything measured so far is met; the conversation test is still to come). */
+/** ⭐ recommended · ☆ provisional (every automatic check is passed; its conversations have still to be read). */
 const boxOf = (v: { recommended: boolean; provisional: boolean } | null) => (v?.recommended ? ' ⭐' : v?.provisional ? ' ☆' : '');
 
 function table(header: string[], rows: string[][]): string {

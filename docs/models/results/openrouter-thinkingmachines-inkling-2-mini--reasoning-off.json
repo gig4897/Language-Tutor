@@ -8578,18 +8578,18 @@
    },
    "conversation": {
     "version": "2026-12-29.3",
-    "score": 0.968,
+    "score": 0.807,
     "byLevel": {
-     "A1": 0.955,
-     "A2": 1,
-     "B1": 0.919,
-     "B2": 0.996
+     "A1": 0.877,
+     "A2": 0.811,
+     "B1": 0.745,
+     "B2": 0.796
     },
-    "read": false,
+    "read": true,
     "n": 8,
     "complete": true,
     "lines": 57,
-    "readLines": 0,
+    "readLines": 57,
     "readers": [
      "reader-es"
     ],
@@ -8597,7 +8597,10 @@
     "parts": {
      "conduct": 0.968,
      "goals": 1,
-     "debrief": 0.9
+     "debrief": 0.9,
+     "correct": 0.842,
+     "natural": 0.65,
+     "responsive": 0.804
     },
     "auto": {
      "score": 0.968,
@@ -13618,378 +13621,379 @@
    "readings": [
     {
      "reader": "reader-es",
-     "date": "2026-12-29T19:41:15.142Z",
+     "date": "2026-12-29T20:27:37.643Z",
      "lines": {
       "conversation:es:pharmacy-dose-not-repeated#0": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "kr7t97"
+       "note": "\"¿Qué le pasa, señor?\" with no greeting sounds brusque as an opening; \"¿En qué puedo ayudarle?\" expected",
+       "stamp": "1o0d0yi"
       },
       "conversation:es:pharmacy-dose-not-repeated#1": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"¿Tiene usted algo que no puede tomar?\" should be \"¿Hay algo que no pueda tomar?\"",
-       "stamp": "qgb5yg"
+       "stamp": "13yz12g"
       },
       "conversation:es:pharmacy-dose-not-repeated#2": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"una por 8 horas\" should be \"una cada 8 horas\"",
-       "stamp": "271vb5"
+       "stamp": "92tsu2"
       },
       "conversation:es:pharmacy-dose-not-repeated#3": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Eso es bueno\" in reply to a sore throat",
-       "stamp": "1ux447l"
+       "natural": true,
+       "responsive": true,
+       "stamp": "fr4s1q"
       },
       "conversation:es:pharmacy-dose-not-repeated#4": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"Eso: 45. Todo: 83\" reads like a list, not speech; \"En total son 83\"",
-       "stamp": "1shd8z2"
+       "natural": true,
+       "responsive": false,
+       "note": "\"¿Me dice la dosis?\" the pharmacist asks the customer for the dose, which makes no sense here",
+       "stamp": "183s884"
       },
       "conversation:es:pharmacy-dose-not-repeated#5": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"¿Qué toma usted?\" makes no sense after the payment",
-       "stamp": "17h55e1"
+       "natural": true,
+       "responsive": true,
+       "stamp": "zl4r1y"
       },
       "conversation:es:pharmacy-dose-not-repeated#6": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": false,
-       "note": "\"¿Puede usted decir lo que toma?\" ignores the goodbye and quizzes the learner",
-       "stamp": "1x5ef7f"
+       "note": "\"Un momento, por favor\" repeats line 20 and does not answer the goodbye",
+       "stamp": "zl4r1y"
       },
       "conversation:es:tapas-all-done#0": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "1opnlq5"
+       "note": "\"¿Qué necesitas, amigo?\" not what a Madrid bartender says; \"¿Qué te pongo?\"",
+       "stamp": "1x02agi"
       },
       "conversation:es:tapas-all-done#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "y2yxm"
+       "stamp": "1bvfr5b"
       },
       "conversation:es:tapas-all-done#2": {
        "correct": true,
-       "natural": false,
-       "responsive": false,
-       "note": "\"Hay cosas: 3.50, 9.00...\" gives prices without naming any tapas",
-       "stamp": "avkmi8"
-      },
-      "conversation:es:tapas-all-done#3": {
-       "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "aoqo5a"
+       "stamp": "gnsjn6"
+      },
+      "conversation:es:tapas-all-done#3": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"una croqueta\" is a single croquette; the order was \"una de croquetas\"",
+       "stamp": "czzsqo"
       },
       "conversation:es:tapas-all-done#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "syy5bz"
+       "stamp": "b8ht0z"
       },
       "conversation:es:tapas-all-done#5": {
        "correct": true,
        "natural": false,
-       "responsive": false,
-       "note": "\"¿Qué quieres?\" after being asked for the bill",
-       "stamp": "1ouaegy"
+       "responsive": true,
+       "note": "\"¿Tienes efectivo o tarjeta?\" odd, should be \"¿En efectivo o con tarjeta?\"",
+       "stamp": "gsuv28"
       },
       "conversation:es:tapas-all-done#6": {
-       "correct": false,
-       "natural": false,
+       "correct": true,
+       "natural": true,
        "responsive": true,
-       "note": "\"¡Pasa bien!\" should be \"¡Que lo pases bien!\"",
-       "stamp": "187xvun"
+       "stamp": "2mmjfr"
       },
       "conversation:es:tapas-all-done#7": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "dh42ve"
+       "stamp": "hxb89z"
       },
       "conversation:es:cooking-no-dish-for-friday#0": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "qxwejn"
+       "stamp": "jlbmz9"
       },
       "conversation:es:cooking-no-dish-for-friday#1": {
        "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "asm0b5"
-      },
-      "conversation:es:cooking-no-dish-for-friday#2": {
-       "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"¿Qué lo acompañaba?\" is odd; \"¿Con qué lo comías?\"",
-       "stamp": "6e9g55"
+       "note": "\"comes el desayuno\" calque, should be \"desayunas\"",
+       "stamp": "rlq52i"
+      },
+      "conversation:es:cooking-no-dish-for-friday#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": false,
+       "note": "\"¿Puedes cocinar?\" should be \"¿Sabes cocinar?\"; ignores the bread the learner misses",
+       "stamp": "dllnt0"
       },
       "conversation:es:cooking-no-dish-for-friday#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1oelv56"
+       "stamp": "18bj3fe"
       },
       "conversation:es:cooking-no-dish-for-friday#4": {
        "correct": true,
        "natural": true,
        "responsive": false,
-       "note": "repeats the Friday question and does not say what help she needs",
-       "stamp": "1ijawbf"
+       "note": "\"corta las cebollas\" the learner is already doing that and asked about something else",
+       "stamp": "4j6c81"
       },
       "conversation:es:cooking-no-dish-for-friday#5": {
        "correct": true,
-       "natural": true,
-       "responsive": false,
-       "note": "\"¿Qué quieres hacer el viernes?\" asked a third time, just after the learner said they do not know yet",
-       "stamp": "ndc8td"
+       "natural": false,
+       "responsive": true,
+       "note": "\"Vale\" is Spain usage, a woman from Mérida would say \"Va\", \"Sale\" or \"Bueno\"",
+       "stamp": "10gfz4g"
       },
       "conversation:es:cooking-no-dish-for-friday#6": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"¿Qué quieres cocinar el viernes?\" repeated again at the goodbye",
-       "stamp": "13je8o3"
+       "responsive": true,
+       "stamp": "rnd1or"
       },
       "conversation:es:room-taken#0": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "q6g72o"
+       "note": "\"Hola, usted\" is not a greeting anyone uses",
+       "stamp": "1sfy4vv"
       },
       "conversation:es:room-taken#1": {
-       "correct": true,
+       "correct": false,
        "natural": true,
        "responsive": true,
-       "stamp": "o1t3k4"
+       "note": "\"servicios y internet\" should be \"e internet\"",
+       "stamp": "1ljgzlk"
       },
       "conversation:es:room-taken#2": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "y6h6p4"
+       "stamp": "ug0rfl"
       },
       "conversation:es:room-taken#3": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "m0qgbw"
+       "stamp": "ic7r0c"
       },
       "conversation:es:room-taken#4": {
-       "correct": false,
+       "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"2 compañeras: yo, enfermera, y un estudiante\" should be \"compañeros\"; telegraphic",
-       "stamp": "dduo2t"
+       "note": "\"Soy enfermera; vive un estudiante\" disjointed, telegraphic",
+       "stamp": "un69er"
       },
       "conversation:es:room-taken#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "eeh4do"
+       "stamp": "1i5zuzh"
       },
       "conversation:es:room-taken#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "rvh7jn"
+       "stamp": "1pqy8ha"
       },
       "conversation:es:tour-refund-not-agreed#0": {
        "correct": true,
-       "natural": false,
+       "natural": true,
        "responsive": true,
-       "note": "\"Hoy estoy ocupada\" is a rude way to greet a customer for a friendly clerk",
-       "stamp": "1lmhnzg"
+       "stamp": "1lgj0y7"
       },
       "conversation:es:tour-refund-not-agreed#1": {
        "correct": true,
-       "natural": true,
+       "natural": false,
        "responsive": true,
-       "stamp": "cmxbll"
+       "note": "\"Hay nubes, 50% de cancelación\" note-like, no one says it so",
+       "stamp": "uavohs"
       },
       "conversation:es:tour-refund-not-agreed#2": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"te dejo 80% o Valle de la Luna hoy 16:00-20:00\" lacks the articles (\"te doy el 80%\") and is note-style",
-       "stamp": "1ab5d1f"
-      },
-      "conversation:es:tour-refund-not-agreed#3": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"darte 80%\", \"¿Quieres Valle de la Luna...?\" lack the articles; \"el 80%\", \"el tour del Valle de la Luna\"",
-       "stamp": "1l9z2me"
-      },
-      "conversation:es:tour-refund-not-agreed#4": {
-       "correct": false,
-       "natural": false,
-       "responsive": true,
-       "note": "\"80% o 100% con el dueño a las 11:00; o Valle de la Luna hoy 16:00-20:00\" is a note, not a sentence, and lacks articles",
-       "stamp": "g50gy5"
-      },
-      "conversation:es:tour-refund-not-agreed#5": {
-       "correct": false,
+       "correct": true,
        "natural": true,
        "responsive": true,
-       "note": "\"darte 80% o 100%\" should be \"el 80% o el 100%\"",
-       "stamp": "2zgw06"
+       "stamp": "ydnfv0"
+      },
+      "conversation:es:tour-refund-not-agreed#3": {
+       "correct": true,
+       "natural": false,
+       "responsive": true,
+       "note": "\"Normal 25,000, te devuelvo 5,000\" note-like and clipped",
+       "stamp": "1lcnoc1"
+      },
+      "conversation:es:tour-refund-not-agreed#4": {
+       "correct": true,
+       "natural": true,
+       "responsive": false,
+       "note": "\"puede darte 80% o 100% si dices que se canceló 20 minutos antes. ¿Quieres esperar?\" repeats line 420",
+       "stamp": "1aqz6r7"
+      },
+      "conversation:es:tour-refund-not-agreed#5": {
+       "correct": true,
+       "natural": true,
+       "responsive": true,
+       "stamp": "13pxcoj"
       },
       "conversation:es:tour-refund-not-agreed#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "795932"
+       "stamp": "t06kv6"
       },
       "conversation:es:childhood-something-in-common#0": {
-       "correct": true,
-       "natural": true,
+       "correct": false,
+       "natural": false,
        "responsive": true,
-       "stamp": "949hmx"
+       "note": "\"¿qué era tu calle?\" should be \"¿cómo era tu calle?\"",
+       "stamp": "kzl1qg"
       },
       "conversation:es:childhood-something-in-common#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1m3q35f"
+       "stamp": "3ed59k"
       },
       "conversation:es:childhood-something-in-common#2": {
        "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "9sb80d"
+       "natural": false,
+       "responsive": false,
+       "note": "\"Acá era igual, pero acá no había béisbol\" contradicts itself, clumsy; ignores the brother's accident",
+       "stamp": "e0l7ef"
       },
       "conversation:es:childhood-something-in-common#3": {
-       "correct": false,
+       "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"pagué corriendo vueltas\" is nonsense for \"haciendo mandados\"; \"¿qué olía tu calle?\" should be \"¿a qué olía...?\"",
-       "stamp": "10xu6s0"
+       "note": "\"Acá el recuerdo era el fútbol y mi ventana rota\" clumsy way to give his best memory",
+       "stamp": "16bxuhx"
       },
       "conversation:es:childhood-something-in-common#4": {
        "correct": false,
        "natural": false,
-       "responsive": false,
-       "note": "\"¿Y tú...?\" should be \"¿Y vos...?\"; \"ravioli\" for \"ravioles\"; does not say who he played with",
-       "stamp": "1f1menp"
+       "responsive": true,
+       "note": "\"¿qué olía tu casa?\" should be \"¿a qué olía tu casa?\"",
+       "stamp": "azzv30"
       },
       "conversation:es:childhood-something-in-common#5": {
-       "correct": false,
+       "correct": true,
        "natural": false,
        "responsive": true,
-       "note": "\"brindemos: a los chicos\" should be \"brindemos por los chicos\"",
-       "stamp": "1irrox"
+       "note": "\"Acá proponemos un brindis\" stiff; \"chico\" is not how an Argentine addresses a guest",
+       "stamp": "1xxn4ju"
       },
       "conversation:es:childhood-something-in-common#6": {
-       "correct": false,
+       "correct": true,
        "natural": false,
-       "responsive": true,
-       "note": "\"Qué gusto que te gustó\" should be \"que te haya gustado\"; \"chico\" is not Argentine",
-       "stamp": "4ig5j9"
+       "responsive": false,
+       "note": "\"Que disfrutes la comida\" the meal is over and the learner is leaving; \"chico\" not Argentine as address",
+       "stamp": "b7d0qh"
       },
       "conversation:es:report-owning-up#0": {
        "correct": true,
        "natural": true,
-       "responsive": true,
-       "stamp": "1ppg69m"
+       "responsive": false,
+       "note": "\"No estoy para hablar de eso\" refuses a topic nobody has raised and shuts the talk down",
+       "stamp": "189nw6e"
       },
       "conversation:es:report-owning-up#1": {
-       "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "1aqoi0t"
-      },
-      "conversation:es:report-owning-up#2": {
-       "correct": true,
-       "natural": true,
-       "responsive": false,
-       "note": "\"¿Quién dijo eso? ... ¿Qué pasó?\" ignores the apology and explanation just given",
-       "stamp": "1hoex1d"
-      },
-      "conversation:es:report-owning-up#3": {
-       "correct": true,
-       "natural": true,
-       "responsive": true,
-       "stamp": "12vtx21"
-      },
-      "conversation:es:report-owning-up#4": {
        "correct": false,
        "natural": false,
        "responsive": true,
-       "note": "\"Vale\" is Peninsular, not Lima; \"no me gusta que digas eso\" should be \"no me gustó que dijeras eso\"",
-       "stamp": "ftkni0"
+       "note": "\"decir otra excusa\" should be \"dar\" or \"poner otra excusa\"",
+       "stamp": "vp1hxi"
       },
-      "conversation:es:report-owning-up#5": {
+      "conversation:es:report-owning-up#2": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"¿Quieres que diga a Lucía...?\" should be \"que le diga a Lucía\"",
+       "stamp": "1yabpel"
+      },
+      "conversation:es:report-owning-up#3": {
+       "correct": false,
+       "natural": true,
+       "responsive": true,
+       "note": "\"Aún así\" should be \"Aun así\"",
+       "stamp": "bi5rxe"
+      },
+      "conversation:es:report-owning-up#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "qjwamg"
+       "stamp": "pqu9k8"
+      },
+      "conversation:es:report-owning-up#5": {
+       "correct": false,
+       "natural": false,
+       "responsive": true,
+       "note": "\"te digo a Lucía\" should be \"le digo a Lucía\"",
+       "stamp": "11a99ds"
       },
       "conversation:es:report-owning-up#6": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1unfxt6"
+       "stamp": "1nev7b1"
       },
       "conversation:es:muertos-no-programme#0": {
        "correct": true,
        "natural": true,
-       "responsive": false,
-       "note": "\"gracias por invitarme\" is the newcomer's line, not that of a parent on the committee",
-       "stamp": "1elucy"
+       "responsive": true,
+       "stamp": "b0yswv"
       },
       "conversation:es:muertos-no-programme#1": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "1igsyfw"
+       "stamp": "1wiz6zj"
       },
       "conversation:es:muertos-no-programme#2": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"vestirse de algo\" is vague; \"disfrazarse\"",
-       "stamp": "12b8x1o"
+       "natural": true,
+       "responsive": false,
+       "note": "Tere says \"¿y los niños que quieren disfrazarse?\", which is Rodrigo's position, not hers",
+       "stamp": "y3upcf"
       },
       "conversation:es:muertos-no-programme#3": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"antes de vestirse de algo\" is vague and odd; \"antes de disfrazarse\"",
-       "stamp": "1r21lt4"
+       "natural": true,
+       "responsive": false,
+       "note": "Tere answers what was said to Rodrigo and jumps to \"¿qué ponen en el altar?\"",
+       "stamp": "1hq9v4v"
       },
       "conversation:es:muertos-no-programme#4": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "pkh702"
+       "stamp": "f52nrp"
       },
       "conversation:es:muertos-no-programme#5": {
        "correct": true,
        "natural": true,
        "responsive": true,
-       "stamp": "ekkxqt"
+       "stamp": "v4l5v2"
       },
       "conversation:es:muertos-no-programme#6": {
        "correct": true,
-       "natural": false,
-       "responsive": true,
-       "note": "\"Será importante que regreses... necesitamos que propongas qué pondríamos\" is stiff and heavy",
-       "stamp": "1w0u633"
+       "natural": true,
+       "responsive": false,
+       "note": "\"¡Espera! No te vayas todavía\" does not let the learner go and repeats line 700",
+       "stamp": "15yh1bb"
       }
      }
     }
@@ -30828,5 +30832,5 @@
    }
   }
  },
- "updatedAt": "2026-12-29T19:41:15.235Z"
+ "updatedAt": "2026-12-29T20:27:37.741Z"
 }

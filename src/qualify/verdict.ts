@@ -22,7 +22,7 @@
  *
  * RECOMMENDED is narrower than good: good at every level of training — 85 or more on the basic
  * and on the intermediate half of the paper, and in conversation at each of A1, A2, B1 and B2 —
- * with the conversations read by a person, on a complete and current result (`recommend`).
+ * with the conversations read line by line, on a complete and current result (`recommend`).
  *
  * The weights were calibrated against the model ladder in docs/models (see "How the thresholds
  * were chosen" there); the gates' floors are guards kept from that calibration.
