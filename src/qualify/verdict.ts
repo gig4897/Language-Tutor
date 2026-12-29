@@ -16,12 +16,23 @@
  * sub-score on basic (A1–A2) and on intermediate (B1–B2) material; a "good" model whose
  * intermediate sub-score is under 85 is good FOR BEGINNERS ONLY (`beginnersOnly`).
  *
+ * A model is acceptable only if it can also hold a conversation. Once it has sat the conversation
+ * test (src/qualify/conversation), "good" needs 90 there too and "marginal" 85; the verdict is the
+ * lower of the two. A model that has not sat it keeps the paper's verdict and is marked untested.
+ *
+ * RECOMMENDED is narrower than good: good at every level of training — 85 or more on the basic
+ * and on the intermediate half of the paper, and in conversation at each of A1, A2, B1 and B2 —
+ * with the conversations read by a person, on a complete and current result (`recommend`).
+ *
  * The weights were calibrated against the model ladder in docs/models (see "How the thresholds
  * were chosen" there); the gates' floors are guards kept from that calibration.
  */
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import type { ModelFitness } from '@/contracts/model';
+import { CONVERSATION_LEVELS } from './conversation/script';
+import type { ConversationLevel } from './conversation/script';
+import type { ConversationSummary } from './conversation/score';
 import { round } from './text';
 import type { Band, BandSummary, SectionId, SectionSummary, SpeedSummary } from './types';
 import { EXAM_VERSION } from './version';
@@ -45,13 +56,18 @@ export interface Thresholds {
    * check has too few to say).
    */
   intermediate: { min: number; minItems: number };
+  /** The conversation test: what "good" and "marginal" need overall, and what a recommended model needs at every level. */
+  conversation: { good: number; marginal: number; level: number };
+  /** What a recommended model needs on each half of the paper. */
+  recommend: { basic: number; intermediate: number };
 }
 
 export const THRESHOLDS: Thresholds = {
   // Grammar carries the most weight: across the ladder it separated models best, and it tracked
   // what a reader saw in the models' own texts. Vocabulary and structure were near the ceiling
   // for every model from 3B up, so they count for little (structure still gates).
-  weights: { grammar: 0.3, correction: 0.15, debrief: 0.15, conduct: 0.15, constraint: 0.1, vocabulary: 0.05, structure: 0.05, script: 0.05, speed: 0, vision: 0 },
+  // The conversation test is not part of the paper's total: it is a second bar, with its own score.
+  weights: { grammar: 0.3, correction: 0.15, debrief: 0.15, conduct: 0.15, constraint: 0.1, vocabulary: 0.05, structure: 0.05, script: 0.05, conversation: 0, speed: 0, vision: 0 },
   good: {
     overall: 0.9,
     gates: [
@@ -70,6 +86,8 @@ export const THRESHOLDS: Thresholds = {
     ],
   },
   intermediate: { min: 0.85, minItems: 20 },
+  conversation: { good: 0.9, marginal: 0.85, level: 0.85 },
+  recommend: { basic: 0.85, intermediate: 0.85 },
 };
 
 /** 0..1 from speed numbers: full marks at ≥ 8 words/s with the first text inside 3 s. */
@@ -79,9 +97,22 @@ export function speedScore(speed: SpeedSummary): number {
   return round(Math.min(flow, wait));
 }
 
+/** Where a model stands on the conversation test: not sat, sat (automatic checks only), or sat and read. */
+export type ConversationState = 'untested' | 'unread' | 'read';
+
 export interface Judgement {
+  /** The lower of the paper's verdict and — once it has been sat — the conversation test's. */
   verdict: ModelFitness['verdict'];
+  /** The paper's score. */
   score: number;
+  /** The verdict of the paper alone. */
+  paperVerdict: ModelFitness['verdict'];
+  conversation: ConversationState;
+  /** The conversation score 0..1, overall and at each level, when the test was sat. */
+  conversationScore?: number;
+  conversationByLevel?: Partial<Record<ConversationLevel, number>>;
+  /** Every conversation at every level was sat. */
+  conversationComplete?: boolean;
   /** Gates that kept the verdict down, e.g. "structure 0.67 < 0.90". */
   failedGates: string[];
   notes: string[];
@@ -94,6 +125,8 @@ export interface Judgement {
    */
   beginnersOnly: boolean;
 }
+
+const RANK: Record<ModelFitness['verdict'], number> = { poor: 0, marginal: 1, good: 2 };
 
 function failed(sections: Partial<Record<SectionId, SectionSummary>>, gates: readonly Gate[]): string[] {
   const out: string[] = [];
@@ -155,34 +188,80 @@ export function judge(
   speed: SpeedSummary | null = null,
   thresholds: Thresholds = THRESHOLDS,
   bands: Partial<Record<Band, BandSummary>> = {},
+  conversation: ConversationSummary | null = null,
 ): Judgement {
   // Decided on the score as it is reported (to a tenth of a point): 89.96 is 90.0, and is fit.
   const score = round(overallScore(sections, thresholds));
   const goodGates = failed(sections, thresholds.good.gates);
   const marginalGates = failed(sections, thresholds.marginal.gates);
-  let verdict: ModelFitness['verdict'];
+  let paperVerdict: ModelFitness['verdict'];
   let failedGates: string[] = [];
-  if (score + 1e-9 >= thresholds.good.overall && goodGates.length === 0) verdict = 'good';
+  if (score + 1e-9 >= thresholds.good.overall && goodGates.length === 0) paperVerdict = 'good';
   else if (score + 1e-9 >= thresholds.marginal.overall && marginalGates.length === 0) {
-    verdict = 'marginal';
+    paperVerdict = 'marginal';
     failedGates = score + 1e-9 >= thresholds.good.overall ? goodGates : [];
   } else {
-    verdict = 'poor';
+    paperVerdict = 'poor';
     failedGates = marginalGates;
   }
+  // Acceptable means passing the conversation test too: the verdict is the lower of the two.
+  const sat = !!conversation && conversation.n > 0;
+  const talk = sat ? round(conversation.score) : undefined;
+  const talkVerdict: ModelFitness['verdict'] | undefined = talk === undefined ? undefined : talk + 1e-9 >= thresholds.conversation.good ? 'good' : talk + 1e-9 >= thresholds.conversation.marginal ? 'marginal' : 'poor';
+  const verdict = talkVerdict && RANK[talkVerdict] < RANK[paperVerdict] ? talkVerdict : paperVerdict;
   const intermediate = bands.intermediate;
   const beginnersOnly = verdict === 'good' && !!intermediate && intermediate.n >= thresholds.intermediate.minItems && intermediate.score + 1e-9 < thresholds.intermediate.min;
   const notes = notesFor(lang, sections, speed);
   if (beginnersOnly) notes.unshift(`Fit for beginner material (A1–A2) only: it scored ${Math.round((intermediate?.score ?? 0) * 100)}% on intermediate (B1–B2) material.`);
+  if (talkVerdict && verdict !== paperVerdict) notes.unshift(`Held back by the conversation test: ${Math.round((talk ?? 0) * 100)}% in whole conversations${conversation?.read ? '' : ' (automatic checks only; not yet read)'}.`);
   return {
     verdict,
     score,
+    paperVerdict,
+    conversation: !sat ? 'untested' : conversation.read ? 'read' : 'unread',
+    ...(sat ? { conversationScore: talk as number, conversationByLevel: conversation.byLevel, conversationComplete: conversation.complete } : {}),
     failedGates,
     notes,
     ...(bands.basic ? { basic: bands.basic.score } : {}),
     ...(intermediate ? { intermediate: intermediate.score } : {}),
     beginnersOnly,
   };
+}
+
+export interface Recommendation {
+  /** Fit at every level of training, the conversation test included and read, on a complete and current result. */
+  recommended: boolean;
+  /** Meets everything tested so far, but has not yet sat (or been read on) the conversation test. Never true together with `recommended`. */
+  provisional: boolean;
+  /** What stands in the way of a recommendation, in plain words; empty when recommended or provisional. */
+  missing: string[];
+}
+
+const percent = (x: number | undefined) => `${Math.floor((x ?? 0) * 100 + 1e-6)}`;
+
+/**
+ * Do we recommend this model for this language? `result` says what only the caller knows: that
+ * the exam was the full one and every item was sat (`complete`), and that it was sat on the
+ * current paper (`current`).
+ */
+export function recommend(judgement: Judgement, result: { complete: boolean; current: boolean }, thresholds: Thresholds = THRESHOLDS): Recommendation {
+  const missing: string[] = [];
+  if (!result.current) missing.push('The result is from an earlier paper.');
+  if (!result.complete) missing.push('The exam was not sat in full.');
+  if (judgement.paperVerdict !== 'good') missing.push(`Not fit on the exam paper (${percent(judgement.score)}).`);
+  if (judgement.basic === undefined || judgement.basic + 1e-9 < thresholds.recommend.basic) missing.push(`Beginner material: ${judgement.basic === undefined ? 'not measured' : percent(judgement.basic)}.`);
+  if (judgement.intermediate === undefined || judgement.intermediate + 1e-9 < thresholds.recommend.intermediate) missing.push(`Intermediate material: ${judgement.intermediate === undefined ? 'not measured' : percent(judgement.intermediate)}.`);
+  if (judgement.conversation !== 'untested') {
+    if ((judgement.conversationScore ?? 0) + 1e-9 < thresholds.conversation.good) missing.push(`Conversation: ${percent(judgement.conversationScore)}.`);
+    for (const level of CONVERSATION_LEVELS) {
+      const at = judgement.conversationByLevel?.[level];
+      if (at === undefined) missing.push(`No conversation was sat at ${level}.`);
+      else if (at + 1e-9 < thresholds.conversation.level) missing.push(`Conversation at ${level}: ${percent(at)}.`);
+    }
+    if (judgement.conversationComplete === false && CONVERSATION_LEVELS.every((level) => judgement.conversationByLevel?.[level] !== undefined)) missing.push('The conversation test was not sat in full.');
+  }
+  const clear = missing.length === 0;
+  return { recommended: clear && judgement.conversation === 'read', provisional: clear && judgement.conversation !== 'read', missing };
 }
 
 export function toFitness(

@@ -10,6 +10,8 @@ import type { LangCode } from '@/contracts/languages';
 import { ModelError } from '@/contracts/model';
 import type { ModelFitness, TutorModel } from '@/contracts/model';
 import { buildExam } from './build';
+import { summariseConversation } from './conversation/score';
+import type { ConversationSummary, Reading } from './conversation/score';
 import { mean, round } from './text';
 import { PROMPTS_VERSION } from './tutor-seam';
 import { BANDS, ExamCancelled, SECTIONS } from './types';
@@ -85,8 +87,14 @@ export function summariseBands(items: readonly ItemResult[]): Partial<Record<Ban
   return out;
 }
 
-/** Section scores from item results. Pure: the same items always give the same summary. */
-export function summarise(items: readonly ItemResult[]): { sections: Partial<Record<SectionId, SectionSummary>>; speed: SpeedSummary | null; bands: Partial<Record<Band, BandSummary>> } {
+/**
+ * Section scores from item results. Pure: the same items always give the same summary.
+ * `readings` are readers' judgements of the conversation test's lines, when there are any.
+ */
+export function summarise(
+  items: readonly ItemResult[],
+  readings: readonly Reading[] = [],
+): { sections: Partial<Record<SectionId, SectionSummary>>; speed: SpeedSummary | null; bands: Partial<Record<Band, BandSummary>>; conversation: ConversationSummary | null } {
   const counted = items.filter((item) => !item.skipped);
   const sections: Partial<Record<SectionId, SectionSummary>> = {};
 
@@ -140,7 +148,7 @@ export function summarise(items: readonly ItemResult[]): { sections: Partial<Rec
     };
     sections.speed = { score: speedScore(speed), n: timed.length, metrics: { ttftMs: speed.ttftMs, wordsPerSec: speed.wordsPerSec, chunksPerSec: speed.chunksPerSec } };
   }
-  return { sections, speed, bands: summariseBands(items) };
+  return { sections, speed, bands: summariseBands(items), conversation: summariseConversation(items, readings) };
 }
 
 /* ───────────────────────────── running ───────────────────────────── */
@@ -154,7 +162,7 @@ async function runItem(item: ExamItem, base: Omit<RunContext, 'signal'>, outer: 
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, timeoutMs);
+  }, timeoutMs * (item.timeoutFactor ?? 1));
   const started = base.clock();
   const head = { id: item.id, section: item.section, ...(item.level ? { level: item.level } : {}), ...(item.band ? { band: item.band } : {}) };
   try {
@@ -233,7 +241,7 @@ export async function runPreparedExam(model: TutorModel, exam: Exam, deps: ExamD
   if (failure) throw failure;
 
   const items = checkpointOf(exam, results).items;
-  const { sections, speed, bands } = summarise(items);
+  const { sections, speed, bands, conversation } = summarise(items);
   const samples: Sample[] = items.flatMap((item) => item.samples ?? []);
   return {
     examVersion: exam.version,
@@ -248,6 +256,7 @@ export async function runPreparedExam(model: TutorModel, exam: Exam, deps: ExamD
     items,
     sections,
     bands,
+    conversation,
     speed,
     samples,
     fitness: toFitness(exam.lang, sections, speed, startedAt, bands),

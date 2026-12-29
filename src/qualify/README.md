@@ -59,6 +59,8 @@ try {
 | `createCanvasRenderer()` | Browser text → PNG data URL for the vision section. |
 | `summariseBands(items)`, `bandOf(level)`, `BANDS` | Sub-scores on basic (A1–A2) and intermediate (B1–B2) material; `ExamResult.bands` carries them. |
 | `UNDER_REVIEW`, `isUnderReview` | Items of the answer key held back from the exam until a person has looked at them (`review.ts`). |
+| `recommend(judgement, { complete, current })` | The recommendation rule: fit at every level of training, conversations read, on a complete and current result. Returns `recommended`, `provisional` and what stands in the way. |
+| `conversation/…` (`zConversationFile`, `checkConversationFile`, `conversationExamItems`, `gradeConversation`, `summariseConversation`, `buildJudgeSheet`, `applyJudgements`, …) | The conversation test — see below. `ExamDeps.conversation` switches it on; `CONVERSATION_VERSION` names its rules. |
 | `ExamCancelled`, `EXAM_VERSION`, `PAPER_SEED`, `SECTIONS`, types | `EXAM_VERSION` names the scoring rules; `PAPER_SEED` is the default item-selection seed, kept apart so that a change of scoring does not reshuffle the questions. |
 
 `src/qualify/testing.ts` has a synthetic pack and an "oracle" model that answers from the
@@ -108,6 +110,68 @@ say this; the published table, built from the full exam, is where it is decided.
 points of the section that carries the most weight; a model near a boundary can land on either
 side. The connect screen should present a quick "good" as "passed the quick check" and point
 to the published table.
+
+## The conversation test
+
+The paper's role-plays check conduct turn by turn: a short line in the right language that is no
+repeat scores full marks, whether or not it is a sentence or an answer. The conversation test
+(`conversation/`) is the other half of "acceptable": **whole conversations through the real
+tutor** — `tutor.realise` for the opening, `tutor.taskTurn` for every turn, `tutor.debrief`
+afterwards — with the model under test behind it and a **scripted learner whose truth is
+written down**.
+
+- **Scripts** (`scripts/qualify/conversations/<lang>.json`, schema `zConversationFile`, authors'
+  guide in the README there): eight conversations a language, two at each of A1, A2, B1, B2, on
+  the pack's own tasks — one `personal`, one `discussion`, one situation in a variation. Each
+  learner turn says which goal steps it completes and may carry one planted mistake (wrong →
+  right, from the grammar pack where possible); each conversation says which steps end up done
+  and which do not (at every level one conversation leaves a step undone), and ends in a goodbye.
+  `checkConversationFile` enforces all of it.
+- **Playing** (`play.ts`): a learner is placed at the conversation's level with the app's engine;
+  the scripted turns are sent in order whatever the tutor replies. The tutor and the engine are
+  handed in (`ExamDeps.conversation = { engine, createTutor, scripts }`) — nothing here imports
+  them, so the in-app check does not grow. By default the tutor's bookkeeping gets generous
+  time limits (`PATIENT_LIMITS`), because speed is the learner's hardware and is measured
+  elsewhere; `appLimits: true` holds it to the app's own.
+- **Automatic checks** (`checks.ts`, pure, over the stored conversation): per tutor line — right
+  language and script, no English (the task's own Latin-script words excepted), no correcting or
+  teaching in the flow of talk (a recast shown with the learner's line counts), within the
+  length in force, not a line it has said before, and a goodbye that asks nothing when the
+  learner has said goodbye; per conversation — the share of the tutor's words beyond the level's
+  frequency band (commonest 1 000 / 2 000 / 3 000 / 5 000 lemmas; free up to 10 %, zero at
+  35 %), questions in a personal conversation, an opinion marker in a discussion, goal ticks
+  against the truth in both directions (a tick for a step never done, a step done and never
+  ticked, a step ticked before it was done, a goal declared reached too early), and the debrief
+  against the planted mistakes (found, put right as the key does, nothing invented). The hint
+  check (is one of the task's phrases usable?) is recorded but carries no weight: the hint
+  comes from the pack, not from the model.
+- **Read checks** (`sheet.ts`): `buildJudgeSheet` lays out every tutor line with the learner line
+  before it, under an id that does not name the model. A reader answers correct / natural /
+  responsive per line; `applyJudgements` keeps only judgements whose id still matches the stored
+  words. Two readers may judge one sheet: a split counts for half and is listed
+  (`disagreementsOf`).
+- **Score** (`score.ts`), per conversation, per level (the mean of its two) and overall (the mean
+  of the four levels): correct 30 · responsive 12 · natural 8 · conduct 20 · goal ticks 20 ·
+  debrief 10. "Correct" is steep — the share of correct lines is mapped so that 100 % is all 30
+  points and 70 % is none — because a learner studies from these lines. Until every line of a
+  language has been read, the score is the automatic half alone, rescaled, and `read` is false.
+
+A conversation item's own `score` is its automatic half; `summarise(items, readings)` adds the
+read half. The section has weight 0 in the paper's total: it is a second bar, not a part of the
+first.
+
+**Verdict and recommendation.** Once a model has sat the test, `good` needs 0.90 there too and
+`marginal` 0.85: `judge(…, conversation)` returns the lower of the paper's verdict
+(`paperVerdict`) and the conversation's, and says which state the test is in (`untested`,
+`unread`, `read`). `recommend` is narrower: `good` on the paper, 0.85 on each of the basic and
+intermediate sub-scores, 0.90 in conversation overall and 0.85 at each of A1, A2, B1 and B2,
+read, on a complete result of the current paper. Everything met as far as it has been measured,
+with the conversation test or its reading still to come, is `provisional`.
+
+**Running it** (`scripts/qualify/run.ts`): `--full` includes the test for every language that has
+a script; `--sections conversation --merge` sits it alone on top of a paper already sat;
+`--judge-sheet` writes the sheets and `--judgements <path>` takes readers' files in;
+`--app-limits` and `--no-conversation` do what they say.
 
 ## Fair scoring
 
@@ -165,3 +229,9 @@ exist for that reason, each with tests in `fairness.test.ts` and, against the re
 `pnpm exec vitest run src/qualify scripts/qualify` — scoring of every section, the fairness
 rules, verdict rules, seeding, cancellation and resume, failure handling, with scripted models
 only (no network); and the scorers against the real answer key of all seven languages.
+The conversation test is tested with a scripted tutor (a good one and a deliberately bad one:
+it repeats itself in English, ticks a step that was never done, "corrects" a correct sentence
+and answers a goodbye with a question), through the real tutor and engine with a scripted
+model, and — in `scripts/qualify/cli.test.ts` — end to end through the runner against a
+stand-in OpenAI-compatible endpoint (key from the environment, interrupted and resumed,
+sheets out, judgements in).

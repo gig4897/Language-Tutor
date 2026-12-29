@@ -8,14 +8,40 @@ The app lets a learner connect any model. This page says how well each model we 
 tutor's actual job in each of the seven languages, measured by an automatic exam (`src/qualify`)
 that sends the app's real prompts and scores the replies against the vetted content packs.
 
+## Recommended models
+
+Every model we tried is in the tables below, and any of them can be connected. These are the ones we would **choose**.
+
+- Fit means 90 or more out of 100 on the exam paper and, once a model has sat it, 90 or more in the conversation test. Usable means 85 or more on both.
+- We recommend a model for a language only if it is fit at every level of training: 85 or more on beginner (A1–A2) material, 85 or more on intermediate (B1–B2) material, and 85 or more in conversation at each of A1, A2, B1, B2.
+- The conversation test is eight whole conversations per language through the app's own tutor, with a scripted learner. A recommendation needs every tutor line of them to have been read for correct, natural language that answers the learner.
+- A recommendation also needs a complete result on the current exam paper. Results from an earlier paper, or from the short check, are shown but never recommended.
+
+**No model is recommended yet.** A recommendation needs the conversation test, and no model has sat it: the test is built, the paper below was sat before it existed.
+
+**Provisional** (☆ in the tables): these meet everything measured so far — fit on the paper, 85 or more on beginner and on intermediate material — and have still to sit the conversation test. In all seven languages: **Mistral 5 Flash 422B (A24B)**, **DeepSeek V4.1 Flash**, **Claude Haiku 5.5**, **GPT-6 Luna**.
+
+| Language | Open-weight models (smallest first) | Closed cloud models |
+| --- | --- | --- |
+| Mandarin | Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
+| Hindi | Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
+| Spanish | Gemma 3 12B (12B), Ministral 3 14B (14B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
+| Arabic | Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Gemma 4 31B (reasoning off) (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
+| French | Gemma 3 12B (12B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, GPT-6.2 Sol |
+| Bengali | Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, Gemini 4 Carbon, GPT-6.2 Sol, Grok 4.7 |
+| Portuguese | Qwen 3.5 9B (reasoning off) (9B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna |
+
+The same marks are in `public/models/board.json`, which the app's models page draws as boxes: a solid box for recommended, a dashed one for provisional.
+
 ## What changed in this edition
 
+- **Since the ladder was run.** A conversation test and a recommendation rule have been added (see "Recommended models" above and "The conversation test" below); no model has sat the test yet, so every recommendation is provisional. A model that is fit on the paper is no longer acceptable on that alone.
 - **Cut-offs.** Fit is now **90** and usable **85** (they were 86 and 74) — the owner's decision: "Fit should be 90 %, we want people to study accurate information. Usable can be at 85 %." The grammar floors are unchanged (0.8 for fit, 0.65 for usable).
 - **Paper.** A new content snapshot with the intermediate material in it, a new seed, and a paper of which half is B1–B2, reported as its own sub-score. A model can now be **fit for beginners only** (🔰).
 - **Verdicts.** Of the 181 model × language pairs on both tables, **60 changed verdict** (usable → not recommended: 32; fit → usable: 18; fit → not recommended: 8; usable → fit: 2). Before (exam 2026-12-28.1): 108 fit, 45 usable, 28 not recommended. Now: 84 fit (4 of them for beginners only), 29 usable, 68 not recommended.
 - **This table**: 30 models, 195 model × language pairs — 91 fit, 5 fit for beginners only, 31 usable, 68 not recommended.
-- **Open models fit in all seven languages** (smallest first): **Mistral 5 Nano 95B (A7B)** (95B), **Mistral 5 Flash 422B (A24B)** (422B). Fit for intermediate material in all seven: **Mistral 5 Flash 422B (A24B)** (422B).
-- **Closed cloud models fit in all seven**: **Claude Haiku 5.5**, **DeepSeek V4.1 Flash**, **GPT-6 Luna**. Fit for intermediate material in all seven: **Claude Haiku 5.5**, **DeepSeek V4.1 Flash**, **GPT-6 Luna**.
+- **Open models fit in all seven languages** (smallest first): **Mistral 5 Nano 95B (A7B)** (95B), **Mistral 5 Flash 422B (A24B)** (422B), **DeepSeek V4.1 Flash** (763B). Fit for intermediate material in all seven: **Mistral 5 Flash 422B (A24B)** (422B), **DeepSeek V4.1 Flash** (763B).
+- **Closed cloud models fit in all seven**: **Claude Haiku 5.5**, **GPT-6 Luna**. Fit for intermediate material in all seven: **Claude Haiku 5.5**, **GPT-6 Luna**.
 
 | Language | Smallest open model fit (at least for beginners) | Smallest fit for intermediate material too | Smallest at least usable |
 | --- | --- | --- | --- |
@@ -40,6 +66,7 @@ that sends the app's real prompts and scores the replies against the vetted cont
 
 🟢 **fit** — overall 90 or more, and 85 or more on intermediate (B1–B2) material · 🔰 **fit for beginners only** — overall 90 or more, but under 85 on intermediate material ·
 🟡 **usable** — 85 to 89: expect mistakes · 🔴 **not recommended** — under 85, or a floor missed (see "Verdict rules").
+⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — meets everything measured so far; the conversation test is still to come.
 
 The big number is the overall score out of 100; under it, the sub-scores on basic (A1–A2) and intermediate (B1–B2) material. Scores are whole points, rounded down. Every model sat the full exam (120–129 items per language). · = not run.
 
@@ -51,37 +78,37 @@ The big number is the overall score out of 100; under it, the sub-scores on basi
 | **Gemma 3 4B**<br><sub>`google/gemma-3-4b-it`</sub> | 4.3B | 🔴 64<br><sub>65 · 56</sub> | 🔴 66<br><sub>66 · 57</sub> | 🔴 79<br><sub>85 · 67</sub> | 🔴 64<br><sub>62 · 58</sub> | 🔴 84<br><sub>82 · 82</sub> | 🔴 67<br><sub>67 · 59</sub> | 🔴 74<br><sub>72 · 69</sub> |
 | **Llama 3.1 8B**<br><sub>`meta-llama/llama-3.1-8b-instruct`</sub> | 8B | 🔴 81<br><sub>86 · 69</sub> | 🔴 73<br><sub>68 · 70</sub> | 🔴 81<br><sub>80 · 79</sub> | 🔴 57<br><sub>52 · 50</sub> | 🔴 84<br><sub>80 · 84</sub> | 🔴 69<br><sub>70 · 59</sub> | 🔴 73<br><sub>69 · 70</sub> |
 | **Ministral 3 8B**<br><sub>`mistralai/ministral-8b-2512`</sub> | 8B | 🔴 79<br><sub>78 · 74</sub> | 🔴 75<br><sub>75 · 68</sub> | 🔴 84<br><sub>84 · 80</sub> | 🔴 69<br><sub>61 · 70</sub> | 🟡 86<br><sub>84 · 86</sub> | 🔴 68<br><sub>70 · 57</sub> | 🔴 83<br><sub>79 · 84</sub> |
-| **Qwen 3.5 9B (reasoning off)**<br><sub>`qwen/qwen3.5-9b`</sub> | 9B | 🔴 83<br><sub>86 · 74</sub> | 🔴 79<br><sub>76 · 74</sub> | 🟡 85<br><sub>84 · 83</sub> | 🔴 74<br><sub>69 · 71</sub> | 🟡 86<br><sub>84 · 84</sub> | 🔴 74<br><sub>78 · 63</sub> | 🟢 90<br><sub>87 · 91</sub> |
-| **Gemma 3 12B**<br><sub>`google/gemma-3-12b-it`</sub> | 12B | 🔴 79<br><sub>83 · 69</sub> | 🔴 82<br><sub>81 · 77</sub> | 🟢 90<br><sub>86 · 92</sub> | 🔴 83<br><sub>84 · 77</sub> | 🟢 90<br><sub>92 · 86</sub> | 🔴 76<br><sub>76 · 70</sub> | 🟡 88<br><sub>87 · 86</sub> |
+| **Qwen 3.5 9B (reasoning off)**<br><sub>`qwen/qwen3.5-9b`</sub> | 9B | 🔴 83<br><sub>86 · 74</sub> | 🔴 79<br><sub>76 · 74</sub> | 🟡 85<br><sub>84 · 83</sub> | 🔴 74<br><sub>69 · 71</sub> | 🟡 86<br><sub>84 · 84</sub> | 🔴 74<br><sub>78 · 63</sub> | 🟢 90 ☆<br><sub>87 · 91</sub> |
+| **Gemma 3 12B**<br><sub>`google/gemma-3-12b-it`</sub> | 12B | 🔴 79<br><sub>83 · 69</sub> | 🔴 82<br><sub>81 · 77</sub> | 🟢 90 ☆<br><sub>86 · 92</sub> | 🔴 83<br><sub>84 · 77</sub> | 🟢 90 ☆<br><sub>92 · 86</sub> | 🔴 76<br><sub>76 · 70</sub> | 🟡 88<br><sub>87 · 86</sub> |
 | **Mistral Nemo 12B**<br><sub>`mistralai/mistral-nemo`</sub> | 12B | 🔴 75<br><sub>76 · 65</sub> | 🔴 68<br><sub>72 · 56</sub> | 🔴 82<br><sub>86 · 74</sub> | 🔴 52<br><sub>46 · 47</sub> | 🟡 86<br><sub>83 · 86</sub> | 🔴 55<br><sub>58 · 43</sub> | 🔴 82<br><sub>75 · 86</sub> |
-| **Ministral 3 14B**<br><sub>`mistralai/ministral-14b-2512`</sub> | 14B | 🔴 82<br><sub>82 · 76</sub> | 🔴 84<br><sub>90 · 72</sub> | 🟢 91<br><sub>89 · 92</sub> | 🔴 72<br><sub>66 · 70</sub> | 🟡 88<br><sub>89 · 84</sub> | 🔴 71<br><sub>68 · 65</sub> | 🔴 78<br><sub>70 · 81</sub> |
+| **Ministral 3 14B**<br><sub>`mistralai/ministral-14b-2512`</sub> | 14B | 🔴 82<br><sub>82 · 76</sub> | 🔴 84<br><sub>90 · 72</sub> | 🟢 91 ☆<br><sub>89 · 92</sub> | 🔴 72<br><sub>66 · 70</sub> | 🟡 88<br><sub>89 · 84</sub> | 🔴 71<br><sub>68 · 65</sub> | 🔴 78<br><sub>70 · 81</sub> |
 | **Phi-4 14B**<br><sub>`microsoft/phi-4`</sub> | 15B | 🟡 88<br><sub>90 · 83</sub> | 🟡 87<br><sub>87 · 83</sub> | 🟡 88<br><sub>92 · 82</sub> | 🔴 69<br><sub>66 · 64</sub> | 🟢 91<br><sub>83 · 98</sub> | 🔴 74<br><sub>77 · 67</sub> | 🔴 81<br><sub>75 · 82</sub> |
-| **gpt-oss 20B**<br><sub>`openai/gpt-oss-20b`</sub> | 21B | 🟡 88<br><sub>92 · 80</sub> | 🔴 78<br><sub>81 · 69</sub> | 🟢 90<br><sub>89 · 89</sub> | 🔴 73<br><sub>71 · 66</sub> | 🟢 92<br><sub>96 · 87</sub> | 🔴 80<br><sub>89 · 67</sub> | 🔴 81<br><sub>79 · 79</sub> |
-| **Mistral Small 3.2 24B**<br><sub>`mistralai/mistral-small-3.2-24b-instruct`</sub> | 24B | 🔴 81<br><sub>77 · 78</sub> | 🔴 80<br><sub>77 · 77</sub> | 🟢 92<br><sub>93 · 89</sub> | 🔴 73<br><sub>73 · 66</sub> | 🟢 97<br><sub>96 · 97</sub> | 🔴 76<br><sub>81 · 64</sub> | 🟡 88<br><sub>91 · 81</sub> |
-| **Gemma 4 26B (A4B) (reasoning off)**<br><sub>`google/gemma-4-26b-a4b-it`</sub> | 26B | 🟢 92<br><sub>96 · 87</sub> | 🟢 95<br><sub>94 · 96</sub> | 🟢 97<br><sub>98 · 96</sub> | 🟢 90<br><sub>90 · 87</sub> | 🟢 96<br><sub>99 · 92</sub> | 🟡 86<br><sub>87 · 81</sub> | 🟢 95<br><sub>94 · 95</sub> |
-| **Gemma 4 26B (A4B)**<br><sub>`google/gemma-4-26b-a4b-it`</sub> | 26B | 🟡 89<br><sub>89 · 84</sub> | 🟡 86<br><sub>88 · 80</sub> | 🟢 99<br><sub>99 · 98</sub> | 🟢 91<br><sub>92 · 87</sub> | 🟢 99<br><sub>98 · 100</sub> | 🟡 87<br><sub>93 · 77</sub> | 🟢 93<br><sub>87 · 96</sub> |
-| **Qwen 3.8 27B (reasoning off)**<br><sub>`qwen/qwen3.8-27b`</sub> | 27B | 🟡 89<br><sub>94 · 81</sub> | 🟡 87<br><sub>94 · 76</sub> | 🟢 93<br><sub>92 · 92</sub> | 🔴 84<br><sub>78 · 86</sub> | 🟢 94<br><sub>94 · 93</sub> | 🔴 82<br><sub>84 · 76</sub> | 🟢 96<br><sub>92 · 99</sub> |
-| **Gemma 3 27B**<br><sub>`google/gemma-3-27b-it`</sub> | 27B | 🔴 84<br><sub>83 · 79</sub> | 🔴 82<br><sub>86 · 72</sub> | 🟡 89<br><sub>86 · 91</sub> | 🟡 87<br><sub>86 · 85</sub> | 🟢 92<br><sub>90 · 93</sub> | 🟡 86<br><sub>88 · 80</sub> | 🟢 92<br><sub>93 · 90</sub> |
-| **Gemma 4 31B (reasoning off)**<br><sub>`google/gemma-4-31b-it`</sub> | 31B | 🔰 91<br><sub>97 · 81</sub> | 🟢 94<br><sub>92 · 94</sub> | 🟢 96<br><sub>93 · 97</sub> | 🟢 91<br><sub>89 · 90</sub> | 🟢 96<br><sub>96 · 95</sub> | 🟡 89<br><sub>94 · 80</sub> | 🟢 92<br><sub>89 · 93</sub> |
-| **Gemma 4 31B**<br><sub>`google/gemma-4-31b-it`</sub> | 31B | 🟢 96<br><sub>98 · 92</sub> | 🟢 96<br><sub>95 · 96</sub> | 🟢 98<br><sub>99 · 97</sub> | 🟡 89<br><sub>87 · 89</sub> | 🟢 98<br><sub>98 · 98</sub> | 🔰 90<br><sub>91 · 84</sub> | 🟢 95<br><sub>92 · 97</sub> |
-| **Qwen 4 35B (A3B)**<br><sub>`qwen/qwen4-35b-a3b`</sub> | 35B | 🟢 93<br><sub>91 · 94</sub> | 🟢 92<br><sub>87 · 95</sub> | 🟡 89<br><sub>90 · 87</sub> | 🟢 91<br><sub>88 · 92</sub> | 🟢 95<br><sub>96 · 93</sub> | 🔴 84<br><sub>87 · 76</sub> | 🟢 96<br><sub>94 · 96</sub> |
+| **gpt-oss 20B**<br><sub>`openai/gpt-oss-20b`</sub> | 21B | 🟡 88<br><sub>92 · 80</sub> | 🔴 78<br><sub>81 · 69</sub> | 🟢 90 ☆<br><sub>89 · 89</sub> | 🔴 73<br><sub>71 · 66</sub> | 🟢 92 ☆<br><sub>96 · 87</sub> | 🔴 80<br><sub>89 · 67</sub> | 🔴 81<br><sub>79 · 79</sub> |
+| **Mistral Small 3.2 24B**<br><sub>`mistralai/mistral-small-3.2-24b-instruct`</sub> | 24B | 🔴 81<br><sub>77 · 78</sub> | 🔴 80<br><sub>77 · 77</sub> | 🟢 92 ☆<br><sub>93 · 89</sub> | 🔴 73<br><sub>73 · 66</sub> | 🟢 97 ☆<br><sub>96 · 97</sub> | 🔴 76<br><sub>81 · 64</sub> | 🟡 88<br><sub>91 · 81</sub> |
+| **Gemma 4 26B (A4B) (reasoning off)**<br><sub>`google/gemma-4-26b-a4b-it`</sub> | 26B | 🟢 92 ☆<br><sub>96 · 87</sub> | 🟢 95 ☆<br><sub>94 · 96</sub> | 🟢 97 ☆<br><sub>98 · 96</sub> | 🟢 90 ☆<br><sub>90 · 87</sub> | 🟢 96 ☆<br><sub>99 · 92</sub> | 🟡 86<br><sub>87 · 81</sub> | 🟢 95 ☆<br><sub>94 · 95</sub> |
+| **Gemma 4 26B (A4B)**<br><sub>`google/gemma-4-26b-a4b-it`</sub> | 26B | 🟡 89<br><sub>89 · 84</sub> | 🟡 86<br><sub>88 · 80</sub> | 🟢 99 ☆<br><sub>99 · 98</sub> | 🟢 91 ☆<br><sub>92 · 87</sub> | 🟢 99 ☆<br><sub>98 · 100</sub> | 🟡 87<br><sub>93 · 77</sub> | 🟢 93 ☆<br><sub>87 · 96</sub> |
+| **Qwen 3.8 27B (reasoning off)**<br><sub>`qwen/qwen3.8-27b`</sub> | 27B | 🟡 89<br><sub>94 · 81</sub> | 🟡 87<br><sub>94 · 76</sub> | 🟢 93 ☆<br><sub>92 · 92</sub> | 🔴 84<br><sub>78 · 86</sub> | 🟢 94 ☆<br><sub>94 · 93</sub> | 🔴 82<br><sub>84 · 76</sub> | 🟢 96 ☆<br><sub>92 · 99</sub> |
+| **Gemma 3 27B**<br><sub>`google/gemma-3-27b-it`</sub> | 27B | 🔴 84<br><sub>83 · 79</sub> | 🔴 82<br><sub>86 · 72</sub> | 🟡 89<br><sub>86 · 91</sub> | 🟡 87<br><sub>86 · 85</sub> | 🟢 92 ☆<br><sub>90 · 93</sub> | 🟡 86<br><sub>88 · 80</sub> | 🟢 92 ☆<br><sub>93 · 90</sub> |
+| **Gemma 4 31B (reasoning off)**<br><sub>`google/gemma-4-31b-it`</sub> | 31B | 🔰 91<br><sub>97 · 81</sub> | 🟢 94 ☆<br><sub>92 · 94</sub> | 🟢 96 ☆<br><sub>93 · 97</sub> | 🟢 91 ☆<br><sub>89 · 90</sub> | 🟢 96 ☆<br><sub>96 · 95</sub> | 🟡 89<br><sub>94 · 80</sub> | 🟢 92 ☆<br><sub>89 · 93</sub> |
+| **Gemma 4 31B**<br><sub>`google/gemma-4-31b-it`</sub> | 31B | 🟢 96 ☆<br><sub>98 · 92</sub> | 🟢 96 ☆<br><sub>95 · 96</sub> | 🟢 98 ☆<br><sub>99 · 97</sub> | 🟡 89<br><sub>87 · 89</sub> | 🟢 98 ☆<br><sub>98 · 98</sub> | 🔰 90<br><sub>91 · 84</sub> | 🟢 95 ☆<br><sub>92 · 97</sub> |
+| **Qwen 4 35B (A3B)**<br><sub>`qwen/qwen4-35b-a3b`</sub> | 35B | 🟢 93 ☆<br><sub>91 · 94</sub> | 🟢 92 ☆<br><sub>87 · 95</sub> | 🟡 89<br><sub>90 · 87</sub> | 🟢 91 ☆<br><sub>88 · 92</sub> | 🟢 95 ☆<br><sub>96 · 93</sub> | 🔴 84<br><sub>87 · 76</sub> | 🟢 96 ☆<br><sub>94 · 96</sub> |
 | **Llama 3.3 70B**<br><sub>`meta-llama/llama-3.3-70b-instruct`</sub> | 71B | 🔴 77<br><sub>75 · 72</sub> | 🔴 78<br><sub>77 · 72</sub> | 🔴 82<br><sub>81 · 79</sub> | 🔴 76<br><sub>74 · 71</sub> | 🟡 87<br><sub>88 · 84</sub> | 🔴 75<br><sub>68 · 76</sub> | 🟡 86<br><sub>85 · 83</sub> |
-| **Mistral 5 Nano 95B (A7B)**<br><sub>`mistralai/mistral-5-nano`</sub> | 95B | 🟢 92<br><sub>95 · 86</sub> | 🟢 90<br><sub>87 · 90</sub> | 🔰 92<br><sub>99 · 83</sub> | 🔰 90<br><sub>94 · 84</sub> | 🟢 94<br><sub>96 · 92</sub> | 🟢 91<br><sub>91 · 89</sub> | 🟢 94<br><sub>93 · 95</sub> |
-| **gpt-oss 120B**<br><sub>`openai/gpt-oss-120b`</sub> | 117B | 🟢 91<br><sub>90 · 89</sub> | 🟡 86<br><sub>93 · 73</sub> | 🟢 96<br><sub>99 · 92</sub> | 🔴 84<br><sub>81 · 82</sub> | 🟢 96<br><sub>97 · 95</sub> | 🟡 85<br><sub>90 · 75</sub> | 🟡 87<br><sub>87 · 84</sub> |
-| **Mistral 5 Flash 422B (A24B)**<br><sub>`mistralai/mistral-5-flash`</sub> | 422B | 🟢 95<br><sub>98 · 89</sub> | 🟢 95<br><sub>95 · 93</sub> | 🟢 94<br><sub>92 · 94</sub> | 🟢 92<br><sub>92 · 91</sub> | 🟢 98<br><sub>98 · 97</sub> | 🟢 92<br><sub>94 · 87</sub> | 🟢 95<br><sub>94 · 95</sub> |
+| **Mistral 5 Nano 95B (A7B)**<br><sub>`mistralai/mistral-5-nano`</sub> | 95B | 🟢 92 ☆<br><sub>95 · 86</sub> | 🟢 90 ☆<br><sub>87 · 90</sub> | 🔰 92<br><sub>99 · 83</sub> | 🔰 90<br><sub>94 · 84</sub> | 🟢 94 ☆<br><sub>96 · 92</sub> | 🟢 91 ☆<br><sub>91 · 89</sub> | 🟢 94 ☆<br><sub>93 · 95</sub> |
+| **gpt-oss 120B**<br><sub>`openai/gpt-oss-120b`</sub> | 117B | 🟢 91 ☆<br><sub>90 · 89</sub> | 🟡 86<br><sub>93 · 73</sub> | 🟢 96 ☆<br><sub>99 · 92</sub> | 🔴 84<br><sub>81 · 82</sub> | 🟢 96 ☆<br><sub>97 · 95</sub> | 🟡 85<br><sub>90 · 75</sub> | 🟡 87<br><sub>87 · 84</sub> |
+| **Mistral 5 Flash 422B (A24B)**<br><sub>`mistralai/mistral-5-flash`</sub> | 422B | 🟢 95 ☆<br><sub>98 · 89</sub> | 🟢 95 ☆<br><sub>95 · 93</sub> | 🟢 94 ☆<br><sub>92 · 94</sub> | 🟢 92 ☆<br><sub>92 · 91</sub> | 🟢 98 ☆<br><sub>98 · 97</sub> | 🟢 92 ☆<br><sub>94 · 87</sub> | 🟢 95 ☆<br><sub>94 · 95</sub> |
+| **DeepSeek V4.1 Flash**<br><sub>`deepseek/deepseek-v4.1-flash`</sub> | 763B | 🟢 98 ☆<br><sub>99 · 97</sub> | 🟢 98 ☆<br><sub>99 · 96</sub> | 🟢 99 ☆<br><sub>100 · 98</sub> | 🟢 94 ☆<br><sub>93 · 93</sub> | 🟢 98 ☆<br><sub>98 · 97</sub> | 🟢 96 ☆<br><sub>95 · 95</sub> | 🟢 97 ☆<br><sub>98 · 95</sub> |
 
 #### Closed cloud models (through OpenRouter)
 
 | Model | Size | Mandarin | Hindi | Spanish | Arabic | French | Bengali | Portuguese |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Claude Haiku 5.5**<br><sub>`anthropic/claude-haiku-5.5`</sub> | small | 🟢 91<br><sub>93 · 88</sub> | 🟢 96<br><sub>96 · 95</sub> | 🟢 97<br><sub>96 · 97</sub> | 🟢 95<br><sub>94 · 94</sub> | 🟢 95<br><sub>94 · 95</sub> | 🟢 92<br><sub>92 · 90</sub> | 🟢 94<br><sub>91 · 96</sub> |
-| **DeepSeek V4.1 Flash**<br><sub>`deepseek/deepseek-v4.1-flash`</sub> | small | 🟢 98<br><sub>99 · 97</sub> | 🟢 98<br><sub>99 · 96</sub> | 🟢 99<br><sub>100 · 98</sub> | 🟢 94<br><sub>93 · 93</sub> | 🟢 98<br><sub>98 · 97</sub> | 🟢 96<br><sub>95 · 95</sub> | 🟢 97<br><sub>98 · 95</sub> |
-| **Gemini 3.5 Flash-Lite**<br><sub>`google/gemini-3.5-flash-lite`</sub> | small | 🔰 90<br><sub>93 · 84</sub> | 🟡 89<br><sub>85 · 91</sub> | 🟢 95<br><sub>95 · 95</sub> | 🟡 85<br><sub>89 · 76</sub> | 🟢 96<br><sub>97 · 94</sub> | 🟡 88<br><sub>88 · 84</sub> | 🟢 92<br><sub>91 · 91</sub> |
-| **GPT-6 Luna**<br><sub>`openai/gpt-6-luna`</sub> | small | 🟢 93<br><sub>94 · 91</sub> | 🟢 95<br><sub>93 · 97</sub> | 🟢 96<br><sub>94 · 97</sub> | 🟢 95<br><sub>94 · 95</sub> | 🟢 96<br><sub>98 · 94</sub> | 🟢 98<br><sub>97 · 98</sub> | 🟢 94<br><sub>88 · 97</sub> |
-| **Claude Sonnet 5.6**<br><sub>`anthropic/claude-sonnet-5.6`</sub> | flagship | 🟢 98<br><sub>98 · 98</sub> | 🟢 98<br><sub>98 · 98</sub> | 🟢 100<br><sub>100 · 100</sub> | 🟢 97<br><sub>97 · 97</sub> | · | 🟢 97<br><sub>99 · 95</sub> | · |
-| **Gemini 4 Carbon**<br><sub>`google/gemini-4-carbon`</sub> | flagship | · | · | · | · | · | 🟢 97<br><sub>95 · 97</sub> | · |
-| **GPT-6.2 Sol**<br><sub>`openai/gpt-6.2-sol`</sub> | flagship | 🟢 97<br><sub>95 · 97</sub> | 🟢 95<br><sub>93 · 96</sub> | 🟢 99<br><sub>99 · 99</sub> | 🟢 96<br><sub>97 · 93</sub> | 🟢 97<br><sub>95 · 98</sub> | 🟢 94<br><sub>90 · 96</sub> | · |
-| **Grok 4.7**<br><sub>`x-ai/grok-4.7`</sub> | flagship | · | · | · | · | · | 🟢 93<br><sub>94 · 90</sub> | · |
+| **Claude Haiku 5.5**<br><sub>`anthropic/claude-haiku-5.5`</sub> | small | 🟢 91 ☆<br><sub>93 · 88</sub> | 🟢 96 ☆<br><sub>96 · 95</sub> | 🟢 97 ☆<br><sub>96 · 97</sub> | 🟢 95 ☆<br><sub>94 · 94</sub> | 🟢 95 ☆<br><sub>94 · 95</sub> | 🟢 92 ☆<br><sub>92 · 90</sub> | 🟢 94 ☆<br><sub>91 · 96</sub> |
+| **Gemini 3.5 Flash-Lite**<br><sub>`google/gemini-3.5-flash-lite`</sub> | small | 🔰 90<br><sub>93 · 84</sub> | 🟡 89<br><sub>85 · 91</sub> | 🟢 95 ☆<br><sub>95 · 95</sub> | 🟡 85<br><sub>89 · 76</sub> | 🟢 96 ☆<br><sub>97 · 94</sub> | 🟡 88<br><sub>88 · 84</sub> | 🟢 92 ☆<br><sub>91 · 91</sub> |
+| **GPT-6 Luna**<br><sub>`openai/gpt-6-luna`</sub> | small | 🟢 93 ☆<br><sub>94 · 91</sub> | 🟢 95 ☆<br><sub>93 · 97</sub> | 🟢 96 ☆<br><sub>94 · 97</sub> | 🟢 95 ☆<br><sub>94 · 95</sub> | 🟢 96 ☆<br><sub>98 · 94</sub> | 🟢 98 ☆<br><sub>97 · 98</sub> | 🟢 94 ☆<br><sub>88 · 97</sub> |
+| **Claude Sonnet 5.6**<br><sub>`anthropic/claude-sonnet-5.6`</sub> | flagship | 🟢 98 ☆<br><sub>98 · 98</sub> | 🟢 98 ☆<br><sub>98 · 98</sub> | 🟢 100 ☆<br><sub>100 · 100</sub> | 🟢 97 ☆<br><sub>97 · 97</sub> | · | 🟢 97 ☆<br><sub>99 · 95</sub> | · |
+| **Gemini 4 Carbon**<br><sub>`google/gemini-4-carbon`</sub> | flagship | · | · | · | · | · | 🟢 97 ☆<br><sub>95 · 97</sub> | · |
+| **GPT-6.2 Sol**<br><sub>`openai/gpt-6.2-sol`</sub> | flagship | 🟢 97 ☆<br><sub>95 · 97</sub> | 🟢 95 ☆<br><sub>93 · 96</sub> | 🟢 99 ☆<br><sub>99 · 99</sub> | 🟢 96 ☆<br><sub>97 · 93</sub> | 🟢 97 ☆<br><sub>95 · 98</sub> | 🟢 94 ☆<br><sub>90 · 96</sub> | · |
+| **Grok 4.7**<br><sub>`x-ai/grok-4.7`</sub> | flagship | · | · | · | · | · | 🟢 93 ☆<br><sub>94 · 90</sub> | · |
 
 ## Which models are fit to teach intermediate material?
 
@@ -111,8 +138,8 @@ The number is the sub-score on the B1–B2 half of the paper (16 grammar gaps, 1
 | Mistral 5 Nano 95B (A7B) | 95B | 🟢 86 | 🟢 90 | 🔰 83 | 🔰 84 | 🟢 92 | 🟢 89 | 🟢 95 |
 | gpt-oss 120B | 117B | 🟢 89 | ▫️ 73 | 🟢 92 | ▫️ 82 | 🟢 95 | ▫️ 75 | ▫️ 84 |
 | Mistral 5 Flash 422B (A24B) | 422B | 🟢 89 | 🟢 93 | 🟢 94 | 🟢 91 | 🟢 97 | 🟢 87 | 🟢 95 |
+| DeepSeek V4.1 Flash | 763B | 🟢 97 | 🟢 96 | 🟢 98 | 🟢 93 | 🟢 97 | 🟢 95 | 🟢 95 |
 | Claude Haiku 5.5 | small | 🟢 88 | 🟢 95 | 🟢 97 | 🟢 94 | 🟢 95 | 🟢 90 | 🟢 96 |
-| DeepSeek V4.1 Flash | small | 🟢 97 | 🟢 96 | 🟢 98 | 🟢 93 | 🟢 97 | 🟢 95 | 🟢 95 |
 | Gemini 3.5 Flash-Lite | small | 🔰 84 | ▫️ 91 | 🟢 95 | ▫️ 76 | 🟢 94 | ▫️ 84 | 🟢 91 |
 | GPT-6 Luna | small | 🟢 91 | 🟢 97 | 🟢 97 | 🟢 95 | 🟢 94 | 🟢 98 | 🟢 97 |
 | Claude Sonnet 5.6 | flagship | 🟢 98 | 🟢 98 | 🟢 100 | 🟢 97 | · | 🟢 95 | · |
@@ -122,13 +149,27 @@ The number is the sub-score on the B1–B2 half of the paper (16 grammar gaps, 1
 
 Fit to teach intermediate material, by language (open models smallest first):
 
-- **Mandarin Chinese** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
-- **Hindi** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
-- **Spanish** — open: Gemma 3 12B (12B), Ministral 3 14B (14B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
-- **Arabic** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Gemma 4 31B (reasoning off) (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
-- **French** — open: Gemma 3 12B (12B), Phi-4 14B (15B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, Gemini 3.5 Flash-Lite, GPT-6 Luna, GPT-6.2 Sol.
-- **Bengali** — open: Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, GPT-6 Luna, Claude Sonnet 5.6, Gemini 4 Carbon, GPT-6.2 Sol, Grok 4.7.
-- **Portuguese** — open: Qwen 3.5 9B (reasoning off) (9B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B); closed: Claude Haiku 5.5, DeepSeek V4.1 Flash, Gemini 3.5 Flash-Lite, GPT-6 Luna.
+- **Mandarin Chinese** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
+- **Hindi** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
+- **Spanish** — open: Gemma 3 12B (12B), Ministral 3 14B (14B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
+- **Arabic** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Gemma 4 31B (reasoning off) (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
+- **French** — open: Gemma 3 12B (12B), Phi-4 14B (15B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, GPT-6.2 Sol.
+- **Bengali** — open: Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, Gemini 4 Carbon, GPT-6.2 Sol, Grok 4.7.
+- **Portuguese** — open: Qwen 3.5 9B (reasoning off) (9B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 3 27B (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna.
+
+## The conversation test
+
+A paper cannot show whether a model can hold a conversation: on the paper, a role-play turn that is short, in the language and no repeat scores full marks even when it is not a sentence. So a model is only acceptable if it also passes the **conversation test**:
+
+- **Eight whole conversations per language** — two at each of A1, A2, B1, B2, on the pack's own tasks (one personal conversation, one discussion, one situation played in a variation) — through the app's real tutor: its opening, its turns, its goal ticks, its look back afterwards.
+- The learner is **scripted, with the truth written down**: which goal steps each turn completes, which step is never done, which mistake is planted in which turn and how it should be corrected (`scripts/qualify/conversations/`).
+- **Checked automatically**, per tutor line: right language and script, no English, no correcting or teaching in the flow of talk, within the length allowed, not a line it already said, a goodbye when the learner says goodbye; per conversation: vocabulary inside the level's frequency band, questions about the learner in a personal conversation, a view of its own in a discussion, goal ticks against the truth in both directions (a tick for something never done is a failure, and so is a step done and never ticked), and a debrief that finds the planted mistakes, corrects them as the key does, and "corrects" nothing that was right.
+- **Read**, per tutor line, by a reader who does not know which model wrote it: is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.
+- **Score** out of 100, at each level and overall: correct language 30 · an answer to the learner 12 · natural 8 · conduct of the lines 20 · goal ticks 20 · debrief 10. "Correct" is steep: every tenth of the lines with a mistake costs a third of its 30 points. Until the lines have been read, the score rests on the automatic half alone and is marked *unread*.
+
+Learner scripts exist for: French (still to be written: Mandarin Chinese, Hindi, Spanish, Arabic, Bengali, Portuguese). A language without a script cannot sit the test, and no model can be recommended in it.
+
+**No model has sat it yet.** The verdicts on this page are the paper's alone: no model has been tested in conversation, so none is recommended, and the best of them are provisional (☆).
 
 ## What size of model do I need to run myself?
 
@@ -142,7 +183,39 @@ Hardware is a rough guide for 4-bit quantised weights; the models here were serv
 | **8–9B**<br><sub>16 GB RAM or 8 GB GPU</sub> | 3 | 🔴 Qwen 3.5 9B<br><sub>0/3 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/3 fit</sub> | 🟡 Qwen 3.5 9B<br><sub>0/3 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/3 fit</sub> | 🟡 Ministral 3 8B<br><sub>0/3 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/3 fit</sub> | 🟢 Qwen 3.5 9B<br><sub>1/3 fit</sub> |
 | **12–14B**<br><sub>12 GB GPU or 24 GB RAM</sub> | 4 | 🟡 Phi-4 14B<br><sub>0/4 fit</sub> | 🟡 Phi-4 14B<br><sub>0/4 fit</sub> | 🟢 Ministral 3 14B<br><sub>2/4 fit</sub> | 🔴 Gemma 3 12B<br><sub>0/4 fit</sub> | 🟢 Phi-4 14B<br><sub>2/4 fit</sub> | 🔴 Gemma 3 12B<br><sub>0/4 fit</sub> | 🟡 Gemma 3 12B<br><sub>0/4 fit</sub> |
 | **20–35B**<br><sub>24 GB GPU or 32–48 GB Mac</sub> | 9 | 🟢 Gemma 4 31B<br><sub>4/9 fit</sub> | 🟢 Gemma 4 31B<br><sub>4/9 fit</sub> | 🟢 Gemma 4 26B<br><sub>7/9 fit</sub> | 🟢 Qwen 4 35B<br><sub>4/9 fit</sub> | 🟢 Gemma 4 26B<br><sub>9/9 fit</sub> | 🔰 Gemma 4 31B<br><sub>1/9 fit</sub> | 🟢 Qwen 3.8 27B<br><sub>7/9 fit</sub> |
-| **70B and up**<br><sub>48 GB+ GPU or 64 GB+ Mac</sub> | 4 | 🟢 Mistral 5 Flash 422B<br><sub>3/4 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>2/4 fit</sub> | 🟢 gpt-oss 120B<br><sub>3/4 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>2/4 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>3/4 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>2/4 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>2/4 fit</sub> |
+| **70B and up**<br><sub>48 GB+ GPU or 64 GB+ Mac</sub> | 5 | 🟢 DeepSeek V4.1 Flash<br><sub>4/5 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/5 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>4/5 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/5 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>4/5 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/5 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/5 fit</sub> |
+
+## Test a model yourself
+
+The table above is what we could reach. To know how **your** model does on **your** machine, sit it the same exam. You need this repository with its dependencies installed (`pnpm install`) and any server that speaks the OpenAI chat API.
+
+**Ollama** (default port 11434) — no key needed:
+
+```
+ollama pull gemma3:12b            # or whichever model you want to try
+pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:11434/v1 --model gemma3:12b --full --resume --skip-done
+```
+
+**LM Studio** (start its local server; default port 1234) — the model name is the one LM Studio shows:
+
+```
+pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:1234/v1 --model google/gemma-3-12b --full --resume --skip-done
+```
+
+**Any other OpenAI-compatible server** (llama.cpp, vLLM, a box on your network or tailnet, a cloud provider) — the key, if the server wants one, is read from an environment variable and is never printed or written anywhere:
+
+```
+export MY_KEY=…
+pnpm exec tsx scripts/qualify/run.ts --base-url http://my-box:8080/v1 --model my-model --key-env MY_KEY --full --resume --skip-done
+```
+
+- `--full` is the whole exam and, for every language that has a learner script, the conversation test. Leave it out for the short check the app runs when you connect a model.
+- `--langs fr,es` sits only those languages. `--resume --skip-done` lets you stop and run the same command again: finished languages are left alone, an interrupted one carries on where it stopped.
+- On your own machine — this computer, or a box on your network or tailnet — the exam runs one question at a time and waits up to 20 minutes for each (100 for a whole conversation). Per language it makes about 270 requests and reads about 150 000 tokens. Our estimate, not yet measured on real hardware: an hour or two for seven languages with a 12–30B model on a graphics card that holds it; a night on a CPU.
+- The conversation test gives the tutor time for its bookkeeping, so that a slow machine is not scored as a tutor that loses track. Add `--app-limits` to hold it to the app's own few seconds instead: that is what you would see in a lesson.
+- A reasoning model that "thinks" before each answer is slow and can run out of room for the answer itself. `--no-think` asks the server to switch that off.
+- The result is kept in `docs/models/results/local-<model>.json` (`<host>-<model>.json` for a server that is not on this machine), and this page and `public/models/board.json` are rebuilt with your model in them — with its verdict, and a ☆ if it meets everything that can be measured without a reader.
+- The conversations still have to be **read** before a model can be recommended: `--judge-sheet` writes the sheets, `--judgements <file>` takes the readers' answers in (see `src/qualify/README.md`).
 
 ## Not re-tested on this paper
 
@@ -164,14 +237,16 @@ These were not run on the new paper: the local models because the sandbox no lon
 
 _Written by the model-qualification team after reading the results. The tables on this page are generated; this section is not. It describes the second edition (exam version 2026-12-28.2): the owner's cut-offs — fit at 90, usable at 85 — and a paper of which half is intermediate material. The first edition's page, analysis and results are in `results/archive/2026-12-28.1/`._
 
+_Added on 29 December, with no new model run: (1) the **conversation test** and the **recommendation rule** at the top of this page. Everything below is about the paper alone; no model has sat the conversation test yet, so nothing here is a recommendation. The paper's role-play scores check conduct, not language (see "What not to trust") — that gap is what the conversation test is for. (2) A correction: **DeepSeek V4.1 Flash has open weights** (763B parameters, MIT licence). Earlier editions of this page listed it with the closed cloud models._
+
 **At 90, most of what a learner can run at home is no longer fit, and nothing they can run at home is fit to teach Bengali past the beginner's level.**
 
-- **Bengali.** No open model of a hostable size clears the bar for intermediate Bengali. Gemma 4 31B is the only one that reaches 90 overall, and it does so with 84 on the B1–B2 half: fit for beginners only. Usable: Gemma 4 31B with reasoning off (89), Gemma 4 26B (87; 86 with reasoning off), Gemma 3 27B (86), gpt-oss 120B (85). Qwen 4 35B is at 84, Qwen 3.8 27B at 82, and everything from 3B to 24B between 53 and 80. Fit for intermediate Bengali: Mistral 5 Nano (95B) and Mistral 5 Flash (422B) among open weights, and every closed model tested except Gemini 3.5 Flash-Lite (88).
+- **Bengali.** No open model of a hostable size clears the bar for intermediate Bengali. Gemma 4 31B is the only one that reaches 90 overall, and it does so with 84 on the B1–B2 half: fit for beginners only. Usable: Gemma 4 31B with reasoning off (89), Gemma 4 26B (87; 86 with reasoning off), Gemma 3 27B (86), gpt-oss 120B (85). Qwen 4 35B is at 84, Qwen 3.8 27B at 82, and everything from 3B to 24B between 53 and 80. Fit for intermediate Bengali: Mistral 5 Nano (95B), Mistral 5 Flash (422B) and DeepSeek V4.1 Flash (763B) among open weights — none of them a model for a home machine — and every closed model tested except Gemini 3.5 Flash-Lite (88).
 - **Arabic.** Fit from 26B: Gemma 4 26B (91; 90 with reasoning off), Gemma 4 31B with reasoning off (91; 89.8 with reasoning on), Qwen 4 35B (91). Usable: Gemma 3 27B (87). Everything smaller is not recommended (52–83), and so are Qwen 3.8 27B (84), Llama 3.3 70B (76) and gpt-oss 120B (84).
 - **Mandarin, Hindi.** Nothing under 26B is fit. Phi-4 is usable for both (88, 87) and gpt-oss 20B for Mandarin (88); the other 3–24B models are not recommended. Fit: Gemma 4 26B with reasoning off (92, 95), Gemma 4 31B (96, 96), Qwen 4 35B (93, 92).
 - **Spanish, French, Portuguese.** Fit starts at 9–12B, but thinly: Qwen 3.5 9B for Portuguese (90), Gemma 3 12B for Spanish and French (90 each), Ministral 3 14B for Spanish (91), Phi-4 for French (91) — each a model that is fit in one or two of the three and usable or worse in the rest. Fit in all three from 26B (Gemma 4 26B, Qwen 3.8 27B, Gemma 4 31B). Nothing at 3–8B is fit in any language; Ministral 3 8B is usable for French (86).
-- **One open model for everything.** None at a hostable size is fit in all seven. The nearest are **Gemma 4 26B with reasoning switched off** — fit in six, usable in Bengali (86) — and **Gemma 4 31B** — fit in five, 89.8 in Arabic, beginners only in Bengali. Above that, Mistral 5 Nano (95B, about 7B active) is fit in all seven but only for beginners in Spanish and Arabic, and Mistral 5 Flash (422B) is fit for intermediate material in all seven.
-- **Closed cloud models.** Claude Haiku 5.5, DeepSeek V4.1 Flash and GPT-6 Luna are fit, intermediate material included, in all seven languages. Claude Sonnet 5.6 and GPT-6.2 Sol are fit in every language they sat (five and six). Gemini 3.5 Flash-Lite, fit everywhere under the old cut-offs, is now fit in three, fit for beginners only in Mandarin and usable in Hindi, Arabic and Bengali.
+- **One open model for everything.** None at a hostable size is fit in all seven. The nearest are **Gemma 4 26B with reasoning switched off** — fit in six, usable in Bengali (86) — and **Gemma 4 31B** — fit in five, 89.8 in Arabic, beginners only in Bengali. Above that, Mistral 5 Nano (95B, about 7B active) is fit in all seven but only for beginners in Spanish and Arabic, and Mistral 5 Flash (422B) and DeepSeek V4.1 Flash (763B) are fit for intermediate material in all seven.
+- **Closed cloud models.** Claude Haiku 5.5 and GPT-6 Luna are fit, intermediate material included, in all seven languages. Claude Sonnet 5.6 and GPT-6.2 Sol are fit in every language they sat (five and six). Gemini 3.5 Flash-Lite, fit everywhere under the old cut-offs, is now fit in three, fit for beginners only in Mandarin and usable in Hindi, Arabic and Bengali.
 - **Size is not the thing.** Llama 3.3 70B is fit in no language (two usable); Gemma 4 26B beats it everywhere.
 
 ### Intermediate against basic
@@ -238,7 +313,7 @@ The first edition's examples stand (they are in the archived analysis): broken g
 
 ### What was run, and what was not
 
-- **Run on this paper, full exam, all seven languages**: 24 models through OpenRouter — the twenty open-weight models of the first ladder (Qwen 3.5 9B and Qwen 3.8 27B with reasoning off, as before) and Claude Haiku 5.5, DeepSeek V4.1 Flash, Gemini 3.5 Flash-Lite and GPT-6 Luna — plus Gemma 4 26B and Gemma 4 31B a second time with reasoning switched off. Harness settings as before: reasoning effort low where the provider reasons, off where noted.
+- **Run on this paper, full exam, all seven languages**: 24 models through OpenRouter — twenty-one with open weights (the twenty of the first ladder, Qwen 3.5 9B and Qwen 3.8 27B with reasoning off as before, and DeepSeek V4.1 Flash) and Claude Haiku 5.5, Gemini 3.5 Flash-Lite and GPT-6 Luna — plus Gemma 4 26B and Gemma 4 31B a second time with reasoning switched off. Harness settings as before: reasoning effort low where the provider reasons, off where noted.
 - **Run in part, because the account's credit ran out** (US$10 in all; this ladder had US$5.4 of it rather than the US$7 allowed): Claude Sonnet 5.6 — five languages, no French or Portuguese; GPT-6.2 Sol — six, no Portuguese; Gemini 4 Carbon and Grok 4.7 — Bengali only.
 - **Not run**: Claude Opus 5.6 (a full seven-language exam would have cost about US$4–5); Qwen 3.5 9B with reasoning on (on the first ladder it cost fourteen times as much as with reasoning off and timed out). Their earlier scores are under "Not re-tested on this paper".
 - **Local 4-bit models** could not be run again — the sandbox has no model server now. Their quick-exam scores from the first paper are carried in the same table, against today's cut-offs: under them Gemma 4 E4B is fit only for Spanish and nothing of 4B or less is usable for Hindi, Arabic or Bengali.
@@ -277,8 +352,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🟢 92 | 95 | 86 | 100 | 93 | 81 | 96 | 94 | 100 | 98 | 83 | 100 | gaps 100 · fix 75 · keep 83 · text 100 · tasks 97 · debrief 100 | gaps 87 · fix 75 · keep 100 · text 100 · tasks 100 · debrief 66 |  |
 | gpt-oss 120B | 🟢 91 | 90 | 89 | 100 | 90 | 85 | 100 | 100 | 100 | 97 | 78 | – | gaps 93 · fix 80 · keep 100 · text 100 · tasks 94 · debrief 76 | gaps 87 · fix 75 · keep 100 · text 100 · tasks 100 · debrief 80 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 95 | 98 | 89 | 100 | 100 | 81 | 100 | 100 | 100 | 98 | 86 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 97 · debrief 100 | gaps 100 · fix 50 · keep 100 · text 100 · tasks 100 · debrief 73 |  |
-| Claude Haiku 5.5 | 🟢 91 | 93 | 88 | 100 | 100 | 76 | 96 | 90 | 100 | 80 | 93 | 100 | gaps 100 · fix 77 · keep 83 · text 100 · tasks 85 · debrief 100 | gaps 100 · fix 57 · keep 100 · text 100 · tasks 75 · debrief 86 |  |
 | DeepSeek V4.1 Flash | 🟢 98 | 99 | 97 | 100 | 100 | 96 | 100 | 100 | 100 | 100 | 93 | 100 | gaps 100 · fix 92 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 97 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
+| Claude Haiku 5.5 | 🟢 91 | 93 | 88 | 100 | 100 | 76 | 96 | 90 | 100 | 80 | 93 | 100 | gaps 100 · fix 77 · keep 83 · text 100 · tasks 85 · debrief 100 | gaps 100 · fix 57 · keep 100 · text 100 · tasks 75 · debrief 86 |  |
 | Gemini 3.5 Flash-Lite | 🔰 90 | 93 | 84 | 100 | 96 | 85 | 96 | 100 | 52 | 94 | 93 | 100 | gaps 100 · fix 90 · keep 83 · text 59 · tasks 100 · debrief 100 | gaps 93 · fix 75 · keep 100 · text 45 · tasks 88 · debrief 86 |  |
 | GPT-6 Luna | 🟢 93 | 94 | 91 | 100 | 100 | 88 | 100 | 100 | 100 | 95 | 73 | – | gaps 100 · fix 80 · keep 100 · text 100 · tasks 91 · debrief 86 | gaps 100 · fix 82 · keep 100 · text 100 · tasks 100 · debrief 60 |  |
 | Claude Sonnet 5.6 | 🟢 98 | 98 | 98 | 100 | 100 | 93 | 100 | 100 | 100 | 98 | 100 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 97 · debrief 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
@@ -310,8 +385,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🟢 90 | 87 | 90 | 100 | 84 | 76 | 100 | 100 | 100 | 100 | 93 | 100 | gaps 81 · fix 57 · keep 100 · text 100 · tasks 100 · debrief 93 | gaps 87 · fix 67 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
 | gpt-oss 120B | 🟡 86 | 93 | 73 | 100 | 87 | 77 | 96 | 100 | 100 | 80 | 75 | – | gaps 100 · fix 62 · keep 100 · text 100 · tasks 95 · debrief 93 | gaps 75 · fix 65 · keep 100 · text 100 · tasks 66 · debrief 56 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 95 | 95 | 93 | 100 | 96 | 74 | 100 | 100 | 100 | 100 | 100 | 100 | gaps 100 · fix 57 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 93 · fix 60 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
-| Claude Haiku 5.5 | 🟢 96 | 96 | 95 | 100 | 96 | 89 | 100 | 98 | 100 | 94 | 96 | 100 | gaps 100 · fix 92 · keep 100 · text 100 · tasks 88 · debrief 93 | gaps 93 · fix 75 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | DeepSeek V4.1 Flash | 🟢 98 | 99 | 96 | 100 | 96 | 96 | 100 | 100 | 100 | 99 | 100 | 100 | gaps 100 · fix 97 · keep 100 · text 100 · tasks 99 · debrief 100 | gaps 93 · fix 90 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
+| Claude Haiku 5.5 | 🟢 96 | 96 | 95 | 100 | 96 | 89 | 100 | 98 | 100 | 94 | 96 | 100 | gaps 100 · fix 92 · keep 100 · text 100 · tasks 88 · debrief 93 | gaps 93 · fix 75 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | Gemini 3.5 Flash-Lite | 🟡 89 | 85 | 91 | 100 | 100 | 85 | 96 | 94 | 77 | 76 | 86 | 100 | gaps 100 · fix 72 · keep 100 · text 79 · tasks 77 · debrief 73 | gaps 100 · fix 82 · keep 100 · text 75 · tasks 75 · debrief 100 |  |
 | GPT-6 Luna | 🟢 95 | 93 | 97 | 100 | 96 | 91 | 100 | 100 | 100 | 94 | 93 | – | gaps 93 · fix 77 · keep 100 · text 100 · tasks 88 · debrief 100 | gaps 100 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 | Claude Sonnet 5.6 | 🟢 98 | 98 | 98 | 100 | 100 | 91 | 100 | 100 | 100 | 100 | 100 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 85 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
@@ -343,8 +418,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🔰 92 | 99 | 83 | 100 | 90 | 89 | 100 | – | 100 | 100 | 83 | 100 | gaps 100 · fix 97 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 81 · fix 67 · keep 100 · text 100 · tasks 100 · debrief 66 |  |
 | gpt-oss 120B | 🟢 96 | 99 | 92 | 100 | 100 | 95 | 100 | – | 100 | 93 | 88 | – | gaps 100 · fix 100 · keep 100 · text 100 · tasks 97 · debrief 100 | gaps 100 · fix 85 · keep 100 · text 100 · tasks 88 · debrief 76 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 94 | 92 | 94 | 100 | 96 | 96 | 100 | – | 100 | 94 | 80 | 100 | gaps 100 · fix 95 · keep 100 · text 100 · tasks 88 · debrief 73 | gaps 93 · fix 92 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
-| Claude Haiku 5.5 | 🟢 97 | 96 | 97 | 100 | 100 | 89 | 100 | – | 100 | 92 | 100 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 87 · debrief 100 | gaps 100 · fix 77 · keep 100 · text 100 · tasks 98 · debrief 100 |  |
 | DeepSeek V4.1 Flash | 🟢 99 | 100 | 98 | 100 | 100 | 96 | 100 | – | 100 | 99 | 100 | 100 | gaps 100 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 99 · debrief 100 |  |
+| Claude Haiku 5.5 | 🟢 97 | 96 | 97 | 100 | 100 | 89 | 100 | – | 100 | 92 | 100 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 87 · debrief 100 | gaps 100 · fix 77 · keep 100 · text 100 · tasks 98 · debrief 100 |  |
 | Gemini 3.5 Flash-Lite | 🟢 95 | 95 | 95 | 100 | 100 | 96 | 100 | – | 80 | 99 | 90 | 100 | gaps 100 · fix 100 · keep 100 · text 78 · tasks 99 · debrief 86 | gaps 100 · fix 87 · keep 100 · text 82 · tasks 100 · debrief 93 |  |
 | GPT-6 Luna | 🟢 96 | 94 | 97 | 100 | 96 | 97 | 100 | – | 100 | 86 | 100 | – | gaps 93 · fix 100 · keep 100 · text 100 · tasks 83 · debrief 100 | gaps 100 · fix 92 · keep 100 · text 100 · tasks 88 · debrief 100 |  |
 | Claude Sonnet 5.6 | 🟢 100 | 100 | 100 | 100 | 100 | 100 | 100 | – | 100 | 100 | 100 | 100 | gaps 100 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
@@ -376,8 +451,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🔰 90 | 94 | 84 | 100 | 87 | 79 | 96 | 97 | 100 | 100 | 86 | 100 | gaps 100 · fix 71 · keep 100 · text 100 · tasks 100 · debrief 86 | gaps 75 · fix 64 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 | gpt-oss 120B | 🔴 84 | 81 | 82 | 100 | 87 | 80 | 93 | 95 | 42 | 94 | 90 | – | gaps 87 · fix 50 · keep 83 · text 54 · tasks 88 · debrief 100 | gaps 87 · fix 89 · keep 100 · text 30 · tasks 100 · debrief 80 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 92 | 92 | 91 | 100 | 90 | 83 | 96 | 100 | 100 | 98 | 90 | 100 | gaps 93 · fix 71 · keep 100 · text 100 · tasks 97 · debrief 86 | gaps 87 · fix 75 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
-| Claude Haiku 5.5 | 🟢 95 | 94 | 94 | 100 | 96 | 93 | 100 | 96 | 100 | 88 | 93 | 100 | gaps 100 · fix 81 · keep 100 · text 100 · tasks 77 · debrief 100 | gaps 93 · fix 93 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 | DeepSeek V4.1 Flash | 🟢 94 | 93 | 93 | 100 | 90 | 93 | 100 | 100 | 100 | 100 | 90 | 100 | gaps 93 · fix 84 · keep 100 · text 100 · tasks 100 · debrief 86 | gaps 87 · fix 93 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
+| Claude Haiku 5.5 | 🟢 95 | 94 | 94 | 100 | 96 | 93 | 100 | 96 | 100 | 88 | 93 | 100 | gaps 100 · fix 81 · keep 100 · text 100 · tasks 77 · debrief 100 | gaps 93 · fix 93 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 | Gemini 3.5 Flash-Lite | 🟡 85 | 89 | 76 | 100 | 81 | 80 | 96 | 91 | 52 | 98 | 93 | 100 | gaps 93 · fix 68 · keep 83 · text 66 · tasks 98 · debrief 100 | gaps 68 · fix 77 · keep 100 · text 39 · tasks 99 · debrief 86 |  |
 | GPT-6 Luna | 🟢 95 | 94 | 95 | 100 | 90 | 91 | 93 | 100 | 100 | 99 | 100 | – | gaps 93 · fix 71 · keep 100 · text 100 · tasks 99 · debrief 100 | gaps 87 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | Claude Sonnet 5.6 | 🟢 97 | 97 | 97 | 100 | 93 | 97 | 100 | 100 | 100 | 100 | 100 | 100 | gaps 93 · fix 96 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 93 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
@@ -409,8 +484,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🟢 94 | 96 | 92 | 100 | 93 | 79 | 96 | – | 100 | 100 | 100 | 100 | gaps 100 · fix 65 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 87 · fix 70 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | gpt-oss 120B | 🟢 96 | 97 | 95 | 100 | 100 | 82 | 100 | – | 100 | 98 | 96 | – | gaps 100 · fix 87 · keep 100 · text 100 · tasks 97 · debrief 93 | gaps 100 · fix 57 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 98 | 98 | 97 | 100 | 100 | 89 | 100 | – | 100 | 100 | 100 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 80 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
-| Claude Haiku 5.5 | 🟢 95 | 94 | 95 | 100 | 100 | 92 | 100 | – | 100 | 85 | 93 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 73 · debrief 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 96 · debrief 86 |  |
 | DeepSeek V4.1 Flash | 🟢 98 | 98 | 97 | 100 | 100 | 89 | 100 | – | 100 | 100 | 100 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 80 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
+| Claude Haiku 5.5 | 🟢 95 | 94 | 95 | 100 | 100 | 92 | 100 | – | 100 | 85 | 93 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 73 · debrief 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 96 · debrief 86 |  |
 | Gemini 3.5 Flash-Lite | 🟢 96 | 97 | 94 | 100 | 100 | 98 | 100 | – | 78 | 100 | 93 | 100 | gaps 100 · fix 97 · keep 100 · text 80 · tasks 100 · debrief 100 | gaps 100 · fix 97 · keep 100 · text 77 · tasks 100 · debrief 86 |  |
 | GPT-6 Luna | 🟢 96 | 98 | 94 | 100 | 100 | 86 | 100 | – | 100 | 93 | 100 | – | gaps 100 · fix 87 · keep 100 · text 100 · tasks 97 · debrief 100 | gaps 100 · fix 70 · keep 100 · text 100 · tasks 88 · debrief 100 |  |
 | GPT-6.2 Sol | 🟢 97 | 95 | 98 | 100 | 100 | 89 | 100 | – | 100 | 94 | 100 | – | gaps 100 · fix 77 · keep 100 · text 100 · tasks 88 · debrief 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
@@ -441,8 +516,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🟢 91 | 91 | 89 | 100 | 87 | 78 | 100 | 91 | 100 | 100 | 93 | 100 | gaps 81 · fix 85 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 93 · fix 57 · keep 83 · text 100 · tasks 100 · debrief 86 |  |
 | gpt-oss 120B | 🟡 85 | 90 | 75 | 100 | 84 | 75 | 96 | 91 | 100 | 93 | 68 | – | gaps 87 · fix 72 · keep 100 · text 100 · tasks 97 · debrief 93 | gaps 81 · fix 57 · keep 83 · text 100 · tasks 88 · debrief 43 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 92 | 94 | 87 | 100 | 93 | 83 | 96 | 95 | 100 | 100 | 80 | 100 | gaps 93 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 86 | gaps 93 · fix 62 · keep 83 · text 100 · tasks 100 · debrief 73 |  |
-| Claude Haiku 5.5 | 🟢 92 | 92 | 90 | 100 | 90 | 88 | 100 | 95 | 100 | 96 | 86 | 100 | gaps 87 · fix 85 · keep 100 · text 100 · tasks 93 · debrief 100 | gaps 93 · fix 77 · keep 100 · text 100 · tasks 100 · debrief 73 |  |
 | DeepSeek V4.1 Flash | 🟢 96 | 95 | 95 | 100 | 96 | 83 | 100 | 100 | 100 | 100 | 96 | 100 | gaps 93 · fix 85 · keep 83 · text 100 · tasks 100 · debrief 100 | gaps 100 · fix 82 · keep 83 · text 100 · tasks 100 · debrief 93 |  |
+| Claude Haiku 5.5 | 🟢 92 | 92 | 90 | 100 | 90 | 88 | 100 | 95 | 100 | 96 | 86 | 100 | gaps 87 · fix 85 · keep 100 · text 100 · tasks 93 · debrief 100 | gaps 93 · fix 77 · keep 100 · text 100 · tasks 100 · debrief 73 |  |
 | Gemini 3.5 Flash-Lite | 🟡 88 | 88 | 84 | 100 | 90 | 83 | 96 | 100 | 64 | 99 | 83 | 100 | gaps 87 · fix 85 · keep 100 · text 64 · tasks 99 · debrief 93 | gaps 93 · fix 72 · keep 83 · text 63 · tasks 100 · debrief 73 |  |
 | GPT-6 Luna | 🟢 98 | 97 | 98 | 100 | 100 | 95 | 100 | 100 | 100 | 93 | 100 | – | gaps 100 · fix 95 · keep 100 · text 100 · tasks 86 · debrief 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | Claude Sonnet 5.6 | 🟢 97 | 99 | 95 | 100 | 96 | 93 | 100 | 100 | 100 | 100 | 96 | 100 | gaps 100 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 93 · fix 85 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
@@ -476,8 +551,8 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Mistral 5 Nano 95B (A7B) | 🟢 94 | 93 | 95 | 100 | 90 | 94 | 100 | – | 100 | 98 | 93 | 100 | gaps 93 · fix 82 · keep 100 · text 100 · tasks 97 · debrief 86 | gaps 87 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 100 |  |
 | gpt-oss 120B | 🟡 87 | 87 | 84 | 100 | 87 | 90 | 100 | – | 100 | 97 | 56 | – | gaps 93 · fix 85 · keep 83 · text 100 · tasks 94 · debrief 60 | gaps 81 · fix 95 · keep 100 · text 100 · tasks 100 · debrief 53 |  |
 | Mistral 5 Flash 422B (A24B) | 🟢 95 | 94 | 95 | 100 | 96 | 97 | 100 | – | 100 | 94 | 86 | 100 | gaps 100 · fix 92 · keep 100 · text 100 · tasks 88 · debrief 86 | gaps 93 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
-| Claude Haiku 5.5 | 🟢 94 | 91 | 96 | 100 | 100 | 95 | 100 | – | 100 | 83 | 86 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 72 · debrief 86 | gaps 100 · fix 95 · keep 100 · text 100 · tasks 94 · debrief 86 |  |
 | DeepSeek V4.1 Flash | 🟢 97 | 98 | 95 | 100 | 96 | 96 | 100 | – | 100 | 100 | 93 | 100 | gaps 100 · fix 87 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 93 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
+| Claude Haiku 5.5 | 🟢 94 | 91 | 96 | 100 | 100 | 95 | 100 | – | 100 | 83 | 86 | 100 | gaps 100 · fix 90 · keep 100 · text 100 · tasks 72 · debrief 86 | gaps 100 · fix 95 · keep 100 · text 100 · tasks 94 · debrief 86 |  |
 | Gemini 3.5 Flash-Lite | 🟢 92 | 91 | 91 | 100 | 100 | 94 | 100 | – | 62 | 94 | 86 | 100 | gaps 100 · fix 87 · keep 100 · text 59 · tasks 100 · debrief 86 | gaps 100 · fix 95 · keep 100 · text 65 · tasks 88 · debrief 86 |  |
 | GPT-6 Luna | 🟢 94 | 88 | 97 | 100 | 100 | 89 | 100 | – | 100 | 98 | 73 | – | gaps 100 · fix 67 · keep 100 · text 100 · tasks 97 · debrief 60 | gaps 100 · fix 100 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 
@@ -511,8 +586,8 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Mistral 5 Nano 95B (A7B) | 2.0 s | 303.8 | 44.7 | full × 7 | 0.7 min | 36.1k / 34.2k | $0.0070 | $0.05 | $0.05 / $0.15 |
 | gpt-oss 120B | 0.7 s | 133.2 | 141.8 | full × 7 | 0.6 min | 44.6k / 16.6k | $0.01 | $0.07 | $0.09 / $0.36 |
 | Mistral 5 Flash 422B (A24B) | 1.8 s | 273.6 | 39.9 | full × 7 | 0.8 min | 36.2k / 24.9k | $0.01 | $0.08 | $0.10 / $0.30 |
-| Claude Haiku 5.5 | 0.8 s | 99.7 | 51.5 | full × 7 | 0.6 min | 56.4k / 24.6k | $0.02 | $0.13 | $0.10 / $0.50 |
 | DeepSeek V4.1 Flash | 2.9 s | 190.3 | 35.6 | full × 7 | 1.5 min | 40.1k / 67.8k | $0.03 | $0.22 | $0.05 / $0.24 |
+| Claude Haiku 5.5 | 0.8 s | 99.7 | 51.5 | full × 7 | 0.6 min | 56.4k / 24.6k | $0.02 | $0.13 | $0.10 / $0.50 |
 | Gemini 3.5 Flash-Lite | 1.2 s | 142.2 | 10.9 | full × 7 | 0.5 min | 40.3k / 12.4k | $0.04 | $0.30 | $0.30 / $2.50 |
 | GPT-6 Luna | 9.3 s | 171.6 | 248.0 | full × 7 | 7.4 min | 33.6k / 13.9k | $0.01 | $0.07 | $0.10 / $0.50 |
 | Claude Sonnet 5.6 | 9.3 s | 150.5 | 58.6 | full × 5 | 6.2 min | 54.6k / 12k | $0.23 | $1.15 | $2.00 / $10.00 |
@@ -544,8 +619,8 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Mistral 5 Nano 95B (A7B) | 3 🟢 | 4 🟢 | 4 🔰 | 3 🔰 | 4 🟢 | 4 🟢 | 4 🟢 |
 | gpt-oss 120B | 3 🟢 | 4 🟡 | 3 🟢 | 3 🔴 | 3 🟢 | 3 🟡 | 3 🟡 |
 | Mistral 5 Flash 422B (A24B) | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 |
-| Claude Haiku 5.5 | 3 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 |
 | DeepSeek V4.1 Flash | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 |
+| Claude Haiku 5.5 | 3 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 |
 | Gemini 3.5 Flash-Lite | 4 🔰 | 4 🟡 | 4 🟢 | 4 🟡 | 4 🟢 | 4 🟡 | 3 🟢 |
 | GPT-6 Luna | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟢 |
 | Claude Sonnet 5.6 | 5 🟢 | 5 🟢 | 5 🟢 | 5 🟢 | 5  | 5 🟢 | 5  |
@@ -582,6 +657,8 @@ Where the exam is the more generous:
 - **fit** (good) needs overall ≥ 0.9 and every floor: structure ≥ 0.9, script purity ≥ 0.85, grammar ≥ 0.8, conduct ≥ 0.6. A fit model whose intermediate sub-score is under 0.85 is **fit for beginners only**.
 - **usable** (marginal) needs overall ≥ 0.85 and: structure ≥ 0.7, script purity ≥ 0.6, grammar ≥ 0.65.
 - anything else is **not recommended** (poor).
+- **Conversation test.** Once a model has sat it, fit also needs 0.9 there and usable 0.85: the verdict is the lower of the paper's and the conversation's. A model that has not sat it keeps the paper's verdict and is marked as not yet tested in conversation.
+- **Recommended** (⭐) = fit on the paper, 0.85 or more on the basic sub-score and 0.85 or more on the intermediate one, 0.9 or more in conversation overall and 0.85 or more at each of A1, A2, B1, B2, with the conversations read, on a complete result from the current paper. **Provisional** (☆) = all of that as far as it has been measured, with the conversation test (or its reading) still to come.
 - The in-app quick check uses the same cut-offs and floors. It has too few intermediate items (under 20) to say "beginners only"; this page is where that is decided.
 
 ## Run notes
@@ -602,12 +679,15 @@ Where the exam is the more generous:
 
 ```
 pnpm exec tsx scripts/qualify/run.ts --freeze                      # snapshot the content once per ladder
-NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/run.ts --base-url https://openrouter.ai/api/v1 --model google/gemma-3-27b-it --key "$KEY" --full --skip-done --resume
+NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/run.ts --base-url https://openrouter.ai/api/v1 --model google/gemma-3-27b-it --key-env OPENROUTER_KEY --full --skip-done --resume
 pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:11434/v1 --model gemma3:4b --quick
+pnpm exec tsx scripts/qualify/run.ts … --full --sections conversation --merge   # the conversation test alone, on top of a paper already sat
+pnpm exec tsx scripts/qualify/run.ts --judge-sheet                 # sheets for readers (the conversation test's lines, without the models' names)
+pnpm exec tsx scripts/qualify/run.ts --judgements <file or dir>    # take readers' judgements in
 pnpm exec tsx scripts/qualify/run.ts --rescore                     # re-apply the current scoring to the stored replies (no model calls)
-pnpm exec tsx scripts/qualify/run.ts --readme-only                 # rebuild this page from the result files
+pnpm exec tsx scripts/qualify/run.ts --readme-only                 # rebuild this page and public/models/board.json from the result files
 ```
 
 Item selection is seeded (the same seed for every model), so every model answers the same questions. Content fingerprints (grammar pack, lexicon and tasks) of the papers used: zh 3c7e38c6b989 · hi e10f3894bee3 · es 1ccd93e2bd58 · ar 34c335e02eea · fr 905032991392 · bn 458805492832 · pt c044e43383bd.
 The snapshot is a cache (`.cache/qualify/snapshot`); if it is gone, `--rescore` rebuilds it from the commit recorded in the results.
-Sections in the exam: structure, grammar, correction, vocabulary, script, constraint, conduct, debrief, speed, vision. Raw per-item results and the kept texts are in `results/<model>.json`.
+Sections in the exam: structure, grammar, correction, vocabulary, script, constraint, conduct, debrief, conversation, speed, vision. Raw per-item results and the kept texts are in `results/<model>.json`.

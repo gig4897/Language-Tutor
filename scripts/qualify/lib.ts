@@ -222,12 +222,15 @@ export interface Meter {
  * uses the request count to tell a first-try structured reply from a repaired one.
  */
 export interface MeterOptions {
+  /** The network underneath (default: the real `fetch`); tests pass a fake endpoint. */
+  fetch?: typeof fetch;
   rewriteBody?: (body: Record<string, unknown>) => Record<string, unknown>;
   /** Start at most this many model requests per minute (providers cap new accounts on some models). */
   requestsPerMinute?: number;
 }
 
 export function createMeter(options: MeterOptions = {}): Meter {
+  const send = options.fetch ?? fetch;
   // Pacing: each request waits for its turn, so starts are at least 60/rpm seconds apart.
   const spacing = options.requestsPerMinute ? 60_000 / options.requestsPerMinute : 0;
   let nextStart = 0;
@@ -264,13 +267,13 @@ export function createMeter(options: MeterOptions = {}): Meter {
         /* leave the body alone */
       }
     }
-    if (!isModelCall) return fetch(input, nextInit);
+    if (!isModelCall) return send(input, nextInit);
     // A rate limit on OUR account says nothing about the model: wait and try again here, so
     // the exam never sees it (the harness's own retries are too short for a per-minute cap).
     let response: Response;
     for (let attempt = 0; ; attempt++) {
       await turn();
-      response = await fetch(input, nextInit);
+      response = await send(input, nextInit);
       if (response.status !== 429 || attempt >= 5 || nextInit?.signal?.aborted) break;
       await response.arrayBuffer().catch(() => undefined);
       await new Promise((r) => setTimeout(r, 12_000 * (attempt + 1)));
@@ -352,6 +355,23 @@ export async function openRouterUsage(baseUrl: string, key: string | undefined):
     if (!response.ok) return null;
     const json = (await response.json()) as { data?: { usage?: number } };
     return typeof json.data?.usage === 'number' ? json.data.usage : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the ACCOUNT has left, in US dollars. `/key` reports the key's own limit, which can be far
+ * above what the account holds (a US$50 key limit on an account with US$10): budget against this.
+ */
+export async function openRouterCredit(baseUrl: string, key: string | undefined, send: typeof fetch = fetch): Promise<{ total: number; used: number; left: number } | null> {
+  try {
+    const response = await send(`${baseUrl.replace(/\/$/, '')}/credits`, { headers: key ? { authorization: `Bearer ${key}` } : {} });
+    if (!response.ok) return null;
+    const json = (await response.json()) as { data?: { total_credits?: number; total_usage?: number } };
+    const total = json.data?.total_credits;
+    const used = json.data?.total_usage;
+    return typeof total === 'number' && typeof used === 'number' ? { total, used, left: total - used } : null;
   } catch {
     return null;
   }

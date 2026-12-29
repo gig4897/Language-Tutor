@@ -112,7 +112,8 @@ describe('the published page', () => {
     expect(page).toMatch(/🟢 \*\*fit\*\* — overall 90 or more, and 85 or more on intermediate/);
     expect(page).toMatch(/🟡 \*\*usable\*\* — 85 to 89/);
     // Gemma 3 27B: fit in French; fit for beginners only in Spanish (92 overall, 84 on intermediate).
-    expect(page).toMatch(/\*\*Gemma 3 27B\*\*.*\| 27B \| · \| · \| 🔰 92<br><sub>99 · 84<\/sub> \| · \| 🟢 93<br><sub>95 · 91<\/sub> \|/);
+    // (The fit cell is also provisional — ☆ — since nothing has sat the conversation test.)
+    expect(page).toMatch(/\*\*Gemma 3 27B\*\*.*\| 27B \| · \| · \| 🔰 92<br><sub>99 · 84<\/sub> \| · \| 🟢 93 ☆<br><sub>95 · 91<\/sub> \|/);
     // Gemma 3 12B: usable in French at 87, not recommended in Spanish at 80.
     expect(page).toMatch(/\*\*Gemma 3 12B\*\*.*🔴 80.*🟡 87/);
     // The intermediate table answers "who can teach B1–B2 in language X" with its 🟢 cells.
@@ -124,6 +125,42 @@ describe('the published page', () => {
     // A score never shows as a cut-off it did not reach.
     const nearly = renderReadme([model('google/gemma-3-27b-it', { fr: result(0.8994, 0.9, 0.849) })], {}, '', {});
     expect(nearly).toMatch(/🟡 89<br><sub>90 · 84<\/sub>/);
+  });
+
+  it('opens with the recommendation: none before the conversation test, the provisional ones named', () => {
+    const top = page.slice(page.indexOf('## Recommended models'), page.indexOf('## What changed in this edition'));
+    expect(page.indexOf('## Recommended models')).toBeLessThan(page.indexOf('## What changed in this edition'));
+    expect(top).toMatch(/\*\*No model is recommended yet\.\*\* A recommendation needs the conversation test, and no model has sat it/);
+    expect(top).toMatch(/We recommend a model for a language only if it is fit at every level of training: 85 or more on beginner \(A1–A2\) material, 85 or more on intermediate \(B1–B2\) material, and 85 or more in conversation at each of A1, A2, B1, B2\./);
+    // French: Gemma 3 27B and Haiku meet everything measured so far. Spanish: Gemma 3 27B is fit for beginners only, so it is not listed.
+    expect(top).toMatch(/\| French \| Gemma 3 27B \(27B\) \| Claude Haiku 5\.5 \|/);
+    expect(top).toMatch(/\| Spanish \| — \| Claude Haiku 5\.5 \|/);
+    expect(top).not.toContain('⭐ in the tables');
+    expect(page).toMatch(/⭐ \*\*recommended\*\* — fit at every level of training.*☆ \*\*provisional\*\*/);
+    expect(page).toMatch(/## The conversation test[\s\S]*\*\*No model has sat it yet\.\*\*/);
+    expect(page).toMatch(/## Test a model yourself[\s\S]*--base-url http:\/\/localhost:11434\/v1 --model gemma3:12b --full[\s\S]*--base-url http:\/\/localhost:1234\/v1[\s\S]*--key-env MY_KEY/);
+  });
+
+  it('recommends a model once its conversations have been sat and read, at every level', () => {
+    const talk = (score: number, read: boolean, levels = { A1: score, A2: score, B1: score, B2: score }): LangResult['conversation'] => ({
+      version: 'c1', score, byLevel: levels, read, n: 8, complete: true, lines: 50, readLines: read ? 50 : 0, readers: read ? ['ana'] : [], disagreements: 0, parts: { conduct: score, goals: score, debrief: score }, auto: { score, byLevel: levels },
+    });
+    const sat = [
+      model('google/gemma-3-27b-it', { fr: result(0.93, 0.95, 0.91, { conversation: talk(0.93, true) }), es: result(0.94, 0.95, 0.93, { conversation: talk(0.93, false) }) }),
+      model('google/gemma-3-12b-it', { fr: result(0.93, 0.95, 0.91, { conversation: talk(0.88, true) }), es: result(0.93, 0.95, 0.91, { conversation: talk(0.92, true, { A1: 0.99, A2: 0.99, B1: 0.9, B2: 0.8 }) }) }),
+      files[2] as ModelResultFile,
+    ];
+    const read = renderReadme(sat, {}, '', {});
+    const top = read.slice(read.indexOf('## Recommended models'), read.indexOf('## What changed in this edition'));
+    expect(top).toMatch(/\*\*Recommended\*\* \(⭐ in the tables\)/);
+    expect(top).toMatch(/\| French \| Gemma 3 27B \(27B\) \| — \|/);
+    // sat but not read (Spanish), and not sat at all (Haiku): provisional
+    expect(top).toMatch(/\*\*Provisional\*\*[\s\S]*\| Spanish \| Gemma 3 27B \(27B\) \| Claude Haiku 5\.5 \|/);
+    const verdicts = read.slice(read.indexOf('## Verdicts'), read.indexOf('## Which models are fit'));
+    expect(verdicts).toMatch(/\*\*Gemma 3 27B\*\*.*🟢 94 ☆<br>.*🟢 93 ⭐<br>/);
+    // 88 in conversation: the paper says fit, the verdict is usable; B2 at 80: fit, but no box
+    expect(verdicts).toMatch(/\*\*Gemma 3 12B\*\*.*\| 🟢 93<br>.*\| 🟡 93<br>/);
+    expect(read).toMatch(/## The conversation test[\s\S]*\| \*\*Gemma 3 27B\*\* \| 27B \| · \| · \| _93 unread_<br><sub>93 · 93 · 93 · 93<\/sub> \| · \| 93<br><sub>93 · 93 · 93 · 93<\/sub> \|/);
   });
 
   it('says what changed against the previous table, and names the minimums', () => {

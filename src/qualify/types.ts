@@ -9,6 +9,8 @@ import type { ContentRepo } from '@/contracts/content';
 import type { LangCode } from '@/contracts/languages';
 import type { ModelFitness, TutorModel } from '@/contracts/model';
 import type { LanguageTools } from '@/contracts/services';
+import type { ConversationDeps } from './conversation/play';
+import type { ConversationSummary } from './conversation/score';
 
 export const SECTIONS = [
   'structure', // valid structured output for the app's real schemas
@@ -19,6 +21,7 @@ export const SECTIONS = [
   'constraint', // a text inside a word list (product rule 2)
   'conduct', // role-play behaviour (rules 6, 7, 11)
   'debrief', // find planted errors, invent none
+  'conversation', // whole conversations through the real tutor with a scripted learner (full exam only; scored on its own, not in the paper's total)
   'speed', // time to first text, words per second
   'vision', // read rendered text from an image
 ] as const;
@@ -42,6 +45,11 @@ export interface ExamDeps {
    * tell a first-try structured reply from one that needed a repair turn.
    */
   meter?: { requests(): number };
+  /**
+   * What the conversation test needs: the engine, the tutor and the scripted learner's files.
+   * Without it (the in-app check, or a language with no script yet) the test is not sat.
+   */
+  conversation?: ConversationDeps;
 }
 
 /** A text kept for human reading (the judged sample). */
@@ -116,6 +124,8 @@ export interface ExamItem {
   band?: Band;
   /** Rough number of model calls, for progress and cost estimates. */
   calls: number;
+  /** An item of many calls (a whole conversation) may take this many times the per-item time limit. */
+  timeoutFactor?: number;
   run(ctx: RunContext): Promise<ItemOutcome>;
 }
 
@@ -208,6 +218,8 @@ export interface ExamResult {
   sections: Partial<Record<SectionId, SectionSummary>>;
   /** Sub-scores on basic (A1–A2) and intermediate (B1–B2) material. */
   bands: Partial<Record<Band, BandSummary>>;
+  /** The conversation test, when it was sat (automatic checks only: nothing has been read yet). */
+  conversation: ConversationSummary | null;
   speed: SpeedSummary | null;
   samples: Sample[];
   fitness: ModelFitness;

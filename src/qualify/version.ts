@@ -22,3 +22,13 @@ export const EXAM_VERSION = '2026-12-28.2';
  * under a new version and fresh runs still answer the same paper (given the same content).
  */
 export const PAPER_SEED = '2026-12-28.2';
+
+/**
+ * Version of the conversation test (src/qualify/conversation): its checks, weights and the shape
+ * of the learner scripts. It is kept apart from the exam version because the test is sat on top
+ * of the paper: adding or changing it does not touch what the paper measured.
+ *
+ *   2026-12-29.1  first version: eight scripted conversations a language through the real tutor,
+ *                 automatic checks plus read checks, a score at each level of training.
+ */
+export const CONVERSATION_VERSION = '2026-12-29.1';

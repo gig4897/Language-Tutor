@@ -12,9 +12,10 @@ import { join } from 'node:path';
 import { LANG_CODES, LANGUAGES } from '../../src/contracts/languages';
 import type { LangCode } from '../../src/contracts/languages';
 import type { ModelCapabilities } from '../../src/contracts/model';
-import { EXAM_VERSION, SECTIONS, THRESHOLDS, UNDER_REVIEW, judge } from '../../src/qualify';
-import type { Band, BandSummary, ItemResult, Sample, SectionId, SectionSummary, SpeedSummary, Thresholds } from '../../src/qualify';
-import { ARCHIVE_DIR, JUDGED_PATH, README_PATH, RESCORE_PATH, RESULTS_DIR, SNAPSHOT_INFO_PATH, describeContent, hasSnapshot } from './lib';
+import { CONVERSATION_LEVELS, CONVERSATION_WEIGHTS, EXAM_VERSION, SECTIONS, THRESHOLDS, UNDER_REVIEW } from '../../src/qualify';
+import type { Band, BandSummary, ConversationSummary, ItemResult, Reading, Sample, SectionId, SectionSummary, SpeedSummary, Thresholds } from '../../src/qualify';
+import { BOARD_RULES, viewOf, writeBoard } from './board';
+import { ARCHIVE_DIR, JUDGED_PATH, README_PATH, RESCORE_PATH, RESULTS_DIR, ROOT, SNAPSHOT_INFO_PATH, describeContent, hasSnapshot } from './lib';
 import type { SnapshotInfo } from './lib';
 import { metaOf } from './models';
 
@@ -30,6 +31,10 @@ export interface LangResult {
   sections: Partial<Record<SectionId, SectionSummary>>;
   /** Sub-scores on basic (A1–A2) and intermediate (B1–B2) material. */
   bands?: Partial<Record<Band, BandSummary>>;
+  /** The conversation test, when it was sat: its scores, and whether its lines have been read. */
+  conversation?: ConversationSummary | null;
+  /** Readers' judgements of the conversation test's lines. */
+  readings?: Reading[];
   speed: SpeedSummary | null;
   durationMs: number;
   usage: { requests: number; promptTokens: number; completionTokens: number; reasoningTokens: number };
@@ -76,6 +81,8 @@ export interface PreviousLadder {
 
 /** What the page needs to know beyond the results themselves. */
 export interface PageContext {
+  /** Languages that have a learner script for the conversation test. */
+  conversationLangs?: LangCode[];
   /** The frozen content the models sat. */
   snapshot?: SnapshotInfo | null;
   /** The content files as they are now. */
@@ -91,6 +98,8 @@ export interface ModelResultFile {
   label: string;
   /** Set when the same model was run a second way (e.g. "reasoning off"). */
   variant?: string;
+  /** The endpoint is somebody's own machine: this computer, or a box on the local network or tailnet. */
+  selfHosted?: boolean;
   capabilities?: ModelCapabilities;
   /** US$ per million tokens, as listed when the model was run. */
   pricing?: { prompt: number; completion: number };
@@ -161,8 +170,11 @@ const cut = (x: number) => Math.round(x * 100);
 
 type Group = 'local' | 'open' | 'cloud';
 
+/** Run on somebody's own machine (this computer, or a box on the local network or tailnet). */
+export const isSelfHosted = (file: Pick<ModelResultFile, 'endpoint' | 'selfHosted'>): boolean => file.endpoint === 'local' || file.selfHosted === true;
+
 function groupOf(file: ModelResultFile): Group {
-  if (file.endpoint === 'local') return 'local';
+  if (isSelfHosted(file)) return 'local';
   return metaOf(file.model)?.open ? 'open' : 'cloud';
 }
 
@@ -192,12 +204,17 @@ function sorted(files: ModelResultFile[]): ModelResultFile[] {
   });
 }
 
+/** A stored result judged: verdict, standing, and whether we recommend it (`thresholds` re-judges an archive as it was published). */
 function verdictOf(lang: LangCode, result: LangResult | undefined, thresholds: Thresholds = THRESHOLDS) {
-  if (!result || result.error || !Object.keys(result.sections).length) return null;
-  const judgement = judge(lang, result.sections, result.speed, thresholds, result.bands);
+  const view = viewOf(lang, result, { thresholds });
+  if (!view) return null;
+  const { judgement } = view;
   const standing: Standing = judgement.beginnersOnly ? 'beginners' : judgement.verdict;
-  return { ...judgement, standing };
+  return { ...judgement, standing, recommended: view.recommendation.recommended, provisional: view.recommendation.provisional };
 }
+
+/** ⭐ recommended · ☆ provisional (everything measured so far is met; the conversation test is still to come). */
+const boxOf = (v: { recommended: boolean; provisional: boolean } | null) => (v?.recommended ? ' ⭐' : v?.provisional ? ' ☆' : '');
 
 function table(header: string[], rows: string[][]): string {
   const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
@@ -205,7 +222,7 @@ function table(header: string[], rows: string[][]): string {
 }
 
 const GROUP_TITLE: Record<Group, string> = {
-  local: 'Local (Ollama, 4-bit quantised)',
+  local: 'Run on a server of one\'s own (weights as that server holds them, usually 4-bit)',
   open: 'Open-weight models (served through OpenRouter)',
   cloud: 'Closed cloud models (through OpenRouter)',
 };
@@ -220,9 +237,10 @@ const named = (file: ModelResultFile | undefined) => (file ? `**${displayName(fi
 const LEGEND = [
   `🟢 **fit** — overall ${cut(THRESHOLDS.good.overall)} or more, and ${cut(THRESHOLDS.intermediate.min)} or more on intermediate (B1–B2) material · 🔰 **fit for beginners only** — overall ${cut(THRESHOLDS.good.overall)} or more, but under ${cut(THRESHOLDS.intermediate.min)} on intermediate material ·`,
   `🟡 **usable** — ${cut(THRESHOLDS.marginal.overall)} to ${cut(THRESHOLDS.good.overall) - 1}: expect mistakes · 🔴 **not recommended** — under ${cut(THRESHOLDS.marginal.overall)}, or a floor missed (see "Verdict rules").`,
+  '⭐ **recommended** — fit at every level of training, the conversation test included and read · ☆ **provisional** — meets everything measured so far; the conversation test is still to come.',
 ].join('\n');
 
-function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'cloud']): string {
+function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'cloud', 'local']): string {
   const out: string[] = [];
   for (const group of groups) {
     const members = sorted(files.filter((f) => groupOf(f) === group));
@@ -235,7 +253,7 @@ function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'clou
         const v = verdictOf(lang, result);
         if (!v) return '·';
         const sub = v.basic !== undefined || v.intermediate !== undefined ? `<br><sub>${pct(v.basic)} · ${pct(v.intermediate)}</sub>` : '';
-        return `${MARK[v.standing]} ${pct(v.score)}${result.size === 'quick' ? 'ᵠ' : ''}${sub}`;
+        return `${MARK[v.standing]} ${pct(v.score)}${result.size === 'quick' ? 'ᵠ' : ''}${boxOf(v)}${sub}`;
       });
       return [`**${displayName(file)}**<br><sub>\`${file.model}\`</sub>`, sizeLabel(file), ...cells];
     });
@@ -244,9 +262,127 @@ function verdictTable(files: ModelResultFile[], groups: Group[] = ['open', 'clou
   return out.join('\n\n');
 }
 
+/* ───────────────────────────── recommendations ───────────────────────────── */
+
+const current = (files: ModelResultFile[]) => sorted(files);
+/** Open weights: what the list says, and for a model we know nothing about, whether it ran on someone's own machine. */
+const isOpen = (file: ModelResultFile) => metaOf(file.model)?.open ?? isSelfHosted(file);
+/** Has any model sat the conversation test? Until then every recommendation is provisional. */
+const conversationSat = (files: ModelResultFile[]) => files.some((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+
+function boxed(files: ModelResultFile[], lang: LangCode, kind: 'recommended' | 'provisional', open: boolean): ModelResultFile[] {
+  return current(files).filter((f) => isOpen(f) === open && verdictOf(lang, f.languages[lang])?.[kind]);
+}
+
+/** GitHub cannot draw a box round a cell, so the recommendation is said in words, first thing on the page. */
+function recommendedSection(files: ModelResultFile[]): string {
+  const pending = !conversationSat(files);
+  const list = (members: ModelResultFile[]) => (members.length ? members.map((f) => `${displayName(f)}${sizeLabel(f) && metaOf(f.model)?.paramsB ? ` (${sizeLabel(f)})` : ''}`).join(', ') : '—');
+  const everywhere = (kind: 'recommended' | 'provisional') => current(files).filter((f) => LANG_CODES.every((lang) => verdictOf(lang, f.languages[lang])?.[kind])).map(displayName);
+  const any = (kind: 'recommended' | 'provisional') => LANG_CODES.some((lang) => boxed(files, lang, kind, true).length + boxed(files, lang, kind, false).length > 0);
+  const rows = (kind: 'recommended' | 'provisional') => LANG_CODES.map((lang) => [langName(lang), list(boxed(files, lang, kind, true)), list(boxed(files, lang, kind, false))]);
+  const out: string[] = [
+    'Every model we tried is in the tables below, and any of them can be connected. These are the ones we would **choose**.',
+    '',
+    ...BOARD_RULES.slice(0, 4).map((rule) => `- ${rule}`),
+    '',
+  ];
+  if (any('recommended')) {
+    out.push(`**Recommended** (⭐ in the tables)${everywhere('recommended').length ? ` — in all seven languages: **${everywhere('recommended').join('**, **')}**` : ''}`, '', table(['Language', 'Open-weight models (smallest first)', 'Closed cloud models'], rows('recommended')), '');
+  } else {
+    out.push(
+      pending
+        ? '**No model is recommended yet.** A recommendation needs the conversation test, and no model has sat it: the test is built, the paper below was sat before it existed.'
+        : '**No model is recommended yet.** No model has met every requirement with its conversations read.',
+      '',
+    );
+  }
+  if (any('provisional')) {
+    out.push(
+      `**Provisional** (☆ in the tables): these meet everything measured so far — fit on the paper, ${cut(THRESHOLDS.recommend.basic)} or more on beginner and on intermediate material — and have still to ${pending ? 'sit' : 'sit, or be read on,'} the conversation test.${everywhere('provisional').length ? ` In all seven languages: **${everywhere('provisional').join('**, **')}**.` : ''}`,
+      '',
+      table(['Language', 'Open-weight models (smallest first)', 'Closed cloud models'], rows('provisional')),
+      '',
+    );
+  }
+  out.push('The same marks are in `public/models/board.json`, which the app\'s models page draws as boxes: a solid box for recommended, a dashed one for provisional.');
+  return out.join('\n');
+}
+
+/** The conversation test: what it is, and the scores of the models that have sat it. */
+function conversationSection(files: ModelResultFile[], context: PageContext = {}): string {
+  const w = CONVERSATION_WEIGHTS;
+  const out: string[] = [
+    'A paper cannot show whether a model can hold a conversation: on the paper, a role-play turn that is short, in the language and no repeat scores full marks even when it is not a sentence. So a model is only acceptable if it also passes the **conversation test**:',
+    '',
+    `- **Eight whole conversations per language** — two at each of ${CONVERSATION_LEVELS.join(', ')}, on the pack's own tasks (one personal conversation, one discussion, one situation played in a variation) — through the app's real tutor: its opening, its turns, its goal ticks, its look back afterwards.`,
+    '- The learner is **scripted, with the truth written down**: which goal steps each turn completes, which step is never done, which mistake is planted in which turn and how it should be corrected (`scripts/qualify/conversations/`).',
+    '- **Checked automatically**, per tutor line: right language and script, no English, no correcting or teaching in the flow of talk, within the length allowed, not a line it already said, a goodbye when the learner says goodbye; per conversation: vocabulary inside the level\'s frequency band, questions about the learner in a personal conversation, a view of its own in a discussion, goal ticks against the truth in both directions (a tick for something never done is a failure, and so is a step done and never ticked), and a debrief that finds the planted mistakes, corrects them as the key does, and "corrects" nothing that was right.',
+    '- **Read**, per tutor line, by a reader who does not know which model wrote it: is the line correct, is it natural, is it an answer to what the learner just said? Two readers may judge the same lines; where they differ, each counts for half.',
+    `- **Score** out of 100, at each level and overall: correct language ${w.correct} · an answer to the learner ${w.responsive} · natural ${w.natural} · conduct of the lines ${w.conduct} · goal ticks ${w.goals} · debrief ${w.debrief}. "Correct" is steep: every tenth of the lines with a mistake costs a third of its ${w.correct} points. Until the lines have been read, the score rests on the automatic half alone and is marked *unread*.`,
+    '',
+  ];
+  const scripted = context.conversationLangs;
+  if (scripted) {
+    const missing = LANG_CODES.filter((lang) => !scripted.includes(lang));
+    out.push(`Learner scripts exist for: ${scripted.length ? scripted.map((lang) => LANGUAGES[lang].name).join(', ') : 'no language yet'}${missing.length && scripted.length ? ` (still to be written: ${missing.map((lang) => LANGUAGES[lang].name).join(', ')})` : ''}. A language without a script cannot sit the test, and no model can be recommended in it.`, '');
+  }
+  const sat = current(files).filter((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+  if (!sat.length) {
+    out.push('**No model has sat it yet.** The verdicts on this page are the paper\'s alone: no model has been tested in conversation, so none is recommended, and the best of them are provisional (☆).');
+    return out.join('\n');
+  }
+  const cell = (file: ModelResultFile, lang: LangCode) => {
+    const c = file.languages[lang]?.conversation;
+    if (!c) return '·';
+    const levels = CONVERSATION_LEVELS.map((level) => pct(c.byLevel[level])).join(' · ');
+    return `${c.read ? '' : '_'}${pct(c.score)}${c.read ? '' : ' unread_'}<br><sub>${levels}</sub>`;
+  };
+  out.push(
+    `Conversation score, and under it the score at ${CONVERSATION_LEVELS.join(' · ')}. _Unread_ = automatic checks only. · = not sat.`,
+    '',
+    table(['Model', 'Size', ...LANG_CODES.map(langName)], sat.map((file) => [`**${displayName(file)}**`, sizeLabel(file), ...LANG_CODES.map((lang) => cell(file, lang))])),
+  );
+  const split = sat.flatMap((file) => LANG_CODES.flatMap((lang) => ((file.languages[lang]?.conversation?.disagreements ?? 0) > 0 ? [`${displayName(file)} · ${langName(lang)}: ${file.languages[lang]?.conversation?.disagreements}`] : [])));
+  if (split.length) out.push('', `Lines on which two readers disagreed (each counted for half): ${split.join('; ')}.`);
+  return out.join('\n');
+}
+
+const SELF_TEST = [
+  'The table above is what we could reach. To know how **your** model does on **your** machine, sit it the same exam. You need this repository with its dependencies installed (`pnpm install`) and any server that speaks the OpenAI chat API.',
+  '',
+  '**Ollama** (default port 11434) — no key needed:',
+  '',
+  '```',
+  'ollama pull gemma3:12b            # or whichever model you want to try',
+  'pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:11434/v1 --model gemma3:12b --full --resume --skip-done',
+  '```',
+  '',
+  '**LM Studio** (start its local server; default port 1234) — the model name is the one LM Studio shows:',
+  '',
+  '```',
+  'pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:1234/v1 --model google/gemma-3-12b --full --resume --skip-done',
+  '```',
+  '',
+  '**Any other OpenAI-compatible server** (llama.cpp, vLLM, a box on your network or tailnet, a cloud provider) — the key, if the server wants one, is read from an environment variable and is never printed or written anywhere:',
+  '',
+  '```',
+  'export MY_KEY=…',
+  'pnpm exec tsx scripts/qualify/run.ts --base-url http://my-box:8080/v1 --model my-model --key-env MY_KEY --full --resume --skip-done',
+  '```',
+  '',
+  '- `--full` is the whole exam and, for every language that has a learner script, the conversation test. Leave it out for the short check the app runs when you connect a model.',
+  '- `--langs fr,es` sits only those languages. `--resume --skip-done` lets you stop and run the same command again: finished languages are left alone, an interrupted one carries on where it stopped.',
+  '- On your own machine — this computer, or a box on your network or tailnet — the exam runs one question at a time and waits up to 20 minutes for each (100 for a whole conversation). Per language it makes about 270 requests and reads about 150 000 tokens. Our estimate, not yet measured on real hardware: an hour or two for seven languages with a 12–30B model on a graphics card that holds it; a night on a CPU.',
+  '- The conversation test gives the tutor time for its bookkeeping, so that a slow machine is not scored as a tutor that loses track. Add `--app-limits` to hold it to the app\'s own few seconds instead: that is what you would see in a lesson.',
+  '- A reasoning model that "thinks" before each answer is slow and can run out of room for the answer itself. `--no-think` asks the server to switch that off.',
+  '- The result is kept in `docs/models/results/local-<model>.json` (`<host>-<model>.json` for a server that is not on this machine), and this page and `public/models/board.json` are rebuilt with your model in them — with its verdict, and a ☆ if it meets everything that can be measured without a reader.',
+  '- The conversations still have to be **read** before a model can be recommended: `--judge-sheet` writes the sheets, `--judgements <file>` takes the readers\' answers in (see `src/qualify/README.md`).',
+].join('\n');
+
 /** "Which models are fit to teach intermediate material in language X?" — the 🟢 cells of column X. */
 function intermediateTable(files: ModelResultFile[]): string {
-  const rows = sorted(files.filter((f) => groupOf(f) !== 'local'))
+  const rows = sorted(files)
     .filter((file) => LANG_CODES.some((lang) => verdictOf(lang, file.languages[lang])?.intermediate !== undefined))
     .map((file) => {
       const cells = LANG_CODES.map((lang) => {
@@ -258,7 +394,7 @@ function intermediateTable(files: ModelResultFile[]): string {
       return [displayName(file), sizeLabel(file), ...cells];
     });
   const lists = LANG_CODES.map((lang) => {
-    const fit = sorted(files.filter((f) => groupOf(f) !== 'local' && verdictOf(lang, f.languages[lang])?.standing === 'good'));
+    const fit = sorted(files.filter((f) => verdictOf(lang, f.languages[lang])?.standing === 'good'));
     const open = fit.filter((f) => groupOf(f) === 'open').map((f) => `${displayName(f)} (${sizeLabel(f)})`);
     const cloud = fit.filter((f) => groupOf(f) === 'cloud').map((f) => displayName(f));
     return `- **${LANGUAGES[lang].name}** — open: ${open.length ? open.join(', ') : '_none_'}; closed: ${cloud.length ? cloud.join(', ') : '_none_'}.`;
@@ -458,6 +594,8 @@ function thresholdsBlock(): string {
     `- **fit** (good) needs overall ≥ ${THRESHOLDS.good.overall} and every floor: ${gates(THRESHOLDS.good.gates)}. A fit model whose intermediate sub-score is under ${THRESHOLDS.intermediate.min} is **fit for beginners only**.`,
     `- **usable** (marginal) needs overall ≥ ${THRESHOLDS.marginal.overall} and: ${gates(THRESHOLDS.marginal.gates)}.`,
     '- anything else is **not recommended** (poor).',
+    `- **Conversation test.** Once a model has sat it, fit also needs ${THRESHOLDS.conversation.good} there and usable ${THRESHOLDS.conversation.marginal}: the verdict is the lower of the paper's and the conversation's. A model that has not sat it keeps the paper's verdict and is marked as not yet tested in conversation.`,
+    `- **Recommended** (⭐) = fit on the paper, ${THRESHOLDS.recommend.basic} or more on the basic sub-score and ${THRESHOLDS.recommend.intermediate} or more on the intermediate one, ${THRESHOLDS.conversation.good} or more in conversation overall and ${THRESHOLDS.conversation.level} or more at each of ${CONVERSATION_LEVELS.join(', ')}, with the conversations read, on a complete result from the current paper. **Provisional** (☆) = all of that as far as it has been measured, with the conversation test (or its reading) still to come.`,
     `- The in-app quick check uses the same cut-offs and floors. It has too few intermediate items (under ${THRESHOLDS.intermediate.minItems}) to say "beginners only"; this page is where that is decided.`,
   ].join('\n');
 }
@@ -495,6 +633,7 @@ function whatChanged(files: ModelResultFile[], context: PageContext): string {
   const lines: string[] = [];
   const was = previous?.thresholds;
   lines.push(
+    `- **Since the ladder was run.** A conversation test and a recommendation rule have been added (see "Recommended models" above and "The conversation test" below)${conversationSat(files) ? '' : '; no model has sat the test yet, so every recommendation is provisional'}. A model that is fit on the paper is no longer acceptable on that alone.`,
     `- **Cut-offs.** Fit is now **${cut(THRESHOLDS.good.overall)}** and usable **${cut(THRESHOLDS.marginal.overall)}**${was ? ` (they were ${cut(was.good.overall)} and ${cut(was.marginal.overall)})` : ''} — the owner's decision: "Fit should be 90 %, we want people to study accurate information. Usable can be at 85 %." The grammar floors are unchanged (${THRESHOLDS.good.gates.find((g) => g.section === 'grammar')?.min} for fit, ${THRESHOLDS.marginal.gates.find((g) => g.section === 'grammar')?.min} for usable).`,
     `- **Paper.** A new content snapshot with the intermediate material in it, a new seed, and a paper of which half is B1–B2, reported as its own sub-score. A model can now be **fit for beginners only** (🔰).`,
   );
@@ -613,6 +752,10 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     'tutor\'s actual job in each of the seven languages, measured by an automatic exam (`src/qualify`)',
     'that sends the app\'s real prompts and scores the replies against the vetted content packs.',
     '',
+    '## Recommended models',
+    '',
+    recommendedSection(files),
+    '',
     '## What changed in this edition',
     '',
     whatChanged(files, context),
@@ -633,6 +776,10 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     '',
     intermediateTable(files),
     '',
+    '## The conversation test',
+    '',
+    conversationSection(files, context),
+    '',
     '## What size of model do I need to run myself?',
     '',
     'The app is built to be self-hosted with the learner\'s own model, so this is the table that matters most.',
@@ -640,6 +787,10 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     'Hardware is a rough guide for 4-bit quantised weights; the models here were served unquantised by OpenRouter\'s providers.',
     '',
     sizeBands(files),
+    '',
+    '## Test a model yourself',
+    '',
+    SELF_TEST,
     '',
     ...(left ? ['## Not re-tested on this paper', '', left, ''] : []),
     analysis.trim(),
@@ -675,10 +826,13 @@ export function renderReadme(files: ModelResultFile[], judged: Judged, analysis:
     '',
     '```',
     'pnpm exec tsx scripts/qualify/run.ts --freeze                      # snapshot the content once per ladder',
-    'NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/run.ts --base-url https://openrouter.ai/api/v1 --model google/gemma-3-27b-it --key "$KEY" --full --skip-done --resume',
+    'NODE_USE_ENV_PROXY=1 pnpm exec tsx scripts/qualify/run.ts --base-url https://openrouter.ai/api/v1 --model google/gemma-3-27b-it --key-env OPENROUTER_KEY --full --skip-done --resume',
     'pnpm exec tsx scripts/qualify/run.ts --base-url http://localhost:11434/v1 --model gemma3:4b --quick',
+    'pnpm exec tsx scripts/qualify/run.ts … --full --sections conversation --merge   # the conversation test alone, on top of a paper already sat',
+    'pnpm exec tsx scripts/qualify/run.ts --judge-sheet                 # sheets for readers (the conversation test\'s lines, without the models\' names)',
+    'pnpm exec tsx scripts/qualify/run.ts --judgements <file or dir>    # take readers\' judgements in',
     'pnpm exec tsx scripts/qualify/run.ts --rescore                     # re-apply the current scoring to the stored replies (no model calls)',
-    'pnpm exec tsx scripts/qualify/run.ts --readme-only                 # rebuild this page from the result files',
+    'pnpm exec tsx scripts/qualify/run.ts --readme-only                 # rebuild this page and public/models/board.json from the result files',
     '```',
     '',
     `Item selection is seeded (the same seed for every model), so every model answers the same questions. Content fingerprints (grammar pack, lexicon and tasks) of the papers used: ${fingerprints}.`,
@@ -704,6 +858,10 @@ export function writeReadme(): void {
     live: describeContent(false),
     rescore: readJson<RescoreRecord>(RESCORE_PATH),
     previous: loadPrevious(),
+    conversationLangs: LANG_CODES.filter((lang) => existsSync(join(ROOT, 'scripts/qualify/conversations', `${lang}.json`))),
   };
-  writeFileSync(README_PATH, renderReadme(loadResults(), loadJudged(), analysis, context));
+  const files = loadResults();
+  writeFileSync(README_PATH, renderReadme(files, loadJudged(), analysis, context));
+  // The website's board is the same results, summarised: written together, so they never disagree.
+  writeBoard(files, context.previous?.files ?? []);
 }

@@ -6,6 +6,8 @@ import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import { loadBank } from './bank';
 import type { Bank } from './bank';
+import { conversationExamItems } from './conversation/play';
+import type { ConversationFile } from './conversation/script';
 import { createRng } from './rng';
 import { conductItems, taskItems } from './sections/conduct';
 import { CONSTRAINT_SPECS, constraintItems } from './sections/constraint';
@@ -50,6 +52,8 @@ export interface BuildOptions {
   size?: ExamSize;
   seed?: string;
   sections?: readonly SectionId[];
+  /** The scripted learner's conversations for this language: the full exam then includes the conversation test. */
+  conversations?: ConversationFile;
 }
 
 export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
@@ -83,14 +87,17 @@ export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
   if (plan.conductTasks) items.push(...taskItems(bank, plan.conductTasks, rng('tasks')));
   items.push(...debriefItems(bank, debrief));
   items.push(...visionItems(bank, plan.vision, rng('vision')));
+  // Last, and only in the full exam: whole conversations through the real tutor.
+  if (size === 'full' && options.conversations) items.push(...conversationExamItems(bank, options.conversations));
 
   const wanted = options.sections ? new Set(options.sections) : null;
   return { version: EXAM_VERSION, lang, size, seed, items: wanted ? items.filter((item) => wanted.has(item.section)) : items };
 }
 
-export async function buildExam(lang: LangCode, deps: Pick<ExamDeps, 'content' | 'tools'>, options: BuildOptions = {}): Promise<Exam> {
+export async function buildExam(lang: LangCode, deps: Pick<ExamDeps, 'content' | 'tools' | 'conversation'>, options: BuildOptions = {}): Promise<Exam> {
   const bank = await loadBank(lang, deps.content, deps.tools);
-  return assembleExam(bank, options);
+  const conversations = options.conversations ?? deps.conversation?.scripts(lang);
+  return assembleExam(bank, { ...options, ...(conversations ? { conversations } : {}) });
 }
 
 /** Rough size of an exam: items and model calls (a failed coverage check adds a repair call). */
