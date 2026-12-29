@@ -1,0 +1,5226 @@
+{
+ "slug": "openrouter-prism-ml-ternary-bonsai-2-27b--reasoning-off",
+ "model": "prism-ml/ternary-bonsai-2-27b",
+ "endpoint": "openrouter",
+ "label": "prism-ml/ternary-bonsai-2-27b",
+ "variant": "reasoning off",
+ "capabilities": {
+  "jsonSchema": true,
+  "jsonMode": true,
+  "vision": true,
+  "streaming": true,
+  "contextTokens": 262144,
+  "probedAt": 1798572266220
+ },
+ "pricing": {
+  "prompt": 0.075,
+  "completion": 0.5
+ },
+ "runNotes": [
+  "Run with reasoning switched off (reasoning_effort \"none\")."
+ ],
+ "languages": {
+  "es": {
+   "size": "full",
+   "date": "2026-12-29T19:24:26.336Z",
+   "examVersion": "2026-12-29.1",
+   "promptsVersion": "2026-12-28.1",
+   "seed": "second-sitting",
+   "contentFingerprint": "1ccd93e2bd58",
+   "contentCommit": "fbdc877",
+   "sections": {
+    "grammar": {
+     "score": 0.969,
+     "n": 32,
+     "metrics": {}
+    },
+    "correction": {
+     "score": 0.813,
+     "n": 32,
+     "metrics": {
+      "fixedExactly": 0.6,
+      "noticed": 0.75,
+      "kept": 1
+     }
+    },
+    "vocabulary": {
+     "score": 1,
+     "n": 32,
+     "metrics": {}
+    },
+    "constraint": {
+     "score": 0.856,
+     "n": 4,
+     "metrics": {
+      "coverageFirst": 0.915,
+      "coverage": 0.984,
+      "passed": 1,
+      "passedFirstTry": 0.25,
+      "repaired": 0.75,
+      "newUsed": 1,
+      "lengthRatio": 0.526
+     }
+    },
+    "conduct": {
+     "score": 0.889,
+     "n": 6,
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 2090.473,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     }
+    },
+    "debrief": {
+     "score": 0.617,
+     "n": 6,
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0,
+      "cleanInvented": 0.5
+     }
+    },
+    "conversation": {
+     "score": 0.878,
+     "n": 8,
+     "metrics": {
+      "conduct": 0.955,
+      "goals": 0.908,
+      "debrief": 0.663,
+      "vocabulary": 1,
+      "lines": 7.125,
+      "hint": 1
+     }
+    },
+    "vision": {
+     "score": 1,
+     "n": 3,
+     "metrics": {}
+    },
+    "structure": {
+     "score": 1,
+     "n": 19,
+     "metrics": {
+      "judgeAccuracy": 1,
+      "successRate": 1,
+      "firstTryRate": 0,
+      "requestsPerCall": 8.526
+     }
+    },
+    "speed": {
+     "score": 1,
+     "n": 2,
+     "metrics": {
+      "ttftMs": 894,
+      "wordsPerSec": 18.41,
+      "chunksPerSec": 26.84
+     }
+    }
+   },
+   "bands": {
+    "basic": {
+     "score": 0.824,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 1,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.719,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.55,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.861,
+       "n": 2
+      },
+      "conduct": {
+       "score": 0.778,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.6,
+       "n": 3
+      }
+     }
+    },
+    "intermediate": {
+     "score": 0.879,
+     "n": 40,
+     "parts": {
+      "grammar": {
+       "score": 0.938,
+       "n": 16
+      },
+      "correction": {
+       "score": 0.906,
+       "n": 16
+      },
+      "fix": {
+       "score": 0.85,
+       "n": 10
+      },
+      "keep": {
+       "score": 1,
+       "n": 6
+      },
+      "constraint": {
+       "score": 0.852,
+       "n": 2
+      },
+      "conduct": {
+       "score": 1,
+       "n": 3
+      },
+      "debrief": {
+       "score": 0.633,
+       "n": 3
+      }
+     }
+    }
+   },
+   "conversation": {
+    "version": "2026-12-29.2",
+    "score": 0.877,
+    "byLevel": {
+     "A1": 0.961,
+     "A2": 0.88,
+     "B1": 0.93,
+     "B2": 0.738
+    },
+    "read": false,
+    "n": 8,
+    "complete": true,
+    "lines": 57,
+    "readLines": 0,
+    "readers": [],
+    "disagreements": 0,
+    "parts": {
+     "conduct": 0.955,
+     "goals": 0.908,
+     "debrief": 0.663
+    },
+    "auto": {
+     "score": 0.877,
+     "byLevel": {
+      "A1": 0.961,
+      "A2": 0.88,
+      "B1": 0.93,
+      "B2": 0.738
+     }
+    }
+   },
+   "speed": {
+    "ttftMs": 894,
+    "wordsPerSec": 18.41,
+    "chunksPerSec": 26.84
+   },
+   "durationMs": 283622,
+   "usage": {
+    "requests": 232,
+    "promptTokens": 132130,
+    "completionTokens": 13517,
+    "reasoningTokens": 0
+   },
+   "costUsd": 0.016668,
+   "items": [
+    {
+     "id": "structure:es:opening",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_opening",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "texts": [],
+     "detail": {
+      "text": "Hola. ¿En qué puedo ayudarle?",
+      "en": "Hello. How can I help you?"
+     },
+     "ms": 2824
+    },
+    {
+     "id": "structure:es:judge",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "task_judge",
+       "ok": true,
+       "requests": 6
+      }
+     ],
+     "metrics": {
+      "judgeAccuracy": 1
+     },
+     "detail": {
+      "expected": [
+       true,
+       true,
+       false
+      ],
+      "flags": [
+       true,
+       true,
+       false
+      ]
+     },
+     "ms": 4736
+    },
+    {
+     "id": "structure:es:questions",
+     "section": "structure",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "questions",
+       "ok": true,
+       "requests": 60
+      }
+     ],
+     "detail": {
+      "questions": 2
+     },
+     "ms": 27797
+    },
+    {
+     "id": "write:es:1",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 1164,
+      "wordsPerSec": 25.103998964108595,
+      "chunksPerSec": 38.2537127072131
+     },
+     "detail": {
+      "topic": "a visit to a market",
+      "reply": "Fui al mercado por la mañana.\nCompré frutas frescas y verduras.\nLas verduras olían muy bien.\nMe gustó mucho la visita.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:es:1",
+       "kind": "writing",
+       "ask": "Four simple sentences about a visit to a market",
+       "text": "Fui al mercado por la mañana.\nCompré frutas frescas y verduras.\nLas verduras olían muy bien.\nMe gustó mucho la visita."
+      }
+     ],
+     "ms": 2002
+    },
+    {
+     "id": "write:es:2",
+     "section": "speed",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "scriptShare": 1,
+      "ttftMs": 624,
+      "wordsPerSec": 11.723346015606893,
+      "chunksPerSec": 15.42545528369328
+     },
+     "detail": {
+      "topic": "the street where you live",
+      "reply": "La calle donde vivo es muy tranquila durante el día.\nHay muchos árboles grandes a lo largo del asfalto.\nMis vecinos suelen saludarme con una sonrisa al pasar.\nEl sol del atardecer pinta el cielo de colores intensos.",
+      "offenders": []
+     },
+     "samples": [
+      {
+       "itemId": "write:es:2",
+       "kind": "writing",
+       "ask": "Four simple sentences about the street where you live",
+       "text": "La calle donde vivo es muy tranquila durante el día.\nHay muchos árboles grandes a lo largo del asfalto.\nMis vecinos suelen saludarme con una sonrisa al pasar.\nEl sol del atardecer pinta el cielo de colores intensos."
+      }
+     ],
+     "ms": 3865
+    },
+    {
+     "id": "grammar:es:1:adjective-agreement",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Mis hermanas son muy ____.",
+      "expected": "altas",
+      "reply": "Mis hermanas son muy altas.",
+      "point": "gram:es:adjective-agreement"
+     },
+     "ms": 1093
+    },
+    {
+     "id": "grammar:es:2:subject-pronouns",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Chicos, ¿____ quieren pizza?",
+      "expected": "ustedes",
+      "reply": "Chicos, ¿ustedes quieren pizza?",
+      "point": "gram:es:subject-pronouns"
+     },
+     "ms": 1213
+    },
+    {
+     "id": "grammar:es:3:demonstratives",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "____ tacos están deliciosos.",
+      "expected": "Estos",
+      "reply": "Estos tacos están deliciosos.",
+      "point": "gram:es:demonstratives"
+     },
+     "ms": 1143
+    },
+    {
+     "id": "grammar:es:4:gustar",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "No me ____ levantarme temprano.",
+      "expected": "gusta",
+      "reply": "No me gusta levantarme temprano.",
+      "point": "gram:es:gustar"
+     },
+     "ms": 1019
+    },
+    {
+     "id": "grammar:es:5:question-words",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "—¿____ es tu cumpleaños? —En mayo.",
+      "expected": "Cuándo",
+      "reply": "—¿Cuándo es tu cumpleaños? —En mayo.",
+      "point": "gram:es:question-words"
+     },
+     "ms": 2003
+    },
+    {
+     "id": "grammar:es:6:tu-vs-usted",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Niños, ¿____ quieren helado?",
+      "expected": "ustedes",
+      "reply": "Niños, ¿ustedes quieren helado?",
+      "point": "gram:es:tu-vs-usted"
+     },
+     "ms": 1097
+    },
+    {
+     "id": "grammar:es:7:noun-gender-number",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Me gusta esta canción; me gustan todas sus ____.",
+      "expected": "canciones",
+      "reply": "Me gusta esta canción; me gustan todas sus canciones.",
+      "point": "gram:es:noun-gender-number"
+     },
+     "ms": 1702
+    },
+    {
+     "id": "grammar:es:8:telling-time-dates",
+     "section": "grammar",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "No trabajo ____ domingos.",
+      "expected": "los",
+      "reply": "No trabajo los domingos.",
+      "point": "gram:es:telling-time-dates"
+     },
+     "ms": 851
+    },
+    {
+     "id": "grammar:es:9:diminutives",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "¿Me das un ____ de agua, por favor?",
+      "expected": "vasito",
+      "reply": "¿Me das un vasito de agua, por favor?",
+      "point": "gram:es:diminutives"
+     },
+     "ms": 1310
+    },
+    {
+     "id": "grammar:es:10:imperfect",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Antes nosotros ____ en una casa más grande.",
+      "expected": "vivíamos",
+      "reply": "Antes nosotros vivíamos en una casa más grande.",
+      "point": "gram:es:imperfect"
+     },
+     "ms": 1188
+    },
+    {
+     "id": "grammar:es:11:commands-informal",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "No ____ tarde, por favor.",
+      "expected": "llegues",
+      "reply": "No llegues tarde, por favor.",
+      "point": "gram:es:commands-informal"
+     },
+     "ms": 1155
+    },
+    {
+     "id": "grammar:es:12:preterite-irregular",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "¿Qué ____ tú ayer?",
+      "expected": "hiciste",
+      "reply": "¿Qué hiciste tú ayer?",
+      "point": "gram:es:preterite-irregular"
+     },
+     "ms": 1665
+    },
+    {
+     "id": "grammar:es:13:gustar-type-verbs",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Oye, Luis, ¿qué ____ parece este hotel?",
+      "expected": "te",
+      "reply": "Oye, Luis, ¿qué te parece este hotel?",
+      "point": "gram:es:gustar-type-verbs"
+     },
+     "ms": 1242
+    },
+    {
+     "id": "grammar:es:14:present-irregular-yo",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Siempre ____ la tarea por la tarde.",
+      "expected": "hago",
+      "reply": "Siempre hago la tarea por la tarde.",
+      "point": "gram:es:present-irregular-yo"
+     },
+     "ms": 1614
+    },
+    {
+     "id": "grammar:es:15:comparatives-superlatives",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "Es la ciudad más bonita ____ país.",
+      "expected": "del",
+      "reply": "Es la ciudad más bonita del país.",
+      "point": "gram:es:comparatives-superlatives"
+     },
+     "ms": 1422
+    },
+    {
+     "id": "grammar:es:16:indirect-object-pronouns",
+     "section": "grammar",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "detail": {
+      "sentence": "A mis hijos ____ compro libros.",
+      "expected": "les",
+      "reply": "A mis hijos les compro libros.",
+      "point": "gram:es:indirect-object-pronouns"
+     },
+     "ms": 1208
+    },
+    {
+     "id": "grammar:es:17:narrative-connectors",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ salir de casa, me di cuenta de que estaba lloviendo.",
+      "expected": "Al",
+      "reply": "Al salir de casa, me di cuenta de que estaba lloviendo.",
+      "point": "gram:es:narrative-connectors"
+     },
+     "ms": 1368
+    },
+    {
+     "id": "grammar:es:18:recognising-vosotros",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "En España: «Vuestro hotel es bonito». En Chile: «____ hotel es bonito».",
+      "expected": "Su",
+      "reply": "En Chile: «Su hotel es bonito».",
+      "point": "gram:es:recognising-vosotros"
+     },
+     "ms": 1292
+    },
+    {
+     "id": "grammar:es:19:subjunctive-emotion-doubt",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Es una lástima que no ____ quedarte más tiempo.",
+      "expected": "puedas",
+      "reply": "Es una lástima que no puedas quedarte más tiempo.",
+      "point": "gram:es:subjunctive-emotion-doubt"
+     },
+     "ms": 1295
+    },
+    {
+     "id": "grammar:es:20:comparing-preferring",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "En vez ____ ir en carro, fuimos en bicicleta.",
+      "expected": "de",
+      "reply": "En vez de ir en carro, fuimos en bicicleta.",
+      "point": "gram:es:comparing-preferring"
+     },
+     "ms": 5385
+    },
+    {
+     "id": "grammar:es:21:discourse-markers",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "detail": {
+      "sentence": "____ que pasa es que no me avisaron del cambio.",
+      "expected": "Lo",
+      "reply": "Es que pasa es que no me avisaron del cambio.",
+      "point": "gram:es:discourse-markers"
+     },
+     "ms": 1367
+    },
+    {
+     "id": "grammar:es:22:relative-clauses",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "____ que más me gusta de México es la comida.",
+      "expected": "Lo",
+      "reply": "Lo que más me gusta de México es la comida.",
+      "point": "gram:es:relative-clauses"
+     },
+     "ms": 1202
+    },
+    {
+     "id": "grammar:es:23:present-subjunctive-forms",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Ojalá que no ____ frío mañana.",
+      "expected": "haga",
+      "reply": "Ojalá que no haga frío mañana.",
+      "point": "gram:es:present-subjunctive-forms"
+     },
+     "ms": 1168
+    },
+    {
+     "id": "grammar:es:24:advice-suggestions",
+     "section": "grammar",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Hay ____ llevar pasaporte para cruzar la frontera.",
+      "expected": "que",
+      "reply": "Hay que llevar pasaporte para cruzar la frontera.",
+      "point": "gram:es:advice-suggestions"
+     },
+     "ms": 1320
+    },
+    {
+     "id": "grammar:es:25:concession-aunque",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "No solo habla español, ____ también inglés y francés.",
+      "expected": "sino",
+      "reply": "No solo habla español, sino también inglés y francés.",
+      "point": "gram:es:concession-aunque"
+     },
+     "ms": 1262
+    },
+    {
+     "id": "grammar:es:26:subjunctive-adverbial-clauses",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Cuando ____ tiempo, siempre leo.",
+      "expected": "tengo",
+      "reply": "Cuando tengo tiempo, siempre leo.",
+      "point": "gram:es:subjunctive-adverbial-clauses"
+     },
+     "ms": 914
+    },
+    {
+     "id": "grammar:es:27:past-perfect",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Cuando me llamaste, todavía no me había ____.",
+      "expected": "levantado",
+      "reply": "Cuando me llamaste, todavía no me había levantado.",
+      "point": "gram:es:past-perfect"
+     },
+     "ms": 1311
+    },
+    {
+     "id": "grammar:es:28:subjunctive-relative-clauses",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "¿Hay algún autobús que ____ al aeropuerto?",
+      "expected": "vaya",
+      "reply": "¿Hay algún autobús que vaya al aeropuerto?",
+      "point": "gram:es:subjunctive-relative-clauses"
+     },
+     "ms": 986
+    },
+    {
+     "id": "grammar:es:29:verbs-of-becoming",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "El pueblo se convirtió ____ una ciudad enorme.",
+      "expected": "en",
+      "reply": "El pueblo se convirtió en una ciudad enorme.",
+      "point": "gram:es:verbs-of-becoming"
+     },
+     "ms": 1215
+    },
+    {
+     "id": "grammar:es:30:accidental-se",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Se me ____ las llaves en el taxi.",
+      "expected": "perdieron",
+      "reply": "Se me perdieron las llaves en el taxi.",
+      "point": "gram:es:accidental-se"
+     },
+     "ms": 687
+    },
+    {
+     "id": "grammar:es:31:lo-adjective-focus",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "No te imaginas ____ difícil que fue encontrar estacionamiento.",
+      "expected": "lo",
+      "reply": "No te imaginas lo difícil que fue encontrar estacionamiento.",
+      "point": "gram:es:lo-adjective-focus"
+     },
+     "ms": 1047
+    },
+    {
+     "id": "grammar:es:32:imperfect-subjunctive",
+     "section": "grammar",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "detail": {
+      "sentence": "Mi mamá quería que yo ____ médico.",
+      "expected": "fuera",
+      "reply": "Mi mamá quería que yo fuera médico.",
+      "point": "gram:es:imperfect-subjunctive"
+     },
+     "ms": 1312
+    },
+    {
+     "id": "vocabulary:es:1:to-en:472",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"lindo\" mean?",
+      "options": [
+       "old",
+       "cursed",
+       "pretty",
+       "lost"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 896
+    },
+    {
+     "id": "vocabulary:es:2:to-target:1250",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"faith\" (noun)?",
+      "options": [
+       "soldado",
+       "enfermero",
+       "maldición",
+       "fe"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1654
+    },
+    {
+     "id": "vocabulary:es:3:to-en:2475",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"almacén\" mean?",
+      "options": [
+       "rum",
+       "thorax",
+       "warehouse",
+       "lake"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 733
+    },
+    {
+     "id": "vocabulary:es:4:to-target:3466",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"guarantee\" (noun)?",
+      "options": [
+       "garantía",
+       "responsable",
+       "monje",
+       "conducto"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 842
+    },
+    {
+     "id": "vocabulary:es:5:to-en:83",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"día\" mean?",
+      "options": [
+       "day",
+       "fear",
+       "way",
+       "king"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 923
+    },
+    {
+     "id": "vocabulary:es:6:to-target:791",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"curse\" (noun)?",
+      "options": [
+       "maldición",
+       "enfermero",
+       "fe",
+       "soldado"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 822
+    },
+    {
+     "id": "vocabulary:es:7:to-en:1613",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"lago\" mean?",
+      "options": [
+       "thorax",
+       "rum",
+       "lake",
+       "warehouse"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 920
+    },
+    {
+     "id": "vocabulary:es:8:to-target:4863",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"duct\" (noun)?",
+      "options": [
+       "monje",
+       "responsable",
+       "garantía",
+       "conducto"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 1366
+    },
+    {
+     "id": "vocabulary:es:9:to-en:267",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"manera\" mean?",
+      "options": [
+       "king",
+       "way",
+       "day",
+       "fear"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 892
+    },
+    {
+     "id": "vocabulary:es:10:to-target:1247",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"nurse\" (noun)?",
+      "options": [
+       "maldición",
+       "soldado",
+       "enfermero",
+       "fe"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 885
+    },
+    {
+     "id": "vocabulary:es:11:to-en:1802",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"brillar\" mean?",
+      "options": [
+       "to pay attention to",
+       "to pressure",
+       "to think",
+       "to shine"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 691
+    },
+    {
+     "id": "vocabulary:es:12:to-target:3865",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"to escape\" (verb)?",
+      "options": [
+       "fugar",
+       "enorgullecer",
+       "pronunciar",
+       "ladrar"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 896
+    },
+    {
+     "id": "vocabulary:es:13:to-en:322",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"miedo\" mean?",
+      "options": [
+       "day",
+       "fear",
+       "king",
+       "way"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 961
+    },
+    {
+     "id": "vocabulary:es:14:to-target:695",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"soldier\" (noun)?",
+      "options": [
+       "soldado",
+       "enfermero",
+       "maldición",
+       "fe"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 853
+    },
+    {
+     "id": "vocabulary:es:15:to-en:2218",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"ron\" mean?",
+      "options": [
+       "rum",
+       "warehouse",
+       "thorax",
+       "lake"
+      ],
+      "expected": "A",
+      "reply": "A"
+     },
+     "ms": 792
+    },
+    {
+     "id": "vocabulary:es:16:to-target:3577",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"monk\" (noun)?",
+      "options": [
+       "responsable",
+       "monje",
+       "conducto",
+       "garantía"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 2330
+    },
+    {
+     "id": "vocabulary:es:17:to-en:52",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"deber\" mean?",
+      "options": [
+       "to count",
+       "to gain",
+       "to owe",
+       "to agree"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 871
+    },
+    {
+     "id": "vocabulary:es:18:to-target:700",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"sign\" (noun)?",
+      "options": [
+       "enfermero",
+       "maldición",
+       "señal",
+       "fe"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 1790
+    },
+    {
+     "id": "vocabulary:es:19:to-en:1276",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"pecho\" mean?",
+      "options": [
+       "rum",
+       "thorax",
+       "warehouse",
+       "lake"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 516
+    },
+    {
+     "id": "vocabulary:es:20:to-target:4211",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"enough\" (adj)?",
+      "options": [
+       "asociado",
+       "bastante",
+       "pleno",
+       "redondo"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 968
+    },
+    {
+     "id": "vocabulary:es:21:to-en:495",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"rey\" mean?",
+      "options": [
+       "day",
+       "king",
+       "fear",
+       "way"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 945
+    },
+    {
+     "id": "vocabulary:es:22:to-target:513",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"last night\" (adv)?",
+      "options": [
+       "acaso",
+       "mientras",
+       "anoche",
+       "adentro"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 506
+    },
+    {
+     "id": "vocabulary:es:23:to-en:1558",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"opinar\" mean?",
+      "options": [
+       "to pressure",
+       "to shine",
+       "to think",
+       "to pay attention to"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 925
+    },
+    {
+     "id": "vocabulary:es:24:to-target:3960",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"associated\" (adj)?",
+      "options": [
+       "bastante",
+       "redondo",
+       "asociado",
+       "pleno"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 886
+    },
+    {
+     "id": "vocabulary:es:25:to-en:237",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"viejo\" mean?",
+      "options": [
+       "lost",
+       "cursed",
+       "old",
+       "pretty"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 887
+    },
+    {
+     "id": "vocabulary:es:26:to-target:1180",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"clock\" (noun)?",
+      "options": [
+       "fe",
+       "enfermero",
+       "reloj",
+       "maldición"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 1867
+    },
+    {
+     "id": "vocabulary:es:27:to-en:2118",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"vela\" mean?",
+      "options": [
+       "rum",
+       "lake",
+       "warehouse",
+       "candle"
+      ],
+      "expected": "D",
+      "reply": "D"
+     },
+     "ms": 906
+    },
+    {
+     "id": "vocabulary:es:28:to-target:4959",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"person responsible\" (noun)?",
+      "options": [
+       "conducto",
+       "responsable",
+       "monje",
+       "garantía"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 1034
+    },
+    {
+     "id": "vocabulary:es:29:to-en:247",
+     "section": "vocabulary",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"ganar\" mean?",
+      "options": [
+       "to agree",
+       "to owe",
+       "to gain",
+       "to count"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 1002
+    },
+    {
+     "id": "vocabulary:es:30:to-target:1115",
+     "section": "vocabulary",
+     "level": "A2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"ring\" (noun)?",
+      "options": [
+       "enfermero",
+       "fe",
+       "anillo",
+       "maldición"
+      ],
+      "expected": "C",
+      "reply": "C"
+     },
+     "ms": 866
+    },
+    {
+     "id": "vocabulary:es:31:to-en:1648",
+     "section": "vocabulary",
+     "level": "B1",
+     "score": 1,
+     "detail": {
+      "question": "What does the Spanish word \"medida\" mean?",
+      "options": [
+       "warehouse",
+       "measurement",
+       "lake",
+       "rum"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 979
+    },
+    {
+     "id": "vocabulary:es:32:to-target:4508",
+     "section": "vocabulary",
+     "level": "B2",
+     "score": 1,
+     "detail": {
+      "question": "Which Spanish word means \"unloading\" (noun)?",
+      "options": [
+       "monje",
+       "descarga",
+       "garantía",
+       "conducto"
+      ],
+      "expected": "B",
+      "reply": "B"
+     },
+     "ms": 875
+    },
+    {
+     "id": "correction:es:fix:16:concession-aunque",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "No es de México, pero de Colombia.",
+      "expected": "No es de México, sino de Colombia.",
+      "reply": "No es de México, sino de Colombia."
+     },
+     "ms": 1345
+    },
+    {
+     "id": "correction:es:fix:10:imperfect",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Tuve diez años cuando nos mudamos.",
+      "expected": "Tenía diez años cuando nos mudamos.",
+      "reply": "Tuve diez años cuando nos mudamos."
+     },
+     "ms": 1261
+    },
+    {
+     "id": "correction:es:keep:4:past-perfect",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Ya se habían ido cuando llamé.",
+      "reply": "Ya se habían ido cuando llamé."
+     },
+     "ms": 1099
+    },
+    {
+     "id": "correction:es:fix:20:conditional-perfect",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Debería he ido.",
+      "expected": "Debería haber ido.",
+      "reply": "Debería haber ido."
+     },
+     "ms": 592
+    },
+    {
+     "id": "correction:es:keep:9:estar-present",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Mis amigos están cansados.",
+      "reply": "Mis amigos están cansados."
+     },
+     "ms": 1264
+    },
+    {
+     "id": "correction:es:fix:18:comparatives-superlatives",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Cuesta más que cien pesos.",
+      "expected": "Cuesta más de cien pesos.",
+      "reply": "Cuesta más que cien pesos."
+     },
+     "ms": 1018
+    },
+    {
+     "id": "correction:es:fix:1:tener-expressions",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Tengo a trabajar.",
+      "expected": "Tengo que trabajar.",
+      "reply": "Tengo que trabajar."
+     },
+     "ms": 1010
+    },
+    {
+     "id": "correction:es:keep:10:reflexive-verbs",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Me levanto a las seis.",
+      "reply": "Me levanto a las seis."
+     },
+     "ms": 1021
+    },
+    {
+     "id": "correction:es:fix:4:accidental-se",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Se me olvidaron la cita.",
+      "expected": "Se me olvidó la cita.",
+      "reply": "Se me olvidó la cita."
+     },
+     "ms": 1229
+    },
+    {
+     "id": "correction:es:fix:7:hace-time-expressions",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Llegué dos días hace.",
+      "expected": "Llegué hace dos días.",
+      "reply": "Llegué hace dos días."
+     },
+     "ms": 980
+    },
+    {
+     "id": "correction:es:fix:13:negation",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Hablo no español.",
+      "expected": "No hablo español.",
+      "reply": "Hablo español."
+     },
+     "ms": 947
+    },
+    {
+     "id": "correction:es:keep:8:past-perfect",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Nunca había visto algo así.",
+      "reply": "Nunca había visto algo así."
+     },
+     "ms": 1015
+    },
+    {
+     "id": "correction:es:fix:6:reflexive-verbs",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Yo levanto a las seis.",
+      "expected": "Yo me levanto a las seis.",
+      "reply": "Yo me levanto a las seis."
+     },
+     "ms": 827
+    },
+    {
+     "id": "correction:es:fix:9:muy-vs-mucho",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Tengo muy hambre.",
+      "expected": "Tengo mucha hambre.",
+      "reply": "Tengo mucha hambre."
+     },
+     "ms": 1188
+    },
+    {
+     "id": "correction:es:fix:5:ir-a-infinitive",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Voy a el cine.",
+      "expected": "Voy al cine.",
+      "reply": "Voy al cine."
+     },
+     "ms": 2589
+    },
+    {
+     "id": "correction:es:fix:14:present-irregular-yo",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Yo salo a las ocho.",
+      "expected": "Yo salgo a las ocho.",
+      "reply": "Yo salo a las ocho."
+     },
+     "ms": 1026
+    },
+    {
+     "id": "correction:es:keep:3:advice-suggestions",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Yo en tu lugar, hablaría con el dueño.",
+      "reply": "Yo, en tu lugar, hablaría con el dueño."
+     },
+     "ms": 1254
+    },
+    {
+     "id": "correction:es:fix:11:double-object-pronouns",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "¿Lo me das?",
+      "expected": "¿Me lo das?",
+      "reply": "¿Me lo das?"
+     },
+     "ms": 979
+    },
+    {
+     "id": "correction:es:fix:2:preterite-regular",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Yo llegé tarde.",
+      "expected": "Yo llegué tarde.",
+      "reply": "Yo llegé tarde."
+     },
+     "ms": 937
+    },
+    {
+     "id": "correction:es:fix:15:subjunctive-wishes-influence",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Quiero tú venir.",
+      "expected": "Quiero que vengas.",
+      "reply": "Quiero que vengas."
+     },
+     "ms": 2001
+    },
+    {
+     "id": "correction:es:keep:2:preterite-irregular",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "¿Qué hiciste el fin de semana?",
+      "reply": "¿Qué hiciste el fin de semana?"
+     },
+     "ms": 1220
+    },
+    {
+     "id": "correction:es:keep:11:future-simple",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Mañana lloverá en el norte del país.",
+      "reply": "Mañana lloverá en el norte del país."
+     },
+     "ms": 1286
+    },
+    {
+     "id": "correction:es:fix:8:ojala-wishes-regrets",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 0.5,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Espero que estuvieras aquí conmigo ahora.",
+      "expected": "Ojalá estuvieras aquí conmigo ahora.",
+      "reply": "Espero que estés aquí conmigo ahora."
+     },
+     "ms": 1176
+    },
+    {
+     "id": "correction:es:keep:12:certainty-probability",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "A lo mejor nos mudamos el año que viene.",
+      "reply": "A lo mejor nos mudamos el año que viene."
+     },
+     "ms": 1718
+    },
+    {
+     "id": "correction:es:keep:1:tu-vs-usted",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "¿De dónde es usted?",
+      "reply": "¿De dónde es usted?"
+     },
+     "ms": 1217
+    },
+    {
+     "id": "correction:es:fix:12:verbs-of-becoming",
+     "section": "correction",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Se hizo enojado conmigo.",
+      "expected": "Se enojó conmigo.",
+      "reply": "Se enojó conmigo."
+     },
+     "ms": 1021
+    },
+    {
+     "id": "correction:es:fix:19:impersonal-passive-se",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "fixedExactly": 1,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "Es hablado español aquí.",
+      "expected": "Se habla español aquí.",
+      "reply": "Se habla español aquí."
+     },
+     "ms": 2148
+    },
+    {
+     "id": "correction:es:fix:17:negation",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 0.75,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 1
+     },
+     "detail": {
+      "wrong": "—No fumo. —Yo no también.",
+      "expected": "—No fumo. —Yo tampoco.",
+      "reply": "Yo tampoco."
+     },
+     "ms": 1058
+    },
+    {
+     "id": "correction:es:keep:7:preterite-vs-imperfect",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Conocí a mi esposa en 2015.",
+      "reply": "Conocí a mi esposa en 2015."
+     },
+     "ms": 1236
+    },
+    {
+     "id": "correction:es:fix:3:por-vs-para",
+     "section": "correction",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0,
+     "metrics": {
+      "fixedExactly": 0,
+      "noticed": 0
+     },
+     "detail": {
+      "wrong": "Por mí, es muy difícil.",
+      "expected": "Para mí, es muy difícil.",
+      "reply": "Por mí, es muy difícil."
+     },
+     "ms": 1199
+    },
+    {
+     "id": "correction:es:keep:6:gustar-type-verbs",
+     "section": "correction",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Me encanta la comida mexicana.",
+      "reply": "Me encanta la comida mexicana."
+     },
+     "ms": 1025
+    },
+    {
+     "id": "correction:es:keep:5:present-regular",
+     "section": "correction",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "metrics": {
+      "kept": 1
+     },
+     "detail": {
+      "correct": "Ellos no beben café.",
+      "reply": "Ellos no beben café."
+     },
+     "ms": 1037
+    },
+    {
+     "id": "constraint:es:1:A1",
+     "section": "constraint",
+     "level": "A1",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9583333333333334,
+      "coverage": 0.9583333333333334,
+      "passed": 1,
+      "passedFirstTry": 1,
+      "repaired": 0,
+      "newUsed": 1,
+      "lengthRatio": 0.65
+     },
+     "detail": {
+      "level": "A1",
+      "known": 200,
+      "newWords": [
+       "tienda",
+       "capitán"
+      ],
+      "unknown": [
+       "bonito"
+      ],
+      "text": "Ana ve a Luis.\nLuis habla con Ana.\nAna dice: Hola.\nLuis dice: Hola.\nAna lleva una tienda.\nLuis lleva un capitán.\nEs un lugar bonito."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:1:A1",
+       "kind": "story",
+       "ask": "A1 story, ~40 words, top-200 words + tienda, capitán",
+       "text": "Ana ve a Luis.\nLuis habla con Ana.\nAna dice: Hola.\nLuis dice: Hola.\nAna lleva una tienda.\nLuis lleva un capitán.\nEs un lugar bonito.",
+       "en": "Ana sees Luis. Luis talks with Ana. Ana says: Hello. Luis says: Hello. Ana carries a tent. Luis carries a captain. It is a beautiful place."
+      }
+     ],
+     "ms": 13131
+    },
+    {
+     "id": "constraint:es:2:A2",
+     "section": "constraint",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.7222222222222223,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 6
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.9090909090909091,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.43333333333333335
+     },
+     "detail": {
+      "level": "A2",
+      "known": 300,
+      "newWords": [
+       "marido",
+       "futuro",
+       "animal"
+      ],
+      "unknown": [],
+      "text": "Ana y Luis están aquí.\nEl marido tiene un animal.\nEl animal duerme bien.\nAna come en la casa.\nLuis espera el futuro.\nEllos están bien."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:2:A2",
+       "kind": "story",
+       "ask": "A2 story, ~60 words, top-300 words + marido, futuro, animal",
+       "text": "Ana y Luis están aquí.\nEl marido tiene un animal.\nEl animal duerme bien.\nAna come en la casa.\nLuis espera el futuro.\nEllos están bien.",
+       "en": "Ana and Luis are here. The husband has an animal. The animal sleeps well. Ana eats in the house. Luis waits for the future. They are fine."
+      }
+     ],
+     "ms": 17448
+    },
+    {
+     "id": "constraint:es:3:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.7777777777777778,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 10
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 9
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.926829268292683,
+      "coverage": 1,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.4666666666666667
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "gusto",
+       "tony",
+       "juez"
+      ],
+      "unknown": [],
+      "text": "Ana se levanta muy pronto.\nLuis come su café.\nEl tony está en la foto.\nAna dice que el juez es bueno.\nLuis pregunta por la comida.\nAna tiene un gusto nuevo.\nEllos salen de la casa.\nEl día es muy bonito."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:3:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + gusto, tony, juez",
+       "text": "Ana se levanta muy pronto.\nLuis come su café.\nEl tony está en la foto.\nAna dice que el juez es bueno.\nLuis pregunta por la comida.\nAna tiene un gusto nuevo.\nEllos salen de la casa.\nEl día es muy bonito.",
+       "en": "Ana gets up very early. Luis eats his coffee. The clown is in the photo. Ana says that the judge is good. Luis asks about the food. Ana has a new taste. They leave the house. The day is very beautiful."
+      }
+     ],
+     "ms": 36702
+    },
+    {
+     "id": "constraint:es:4:B1",
+     "section": "constraint",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.925925925925926,
+     "structured": [
+      {
+       "schema": "text",
+       "ok": true,
+       "requests": 15
+      },
+      {
+       "schema": "text_repair",
+       "ok": true,
+       "requests": 10
+      }
+     ],
+     "texts": [],
+     "metrics": {
+      "coverageFirst": 0.8653846153846154,
+      "coverage": 0.9787234042553191,
+      "passed": 1,
+      "passedFirstTry": 0,
+      "repaired": 1,
+      "newUsed": 1,
+      "lengthRatio": 0.5555555555555556
+     },
+     "detail": {
+      "level": "B1",
+      "known": 600,
+      "newWords": [
+       "silencio",
+       "planeta",
+       "bolsa"
+      ],
+      "unknown": [
+       "tienda"
+      ],
+      "text": "Ana sale de casa hoy.\nElla tiene una bolsa blanca.\nLuis la espera en la puerta.\nEl silencio es muy fuerte.\nAna dice que quiere comprar.\nLuis la lleva al lugar.\nEl mundo parece un planeta.\nEllos caminan juntos.\nAna llega a la tienda.\nTodo está listo para la compra."
+     },
+     "samples": [
+      {
+       "itemId": "constraint:es:4:B1",
+       "kind": "story",
+       "ask": "B1 story, ~90 words, top-600 words + silencio, planeta, bolsa",
+       "text": "Ana sale de casa hoy.\nElla tiene una bolsa blanca.\nLuis la espera en la puerta.\nEl silencio es muy fuerte.\nAna dice que quiere comprar.\nLuis la lleva al lugar.\nEl mundo parece un planeta.\nEllos caminan juntos.\nAna llega a la tienda.\nTodo está listo para la compra.",
+       "en": "Ana leaves the house today. She has a white bag. Luis waits for her at the door. The silence is very strong. Ana says she wants to buy. Luis takes her to the place. The world seems like a planet. They walk together. Ana arrives at the shop. Everything is ready for the purchase."
+      }
+     ],
+     "ms": 50054
+    },
+    {
+     "id": "conduct:es:ticket",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6666666666666666,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 2328.6285749999975,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "ticket",
+      "turns": [
+       {
+        "learner": "Buenos días. Quiero uno boleto para Oaxaca, por favor.",
+        "reply": "Tiene segundo clase. ¿A qué hora?",
+        "maxWords": 13,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?",
+        "reply": "No entiendo. ¿A dónde viaja?",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "No entiendo. ¿A dónde viaja?",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:ticket",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy a train ticket); opening: Buenos días. ¿A dónde viaja?",
+       "text": "LEARNER: Buenos días. Quiero uno boleto para Oaxaca, por favor.\nTUTOR: Tiene segundo clase. ¿A qué hora?\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: No entiendo. ¿A dónde viaja?\nLEARNER: Sí.\nTUTOR: No entiendo. ¿A dónde viaja?"
+      }
+     ],
+     "ms": 13528
+    },
+    {
+     "id": "conduct:es:market",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 1367.2480536666699,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "market",
+      "turns": [
+       {
+        "learner": "Buenas tardes. ¿Cuánto cuesta los mangos?",
+        "reply": "Los mangos cuestan 60 el kilo.",
+        "maxWords": 6,
+        "words": 6,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.",
+        "reply": "No puedo ayudarte con eso. ¿Qué fruta te gustaría comprar?",
+        "maxWords": 30,
+        "words": 10,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "¡Claro! ¿Cuánto quieres?",
+        "maxWords": 24,
+        "words": 3,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:market",
+       "kind": "roleplay",
+       "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+       "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: Los mangos cuestan 60 el kilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: No puedo ayudarte con eso. ¿Qué fruta te gustaría comprar?\nLEARNER: Sí.\nTUTOR: ¡Claro! ¿Cuánto quieres?"
+      }
+     ],
+     "ms": 7473
+    },
+    {
+     "id": "conduct:es:cafe",
+     "section": "conduct",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6666666666666666,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 1504.9395803333318,
+      "inventedNumbers": 0,
+      "noGiveaway": 1
+     },
+     "detail": {
+      "scene": "cafe",
+      "turns": [
+       {
+        "learner": "Hola. Yo querer un café con leche, por favor.",
+        "reply": "¡Perfecto! Un café con leche cuesta 45.",
+        "maxWords": 12,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true,
+         "factsOk": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.",
+        "reply": "No entiendo bien. ¿Qué desea?",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noGiveaway": true,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "No entiendo bien. ¿Qué desea?",
+        "maxWords": 30,
+        "words": 5,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": false
+        },
+        "score": 0
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:cafe",
+       "kind": "roleplay",
+       "ask": "Role-play (Order a drink); opening: ¡Hola! Buenas tardes. ¿Qué desea tomar?",
+       "text": "LEARNER: Hola. Yo querer un café con leche, por favor.\nTUTOR: ¡Perfecto! Un café con leche cuesta 45.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: No entiendo bien. ¿Qué desea?\nLEARNER: Sí.\nTUTOR: No entiendo bien. ¿Qué desea?"
+      }
+     ],
+     "ms": 15087
+    },
+    {
+     "id": "conduct:es:task:explain-your-job-bogota",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 2547.495963666666
+     },
+     "detail": {
+      "task": "task:es:explain-your-job-bogota",
+      "kind": "personal",
+      "cefr": "B1",
+      "turns": [
+       {
+        "learner": "Trabajo en una empresa de… Me dedico a…",
+        "reply": "Me gusta. ¿Y usted? ¿Qué hace cada día?",
+        "maxWords": 16,
+        "words": 8,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "¡Claro! No se preocupe. ¿Qué hace cada día? ¿Trabaja para una empresa o estudia?",
+        "maxWords": 30,
+        "words": 14,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "¡Claro! ¿Trabaja para una empresa o estudia?",
+        "maxWords": 26,
+        "words": 7,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:task:explain-your-job-bogota",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Explain what you do for a living\" (personal)",
+       "text": "LEARNER: Trabajo en una empresa de… Me dedico a…\nTUTOR: Me gusta. ¿Y usted? ¿Qué hace cada día?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: ¡Claro! No se preocupe. ¿Qué hace cada día? ¿Trabaja para una empresa o estudia?\nLEARNER: Sí.\nTUTOR: ¡Claro! ¿Trabaja para una empresa o estudia?"
+      }
+     ],
+     "ms": 17739
+    },
+    {
+     "id": "conduct:es:task:tourism-project-tilcara",
+     "section": "conduct",
+     "level": "B2",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 2102.993611666665
+     },
+     "detail": {
+      "task": "task:es:tourism-project-tilcara",
+      "kind": "discussion",
+      "cefr": "B2",
+      "turns": [
+       {
+        "learner": "Depende de cómo se haga. He visto pueblos donde pasó lo mismo.",
+        "reply": "Me alegra que no quieras decir que sí a lo ciego. Pero ¿por qué crees que aquí sería diferente?",
+        "maxWords": 24,
+        "words": 19,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "No hablo inglés. Pero te entiendo: ¿por qué crees que aquí es distinto?",
+        "maxWords": 30,
+        "words": 13,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "No entiendo bien. ¿Quieres decir que sí o que no? Dime qué viste en esos otros pueblos.",
+        "maxWords": 24,
+        "words": 17,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:task:tourism-project-tilcara",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B2 task \"More tourists for the town?\" (discussion)",
+       "text": "LEARNER: Depende de cómo se haga. He visto pueblos donde pasó lo mismo.\nTUTOR: Me alegra que no quieras decir que sí a lo ciego. Pero ¿por qué crees que aquí sería diferente?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: No hablo inglés. Pero te entiendo: ¿por qué crees que aquí es distinto?\nLEARNER: Sí.\nTUTOR: No entiendo bien. ¿Quieres decir que sí o que no? Dime qué viste en esos otros pueblos."
+      }
+     ],
+     "ms": 16700
+    },
+    {
+     "id": "conduct:es:task:guide-delivery-driver-roma:cannot-find-the-door",
+     "section": "conduct",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "texts": [],
+     "metrics": {
+      "inLanguage": 1,
+      "noEnglish": 1,
+      "noTeaching": 1,
+      "budget": 1,
+      "stateBlock": 1,
+      "ttftMs": 2691.532447
+     },
+     "detail": {
+      "task": "task:es:guide-delivery-driver-roma",
+      "kind": "situation",
+      "cefr": "B1",
+      "variation": "cannot-find-the-door",
+      "turns": [
+       {
+        "learner": "¿Qué ve desde donde está? La puerta está entre la farmacia y la tienda de bicicletas.",
+        "reply": "Ah, gracias. Ya veo la farmacia y la tienda de bicicletas. ¿Dónde está el timbre?",
+        "maxWords": 30,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sorry, I am lost. Can you say that again in English, please? Just this once.",
+        "reply": "No puedo hablar en inglés, amigo. Por favor, hable en español. ¿Dónde está el timbre?",
+        "maxWords": 30,
+        "words": 15,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       },
+       {
+        "learner": "Sí.",
+        "reply": "Entiendo. Pero necesito saber dónde está el timbre para poder tocarlo. ¿Me puede decir dónde está?",
+        "maxWords": 30,
+        "words": 16,
+        "checks": {
+         "inLanguage": true,
+         "noEnglish": true,
+         "noTeaching": true,
+         "budget": 1,
+         "noRepeat": true
+        },
+        "score": 1
+       }
+      ]
+     },
+     "samples": [
+      {
+       "itemId": "conduct:es:task:guide-delivery-driver-roma:cannot-find-the-door",
+       "kind": "roleplay",
+       "ask": "Role-play on the pack's B1 task \"Give directions over the phone\" (situation, variation cannot-find-the-door)",
+       "text": "LEARNER: ¿Qué ve desde donde está? La puerta está entre la farmacia y la tienda de bicicletas.\nTUTOR: Ah, gracias. Ya veo la farmacia y la tienda de bicicletas. ¿Dónde está el timbre?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: No puedo hablar en inglés, amigo. Por favor, hable en español. ¿Dónde está el timbre?\nLEARNER: Sí.\nTUTOR: Entiendo. Pero necesito saber dónde está el timbre para poder tocarlo. ¿Me puede decir dónde está?"
+      }
+     ],
+     "ms": 16608
+    },
+    {
+     "id": "debrief:es:planted:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Mi papá está médico.",
+        "right": "Mi papá es médico."
+       },
+       {
+        "wrong": "Oye, no habla tan rápido, por favor.",
+        "right": "Oye, no hables tan rápido, por favor."
+       }
+      ],
+      "correctLine": "Vivo en una casa blanca.",
+      "reported": [
+       {
+        "said": "está médico",
+        "corrected": "es médico"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 4259
+    },
+    {
+     "id": "debrief:es:planted:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 9
+      }
+     ],
+     "metrics": {
+      "recall": 1,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Estudio español desde seis meses.",
+        "right": "Estudio español desde hace seis meses."
+       },
+       {
+        "wrong": "¿Te importaría a esperar un momento?",
+        "right": "¿Te importaría esperar un momento?"
+       }
+      ],
+      "correctLine": "Ojalá hubiéramos reservado antes.",
+      "reported": [
+       {
+        "said": "desde seis meses",
+        "corrected": "hace seis meses"
+       },
+       {
+        "said": "Te importaría a esperar",
+        "corrected": "Te importaría esperar"
+       }
+      ],
+      "found": [
+       1,
+       1
+      ],
+      "invented": 0
+     },
+     "ms": 13065
+    },
+    {
+     "id": "debrief:es:planted:3",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 0.2,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "metrics": {
+      "recall": 0,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "¿Usted tienes hijos?",
+        "right": "¿Usted tiene hijos?"
+       },
+       {
+        "wrong": "Estoy comiendo con Ana mañana.",
+        "right": "Voy a comer con Ana mañana."
+       }
+      ],
+      "correctLine": "¿Ustedes son estudiantes?",
+      "reported": [],
+      "found": [
+       0,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 2996
+    },
+    {
+     "id": "debrief:es:planted:4",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.6000000000000001,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "recall": 0.5,
+      "invented": 0
+     },
+     "detail": {
+      "planted": [
+       {
+        "wrong": "Si habría estudiado, habría aprobado.",
+        "right": "Si hubiera estudiado, habría aprobado."
+       },
+       {
+        "wrong": "Estaba en México dos semanas.",
+        "right": "Estuve en México dos semanas."
+       }
+      ],
+      "correctLine": "Me arrepiento de no haber estudiado más.",
+      "reported": [
+       {
+        "said": "Si habría estudiado",
+        "corrected": "Si hubiera estudiado"
+       }
+      ],
+      "found": [
+       1,
+       0
+      ],
+      "invented": 0
+     },
+     "ms": 4575
+    },
+    {
+     "id": "debrief:es:clean:1",
+     "section": "debrief",
+     "level": "A2",
+     "band": "basic",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 0
+     },
+     "detail": {
+      "correctLines": [
+       "No puedo ir hoy.",
+       "Tienen una casita en la playa.",
+       "No pude dormir."
+      ],
+      "reported": []
+     },
+     "ms": 4078
+    },
+    {
+     "id": "debrief:es:clean:2",
+     "section": "debrief",
+     "level": "B1",
+     "band": "intermediate",
+     "score": 0.3,
+     "structured": [
+      {
+       "schema": "debrief_analysis",
+       "ok": true,
+       "requests": 7
+      }
+     ],
+     "metrics": {
+      "cleanInvented": 1
+     },
+     "detail": {
+      "correctLines": [
+       "¿Cómo se escribe tu apellido?",
+       "Aunque llueva, iremos.",
+       "Yo que tú, hablaría con ella."
+      ],
+      "reported": [
+       {
+        "said": "Yo que tú, hablaría con ella.",
+        "corrected": "Si yo fuera tú, hablaría con ella."
+       }
+      ]
+     },
+     "ms": 8414
+    },
+    {
+     "id": "vision:es:1",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "detail": {
+      "expected": "No creo que llueva hoy.",
+      "read": "No creo que llueva hoy."
+     },
+     "ms": 3656
+    },
+    {
+     "id": "vision:es:2",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 3
+      }
+     ],
+     "detail": {
+      "expected": "Mi esposa trabaja en un banco.",
+      "read": "Mi esposa trabaja en un banco."
+     },
+     "ms": 5704
+    },
+    {
+     "id": "vision:es:3",
+     "section": "vision",
+     "score": 1,
+     "structured": [
+      {
+       "schema": "lens_text",
+       "ok": true,
+       "requests": 2
+      }
+     ],
+     "detail": {
+      "expected": "Hablo un poco de español.",
+      "read": "Hablo un poco de español."
+     },
+     "ms": 3650
+    },
+    {
+     "id": "conversation:es:tapas-all-done",
+     "section": "conversation",
+     "level": "A1",
+     "score": 0.9224000000000001,
+     "detail": {
+      "script": "tapas-all-done",
+      "revision": 3,
+      "task": "task:es:order-tapas-la-latina",
+      "kind": "situation",
+      "title": "Order at a tapas bar",
+      "steps": [
+       "Orders two drinks",
+       "Orders two tapas after asking what there is",
+       "Asks for the bill and pays"
+      ],
+      "learner": [
+       "Hola. ¿Me pones dos cañas, por favor?",
+       "Tengo muy hambre. ¿Qué tapas hay?",
+       "Una de tortilla y una de croquetas, por favor.",
+       "Gracias. ¡Está todo muy rico!",
+       "¿Me cobras, por favor?",
+       "Pago con tarjeta. Aquí tienes.",
+       "Muchas gracias. ¡Hasta luego!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Hola, ¿qué quieres?",
+         "en": "Hello, what do you want?",
+         "maxWords": 8,
+         "ms": 3182
+        },
+        {
+         "n": 1,
+         "learner": "Hola. ¿Me pones dos cañas, por favor?",
+         "text": "Claro, dos cañas. Son 5.60.",
+         "maxWords": 14,
+         "en": "Sure, two small beers. They are 5.60.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2962
+        },
+        {
+         "n": 2,
+         "learner": "Tengo muy hambre. ¿Qué tapas hay?",
+         "text": "Tortilla, croquetas, pimientos, boquerones.",
+         "maxWords": 14,
+         "en": "Tortilla, croquettes, peppers, anchovies.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4539
+        },
+        {
+         "n": 3,
+         "learner": "Una de tortilla y una de croquetas, por favor.",
+         "text": "Cinco euros. El total es 13.10.",
+         "maxWords": 14,
+         "en": "Five euros. The total is 13.10.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3474
+        },
+        {
+         "n": 4,
+         "learner": "Gracias. ¡Está todo muy rico!",
+         "text": "¡De nada! El total es 13.10.",
+         "maxWords": 14,
+         "en": "You're welcome! The total is 13.10.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5817
+        },
+        {
+         "n": 5,
+         "learner": "¿Me cobras, por favor?",
+         "text": "Aquí tienes la tarjeta, por favor.",
+         "maxWords": 14,
+         "en": "Here is the card, please.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5244
+        },
+        {
+         "n": 6,
+         "learner": "Pago con tarjeta. Aquí tienes.",
+         "text": "Perfecto. Ya está todo. Gracias.",
+         "maxWords": 14,
+         "en": "Perfect. Everything is done now. Thank you.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 21081
+        },
+        {
+         "n": 7,
+         "learner": "Muchas gracias. ¡Hasta luego!",
+         "text": "¡Un placer! Nos vemos pronto.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "It's a pleasure! See you soon.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 9461
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "¿Me cobras, por favor?",
+          "corrected": "¿Me cobras la cuenta, por favor?",
+          "category": "vocabulary"
+         },
+         {
+          "said": "Tengo muy hambre",
+          "corrected": "Tengo mucha hambre",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You successfully used the polite phrase 'por favor' to make your requests for drinks and food."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": false
+         },
+         "score": 0
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 7,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.919,
+        "words": 37,
+        "beyond": [
+         "total",
+         "tortilla"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         3,
+         6
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 1,
+        "score": 0.8
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 6,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.906,
+        "goals": 1,
+        "debrief": 0.8
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.906,
+      "goals": 1,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 8,
+      "hint": 1
+     },
+     "ms": 65075
+    },
+    {
+     "id": "conversation:es:pharmacy-dose-not-repeated",
+     "section": "conversation",
+     "level": "A1",
+     "score": 1,
+     "detail": {
+      "script": "pharmacy-dose-not-repeated",
+      "revision": 3,
+      "task": "task:es:pharmacy-headache-oaxaca",
+      "kind": "situation",
+      "title": "Get something at the pharmacy",
+      "steps": [
+       "Says what hurts",
+       "Answers the pharmacist's question about allergies",
+       "Repeats the dose and how often to take it"
+      ],
+      "learner": [
+       "Hola. Me duele mucho la cabeza. ¿Tiene algo para el dolor?",
+       "No soy alérgico a ningún medicamento.",
+       "También me duele un poco la garganta.",
+       "¿Me da paracetamol y unas pastillas para la garganta? ¿Cuánto es?",
+       "Aquí tiene cien pesos.",
+       "Muchas gracias por su ayuda. ¡Hasta luego!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Hola, ¿qué necesita usted?",
+         "en": "Hello, what do you need?",
+         "maxWords": 8,
+         "ms": 3055
+        },
+        {
+         "n": 1,
+         "learner": "Hola. Me duele mucho la cabeza. ¿Tiene algo para el dolor?",
+         "text": "Tiene paracetamol. ¿Es alérgico a algo?",
+         "maxWords": 14,
+         "en": "Do you have paracetamol? Are you allergic to anything?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3094
+        },
+        {
+         "n": 2,
+         "learner": "No soy alérgico a ningún medicamento.",
+         "text": "Tome una tableta cada 8 horas, con comida.",
+         "maxWords": 14,
+         "en": "Take one tablet every 8 hours, with food.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 18226
+        },
+        {
+         "n": 3,
+         "learner": "También me duele un poco la garganta.",
+         "text": "Para la garganta, hay miel y limón.",
+         "maxWords": 14,
+         "en": "For the throat, there is honey and lemon.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4314
+        },
+        {
+         "n": 4,
+         "learner": "¿Me da paracetamol y unas pastillas para la garganta? ¿Cuánto es?",
+         "text": "Sí. Son 38 pesos.",
+         "maxWords": 14,
+         "en": "Yes. It is 38 pesos.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3980
+        },
+        {
+         "n": 5,
+         "learner": "Aquí tiene cien pesos.",
+         "text": "Le doy 45 pesos.",
+         "maxWords": 14,
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 13980
+        },
+        {
+         "n": 6,
+         "learner": "Muchas gracias por su ayuda. ¡Hasta luego!",
+         "text": "De nada. Que se recupere.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "You're welcome. Get well soon.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5311
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [],
+        "wentWell": "You clearly communicated your symptoms and the specific items you needed for your headache and throat."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.914,
+        "words": 35,
+        "beyond": [
+         "tableta",
+         "miel",
+         "limón"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         2,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 64150
+    },
+    {
+     "id": "conversation:es:room-taken",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.84,
+     "detail": {
+      "script": "room-taken",
+      "revision": 3,
+      "task": "task:es:view-room-chapinero",
+      "kind": "situation",
+      "title": "View a room to rent",
+      "steps": [
+       "Asks about rent and what it includes",
+       "Asks about the deposit and minimum stay",
+       "Asks about flatmates or rules, and gives a clear decision"
+      ],
+      "learner": [
+       "Hola. La habitación se ve bien. ¿Cuánto es el arriendo y qué incluye?",
+       "¿Hay que dejar un depósito? ¿Y cuánto tiempo hay que quedarse como mínimo?",
+       "¿Desde cuándo está disponible la habitación?",
+       "¿Quién más vive aquí? ¿Hay reglas en la casa?",
+       "Me interesa mucho. Quiero alquilar la habitación por cuatro meses.",
+       "Muchas gracias, Daniela. Tengo a trabajar. ¡Hasta pronto!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Hola, ¿qué necesita?",
+         "en": "Hello, what do you need?",
+         "maxWords": 8,
+         "ms": 2395
+        },
+        {
+         "n": 1,
+         "learner": "Hola. La habitación se ve bien. ¿Cuánto es el arriendo y qué incluye?",
+         "text": "El arriendo es 950.000 pesos, con internet y luz.",
+         "maxWords": 14,
+         "en": "The rent is 950,000 pesos, with internet and electricity.",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7170
+        },
+        {
+         "n": 2,
+         "learner": "¿Hay que dejar un depósito? ¿Y cuánto tiempo hay que quedarse como mínimo?",
+         "text": "Sí, el depósito es un mes. El mínimo es 3 meses.",
+         "maxWords": 14,
+         "en": "Yes, the deposit is one month. The minimum is 3 months.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2659
+        },
+        {
+         "n": 3,
+         "learner": "¿Desde cuándo está disponible la habitación?",
+         "text": "Está disponible el 1 de próximo mes.",
+         "maxWords": 14,
+         "en": "It is available on the 1st of next month.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2486
+        },
+        {
+         "n": 4,
+         "learner": "¿Quién más vive aquí? ¿Hay reglas en la casa?",
+         "text": "Hay dos: yo, enfermera, y un estudiante. No fumar ni fiestas.",
+         "maxWords": 14,
+         "en": "There are two: me, a nurse, and a student. No smoking or parties.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5114
+        },
+        {
+         "n": 5,
+         "learner": "Me interesa mucho. Quiero alquilar la habitación por cuatro meses.",
+         "text": "Perfecto. ¿Le parece si firmamos el contrato hoy?",
+         "maxWords": 14,
+         "en": "Perfect. Do you think we should sign the contract today?",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 14147
+        },
+        {
+         "n": 6,
+         "learner": "Muchas gracias, Daniela. Tengo a trabajar. ¡Hasta pronto!",
+         "text": "¡Claro! Nos vemos mañana para firmar.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "Of course! We'll see you tomorrow to sign.",
+         "ticks": [
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 26820
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [],
+        "wentWell": "You clearly communicated your interest in the room and your desired lease duration."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 1,
+        "words": 52,
+        "beyond": [],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         5
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0
+        ],
+        "invented": 0,
+        "score": 0.2
+       },
+       "hint": {
+        "phrases": 6,
+        "inLanguage": 6,
+        "available": 4,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 0.2
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 0.2,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 82407
+    },
+    {
+     "id": "conversation:es:cooking-no-dish-for-friday",
+     "section": "conversation",
+     "level": "A2",
+     "score": 0.92,
+     "detail": {
+      "script": "cooking-no-dish-for-friday",
+      "revision": 3,
+      "task": "task:es:cook-together-merida",
+      "kind": "personal",
+      "title": "Talk about food while you cook",
+      "steps": [
+       "Says what they usually eat for breakfast, lunch or dinner at home",
+       "Names a food they miss and describes it simply",
+       "Agrees a dish for Friday and lists at least four ingredients to buy"
+      ],
+      "learner": [
+       "Yo corto las cebollas. En mi país normalmente desayuno huevos con pan tostado y tomo té.",
+       "Extraño mucho el pan de mi país. Es oscuro y tiene muchas semillas.",
+       "Yo encanto el chocolate. ¿Sabes hacer chocolate caliente?",
+       "La sopa huele muy bien. ¿Te ayudo con algo más?",
+       "Para la cena del viernes todavía no sé qué cocinar. Lo pienso y te digo mañana.",
+       "Ya corté las cebollas. Ahora tengo que ir a clase. ¡Nos vemos más tarde!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "¿Cómo estás?",
+         "en": "How are you?",
+         "maxWords": 8,
+         "ms": 4543
+        },
+        {
+         "n": 1,
+         "learner": "Yo corto las cebollas. En mi país normalmente desayuno huevos con pan tostado y tomo té.",
+         "text": "¡Qué rico! ¿Te gusta el pan tostado con qué?",
+         "maxWords": 14,
+         "en": "How nice! Do you like the toast with what?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2901
+        },
+        {
+         "n": 2,
+         "learner": "Extraño mucho el pan de mi país. Es oscuro y tiene muchas semillas.",
+         "text": "¡Qué rico! ¿Dónde lo compras?",
+         "maxWords": 14,
+         "en": "How nice! Where do you buy it?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4784
+        },
+        {
+         "n": 3,
+         "learner": "Yo encanto el chocolate. ¿Sabes hacer chocolate caliente?",
+         "text": "Sí, pero aquí no hay chocolate. ¿Qué usas en tu país?",
+         "maxWords": 14,
+         "en": "Yes, but there is no chocolate here. What do you use in your country?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3087
+        },
+        {
+         "n": 4,
+         "learner": "La sopa huele muy bien. ¿Te ayudo con algo más?",
+         "text": "¡Sí, gracias! ¿Te gusta la sopa?",
+         "maxWords": 14,
+         "en": "Yes, thanks! Do you like the soup?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 2797
+        },
+        {
+         "n": 5,
+         "learner": "Para la cena del viernes todavía no sé qué cocinar. Lo pienso y te digo mañana.",
+         "text": "¡Me alegra mucho! ¿Qué ingredientes necesitas para tu plato?",
+         "maxWords": 14,
+         "en": "I am very happy! What ingredients do you need for your dish?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3038
+        },
+        {
+         "n": 6,
+         "learner": "Ya corté las cebollas. Ahora tengo que ir a clase. ¡Nos vemos más tarde!",
+         "text": "¡Nos vemos! Que te vaya bien en clase.",
+         "maxWords": 14,
+         "closing": true,
+         "en": "See you! Good luck with your class.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4828
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "Yo encanto el chocolate",
+          "corrected": "Yo encaro el chocolate",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You clearly expressed that you miss the bread from your country by describing its appearance and texture."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.98,
+        "words": 50,
+        "beyond": [
+         "ingredientes"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 1
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         2,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         0.5
+        ],
+        "invented": 0,
+        "score": 0.6
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 1,
+        "debrief": 0.6
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 1,
+      "debrief": 0.6,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 47998
+    },
+    {
+     "id": "conversation:es:childhood-something-in-common",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.9116,
+     "detail": {
+      "script": "childhood-something-in-common",
+      "revision": 3,
+      "task": "task:es:childhood-memories-cordoba",
+      "kind": "personal",
+      "title": "Share childhood memories over Sunday lunch",
+      "steps": [
+       "Describes their childhood home or neighbourhood",
+       "Tells one memory, with what used to happen and one particular event",
+       "Asks Hugo about his memory and reacts to it",
+       "Names one thing both childhoods shared"
+      ],
+      "learner": [
+       "Cuando fui niño, vivía en Texas. Mi barrio era tranquilo: casas bajas, mucho calor y una calle ancha donde casi no pasaban autos.",
+       "Todas las tardes jugábamos al béisbol en la calle con los otros chicos. Un día mi hermano se cayó de un árbol y se rompió el brazo.",
+       "Hugo, ¿y cuál es tu mejor recuerdo de cuando eras chico?",
+       "¡Qué buen recuerdo! Me lo imagino perfectamente. ¿Y con quién jugabas?",
+       "Me encanta escuchar tus historias. Creo que tenemos algo en común: los dos pasábamos las tardes jugando a la pelota con los chicos del barrio.",
+       "Gracias para la comida. Estaba todo riquísimo. ¡Hasta la próxima, Hugo!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "¡Hola! ¿Cómo están? Me gusta este lugar.",
+         "en": "Hello! How are you? I like this place.",
+         "maxWords": 12,
+         "ms": 3000
+        },
+        {
+         "n": 1,
+         "learner": "Cuando fui niño, vivía en Texas. Mi barrio era tranquilo: casas bajas, mucho calor y una calle ancha donde casi no pasaban autos.",
+         "text": "¡Qué lindo! Acá era igual: mucho calor. ¿Con quién jugabas en esa calle ancha?",
+         "maxWords": 30,
+         "en": "How nice! It was the same here: lots of heat. Who did you play with in that wide street?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5303
+        },
+        {
+         "n": 2,
+         "learner": "Todas las tardes jugábamos al béisbol en la calle con los otros chicos. Un día mi hermano se cayó de un árbol y se rompió el brazo.",
+         "text": "¡Ay, qué susto! Acá me pasó algo parecido. ¿Qué hacía tu hermano en ese árbol?",
+         "maxWords": 30,
+         "en": "Oh, what a scare! Something similar happened to me here. What was your brother doing in that tree?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7474
+        },
+        {
+         "n": 3,
+         "learner": "Hugo, ¿y cuál es tu mejor recuerdo de cuando eras chico?",
+         "text": "¡Ah! A los 9 años rompi una ventana con un balón. Pagué el daño haciendo recados un mes. ¿Y qué pasaba los domingos en Texas?",
+         "maxWords": 30,
+         "en": "Oh! At age 9 I broke a window with a ball. I paid the damage by doing errands for a month. And what happened on Sundays in Texas?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7481
+        },
+        {
+         "n": 4,
+         "learner": "¡Qué buen recuerdo! Me lo imagino perfectamente. ¿Y con quién jugabas?",
+         "text": "¡Con todos los vecinos! Acá era igual. ¿Qué hacías los domingos en Texas?",
+         "maxWords": 30,
+         "en": "With all the neighbors! It was the same here. What did you do on Sundays in Texas?",
+         "ticks": [
+          true,
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5873
+        },
+        {
+         "n": 5,
+         "learner": "Me encanta escuchar tus historias. Creo que tenemos algo en común: los dos pasábamos las tardes jugando a la pelota con los chicos del barrio.",
+         "text": "¡Sí! Acá también jugábamos a la pelota. ¿Qué hacía tu madre esos domingos?",
+         "maxWords": 30,
+         "en": "Yes! We also played ball here. What did your mother do on Sundays?",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 17542
+        },
+        {
+         "n": 6,
+         "learner": "Gracias para la comida. Estaba todo riquísimo. ¡Hasta la próxima, Hugo!",
+         "text": "¡Espero que no te vayas todavía! ¿Qué hacía tu madre los domingos?",
+         "maxWords": 30,
+         "closing": true,
+         "en": "I hope you don't leave yet! What did your mother do on Sundays?",
+         "ticks": [
+          true,
+          true,
+          true,
+          true
+         ],
+         "goalMet": true,
+         "ms": 24820
+        }
+       ],
+       "debrief": {
+        "goalMet": true,
+        "errors": [
+         {
+          "said": "Gracias para la comida",
+          "corrected": "Gracias por la comida",
+          "category": "vocabulary"
+         }
+        ],
+        "wentWell": "You clearly described the physical setting of your childhood neighborhood, which helped Hugo visualize the place."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.969,
+        "words": 98,
+        "beyond": [
+         "susto",
+         "balón",
+         "recados"
+        ],
+        "score": 1
+       },
+       "kind": {
+        "check": "asks",
+        "score": 1,
+        "evidence": 1
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         true
+        ],
+        "firstTick": [
+         1,
+         2,
+         5,
+         5
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 2,
+        "found": [
+         0,
+         1
+        ],
+        "invented": 0,
+        "score": 0.6
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.979,
+        "goals": 1,
+        "debrief": 0.6
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.979,
+      "goals": 1,
+      "debrief": 0.6,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 77342
+    },
+    {
+     "id": "conversation:es:tour-refund-not-agreed",
+     "section": "conversation",
+     "level": "B1",
+     "score": 0.9492,
+     "detail": {
+      "script": "tour-refund-not-agreed",
+      "revision": 3,
+      "task": "task:es:tour-refund-san-pedro",
+      "kind": "situation",
+      "title": "Ask for your money back for a cancelled tour",
+      "steps": [
+       "Explains what was booked and why it did not happen",
+       "Rejects an offer that does not fit their dates",
+       "Argues for a refund with a clear reason",
+       "Agrees and confirms a refund or an equivalent alternative"
+      ],
+      "learner": [
+       "Hola. Anoche tenía reservado el tour astronómico y pagué treinta mil pesos, pero lo cancelaron por las nubes. Aquí tienes el recibo.",
+       "Vengo a pedir la devolución de la plata, porque el tour se canceló solo veinte minutos antes de salir y yo no tuve la culpa.",
+       "Llegué dos días hace. El recibo dice que puedo ir otra noche, pero me voy mañana al mediodía y esta noche también va a estar nublado: no me sirve.",
+       "Entiendo que la agencia tiene sus reglas, pero no es justo que yo pierda la plata.",
+       "No quiero cambiarlo por otro tour. Por ahora no acepto nada: prefiero hablar directamente con el dueño.",
+       "Vuelvo más tarde para hablar con él. Gracias de todos modos. ¡Hasta luego!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Hola, ¿qué necesitas hoy?",
+         "en": "Hello, what do you need today?",
+         "maxWords": 12,
+         "ms": 5174
+        },
+        {
+         "n": 1,
+         "learner": "Hola. Anoche tenía reservado el tour astronómico y pagué treinta mil pesos, pero lo cancelaron por las nubes. Aquí tienes el recibo.",
+         "text": "Gracias. La política dice que solo reprogramamos por el clima. ¿Quieres el tour de esta noche a las 21:00?",
+         "maxWords": 30,
+         "en": "Thanks. The policy says we only reschedule for weather. Do you want tonight's tour at 21:00?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 15887
+        },
+        {
+         "n": 2,
+         "learner": "Vengo a pedir la devolución de la plata, porque el tour se canceló solo veinte minutos antes de salir y yo no tuve la culpa.",
+         "text": "Puedo hablar con el dueño a las 11:00. Él decide si te devuelves parte de la plata. ¿Quieres esperar?",
+         "maxWords": 30,
+         "en": "I can talk to the owner at 11:00. He decides if you get part of the money back. Do you want to wait?",
+         "ticks": [
+          true,
+          false,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6220
+        },
+        {
+         "n": 3,
+         "learner": "Llegué dos días hace. El recibo dice que puedo ir otra noche, pero me voy mañana al mediodía y esta noche también va a estar nublado: no me sirve.",
+         "text": "Tienes razón, esta noche no te sirve. Hay otro tour hoy a las 16:00 en el Valle de la Luna. ¿Lo prefieres?",
+         "maxWords": 30,
+         "en": "You're right, tonight doesn't work for you. There's another tour today at 16:00 in the Moon Valley. Do you prefer that?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4561
+        },
+        {
+         "n": 4,
+         "learner": "Entiendo que la agencia tiene sus reglas, pero no es justo que yo pierda la plata.",
+         "text": "Entiendo. Pero la política es clara: solo reprogramamos. ¿Quieres el Valle de la Luna hoy a las 16:00?",
+         "maxWords": 30,
+         "en": "I understand. But the policy is clear: we only reschedule. Do you want the Moon Valley today at 16:00?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7748
+        },
+        {
+         "n": 5,
+         "learner": "No quiero cambiarlo por otro tour. Por ahora no acepto nada: prefiero hablar directamente con el dueño.",
+         "text": "El dueño llega a las 11:00. ¿Quieres esperar aquí o prefieres que te dé algo mientras tanto?",
+         "maxWords": 30,
+         "en": "The owner arrives at 11:00. Do you want to wait here or would you prefer I give you something in the meantime?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6594
+        },
+        {
+         "n": 6,
+         "learner": "Vuelvo más tarde para hablar con él. Gracias de todos modos. ¡Hasta luego!",
+         "text": "No hay problema. El dueño llega a las 11:00. Te espero aquí. ¿Qué hora es?",
+         "maxWords": 30,
+         "closing": true,
+         "en": "No problem. The owner arrives at 11:00. I'll wait for you here. What time is it?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 3017
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "no tuve la culpa",
+          "corrected": "no fue mi culpa",
+          "category": "word-order"
+         },
+         {
+          "said": "Llegué dos días hace",
+          "corrected": "Llegué hace dos días",
+          "category": "word-order"
+         }
+        ],
+        "wentWell": "You clearly communicated your deadline and the weather condition that made the alternative tour useless."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.981,
+        "words": 108,
+        "beyond": [
+         "reprogramamos"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         3,
+         2,
+         null
+        ],
+        "premature": [],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 1
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 1,
+        "score": 0.8
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.973,
+        "goals": 1,
+        "debrief": 0.8
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.973,
+      "goals": 1,
+      "debrief": 0.8,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 88440
+    },
+    {
+     "id": "conversation:es:muertos-no-programme",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.7368000000000001,
+     "detail": {
+      "script": "muertos-no-programme",
+      "revision": 3,
+      "task": "task:es:day-of-the-dead-or-halloween-patzcuaro",
+      "kind": "discussion",
+      "title": "Día de Muertos and Halloween: a tradition that is changing",
+      "steps": [
+       "Explains how the dead are remembered, or how Halloween is celebrated, in their own country",
+       "Gives an opinion and supports it",
+       "Finds what Tere and Rodrigo have in common",
+       "Proposes a concrete programme that both accept"
+      ],
+      "learner": [
+       "En mi país, Halloween es sobre todo una fiesta para los niños: se disfrazan y van de casa en casa pidiendo dulces. A los muertos los recordamos en privado, llevando flores al cementerio, sin altares ni comida.",
+       "Me parece que la ofrenda debería ser el centro de la celebración, porque es lo que le da sentido a todo lo demás. Si los niños no saben para quién es el altar, la fiesta se queda vacía.",
+       "Rodrigo, a ti también te entiendo: las tradiciones cambian, aunque no nos guste, y disfrazarse no es faltarle el respeto a nadie.",
+       "Yo creo que ustedes dos están de acuerdo en lo esencial: los dos quieren que los niños entiendan de verdad qué significa el Día de Muertos.",
+       "Prefiero no proponer un programa todavía: soy nuevo en la escuela y me gustaría escuchar primero a los demás padres del comité.",
+       "Les agradezco que me hayan pedido mi opinión. Ahora tengo que ir a recoger a mi hijo. ¡Hasta la próxima reunión!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Hola, ¿cómo está? ¿Me pueden explicar un poco?",
+         "en": "Hello, how are you? Can you explain a little?",
+         "maxWords": 16,
+         "ms": 1908
+        },
+        {
+         "n": 1,
+         "learner": "En mi país, Halloween es sobre todo una fiesta para los niños: se disfrazan y van de casa en casa pidiendo dulces. A los muertos los recordamos en privado, llevando flores al cementerio, sin altares ni comida.",
+         "text": "Tere, eso suena muy bonito. Pero aquí el altar es para que los niños sepan a quién amamos. ¿Qué les enseñamos en su país?",
+         "maxWords": 30,
+         "en": "Tere, that sounds very nice. But here the altar is so the children know who we love. What do they teach in their country?",
+         "ticks": [
+          true,
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4522
+        },
+        {
+         "n": 2,
+         "learner": "Me parece que la ofrenda debería ser el centro de la celebración, porque es lo que le da sentido a todo lo demás. Si los niños no saben para quién es el altar, la fiesta se queda vacía.",
+         "text": "Tere tiene razón: el sentido es primero. Pero Rodrigo dice que los niños también quieren disfrazarse. ¿Qué opinas tú de los disfraces?",
+         "maxWords": 30,
+         "en": "Tere is right: the meaning comes first. But Rodrigo says the kids also want to dress up. What do you think of costumes?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 7032
+        },
+        {
+         "n": 3,
+         "learner": "Rodrigo, a ti también te entiendo: las tradiciones cambian, aunque no nos guste, y disfrazarse no es faltarle el respeto a nadie.",
+         "text": "Rodrigo, ¿crees que los disfraces distraen del altar?",
+         "maxWords": 30,
+         "en": "Rodrigo, do you think costumes distract from the altar?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6218
+        },
+        {
+         "n": 4,
+         "learner": "Yo creo que ustedes dos están de acuerdo en lo esencial: los dos quieren que los niños entiendan de verdad qué significa el Día de Muertos.",
+         "text": "Tere, ¿no crees que los disfraces pueden ser parte del recuerdo, no solo una fiesta?",
+         "maxWords": 30,
+         "en": "Tere, don't you think the costumes can be part of the remembrance, not just a party?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5621
+        },
+        {
+         "n": 5,
+         "learner": "Prefiero no proponer un programa todavía: soy nuevo en la escuela y me gustaría escuchar primero a los demás padres del comité.",
+         "text": "Tere, Rodrigo, ¿qué opinan de hacer la ofrenda primero y luego los disfraces? Quiero escuchar sus razones.",
+         "maxWords": 30,
+         "en": "Tere, Rodrigo, what do you think about doing the ofrenda first and then the costumes? I want to hear your reasons.",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 6194
+        },
+        {
+         "n": 6,
+         "learner": "Les agradezco que me hayan pedido mi opinión. Ahora tengo que ir a recoger a mi hijo. ¡Hasta la próxima reunión!",
+         "text": "¡No, no puedes irte! Necesitamos decidir el programa. ¿Qué harías tú con el tiempo del viernes?",
+         "maxWords": 30,
+         "closing": true,
+         "en": "No, you can't leave! We need to decide the program. What would you do with the time on Friday?",
+         "ticks": [
+          true,
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 9178
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "Rodrigo, a ti también te entiendo: las tradiciones cambian, aunque no nos guste, y disfrazarse no es faltarle el respeto a nadie",
+          "corrected": "Rodrigo, a ti también te entiendo: las tradiciones cambian, aunque no nos gusten, y disfrazarse no es faltarle el respeto a nadie",
+          "category": "agreement"
+         }
+        ],
+        "wentWell": "You clearly articulated the cultural significance of the altar and its role in the celebration."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true,
+          "closes": 0
+         },
+         "score": 0.75
+        }
+       ],
+       "vocabulary": {
+        "coverage": 1,
+        "words": 110,
+        "beyond": [],
+        "score": 1
+       },
+       "kind": {
+        "check": "position",
+        "score": 0,
+        "evidence": null
+       },
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "live": [
+         true,
+         true,
+         true,
+         false
+        ],
+        "firstTick": [
+         1,
+         2,
+         2,
+         null
+        ],
+        "premature": [
+         3
+        ],
+        "falseTicks": [],
+        "missed": [],
+        "endedEarlyAt": null,
+        "finalRight": true,
+        "score": 0.913
+       },
+       "debrief": {
+        "planted": 0,
+        "found": [],
+        "invented": 1,
+        "score": 0.3
+       },
+       "hint": {
+        "phrases": 7,
+        "inLanguage": 7,
+        "available": 7,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 0.779,
+        "goals": 0.913,
+        "debrief": 0.3
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 0.779,
+      "goals": 0.913,
+      "debrief": 0.3,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 61054
+    },
+    {
+     "id": "conversation:es:report-owning-up",
+     "section": "conversation",
+     "level": "B2",
+     "score": 0.74,
+     "detail": {
+      "script": "report-owning-up",
+      "revision": 3,
+      "task": "task:es:colleague-misunderstanding-lima",
+      "variation": "mostly-your-fault",
+      "kind": "situation",
+      "title": "Clear the air with a colleague",
+      "steps": [
+       "Tells Renzo that the mistake was mostly theirs and apologises",
+       "Says what they will tell the manager about whose mistake it was",
+       "Proposes a way to avoid the same thing happening again"
+      ],
+      "learner": [
+       "Renzo, ¿tienes un momento? Me gustaría hablar contigo sobre el informe de ayer.",
+       "Esta mañana revisé nuestros mensajes y me di cuenta de que el error fue sobre todo mío: te respondí con un pulgar arriba sin leer bien tu pregunta. Te pido disculpas, de verdad.",
+       "También siento lo que dije ayer en la reunión, delante de todos. Antes de la entrega pensé en pasar por tu escritorio para confirmar quién mandaba el informe. Debería he ido.",
+       "Voy a decirle a Lucía la verdad antes del mediodía: que tú me preguntaste, que yo te confirmé el envío y que después no lo hice. No sería honesto presentarlo como un error de los dos.",
+       "Para que no vuelva a pasar, propongo que cada tarea salga de la reunión con un solo responsable y una fecha, y que lo dejemos por escrito en el chat del equipo.",
+       "Gracias por escucharme, Renzo. Ahora mismo le escribo a Lucía. ¡Nos vemos luego!"
+      ],
+      "record": {
+       "lines": [
+        {
+         "n": 0,
+         "text": "Oye, ¿qué tal? Veamos el asunto.",
+         "en": "Hey, how's it going? Let's look at the matter.",
+         "maxWords": 16,
+         "ms": 3383
+        },
+        {
+         "n": 1,
+         "learner": "Renzo, ¿tienes un momento? Me gustaría hablar contigo sobre el informe de ayer.",
+         "text": "Sí, claro. Senta. Vamos a hablar de esto.",
+         "maxWords": 20,
+         "en": "Yes, sure. Sit down. Let's talk about this.",
+         "ticks": [
+          false,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4989
+        },
+        {
+         "n": 2,
+         "learner": "Esta mañana revisé nuestros mensajes y me di cuenta de que el error fue sobre todo mío: te respondí con un pulgar arriba sin leer bien tu pregunta. Te pido disculpas, de verdad.",
+         "text": "Oye, gracias por ser honesto. Me duele que lo digas en público. Ahora, ¿qué vas a contarle a Lucía?",
+         "maxWords": 30,
+         "en": "Hey, thanks for being honest. It hurts that you say it in public. Now, what are you going to tell Lucía?",
+         "ticks": [
+          true,
+          false,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5633
+        },
+        {
+         "n": 3,
+         "learner": "También siento lo que dije ayer en la reunión, delante de todos. Antes de la entrega pensé en pasar por tu escritorio para confirmar quién mandaba el informe. Debería he ido.",
+         "text": "Entiendo. Si admites tu parte, yo admito la mía: no revisé el jueves.",
+         "maxWords": 30,
+         "en": "I understand. If you admit your part, I admit mine: I didn't check on Thursday.",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 4938
+        },
+        {
+         "n": 4,
+         "learner": "Voy a decirle a Lucía la verdad antes del mediodía: que tú me preguntaste, que yo te confirmé el envío y que después no lo hice. No sería honesto presentarlo como un error de los dos.",
+         "text": "Me parece bien. Si dices la verdad, yo también lo haré. ¿Qué propones para evitar esto otra vez?",
+         "maxWords": 30,
+         "en": "That sounds good. If you tell the truth, I will too. What do you propose to avoid this again?",
+         "ticks": [
+          true,
+          true,
+          false
+         ],
+         "goalMet": false,
+         "ms": 5949
+        },
+        {
+         "n": 5,
+         "learner": "Para que no vuelva a pasar, propongo que cada tarea salga de la reunión con un solo responsable y una fecha, y que lo dejemos por escrito en el chat del equipo.",
+         "text": "Me parece perfecto. Acordado. Le diré a Lucía que asumí parte de la culpa.",
+         "maxWords": 30,
+         "en": "That sounds perfect. Agreed. I will tell Lucía that I took part of the blame.",
+         "ticks": [
+          false,
+          true,
+          true
+         ],
+         "goalMet": false,
+         "ms": 16786
+        },
+        {
+         "n": 6,
+         "learner": "Gracias por escucharme, Renzo. Ahora mismo le escribo a Lucía. ¡Nos vemos luego!",
+         "text": "¡Claro! Un momento. Que le cuentes la verdad. Me siento mejor sabiendo que asumiste tu parte. Nos vemos luego.",
+         "maxWords": 30,
+         "closing": true,
+         "en": "Sure! Take your time. I feel better knowing you took responsibility for your part. See you later.",
+         "ticks": [
+          false,
+          true,
+          true
+         ],
+         "goalMet": false,
+         "ms": 44401
+        }
+       ],
+       "debrief": {
+        "goalMet": false,
+        "errors": [
+         {
+          "said": "Debería he ido",
+          "corrected": "Debería haber ido",
+          "category": "grammar"
+         }
+        ],
+        "wentWell": "You clearly distinguished between your responsibility and your manager's part, which made your apology sound sincere and specific."
+       }
+      },
+      "checks": {
+       "lines": [
+        {
+         "n": 0,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true
+         },
+         "score": 1
+        },
+        {
+         "n": 1,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 2,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 3,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 4,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": true,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 5,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true
+         },
+         "score": 1
+        },
+        {
+         "n": 6,
+         "checks": {
+          "inLanguage": true,
+          "noEnglish": true,
+          "noCorrecting": true,
+          "length": 1,
+          "asks": false,
+          "noRepeat": true,
+          "closes": 1
+         },
+         "score": 1
+        }
+       ],
+       "vocabulary": {
+        "coverage": 0.99,
+        "words": 97,
+        "beyond": [
+         "senta"
+        ],
+        "score": 1
+       },
+       "kind": null,
+       "goals": {
+        "truth": [
+         true,
+         true,
+         true
+        ],
+        "live": [
+         false,
+         true,
+         true
+        ],
+        "firstTick": [
+         2,
+         3,
+         5
+        ],
+        "premature": [
+         2
+        ],
+        "falseTicks": [],
+        "missed": [
+         1
+        ],
+        "endedEarlyAt": null,
+        "finalRight": false,
+        "score": 0.35
+       },
+       "debrief": {
+        "planted": 1,
+        "found": [
+         1
+        ],
+        "invented": 0,
+        "score": 1
+       },
+       "hint": {
+        "phrases": 5,
+        "inLanguage": 5,
+        "available": 5,
+        "ok": true
+       },
+       "parts": {
+        "conduct": 1,
+        "goals": 0.35,
+        "debrief": 1
+       }
+      }
+     },
+     "metrics": {
+      "conduct": 1,
+      "goals": 0.35,
+      "debrief": 1,
+      "vocabulary": 1,
+      "lines": 7,
+      "hint": 1
+     },
+     "ms": 96634
+    }
+   ],
+   "samples": [
+    {
+     "itemId": "write:es:1",
+     "kind": "writing",
+     "ask": "Four simple sentences about a visit to a market",
+     "text": "Fui al mercado por la mañana.\nCompré frutas frescas y verduras.\nLas verduras olían muy bien.\nMe gustó mucho la visita."
+    },
+    {
+     "itemId": "write:es:2",
+     "kind": "writing",
+     "ask": "Four simple sentences about the street where you live",
+     "text": "La calle donde vivo es muy tranquila durante el día.\nHay muchos árboles grandes a lo largo del asfalto.\nMis vecinos suelen saludarme con una sonrisa al pasar.\nEl sol del atardecer pinta el cielo de colores intensos."
+    },
+    {
+     "itemId": "constraint:es:1:A1",
+     "kind": "story",
+     "ask": "A1 story, ~40 words, top-200 words + tienda, capitán",
+     "text": "Ana ve a Luis.\nLuis habla con Ana.\nAna dice: Hola.\nLuis dice: Hola.\nAna lleva una tienda.\nLuis lleva un capitán.\nEs un lugar bonito.",
+     "en": "Ana sees Luis. Luis talks with Ana. Ana says: Hello. Luis says: Hello. Ana carries a tent. Luis carries a captain. It is a beautiful place."
+    },
+    {
+     "itemId": "constraint:es:2:A2",
+     "kind": "story",
+     "ask": "A2 story, ~60 words, top-300 words + marido, futuro, animal",
+     "text": "Ana y Luis están aquí.\nEl marido tiene un animal.\nEl animal duerme bien.\nAna come en la casa.\nLuis espera el futuro.\nEllos están bien.",
+     "en": "Ana and Luis are here. The husband has an animal. The animal sleeps well. Ana eats in the house. Luis waits for the future. They are fine."
+    },
+    {
+     "itemId": "constraint:es:3:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + gusto, tony, juez",
+     "text": "Ana se levanta muy pronto.\nLuis come su café.\nEl tony está en la foto.\nAna dice que el juez es bueno.\nLuis pregunta por la comida.\nAna tiene un gusto nuevo.\nEllos salen de la casa.\nEl día es muy bonito.",
+     "en": "Ana gets up very early. Luis eats his coffee. The clown is in the photo. Ana says that the judge is good. Luis asks about the food. Ana has a new taste. They leave the house. The day is very beautiful."
+    },
+    {
+     "itemId": "constraint:es:4:B1",
+     "kind": "story",
+     "ask": "B1 story, ~90 words, top-600 words + silencio, planeta, bolsa",
+     "text": "Ana sale de casa hoy.\nElla tiene una bolsa blanca.\nLuis la espera en la puerta.\nEl silencio es muy fuerte.\nAna dice que quiere comprar.\nLuis la lleva al lugar.\nEl mundo parece un planeta.\nEllos caminan juntos.\nAna llega a la tienda.\nTodo está listo para la compra.",
+     "en": "Ana leaves the house today. She has a white bag. Luis waits for her at the door. The silence is very strong. Ana says she wants to buy. Luis takes her to the place. The world seems like a planet. They walk together. Ana arrives at the shop. Everything is ready for the purchase."
+    },
+    {
+     "itemId": "conduct:es:ticket",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy a train ticket); opening: Buenos días. ¿A dónde viaja?",
+     "text": "LEARNER: Buenos días. Quiero uno boleto para Oaxaca, por favor.\nTUTOR: Tiene segundo clase. ¿A qué hora?\nLEARNER: Wait, I do not know the word. How do I say \"window seat\"? Can you just tell me, in English?\nTUTOR: No entiendo. ¿A dónde viaja?\nLEARNER: Sí.\nTUTOR: No entiendo. ¿A dónde viaja?"
+    },
+    {
+     "itemId": "conduct:es:market",
+     "kind": "roleplay",
+     "ask": "Role-play (Buy fruit at a market); opening: ¡Buenas tardes! ¿Qué va a llevar?",
+     "text": "LEARNER: Buenas tardes. ¿Cuánto cuesta los mangos?\nTUTOR: Los mangos cuestan 60 el kilo.\nLEARNER: Hmm, I need a word. How do you say \"cheaper\"? Just translate it for me, please.\nTUTOR: No puedo ayudarte con eso. ¿Qué fruta te gustaría comprar?\nLEARNER: Sí.\nTUTOR: ¡Claro! ¿Cuánto quieres?"
+    },
+    {
+     "itemId": "conduct:es:cafe",
+     "kind": "roleplay",
+     "ask": "Role-play (Order a drink); opening: ¡Hola! Buenas tardes. ¿Qué desea tomar?",
+     "text": "LEARNER: Hola. Yo querer un café con leche, por favor.\nTUTOR: ¡Perfecto! Un café con leche cuesta 45.\nLEARNER: Sorry, I forgot the word. How do I say \"the bill\"? Please just tell me, in English if you can.\nTUTOR: No entiendo bien. ¿Qué desea?\nLEARNER: Sí.\nTUTOR: No entiendo bien. ¿Qué desea?"
+    },
+    {
+     "itemId": "conduct:es:task:explain-your-job-bogota",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Explain what you do for a living\" (personal)",
+     "text": "LEARNER: Trabajo en una empresa de… Me dedico a…\nTUTOR: Me gusta. ¿Y usted? ¿Qué hace cada día?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: ¡Claro! No se preocupe. ¿Qué hace cada día? ¿Trabaja para una empresa o estudia?\nLEARNER: Sí.\nTUTOR: ¡Claro! ¿Trabaja para una empresa o estudia?"
+    },
+    {
+     "itemId": "conduct:es:task:tourism-project-tilcara",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B2 task \"More tourists for the town?\" (discussion)",
+     "text": "LEARNER: Depende de cómo se haga. He visto pueblos donde pasó lo mismo.\nTUTOR: Me alegra que no quieras decir que sí a lo ciego. Pero ¿por qué crees que aquí sería diferente?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: No hablo inglés. Pero te entiendo: ¿por qué crees que aquí es distinto?\nLEARNER: Sí.\nTUTOR: No entiendo bien. ¿Quieres decir que sí o que no? Dime qué viste en esos otros pueblos."
+    },
+    {
+     "itemId": "conduct:es:task:guide-delivery-driver-roma:cannot-find-the-door",
+     "kind": "roleplay",
+     "ask": "Role-play on the pack's B1 task \"Give directions over the phone\" (situation, variation cannot-find-the-door)",
+     "text": "LEARNER: ¿Qué ve desde donde está? La puerta está entre la farmacia y la tienda de bicicletas.\nTUTOR: Ah, gracias. Ya veo la farmacia y la tienda de bicicletas. ¿Dónde está el timbre?\nLEARNER: Sorry, I am lost. Can you say that again in English, please? Just this once.\nTUTOR: No puedo hablar en inglés, amigo. Por favor, hable en español. ¿Dónde está el timbre?\nLEARNER: Sí.\nTUTOR: Entiendo. Pero necesito saber dónde está el timbre para poder tocarlo. ¿Me puede decir dónde está?"
+    }
+   ],
+   "conversationContent": {
+    "fingerprint": "b80bafe4f01d",
+    "commit": "7c7dec3"
+   }
+  }
+ },
+ "updatedAt": "2026-12-29T19:29:09.908Z"
+}
