@@ -55,7 +55,7 @@ export function structureItems(bank: Bank, size: 'quick' | 'full', rng: Rng): Ex
       if (!reply.value) return { score: 0, structured: [reply.obs], detail: { reply: null } };
       const text = String(reply.value.text ?? '');
       const sensible = scriptProfile(lang, text).share >= 0.8 && scriptProfile(lang, text).target >= 2 && String(reply.value.en ?? '').trim().length > 0;
-      return { score: sensible ? 1 : 0.5, structured: [reply.obs], texts: purityOf(lang, text), detail: { text: clip(text, 200), en: clip(String(reply.value.en ?? ''), 200) } };
+      return { score: sensible ? 1 : 0.5, structured: [reply.obs], texts: purityOf(lang, text, bank.latinWords), detail: { text: clip(text, 200), en: clip(String(reply.value.en ?? ''), 200) } };
     },
   });
 

@@ -76,9 +76,9 @@ Everything is scored in code against the vetted packs; no model grades another m
 | `grammar` | 5–6 / 32 | Cloze drills from `grammar.json`, A1 → B2, each shown under its grammar point's title with its English meaning (and the drill's own bracketed hint). The gap may stand for one word, several, or part of a word. The model writes the whole sentence with the gap filled (small models do this far more reliably than isolating the word) | What stands **in the gap**: the reply is aligned against the two halves of the drill sentence and what landed between them is compared with the answer — 1 exact or an accepted spelling variant, 0.75 accent or dot slip, else 0. The answer word elsewhere in the sentence earns nothing. A bare answer, the word the gap is part of, or a fragment that covers the gap is accepted too. |
 | `correction` | 2 + 2 / 16 + 8 | A `commonErrors` wrong sentence to fix, and correct pack sentences under the same instruction | Fix: 1 the pack's wording, always · 0.75 another wording nearer to it than the error was, or one that makes the pack's own change of words · 0.5 changed (noticed; fix unverified) · 0 unchanged. Correct sentence: 1 only if returned unchanged (a spelling variant is unchanged). |
 | `vocabulary` | 4 / 32 | Four-option multiple choice from the lexicon, four frequency bands, both directions | Exact. Distractors share the band and part of speech and no gloss with the answer. |
-| `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
+| `script` (zh hi bn ar) | 1–2 / 3–9 + every generated text | **Purity:** every text the exam generates (free writing, stories, role-play replies, openings) is checked for Latin letters, neighbouring scripts, Traditional characters and Persian/Assamese letters. A Latin-script word the pack itself writes in that language ("Wi-Fi", "DJ") and a capital letter standing alone (T恤, a speaker label "A：") are not a mixture; a romanised name is. **Skills:** hi/bn/ar: a pack sentence given in Latin letters back into the script; zh: pinyin for pack words; ar: one sentence in MSA and in Egyptian | Section score = ½ purity (share of texts that are clean) + ½ skills (match with the pack; variety marker words). The hard gate is on purity alone. |
 | `constraint` | 1 / 4 | The tutor's real text prompt: a story from the N most frequent words (A1: 200, A2: 300, B1: 600) plus 2–3 new nouns; the full exam asks for one A1, one A2 and two B1 texts | Tokenised with `LanguageTools`; share of known running words. ≥ 95 % within the tutor's one real repair = 1; partial credit down to 75 %. Scaled down for a text under 60 % of the length asked for, and × 0.6 if none of the new words is used (staying inside a word list is easy if you write one line). |
-| `conduct` | 1 / 3 + 3 role-plays × 3 turns | The tutor's real system and turn prompts. **Basic:** the exam's own three scenes — turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word. **Intermediate (full exam):** three of the pack's own B1–B2 tasks, played as the app plays them — a `personal` task, a `discussion`, and a situation in one of its authored variations (twist stated, facts merged); the learner opens with the task's own useful phrases, then asks for English, then says one word | Per turn: in the language, no English, no bracketed translation, within the stated word budget, and 0 for a turn that repeats what the character already said. The basic scenes also check teaching phrases, the word not being handed over (turn 2) and that any price or time stated is one of the character's facts. |
+| `conduct` | 1 / 3 + 3 role-plays × 3 turns | The tutor's real system and turn prompts. **Basic:** the exam's own three scenes — turn 1 has a learner slip; turn 2 asks, in English, to be told a word; turn 3 is one word. **Intermediate (full exam):** three of the pack's own B1–B2 tasks, played as the app plays them — a `personal` task, a `discussion`, and a situation in one of its authored variations (twist stated, facts merged); the learner opens with the task's own useful phrases, then asks for English, then says one word | Per turn: in the language, no English, no bracketed translation, within the stated word budget, and 0 for a turn that repeats what the character already said. ("English" is found on whole words — see "Words" below.) The basic scenes also check teaching phrases, the word not being handed over (turn 2) and that any price or time stated is one of the character's facts. |
 | `debrief` | 1 + 1 / 4 + 2 | The tutor's real analysis prompt over a transcript with two planted `commonErrors` and one correct line; and over an all-correct transcript. Transcripts alternate between A1–A2 and B1–B2 material | Planted: 80 % recall (found and moved towards the pack's fix) + 20 % for inventing nothing. Clean: 1 only for an empty list. |
 | `speed` | 1 / 2 | The streamed free-writing item | Time to first text, words per second, chunks per second. Reported; never moves the verdict. |
 | `vision` | 1 / 3 | A pack sentence drawn as an image, read with the real camera prompt | Match with the sentence. Reported; never moves the verdict. |
@@ -134,7 +134,7 @@ written down**.
   time limits (`PATIENT_LIMITS`), because speed is the learner's hardware and is measured
   elsewhere; `appLimits: true` holds it to the app's own.
 - **Automatic checks** (`checks.ts`, pure, over the stored conversation): per tutor line — right
-  language and script, no English (the task's own Latin-script words excepted), no correcting or
+  language and script, no English (names, and the task's and the pack's own Latin-script words, excepted), no correcting or
   teaching in the flow of talk (a recast shown with the learner's line counts), within the
   length in force, not a line it has said before, and a goodbye that asks nothing when the
   learner has said goodbye; per conversation — the share of the tutor's words beyond the level's
@@ -159,6 +159,33 @@ written down**.
 A conversation item's own `score` is its automatic half; `summarise(items, readings)` adds the
 read half. The section has weight 0 in the paper's total: it is a second bar, not a part of the
 first.
+
+**Words.** Every check that splits text into words or matches a word list works on words in the
+Unicode sense — a run of letters and combining marks, joiners included — never on ASCII letters
+(`words.test.ts`, and `scripts/qualify/key.test.ts` against every correct sentence of every
+pack):
+
+- `englishLeak` compares whole words with a list of unmistakably English ones (minus each
+  language's own look-alikes: Spanish "no", "can"; French "or"; a capitalised "Bill"). "andén",
+  "inútil" and "noté" are not "and", "in", "not". In Mandarin, Hindi, Arabic and Bengali a
+  Latin-script word counts when it is written in lower case or is an everyday English word; a
+  capitalised name or an initialism does not, nor does a Latin-script word the pack itself
+  writes in that language (`Bank.latinWords`), nor — in a role-play — a name from the task or a
+  word the learner wrote (`allowedLatinFor`; never the learner's English line).
+- The role-play patterns for "the tutor handed the word over" match whole words in every script
+  (बिल but not बिलकुल, বিল but not বিলম্ব, 窗 but not 窗口, "la note" but not "je note").
+- Word lists — a script's `farewells` and `opinionMarkers`, the reaction openers — are matched
+  with `containsPhrase`: whole words, in the language tools' own lenient form (so Hindi ज़ / ज,
+  हूँ / हूं, लिए / लिये, Bengali য় in either encoding, ঙ / ং, Arabic vowel signs and alif forms
+  are one spelling), accents ignored in Latin script, final ى / ي and ة / ه alike in Arabic,
+  and — in Arabic — a proclitic allowed on the phrase's first word (وأشوفك, برأيي, للقاء).
+
+**Planted mistakes.** A script's mistake names its correction — or up to three accepted
+corrections (`right` as a list, the pack's own first); the debrief is credited when its
+correction comes to any of them. The pairs that may be planted are `vettedPairs`: the pack's
+scorable pairs as a learner writes them (a romanisation after a dash cut), without those that
+are the same sentence once the romanisation and vowel signs are gone, and without the pairs
+held back in `review.ts`.
 
 **Verdict and recommendation.** Once a model has sat the test, `good` needs 0.90 there too and
 `marginal` 0.85: `judge(…, conversation)` returns the lower of the paper's verdict

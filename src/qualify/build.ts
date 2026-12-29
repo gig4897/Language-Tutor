@@ -67,7 +67,7 @@ export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
   const items: ExamItem[] = [];
   // Structured calls first: they also warm a local model up before anything is timed.
   items.push(...structureItems(bank, size, rng('structure')));
-  items.push(...writeItems(lang, plan.write, rng('write')));
+  items.push(...writeItems(lang, plan.write, rng('write'), bank.latinWords));
   // Latin-script languages have no script section; they get one more grammar drill instead (quick).
   items.push(...grammarItems(bank, plan.grammar + (latin && size === 'quick' ? 1 : 0), rng('grammar')));
   items.push(...vocabularyItems(bank, plan.vocabulary, rng('vocabulary')));
@@ -83,7 +83,7 @@ export function assembleExam(bank: Bank, options: BuildOptions = {}): Exam {
   }
 
   if (bank.lexicon.length >= 400) items.push(...constraintItems(bank, plan.constraint.map((level) => CONSTRAINT_SPECS[level]), rng('constraint')));
-  items.push(...conductItems(lang, plan.conduct, rng('conduct')));
+  items.push(...conductItems(lang, plan.conduct, rng('conduct'), bank.latinWords));
   if (plan.conductTasks) items.push(...taskItems(bank, plan.conductTasks, rng('tasks')));
   items.push(...debriefItems(bank, debrief));
   items.push(...visionItems(bank, plan.vision, rng('vision')));

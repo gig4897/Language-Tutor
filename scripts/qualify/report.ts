@@ -69,6 +69,12 @@ export interface RescoreRecord {
     after: 'good' | 'marginal' | 'poor';
     scoreBefore: number;
     scoreAfter: number;
+    /** Set when the "fit for beginners only" mark is what changed (or changed too). */
+    beginnersBefore?: boolean;
+    beginnersAfter?: boolean;
+    /** The intermediate (B1–B2) sub-score, recorded when that mark changed. */
+    intermediateBefore?: number;
+    intermediateAfter?: number;
   }>;
 }
 
@@ -616,7 +622,8 @@ function measuredAgainst(files: ModelResultFile[], context: PageContext): string
       (commits.length > 1 ? ` (Results record more than one content commit: ${commits.join(', ')}.)` : ''),
   );
   const held = Object.values(UNDER_REVIEW).reduce((n, list) => n + (list?.length ?? 0), 0);
-  lines.push(`- **Half of every levelled part of the paper is intermediate (B1–B2)**, and the role-plays of that half are played on the pack's own B1–B2 tasks — a conversation about the learner's own life, a discussion, and a situation in one of its variations. ${held} items of the key that most good models answered differently on the first ladder are held back for human review and were not sat (listed in the analysis below).`);
+  const flagged = Object.values(UNDER_REVIEW).reduce((n, list) => n + (list ?? []).filter((entry) => entry.seen.startsWith('Flagged by')).length, 0);
+  lines.push(`- **Half of every levelled part of the paper is intermediate (B1–B2)**, and the role-plays of that half are played on the pack's own B1–B2 tasks — a conversation about the learner's own life, a discussion, and a situation in one of its variations. ${held} items of the key are held back for human review and are not scored: ${held - flagged} that most good models answered differently on the first ladder, and ${flagged} that the authors and checkers of the conversation scripts judged unfair — acceptable as said, or with two fair corrections (listed in the analysis below).`);
   const changed = LANG_CODES.filter((lang) => snapshot?.languages[lang] && live?.languages[lang] && snapshot.languages[lang]?.fingerprint !== live.languages[lang]?.fingerprint);
   if (snapshot && live && changed.length) lines.push(`- **The content has changed since the snapshot** (in: ${changed.join(', ')}). What was added or corrected after it has not been sat by any model.`);
   if (rescore) lines.push(`- Stored replies were re-scored on ${rescore.date.slice(0, 10)} under exam version ${rescore.examVersion} (from ${rescore.from}); see "Re-scoring".`);
@@ -702,11 +709,14 @@ function rescoreSection(files: ModelResultFile[], rescore: RescoreRecord): strin
   ];
   if (!rescore.verdicts.length) parts.push('No verdict changed.');
   else {
-    parts.push(`Verdicts that changed (${rescore.verdicts.length}):`, '');
+    parts.push(`Standings that changed (${rescore.verdicts.length}):`, '');
     parts.push(table(['Model', 'Language', 'Exam', 'Before', 'After'], rescore.verdicts.map((v) => {
       const file = bySlug.get(v.slug);
       const exact = (x: number) => (Math.round(x * 1000) / 10).toFixed(1);
-      return [file ? displayName(file) : v.model, LANGUAGES[v.lang].name, v.size, `${MARK[v.before]} ${v.before} ${exact(v.scoreBefore)}`, `${MARK[v.after]} ${v.after} ${exact(v.scoreAfter)}`];
+      // "good" narrowed to "beginners only" is a standing of its own on this page.
+      const cell = (verdict: 'good' | 'marginal' | 'poor', score: number, beginners: boolean | undefined, intermediate: number | undefined) =>
+        `${MARK[beginners ? 'beginners' : verdict]} ${beginners ? 'good, beginners only' : verdict} ${exact(score)}${intermediate !== undefined && v.beginnersBefore !== v.beginnersAfter ? ` (intermediate ${exact(intermediate)})` : ''}`;
+      return [file ? displayName(file) : v.model, LANGUAGES[v.lang].name, v.size, cell(v.before, v.scoreBefore, v.beginnersBefore, v.intermediateBefore), cell(v.after, v.scoreAfter, v.beginnersAfter, v.intermediateAfter)];
     })));
   }
   return parts.join('\n');

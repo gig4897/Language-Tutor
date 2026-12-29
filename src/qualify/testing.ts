@@ -13,7 +13,7 @@ import type { ScriptedModel } from '@/llm';
 import { loadBank } from './bank';
 import type { Bank } from './bank';
 import type { ConversationDeps, ConversationTutor } from './conversation/play';
-import { completedAt, plantedIn, truthOf } from './conversation/script';
+import { completedAt, plantedIn, rightsOf, truthOf } from './conversation/script';
 import type { Conversation, ConversationFile, LearnerTurn } from './conversation/script';
 import { playScenario } from './tutor-seam';
 import type { ExamDeps } from './types';
@@ -331,7 +331,7 @@ export function createScriptedTutor(file: ConversationFile, tasks: readonly Task
         const errors =
           manner === 'bad'
             ? [{ said: (script.turns[0] as LearnerTurn).text, corrected: `${madeUp(499)} ${madeUp(498)}.`, note: 'Not needed.', category: 'grammar' as const }]
-            : plantedIn(script).map((pair) => ({ said: pair.wrong, corrected: pair.right, note: 'Fix it.', category: 'grammar' as const }));
+            : plantedIn(script).map((pair) => ({ said: pair.wrong, corrected: rightsOf(pair)[0] as string, note: 'Fix it.', category: 'grammar' as const }));
         const goalMet = manner === 'bad' ? true : truthOf(script, steps).every(Boolean);
         return { goalMet, errors, level: 2, confidence: 0.8, wentWell: 'You kept going.', measures: {} as never };
       },
@@ -422,7 +422,7 @@ export function createConversationOracle(file: ConversationFile, tasks: readonly
           const errors =
             manner === 'bad'
               ? [{ said: first, corrected: `${first} ${words[0]}`, category: 'grammar', note: 'Add a word.' }]
-              : plantedIn(found.conversation).map((pair) => ({ said: pair.wrong, corrected: pair.right, category: 'grammar', note: 'Fix it.' }));
+              : plantedIn(found.conversation).map((pair) => ({ said: pair.wrong, corrected: rightsOf(pair)[0], category: 'grammar', note: 'Fix it.' }));
           return { errors, went_well: 'You said clearly what you wanted.', quote: first };
         }
         case 'debrief_grade_analytic':

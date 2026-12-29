@@ -10,7 +10,9 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { createLanguageTools } from '../../src/lang';
-import { EXAM_VERSION, THRESHOLDS, isScorableError, loadBank } from '../../src/qualify';
+import { EXAM_VERSION, THRESHOLDS, UNDER_REVIEW, isScorableError, loadBank, vettedPairs } from '../../src/qualify';
+import { checkTurn } from '../../src/qualify/sections/conduct';
+import { countWords, englishLeak, purityOf } from '../../src/qualify/text';
 import type { BandSummary } from '../../src/qualify';
 import { scoreFix, scoreKeep } from '../../src/qualify/sections/correction';
 import { scoreCloze } from '../../src/qualify/sections/grammar';
@@ -51,6 +53,50 @@ describe.each(sources)("the answer key's own answers earn full marks (%s)", (_la
     // Every correct sentence, returned as it is.
     const kept = bank.clean.filter((sentence) => scoreKeep(lang, tools, sentence.text, sentence.text) !== 1).map((sentence) => sentence.text);
     expect(kept, 'correct sentences that are not recognised when returned unchanged').toEqual([]);
+
+    // No correct sentence of the pack is taken for English, for another language, or for the wrong
+    // script: every correct sentence, every drill with its answer in it, every correction, every
+    // useful phrase of every task — and the dictionary's example sentences.
+    const aside = (text: string) => text.replace(/[(（][^)）]*[)）]/gu, ' ').trim(); // an English hint in brackets is not the sentence
+    const authored = [
+      ...bank.clean.map((sentence) => sentence.text),
+      ...bank.drills.map((drill) => drill.text.replace('____', drill.answer)),
+      ...bank.errors.map((pair) => pair.right),
+      ...bank.tasks.flatMap((task) => [...task.usefulChunks, ...(task.variations ?? []).flatMap((v) => v.usefulChunks ?? [])].map((chunk) => chunk.text)),
+    ].map(aside);
+    expect(authored.length).toBeGreaterThan(700);
+    // (A sentence that quotes English on purpose — "¿Cómo se dice 'thank you' en español?" — does contain English.)
+    const quoted = (text: string) => (text.match(/['‘"“«][^'’"”»]+['’"”»]/gu) ?? []).join(' ').toLocaleLowerCase();
+    expect(authored.filter((text) => englishLeak(lang, text, bank.latinWords).some((word) => !quoted(text).includes(word))), 'authored sentences taken for English').toEqual([]);
+    expect(authored.filter((text) => countWords(lang, text) >= 3 && !quoted(text) && !checkTurn(lang, text, 1000, { allowedLatin: bank.latinWords }).inLanguage), 'authored sentences judged not to be in the language').toEqual([]);
+    expect(authored.filter((text) => purityOf(lang, text, bank.latinWords).some((t) => !t.clean)), 'authored sentences judged to mix scripts').toEqual([]);
+    const examples = bank.lexicon.flatMap((entry) => (entry.examples ?? []).map((example) => aside(example.text)));
+    expect(examples.length).toBeGreaterThan(3000);
+    const flagged = examples.map((text) => ({ text, leak: englishLeak(lang, text, bank.latinWords) })).filter((x) => x.leak.length > 0);
+    // What is found there is English that really stands in the sentence as a word of its own
+    // ('thank you', "fish and chips", a song title) — never a piece of an accented word …
+    for (const { text, leak } of flagged) for (const word of leak) expect(text.toLocaleLowerCase().split(/[^\p{L}\p{M}'’]+/u), `${word} in: ${text}`).toContain(word.toLocaleLowerCase());
+    // … and it is rare: under one sentence in five hundred.
+    expect(flagged.length, flagged.slice(0, 5).map((x) => x.text).join(' | ')).toBeLessThan(examples.length / 500);
+
+    // The mistakes that may be planted in a learner script: as a learner would write them (no
+    // romanisation after a dash, no Latin letters in another script), really different from their
+    // correction, and none of the pairs held back for review.
+    const plantable = vettedPairs(lang, bank.grammar, tools);
+    expect(plantable.length).toBeGreaterThan(100);
+    for (const pair of plantable) {
+      if (!['es', 'fr', 'pt'].includes(lang)) expect(`${pair.wrong} ${pair.right}`, pair.wrong).not.toMatch(/\p{Script=Latin}/u);
+      expect(tools.normalize(lang, pair.wrong), pair.wrong).not.toBe(tools.normalize(lang, pair.right));
+    }
+    const held = new Set((UNDER_REVIEW[lang] ?? []).filter((entry) => entry.kind === 'pair').map((entry) => entry.text));
+    expect(plantable.filter((pair) => held.has(pair.wrong))).toEqual([]);
+    expect(bank.errors.filter((pair) => held.has(pair.wrong))).toEqual([]);
+    if (lang === 'ar') {
+      // The Arabic pack writes pairs as "Arabic — romanisation"; some differ only in the romanisation or in vowel signs.
+      expect(plantable.some((pair) => pair.wrong === 'عايز أن أروح' && pair.right === 'عايز أروح')).toBe(true);
+      expect(plantable.some((pair) => pair.wrong.includes('محطة المترو'))).toBe(false);
+      expect(bank.errors.some((pair) => pair.wrong.includes('محطة المترو'))).toBe(false);
+    }
 
     // No "error" that the reviewers marked as merely unnatural is an exam item.
     for (const point of bank.grammar) {
@@ -105,7 +151,7 @@ describe('the published page', () => {
     expect(page).toMatch(/The content has changed since the snapshot\*\* \(in: fr\)/); // es is byte-identical, so it is not listed
     expect(page).toMatch(/has not been sat by any model/);
     expect(page).toContain(`Exam version **${EXAM_VERSION}**`);
-    expect(page).toMatch(/23 items of the key .* held back for human review/);
+    expect(page).toMatch(/51 items of the key .* held back for human review/);
   });
 
   it('applies the cut-offs — fit 90, usable 85 — and marks a fit model that is weak on intermediate material as fit for beginners only', () => {
@@ -190,6 +236,10 @@ describe('the published page', () => {
     expect(rescored).toContain('## Re-scoring');
     expect(rescored).toContain('raised: **5** · lowered: **2** · items taken out of the scores: **1**');
     expect(rescored).toMatch(/Gemma 3 27B \| French \| full \| 🟡 marginal 85\.0 \| 🟢 good 87\.0/);
+    // a model that stays "good" but loses or gains the "beginners only" mark has changed standing too
+    const marked = renderReadme(files, {}, '', { snapshot, live, rescore: { ...rescore, verdicts: [{ ...rescore.verdicts[0]!, before: 'good', after: 'good', scoreBefore: 0.905, scoreAfter: 0.911, beginnersBefore: true, beginnersAfter: false, intermediateBefore: 0.847, intermediateAfter: 0.85 }] } });
+    expect(marked).toMatch(/Standings that changed \(1\)/);
+    expect(marked).toMatch(/🔰 good, beginners only 90\.5 \(intermediate 84\.7\) \| 🟢 good 91\.1 \(intermediate 85\.0\)/);
     expect(page).not.toContain('## Re-scoring');
   });
 

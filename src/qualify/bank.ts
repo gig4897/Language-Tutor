@@ -14,7 +14,7 @@ import { CEFR_LEVELS, LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import type { LanguageTools } from '@/contracts/services';
 import { isUnderReview } from './review';
-import { countWords, scriptProfile } from './text';
+import { countWords, latinWords, scriptProfile } from './text';
 
 export const EXAM_LEVELS = ['A1', 'A2', 'B1', 'B2'] as const;
 export type ExamLevel = (typeof EXAM_LEVELS)[number];
@@ -59,6 +59,12 @@ export interface Bank {
   tasks: TaskScenario[];
   /** Items of the key held back for human review (see review.ts) that this pack still contains. */
   heldBack: Array<{ kind: 'drill' | 'pair'; text: string }>;
+  /**
+   * Latin-script words (lower case) the pack itself uses inside this language's own sentences —
+   * names, brands, initialisms ("Facebook", "DNA", "KTV"). Empty for Latin-script languages.
+   * A model that writes one of these is not writing English.
+   */
+  latinWords: ReadonlySet<string>;
 }
 
 export const GAP = '____';
@@ -98,7 +104,7 @@ function levelOf(point: GrammarPoint): ExamLevel | null {
 }
 
 /** Authored Arabic pairs carry their romanisation after a dash ("… — ana ṭālib"): keep the Arabic. */
-function stripRomanTail(lang: LangCode, text: string): string {
+export function stripRomanTail(lang: LangCode, text: string): string {
   if (LANGUAGES[lang].script === 'latin') return text.trim();
   const at = text.search(/\s[—–-]\s/u);
   if (at < 0) return text.trim();
@@ -193,6 +199,27 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
 
   // A "correct" sentence must not also be listed as somebody's error.
   const wrongs = new Set(errors.map((e) => tools.normalize(lang, e.wrong)));
+  // Latin-script words inside the pack's own sentences in this language (non-Latin scripts only):
+  // example sentences, drills, the dictionary's lemmas, forms and examples, the tasks' phrases.
+  const own = new Set<string>();
+  if (nonLatin) {
+    const take = (text: unknown) => {
+      // Not the English asides: a romanisation after a dash, or anything in brackets.
+      const body = stripRomanTail(lang, String(text ?? '').replace(/[(（][^)）]*[)）]/gu, ' '));
+      if (scriptProfile(lang, body).target === 0) return;
+      for (const word of latinWords(body)) own.add(word.toLocaleLowerCase().replace(/’/g, "'").replace(/^[-']+|[-']+$/g, ''));
+    };
+    for (const point of grammar) {
+      for (const example of point.examples ?? []) take(example.text);
+      for (const drill of point.drills ?? []) take(String(drill.text ?? '').replace(GAP, String(drill.answer ?? '')));
+    }
+    for (const entry of lexicon) {
+      take(entry.lemma);
+      for (const form of entry.forms ?? []) take(form);
+      for (const example of entry.examples ?? []) take(example.text);
+    }
+    for (const task of tasks) for (const chunk of [...(task.usefulChunks ?? []), ...(task.variations ?? []).flatMap((v) => v.usefulChunks ?? [])]) take(chunk.text);
+  }
   return {
     lang,
     grammar,
@@ -202,7 +229,42 @@ export function buildBank(lang: LangCode, grammar: GrammarPoint[], lexicon: LexE
     clean: clean.filter((c) => !wrongs.has(tools.normalize(lang, c.text))),
     tasks,
     heldBack,
+    latinWords: own,
   };
+}
+
+export interface VettedPair {
+  pointId: string;
+  /** The grammar point's level, as the pack gives it. */
+  cefr: string;
+  /** The pair as a learner would write it: the romanisation or English aside after a dash is cut. */
+  wrong: string;
+  right: string;
+}
+
+/**
+ * The pack's mistakes that can be planted in a learner script: every `commonErrors` pair that is
+ * an error a tutor must fix (`isScorableError`), has one correction, differs from its correction
+ * in the language's own script (not just in a romanisation or in vowel signs), and is not held
+ * back for review. The same rules as the exam's own error pairs, without the length limits.
+ */
+export function vettedPairs(lang: LangCode, grammar: readonly GrammarPoint[], tools: LanguageTools): VettedPair[] {
+  const nonLatin = LANGUAGES[lang].script !== 'latin';
+  const out: VettedPair[] = [];
+  for (const point of grammar) {
+    for (const pair of point.commonErrors ?? []) {
+      if (!isScorableError(pair)) continue;
+      const wrong = stripRomanTail(lang, String(pair.wrong ?? ''));
+      const right = stripRomanTail(lang, String(pair.right ?? ''));
+      if (!wrong || !right) continue;
+      if (nonLatin && (scriptProfile(lang, wrong).latin > 0 || scriptProfile(lang, right).latin > 0)) continue;
+      const nWrong = tools.normalize(lang, wrong);
+      if (!nWrong || nWrong === tools.normalize(lang, right)) continue; // the same sentence once the aside and the vowel signs are gone
+      if (isUnderReview(lang, 'pair', wrong)) continue;
+      out.push({ pointId: point.id, cefr: point.cefr, wrong, right });
+    }
+  }
+  return out;
 }
 
 export async function loadBank(lang: LangCode, content: ContentRepo, tools: LanguageTools): Promise<Bank> {

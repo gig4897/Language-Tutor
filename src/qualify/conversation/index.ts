@@ -8,7 +8,8 @@
  *   score.ts    weights, and the score per level and overall
  */
 export {
-  CONVERSATION_LEVELS, MAX_PLANTED, MAX_TURNS, MAX_TURN_WORDS, MIN_TURNS, PER_LEVEL, checkConversationFile, completedAt, corrected, kindOf, parseConversationFile, plantedIn, truthOf,
+  CONVERSATION_LEVELS, MAX_CORRECTIONS, MAX_PLANTED, MAX_TURNS, MAX_TURN_WORDS, MIN_STEP_WORDS, MIN_TURNS, PER_LEVEL, REACTION_OPENERS, checkConversationFile, completedAt, corrected, correctedAll, fragmentReason, kindOf,
+  parseConversationFile, plantedIn, reactionOpener, rightsOf, truthOf,
   zConversation, zConversationFile, zLearnerTurn, zPlantedError,
 } from './script';
 export type { CheckContext, Conversation, ConversationFile, ConversationLevel, LearnerTurn, PlantedError, ScriptIssue } from './script';

@@ -154,7 +154,15 @@ async function rescore({ say }: Cli): Promise<number> {
       const rolled = summarise(items, entry.readings);
       const was = judge(lang, entry.sections, entry.speed, undefined, entry.bands, entry.conversation ?? null);
       const now = judge(lang, rolled.sections, rolled.speed, undefined, rolled.bands, rolled.conversation);
-      if (was.verdict !== now.verdict) verdicts.push({ slug: file.slug, model: file.model, variant: file.variant, endpoint: file.endpoint, lang, size: entry.size, before: was.verdict, after: now.verdict, scoreBefore: was.score, scoreAfter: now.score });
+      // A standing changes when the verdict does, or when "fit" is narrowed to / widened from "beginners only".
+      const mark = was.beginnersOnly !== now.beginnersOnly;
+      if (was.verdict !== now.verdict || mark) {
+        verdicts.push({
+          slug: file.slug, model: file.model, variant: file.variant, endpoint: file.endpoint, lang, size: entry.size, before: was.verdict, after: now.verdict, scoreBefore: was.score, scoreAfter: now.score,
+          ...(was.beginnersOnly || now.beginnersOnly ? { beginnersBefore: was.beginnersOnly, beginnersAfter: now.beginnersOnly } : {}),
+          ...(mark && entry.bands?.intermediate && rolled.bands?.intermediate ? { intermediateBefore: entry.bands.intermediate.score, intermediateAfter: rolled.bands.intermediate.score } : {}),
+        });
+      }
       const changedVersion = entry.examVersion !== EXAM_VERSION;
       if (changedVersion) {
         versionChanged = true;
@@ -184,7 +192,9 @@ async function rescore({ say }: Cli): Promise<number> {
   writeReadme();
   say(`re-scored against the snapshot of ${info.frozenAt?.slice(0, 10) ?? '?'} (commit ${info.commit ?? '?'}): ${moved.raised} item score(s) raised, ${moved.lowered} lowered, ${moved.dropped} item(s) taken out of the scores`);
   for (const [section, n] of Object.entries(bySection)) if (n.raised + n.lowered + n.dropped) say(`  ${section}: +${n.raised} −${n.lowered} dropped ${n.dropped}`);
-  for (const v of verdicts) say(`  verdict ${v.slug} ${v.lang}: ${v.before} ${Math.round(v.scoreBefore * 100)} → ${v.after} ${Math.round(v.scoreAfter * 100)}`);
+  // One decimal: a verdict that moves is usually within a point of a cut-off.
+  const named = (verdict: string, beginners?: boolean) => (beginners ? `${verdict} (beginners only)` : verdict);
+  for (const v of verdicts) say(`  standing ${v.slug} ${v.lang}: ${named(v.before, v.beginnersBefore)} ${(v.scoreBefore * 100).toFixed(1)} → ${named(v.after, v.beginnersAfter)} ${(v.scoreAfter * 100).toFixed(1)}`);
   if (!verdicts.length) say('  no verdict changed');
   if (otherContent.length) say(`  left alone (sat other content): ${otherContent.join(', ')}`);
   say('docs/models/README.md rebuilt');

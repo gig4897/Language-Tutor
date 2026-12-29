@@ -13,8 +13,16 @@
  *                 its own sub-score next to a basic (A1–A2) one; role-plays on the pack's own B1–B2
  *                 tasks (personal, discussion, a variation); a B1 text inside a 600-word list;
  *                 23 probably ambiguous items of the key held back for review. Every model re-run.
+ *   2026-12-29.1  scoring only. "English" in a reply is found on whole words in the Unicode sense
+ *                 (an accented word is never cut at its accent), and in Mandarin, Hindi, Arabic and
+ *                 Bengali a name or initialism in Latin letters, or a Latin-script word the pack
+ *                 itself uses, is no longer English; the role-play patterns for "handed the word
+ *                 over" match whole words in every script; 28 more pairs that the authors and
+ *                 checkers of the conversation scripts judged unfair (acceptable as said, or
+ *                 with two fair corrections) are held back for review. Stored replies were
+ *                 re-scored; no model was re-run. Three standings moved (docs/models, "Re-scoring").
  */
-export const EXAM_VERSION = '2026-12-28.2';
+export const EXAM_VERSION = '2026-12-29.1';
 
 /**
  * The seed the paper is drawn with unless a caller passes its own. It is kept apart from the
@@ -30,5 +38,10 @@ export const PAPER_SEED = '2026-12-28.2';
  *
  *   2026-12-29.1  first version: eight scripted conversations a language through the real tutor,
  *                 automatic checks plus read checks, a score at each level of training.
+ *   2026-12-29.2  before any model sat it: word lists matched as whole words in the language
+ *                 tools' lenient form (spelling variants of Hindi, Bengali and Arabic are one
+ *                 word; accents ignored in Latin script; an Arabic proclitic allowed on a
+ *                 phrase's first word); a planted mistake may have up to three accepted
+ *                 corrections; the corrected "English" check; names from the task are not English.
  */
-export const CONVERSATION_VERSION = '2026-12-29.1';
+export const CONVERSATION_VERSION = '2026-12-29.2';

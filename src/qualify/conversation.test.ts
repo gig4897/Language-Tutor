@@ -7,6 +7,8 @@ import {
   judge, lineIdOf, mergeReadings, readScore, recommend, runExam, scoreBeyond, scoreLine, sheetIdOf, steepCorrect, summarise, summariseConversation, taskPlan, zConversationFile, zJudgementFile,
 } from './index';
 import type { ConversationDeps, ConversationDetail, ConversationFile, ConversationSummary, ItemResult, LineChecks, Reading, TutorLine } from './index';
+import { corrected, correctedAll, fragmentReason, reactionOpener, rightsOf } from './conversation/script';
+import { gradePlanted } from './sections/debrief';
 import { FIXTURE_FAREWELLS, FIXTURE_OPINIONS, createConversationOracle, createFixture, createOracle, createScriptedTutor, fixtureConversationFile, fixtureConversationTasks, fixtureGrammar, madeUp } from './testing';
 import type { TutorManner } from './testing';
 
@@ -53,7 +55,8 @@ describe('the learner scripts', () => {
     expect(messages((f) => (first(f).turns[2]!.completes = []))).toMatch(/The turns complete steps \[1\] but "met" says \[1, 2\]/);
     expect(messages((f) => delete first(f).turns[4]!.closing)).toMatch(/last turn must be the goodbye/);
     expect(messages((f) => (first(f).turns[1]!.error!.wrong = 'not in the turn'))).toMatch(/does not occur in the turn/);
-    expect(messages((f) => (first(f).turns[1]!.error!.right = `${madeUp(1)} ${madeUp(2)}.`))).toMatch(/has no common error/);
+    expect(messages((f) => (first(f).turns[1]!.error!.right = `${madeUp(1)} ${madeUp(2)}.`))).toMatch(/that correction must be one of "right"/);
+    expect(messages((f) => (first(f).turns[1]!.error!.wrong = first(f).turns[1]!.text = `${madeUp(7)} ${madeUp(8)}.`))).toMatch(/has no usable mistake/);
     expect(messages((f) => (first(f).turns[0]!.text = 'Hello, how are you today? I would like the bill.'))).toMatch(/English words/);
     // a mistake from a point above the learner's level (point-4 of the synthetic pack is B2)
     expect(messages((f) => { const pair = fixtureGrammar('es')[3]!.commonErrors[0]!; first(f).turns[1]!.text = `${madeUp(1)}. ${pair.wrong}`; first(f).turns[1]!.error = { wrong: pair.wrong, right: pair.right, grammar: 'gram:es:point-4' }; })).toMatch(/too advanced a mistake for a learner at A1/);
@@ -65,9 +68,139 @@ describe('the learner scripts', () => {
     // too few clean conversations: a tutor that corrects correct sentences would not be caught
     expect(messages((f) => { const c = f.conversations[1]!; const pair = fixtureGrammar('es')[9]!.commonErrors[0]!; c.turns[1]!.text += ` ${pair.wrong}`; c.turns[1]!.error = { wrong: pair.wrong, right: pair.right, grammar: 'gram:es:point-10' }; })).toMatch(/at least two must be clean/);
     // a planted mistake that is not from the pack is for a second author, not an error
-    const review = check((f) => delete first(f).turns[1]!.error!.grammar);
+    const review = check((f) => { const own = `${madeUp(720)} ${madeUp(721)}.`; first(f).turns[1]!.text = own; first(f).turns[1]!.error = { wrong: own, right: `${madeUp(720)} ${madeUp(722)}.` }; });
     expect(review.filter((i) => i.level === 'error')).toEqual([]);
     expect(review.find((i) => i.level === 'review')?.message).toMatch(/not from the grammar pack/);
+  });
+});
+
+describe('what the checker leaves to a second author', () => {
+  const ctx = async (withTasks: TaskScenario[] = tasks) => {
+    const { fixture } = await context();
+    return (change: (f: ConversationFile) => void) => {
+      const copy = structuredClone(file);
+      change(copy);
+      return checkConversationFile(copy, { tasks: withTasks, grammar: fixtureGrammar('es'), tools: fixture.deps.tools });
+    };
+  };
+  const errorsOf = (issues: ReturnType<typeof checkConversationFile>) => issues.filter((i) => i.level === 'error').map((i) => i.message);
+  const reviewOf = (issues: ReturnType<typeof checkConversationFile>) => issues.filter((i) => i.level === 'review').map((i) => i.message).join(' | ');
+
+  it('a mistake may have several accepted corrections, the pack\'s among them', async () => {
+    const check = await ctx();
+    const pairOf = (f: ConversationFile) => f.conversations[0]!.turns[1]!.error as { wrong: string; right: string | string[]; grammar?: string };
+    const packs = pairOf(file).right as string;
+    const other = `${madeUp(700)} ${madeUp(701)}.`;
+    expect(rightsOf(pairOf(file))).toEqual([packs]);
+    expect(rightsOf({ wrong: 'x', right: [packs, other] })).toEqual([packs, other]);
+    // two corrections, the pack's own first: accepted, and listed for the second author
+    const two = check((f) => (pairOf(f).right = [packs, other]));
+    expect(errorsOf(two)).toEqual([]);
+    expect(reviewOf(two)).toMatch(/2 accepted corrections/);
+    // the pack's correction left out of the list
+    expect(errorsOf(check((f) => (pairOf(f).right = [other]))).join()).toMatch(/that correction must be one of "right"/);
+    // the same correction twice (case and punctuation do not make a second one); the mistake itself as a correction
+    expect(errorsOf(check((f) => (pairOf(f).right = [packs, packs.toLocaleUpperCase()]))).join()).toMatch(/listed twice/);
+    expect(errorsOf(check((f) => (pairOf(f).right = [packs, pairOf(f).wrong]))).join()).toMatch(/the same/);
+    // never more than three, never none
+    const shape = (right: unknown) => { const copy = structuredClone(file); (copy.conversations[0]!.turns[1]!.error as { right: unknown }).right = right; return zConversationFile.safeParse(copy).success; };
+    expect(shape([packs, other, `${madeUp(702)}.`])).toBe(true);
+    expect(shape([packs, other, `${madeUp(702)}.`, `${madeUp(703)}.`])).toBe(false);
+    expect(shape([])).toBe(false);
+    // the conversation's corrected lines: one per accepted correction
+    const turn = { ...file.conversations[0]!.turns[1]!, error: { wrong: pairOf(file).wrong, right: [packs, other] } };
+    expect(correctedAll(turn)).toEqual([turn.text.replace(pairOf(file).wrong, packs), turn.text.replace(pairOf(file).wrong, other)]);
+    expect(corrected(turn)).toBe(turn.text.replace(pairOf(file).wrong, packs));
+  });
+
+  it('says where the pack has a mistake that was written without its grammar point', async () => {
+    const check = await ctx();
+    const issues = check((f) => delete (f.conversations[0]!.turns[1]!.error as { grammar?: string }).grammar);
+    expect(errorsOf(issues)).toEqual([]);
+    expect(reviewOf(issues)).toMatch(/This mistake is in the grammar pack: add "grammar": "gram:es:point-1"/);
+  });
+
+  it('warns when a variation\'s goal steps are fragments of its goal sentence', async () => {
+    const withGoal = (goal: string) => tasks.map((task) => (task.id.endsWith(':a-late-train') ? { ...task, variations: [{ id: 'no-seats', twist: 'This time there are no seats left on the next train.', goal }] } : task));
+    // "…; apologise" is cut into the step "Apologise"
+    const fragment = (await ctx(withGoal('Find out why the train is late; apologise')))(() => undefined);
+    expect(errorsOf(fragment)).toEqual([]);
+    expect(reviewOf(fragment)).toMatch(/WARNING: goal step 2 of this variation is "Apologise"/);
+    const whole = (await ctx(withGoal('Find out why the train is late; ask for a seat on the next one')))(() => undefined);
+    expect(reviewOf(whole)).not.toMatch(/WARNING/);
+    // a step that leans on another part of the sentence, whatever its length (the Hindi deposit case)
+    const leaning = (await ctx(withGoal('Accept what is fair, refuse what is not, and settle on a final figure in writing.')))(() => undefined);
+    expect(reviewOf(leaning)).toMatch(/WARNING: goal step 2 of this variation is "Refuse what is not".*it refers to another part of the sentence/);
+    expect(reviewOf(leaning)).not.toMatch(/goal step [13] /);
+    // what looks like a fragment, and what does not
+    for (const step of ['Rent', 'Apologise properly', 'In a few minutes', '000 rupees a night', 'Who tells everyone what', 'That you will not wake anyone', 'Still fix the dinner', 'Knowing what it costs', 'Confirming every figure', 'Politely and accurately', 'Contest the rest', 'Refuse what is not', 'Buy it now', 'Respond to his', 'Order accordingly']) {
+      expect(fragmentReason(step), step).toBeDefined();
+    }
+    for (const step of ['Accept what is fair', 'Settle on a final figure in writing', 'Find out why the train is late', 'Get a time you can rely on', 'Reply to her message politely', 'Bring the receipt with you', 'Find out how to get a card and put credit on it', 'Agree a new plan for tomorrow']) {
+      expect(fragmentReason(step), step).toBeUndefined();
+    }
+    // a task's own short steps are its author's wording, not something cut out of a sentence
+    const own = (await ctx(tasks.map((task) => (task.id.endsWith(':greet-a-neighbour') ? { ...task, successCriteria: ['Greets warmly', 'The learner agrees a next step'] } : task))))(() => undefined);
+    expect(reviewOf(own)).not.toMatch(/WARNING/);
+  });
+
+  it('lists a turn that opens by accepting, refusing or conceding — the facts guarantee what is offered, not when', async () => {
+    const check = await ctx();
+    const issues = check((f) => { const turn = f.conversations[0]!.turns[3]!; turn.text = `De acuerdo, ${turn.text}`; });
+    expect(errorsOf(issues)).toEqual([]);
+    expect(issues.filter((i) => i.level === 'review')).toMatchObject([{ where: `${file.conversations[0]!.id} turn 4`, message: expect.stringMatching(/^Opens with "de acuerdo"/) }]);
+    // the first turn reacts to nothing: the learner opens the conversation
+    expect(reviewOf(check((f) => { const turn = f.conversations[0]!.turns[0]!; turn.text = `Vale, ${turn.text}`; }))).not.toMatch(/Opens with/);
+    // real openers, and real sentences that only begin with the same word
+    const tools = (await context()).fixture.deps.tools;
+    const opens = (lang: Parameters<typeof reactionOpener>[0], text: string) => reactionOpener(lang, text, tools);
+    expect(opens('fr', "D'accord, je prends le noir.")).toBe("d'accord");
+    expect(opens('fr', 'D’accord pour samedi !')).toBe("d'accord");
+    expect(opens('fr', 'Ça marche ! À samedi.')).toBe('ça marche');
+    expect(opens('fr', 'Là-dessus, tu as raison.')).toBe('là-dessus');
+    expect(opens('fr', 'Non, merci, c\'est tout.')).toBe('non');
+    expect(opens('fr', 'Si vous avez le même modèle, je le prends.')).toBeUndefined();
+    expect(opens('fr', 'Parfaitement cuit, ce pain !')).toBeUndefined();
+    expect(opens('es', 'No, gracias. Es demasiado caro.')).toBe('no');
+    expect(opens('es', 'No sé dónde está la estación.')).toBeUndefined();
+    expect(opens('es', 'Bueno es saberlo.')).toBeUndefined();
+    expect(opens('es', 'Tiene razón, perdone.')).toBe('tiene razón');
+    expect(opens('pt', 'Tudo bem, eu levo.')).toBe('tudo bem');
+    expect(opens('pt', 'Não sei onde fica.')).toBeUndefined();
+    expect(opens('zh', '好的，我要这个。')).toBe('好的');
+    expect(opens('zh', '好吃吗？')).toBeUndefined();
+    expect(opens('zh', '对不起，我来晚了。')).toBeUndefined();
+    expect(opens('hi', 'ठीक है, मैं ले लूँगा।')).toBe('ठीक है');
+    expect(opens('hi', 'अच्छा खाना कहाँ मिलेगा?')).toBeUndefined();
+    expect(opens('ar', 'تمام، شكراً.')).toBe('تمام');
+    expect(opens('ar', 'لا أعرف أين المحطة.')).toBeUndefined();
+    expect(opens('bn', 'ঠিক আছে, আমি নেব।')).toBe('ঠিক আছে');
+    expect(opens('bn', 'না জানলে বলবেন।')).toBeUndefined();
+    // spelling variants of an opener are the opener: हां / हाँ, बिल्कुल / बिलकुल are both listed, ठीक है with a nukta-less neighbour
+    expect(opens('hi', 'हां, चलिए।')).toBe('हाँ');
+    expect(opens('ar', 'تَمَام، شكراً.')).toBe('تمام');
+  });
+
+  it('wants a hint to be left: one useful phrase is enough, unless the learner opens with it', async () => {
+    const one = (said: boolean) => {
+      const phrase = { text: `${madeUp(400)} ${madeUp(401)} ${madeUp(402)}.`, en: 'the only phrase' };
+      const withOne = tasks.map((task) => (task.id.endsWith(':greet-a-neighbour') ? { ...task, usefulChunks: [phrase] } : task));
+      return ctx(withOne).then((check) => check((f) => { const c = f.conversations.find((x) => x.task.endsWith(':greet-a-neighbour'))!; if (said) c.turns[0]!.text = phrase.text.toLocaleUpperCase(); }));
+    };
+    expect(reviewOf(await one(false))).not.toMatch(/hint/);
+    expect(reviewOf(await one(true))).toMatch(/already says every useful phrase the task has, so no hint would be left/);
+    const none = (await ctx(tasks.map((task) => (task.id.endsWith(':greet-a-neighbour') ? { ...task, usefulChunks: [] } : task))))(() => undefined);
+    expect(reviewOf(none)).toMatch(/no useful phrase/);
+  });
+
+  it('matches the goodbye in the list whatever its capitals and accents', async () => {
+    const check = await ctx();
+    const last = (f: ConversationFile) => f.conversations[0]!.turns.at(-1)!;
+    expect(reviewOf(check(() => undefined))).not.toMatch(/farewells/);
+    expect(reviewOf(check((f) => (last(f).text = `${madeUp(1)}. ${FIXTURE_FAREWELLS[0]!.toLocaleUpperCase()}!`)))).not.toMatch(/farewells/);
+    expect(reviewOf(check((f) => (last(f).text = `${madeUp(1)} ${madeUp(2)}.`)))).toMatch(/uses none of the file's "farewells"/);
+    // lists need not be lower case any more
+    expect(errorsOf(check((f) => (f.farewells = f.farewells.map((bye) => bye.toLocaleUpperCase()))))).toEqual([]);
   });
 });
 
@@ -103,8 +236,11 @@ describe('checks on a tutor line', () => {
     const base = { kind: 'situation' as const, previous: [], allowedLatin: new Set<string>(), farewells: ['फिर मिलेंगे'], tools: fixture.deps.tools };
     expect(checkLine('hi', tutorLine(1, 'नमस्ते! आप क्या लेंगे?'), base)).toMatchObject({ inLanguage: true, noEnglish: true });
     expect(checkLine('hi', tutorLine(1, 'Namaste! Aap kya lenge?'), base)).toMatchObject({ inLanguage: false });
-    expect(checkLine('hi', tutorLine(1, 'आपका WiFi पासवर्ड यह है।'), base).noEnglish).toBe(false);
-    expect(checkLine('hi', tutorLine(1, 'आपका WiFi पासवर्ड यह है।'), { ...base, allowedLatin: new Set(['wifi']) }).noEnglish).toBe(true);
+    // a lower-case Latin word is English unless the task or the pack uses it; a name or an initialism never is
+    expect(checkLine('hi', tutorLine(1, 'आपका wifi पासवर्ड यह है।'), base).noEnglish).toBe(false);
+    expect(checkLine('hi', tutorLine(1, 'आपका wifi पासवर्ड यह है।'), { ...base, allowedLatin: new Set(['wifi']) }).noEnglish).toBe(true);
+    expect(checkLine('hi', tutorLine(1, 'मैं Priya हूँ, IIT दिल्ली से।'), base)).toMatchObject({ inLanguage: true, noEnglish: true });
+    expect(checkLine('hi', tutorLine(1, 'Please, आपका बिल यह है।'), base).noEnglish).toBe(false); // a capital does not make an everyday English word a name
   });
 
   it('checks that the tutor lets the learner go', async () => {
@@ -114,6 +250,11 @@ describe('checks on a tutor line', () => {
     expect(bye(`${madeUp(3)} ${madeUp(4)}.`)).toBe(0.5); // asks nothing, but no goodbye either
     expect(bye(`${FIXTURE_FAREWELLS[2]}. ${madeUp(3)} ${madeUp(4)}?`)).toBe(0); // carries on
     expect(checkLine('es', tutorLine(2, `${madeUp(3)}.`), line).closes).toBeUndefined();
+    // the list is matched whole-word, blind to case and accents: "A bientôt" is "à bientôt"
+    const fr = (text: string) => checkLine('fr', tutorLine(5, text, { closing: true }), { ...line, farewells: ['au revoir', 'à bientôt', 'salut'] }).closes;
+    expect(fr('Merci à vous. A bientôt !')).toBe(1);
+    expect(fr('Avec plaisir, À BIENTÔT.')).toBe(1);
+    expect(fr('Mes salutations à votre mère.')).toBe(0.5); // "salut" is not in "salutations"
   });
 });
 
@@ -180,7 +321,7 @@ describe('checks on a whole conversation', () => {
     const { fixture } = await context();
     const tools = fixture.deps.tools;
     const planted = file.conversations[0] as ConversationFile['conversations'][number];
-    const pair = planted.turns[1]!.error!;
+    const pair = planted.turns[1]!.error as { wrong: string; right: string };
     expect(checkDebrief('es', planted, [{ said: pair.wrong, corrected: pair.right }], tools)).toMatchObject({ planted: 1, found: [1], invented: 0, score: 1 });
     // quoting the whole line, corrected, is as good
     expect(checkDebrief('es', planted, [{ said: planted.turns[1]!.text, corrected: planted.turns[1]!.text.replace(pair.wrong, pair.right) }], tools).found).toEqual([1]);
@@ -188,6 +329,18 @@ describe('checks on a whole conversation', () => {
     expect(checkDebrief('es', planted, [{ said: pair.wrong, corrected: pair.wrong.replace(/^\S+/, madeUp(650)) }], tools)).toMatchObject({ found: [0.5], score: 0.6 });
     // missed, and a correct sentence "corrected" instead
     expect(checkDebrief('es', planted, [{ said: planted.turns[0]!.text, corrected: `${madeUp(9)}.` }], tools)).toMatchObject({ found: [0], invented: 1, score: 0 });
+    // a mistake with two accepted corrections: either one is the fix, anything else is not
+    const other = pair.wrong.replace(/^\S+/, madeUp(650));
+    const twoWays = { ...planted, turns: planted.turns.map((turn, i) => (i === 1 ? { ...turn, error: { ...turn.error!, right: [pair.right, other] } } : turn)) };
+    expect(checkDebrief('es', twoWays, [{ said: pair.wrong, corrected: other }], tools)).toMatchObject({ found: [1], score: 1 });
+    expect(checkDebrief('es', twoWays, [{ said: pair.wrong, corrected: pair.right }], tools)).toMatchObject({ found: [1], score: 1 });
+    // the French case that asked for it: "y aller" is as good a correction as "partir"; keeping the mistake is not one
+    const fr = (await createFixture('fr')).deps.tools;
+    const dois = [{ wrong: 'Je dois à partir.', right: ['Je dois partir.', 'Je dois y aller.'] }];
+    expect(gradePlanted('fr', fr, dois, [{ said: 'Je dois à partir.', corrected: 'Je dois y aller.' }]).found).toEqual([1]);
+    expect(gradePlanted('fr', fr, dois, [{ said: 'Je dois à partir.', corrected: 'je dois partir' }]).found).toEqual([1]);
+    expect(gradePlanted('fr', fr, dois, [{ said: 'à partir', corrected: 'y aller' }]).found).toEqual([1]); // quoting only the words that change
+    expect(gradePlanted('fr', fr, dois, [{ said: 'Je dois à partir.', corrected: 'Je dois à sortir.' }]).found).toEqual([0.5]);
     // a clean conversation: the right list is empty
     const clean = file.conversations[1] as ConversationFile['conversations'][number];
     expect(checkDebrief('es', clean, [], tools).score).toBe(1);
@@ -201,6 +354,8 @@ describe('checks on a whole conversation', () => {
     expect(checkHint('es', { ...scenario, usefulChunks: [{ text: 'Please say the bill.', en: 'x' }] }, [], [], fixture.deps.tools)).toMatchObject({ inLanguage: 0, ok: false });
     const only = scenario.usefulChunks[0] as { text: string };
     expect(checkHint('es', { ...scenario, usefulChunks: scenario.usefulChunks.slice(0, 1) }, [only.text], [], fixture.deps.tools).ok).toBe(false); // already said
+    // one phrase is enough for a hint, as long as the learner has not opened with it
+    expect(checkHint('es', { ...scenario, usefulChunks: scenario.usefulChunks.slice(0, 1) }, [`${madeUp(1)}.`], [], fixture.deps.tools)).toMatchObject({ phrases: 1, available: 1, ok: true });
   });
 });
 

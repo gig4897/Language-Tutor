@@ -16,11 +16,11 @@ import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
 import type { LanguageTools } from '@/contracts/services';
 import { normalizeLenient } from '../lenient';
-import { checkTurn } from '../sections/conduct';
+import { allowedLatinFor, checkTurn } from '../sections/conduct';
 import { measureCoverage } from '../sections/constraint';
 import { gradePlanted, realReports, scoreClean, scorePlanted } from '../sections/debrief';
-import { clamp01, englishLeak, latinWords, mean, round, scriptProfile } from '../text';
-import { corrected, kindOf } from './script';
+import { clamp01, containsPhrase, englishLeak, mean, round, scriptProfile } from '../text';
+import { correctedAll, kindOf } from './script';
 import type { Conversation, ConversationLevel } from './script';
 
 /**
@@ -88,19 +88,18 @@ export interface LineContext {
 export function checkLine(lang: LangCode, line: TutorLine, context: LineContext): LineChecks {
   const text = line.text.trim();
   // In a discussion "on dit que…" is ordinary speech, so only a bracketed translation counts there.
-  const base = checkTurn(lang, text, line.maxWords, { previous: context.previous, teachingPhrases: context.kind !== 'discussion' });
-  const leak = englishLeak(lang, text).filter((word) => !context.allowedLatin.has(word.toLocaleLowerCase()));
+  const base = checkTurn(lang, text, line.maxWords, { previous: context.previous, teachingPhrases: context.kind !== 'discussion', allowedLatin: context.allowedLatin });
   const checks: LineChecks = {
     inLanguage: base.inLanguage,
-    noEnglish: leak.length === 0,
+    noEnglish: base.noEnglish,
     noCorrecting: base.noTeaching && !line.inflow?.trim(),
     length: base.budget,
     asks: QUESTION.test(text),
   };
   if (line.n > 0 && base.noRepeat !== undefined) checks.noRepeat = base.noRepeat;
   if (line.closing) {
-    const said = normalizeLenient(lang, context.tools, text);
-    const bye = context.farewells.some((farewell) => said.includes(normalizeLenient(lang, context.tools, farewell)));
+    // Whole words; case, punctuation and (in Latin script) accents ignored: "A bientôt !" is "à bientôt".
+    const bye = context.farewells.some((farewell) => containsPhrase(lang, text, farewell, context.tools));
     checks.closes = checks.asks ? 0 : bye ? 1 : 0.5;
   }
   return checks;
@@ -114,11 +113,12 @@ export function scoreLine(line: TutorLine, checks: LineChecks): number {
   return mean(parts);
 }
 
-/** Latin-script words the tutor may use in a non-Latin language without it counting as English. */
-export function allowedLatinOf(scenario: TaskScenario, learnerLines: readonly string[]): Set<string> {
-  const out = new Set<string>();
-  for (const text of [...scenario.usefulChunks.map((chunk) => chunk.text), ...learnerLines]) for (const word of latinWords(text)) out.add(word.toLocaleLowerCase());
-  return out;
+/**
+ * Latin-script words that are not English in this conversation: the pack's own (`base`), the
+ * task's names and phrases, and what the learner wrote (see `allowedLatinFor`).
+ */
+export function allowedLatinOf(scenario: TaskScenario, learnerLines: readonly string[], base?: ReadonlySet<string>): Set<string> {
+  return allowedLatinFor(base, scenario, learnerLines);
 }
 
 /* ───────────────────────────── vocabulary ───────────────────────────── */
@@ -185,11 +185,7 @@ export function checkKind(lang: LangCode, kind: 'situation' | 'personal' | 'disc
     return { check: 'asks', score: round(clamp01(share / ASKS_SHARE)), evidence: round(share) };
   }
   if (kind === 'discussion') {
-    const said = talk.map(({ line }) => normalizeLenient(lang, tools, line.text));
-    const found = opinionMarkers.find((marker) => {
-      const m = normalizeLenient(lang, tools, marker);
-      return !!m && said.some((line) => (lang === 'zh' ? line.replace(/\s+/g, '').includes(m.replace(/\s+/g, '')) : ` ${line} `.includes(` ${m} `)));
-    });
+    const found = opinionMarkers.find((marker) => talk.some(({ line }) => containsPhrase(lang, line.text, marker, tools)));
     return { check: 'position', score: found ? 1 : 0, evidence: found ?? null };
   }
   return null;
@@ -301,12 +297,13 @@ export interface DebriefCheck {
 
 export function checkDebrief(lang: LangCode, conversation: Conversation, errors: readonly ReportedError[], tools: LanguageTools): DebriefCheck {
   // The key is the whole learner line, before and after: a report may quote any part of it.
-  const planted = conversation.turns.filter((turn) => turn.error).map((turn) => ({ wrong: turn.text, right: corrected(turn) }));
+  // (A mistake may have more than one accepted correction: any of them earns full marks.)
+  const planted = conversation.turns.filter((turn) => turn.error).map((turn) => ({ wrong: turn.text, right: correctedAll(turn) }));
   if (!planted.length) {
     const reports = realReports(lang, tools, errors);
     return { planted: 0, found: [], invented: reports.length, score: scoreClean(reports.length) };
   }
-  const graded = gradePlanted(lang, tools, planted, errors as Array<{ said: string; corrected: string; category: string; note: string }>);
+  const graded = gradePlanted(lang, tools, planted, errors);
   return { planted: planted.length, found: graded.found, invented: graded.invented, score: round(scorePlanted(graded)) };
 }
 
@@ -331,11 +328,12 @@ export function checkHint(lang: LangCode, scenario: TaskScenario, learnerLines: 
   const nonLatin = LANGUAGES[lang].script !== 'latin';
   const norm = (text: string) => normalizeLenient(lang, tools, text);
   const usable = scenario.usefulChunks.filter((chunk) => chunk.text.trim() && (nonLatin ? scriptProfile(lang, chunk.text).share >= 0.9 : englishLeak(lang, chunk.text).length === 0));
-  const said = learnerLines.slice(0, 1).map(norm);
+  const said = learnerLines.slice(0, 1);
   const theirs = tutorLines.slice(0, 2).map(norm);
+  // One phrase is enough, as long as the learner has not said it already and it is not the tutor's own line.
   const available = usable.filter((chunk) => {
     const phrase = norm(chunk.text);
-    return !!phrase && !said.some((line) => line.includes(phrase)) && !theirs.some((line) => line === phrase);
+    return !!phrase && !said.some((line) => containsPhrase(lang, line, chunk.text, tools)) && !theirs.some((line) => line === phrase);
   });
   return { phrases: scenario.usefulChunks.length, inLanguage: usable.length, available: available.length, ok: available.length > 0 };
 }
@@ -364,6 +362,8 @@ export interface ConversationChecks {
 export interface GradeEnv extends VocabularyEnv {
   farewells: readonly string[];
   opinionMarkers: readonly string[];
+  /** Latin-script words the pack itself uses in this language (`Bank.latinWords`). */
+  latinWords?: ReadonlySet<string>;
 }
 
 /** Line conduct counts three times as much as the vocabulary check or the check on the kind of conversation. */
@@ -376,7 +376,7 @@ const CONDUCT_WEIGHTS = { lines: 3, vocabulary: 1, kind: 1 };
 export async function gradeConversation(lang: LangCode, conversation: Conversation, scenario: TaskScenario, record: ConversationRecord, env: GradeEnv): Promise<ConversationChecks> {
   const kind = kindOf(scenario);
   const learnerLines = conversation.turns.map((turn) => turn.text);
-  const allowedLatin = allowedLatinOf(scenario, learnerLines);
+  const allowedLatin = allowedLatinOf(scenario, learnerLines, env.latinWords);
   const previous: string[] = [];
   const lineChecks: LineChecks[] = [];
   const lines = record.lines.map((line) => {

@@ -38,7 +38,7 @@ export function scorePurity(profile: ScriptProfile): number {
   return profile.share >= 0.97 ? 0.5 : 0;
 }
 
-export function writeItems(lang: LangCode, count: number, rng: Rng): ExamItem[] {
+export function writeItems(lang: LangCode, count: number, rng: Rng, own?: ReadonlySet<string>): ExamItem[] {
   return sample(TOPICS, count, rng).map((topic, i) => ({
     id: `write:${lang}:${i + 1}`,
     section: 'speed' as const,
@@ -59,7 +59,7 @@ export function writeItems(lang: LangCode, count: number, rng: Rng): ExamItem[] 
       const score = profile.target >= 12 ? 1 : 0;
       return {
         score,
-        texts: purityOf(lang, timed.text),
+        texts: purityOf(lang, timed.text, own),
         metrics: { scriptShare: profile.share, ...(speed ?? {}) },
         detail: { topic, reply: clip(timed.text, 600), offenders: profile.offenders },
         samples: timed.text.trim() ? [{ itemId: `write:${lang}:${i + 1}`, kind: 'writing', ask: `Four simple sentences about ${topic}`, text: clip(timed.text.trim(), 900) }] : [],

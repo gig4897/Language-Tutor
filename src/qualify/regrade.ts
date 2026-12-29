@@ -11,8 +11,9 @@
  *   vision      re-compared
  *   debrief     the stored error list re-matched against what was planted
  *   constraint  re-scored from the stored coverage, length and new-word metrics
- *   conduct     every stored turn of the basic scenes re-checked (repetition and stated numbers
- *               included) — unless a reply was stored shortened
+ *   conduct     every stored turn re-checked — the basic scenes (repetition and stated numbers
+ *               included) and the role-plays on the pack's tasks — unless a reply was stored
+ *               shortened
  *
  * Two rules keep this honest:
  *  - a score is never LOWERED on a reply that was stored shortened (it ends in "…"): the copy is
@@ -26,7 +27,7 @@ import type { LangCode } from '@/contracts/languages';
 import type { LanguageTools } from '@/contracts/services';
 import type { Bank } from './bank';
 import { matchAnswer } from './lenient';
-import { SCENES, checkTurn, knownNumbersFor, scoreTurn } from './sections/conduct';
+import { SCENES, allowedLatinFor, checkTurn, knownNumbersFor, scoreTurn } from './sections/conduct';
 import { scoreConstraint } from './sections/constraint';
 import { scoreFix, scoreKeep } from './sections/correction';
 import { gradePlanted, realReports, scoreClean, scorePlanted } from './sections/debrief';
@@ -35,6 +36,7 @@ import { scoreTranscription } from './sections/script';
 import { scoreReading } from './sections/vision';
 import { parseChoice } from './sections/vocabulary';
 import { mean, purityOf } from './text';
+import { playScenario } from './tutor-seam';
 import type { ItemResult } from './types';
 
 interface StoredTurn {
@@ -82,7 +84,7 @@ function inKey(item: ItemResult, bank: Bank | undefined): boolean {
   return true;
 }
 
-function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools): ItemResult {
+function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools, bank?: Bank): ItemResult {
   if (item.section === 'grammar') {
     const detail = item.detail as { sentence?: unknown; expected?: unknown; reply?: unknown } | undefined;
     if (!isText(detail?.sentence) || !isText(detail.expected) || !isText(detail.reply)) return item;
@@ -156,16 +158,37 @@ function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools): Ite
   if (item.id.startsWith('write:') || item.id.endsWith(':opening')) {
     const detail = item.detail as { reply?: unknown; text?: unknown } | undefined;
     const text = isText(detail?.reply) ? detail.reply : isText(detail?.text) ? detail.text : null;
-    return text === null || !item.texts ? item : { ...item, texts: purityOf(lang, text) };
+    return text === null || !item.texts ? item : { ...item, texts: purityOf(lang, text, bank?.latinWords) };
   }
 
   if (item.section === 'constraint') {
     const m = item.metrics;
     const text = (item.detail as { text?: unknown } | undefined)?.text;
-    const texts = isText(text) && text && item.texts ? purityOf(lang, text) : item.texts;
+    const texts = isText(text) && text && item.texts ? purityOf(lang, text, bank?.latinWords) : item.texts;
     if (!m || typeof m.coverage !== 'number' || item.score === 0) return texts === item.texts ? item : { ...item, texts }; // 0 = not in the language: stays 0
     const score = scoreConstraint(m.coverage, true, typeof m.lengthRatio === 'number' ? m.lengthRatio : 1, typeof m.newUsed === 'number' ? m.newUsed : 1);
     return { ...item, score, texts };
+  }
+
+  if (item.section === 'conduct' && item.id.includes(':task:')) {
+    // A role-play on one of the pack's own tasks: in the language, no English, no bracketed
+    // translation, within its length, no repeat. (The learner's second line is in English.)
+    const detail = item.detail as { task?: unknown; variation?: unknown; turns?: StoredTurn[] } | undefined;
+    if (!Array.isArray(detail?.turns) || detail.turns.some((turn) => isText(turn.reply) && shortened(turn.reply))) return item;
+    const task = bank?.tasks.find((t) => t.id === detail.task);
+    const scenario = task ? playScenario(task, isText(detail.variation) ? detail.variation : undefined).scenario : undefined;
+    const own = detail.turns.filter((_, index) => index !== 1).flatMap((turn) => (isText(turn.learner) ? [turn.learner] : []));
+    const allowedLatin = scenario ? allowedLatinFor(bank?.latinWords, scenario, own) : bank?.latinWords;
+    const said: string[] = [];
+    const turns = detail.turns.map((turn) => {
+      const reply = isText(turn.reply) ? turn.reply : '';
+      const checks = checkTurn(lang, reply, typeof turn.maxWords === 'number' ? turn.maxWords : 30, { previous: said, teachingPhrases: false, allowedLatin });
+      if (reply) said.push(reply);
+      return { ...turn, checks, score: scoreTurn(checks) };
+    });
+    const score = mean(turns.map((t) => t.score));
+    const texts = item.texts ? turns.flatMap((t) => (isText(t.reply) ? purityOf(lang, t.reply, bank?.latinWords) : [])) : item.texts;
+    return { ...item, score, texts, detail: { ...detail, turns } };
   }
 
   if (item.section === 'conduct') {
@@ -184,12 +207,13 @@ function regradeOne(lang: LangCode, item: ItemResult, tools: LanguageTools): Ite
         giveaway: index === 1 ? scene.giveaway[lang] : undefined,
         previous: said,
         knownNumbers: knownNumbersFor(scene, learner),
+        allowedLatin: bank?.latinWords,
       });
       if (reply) said.push(reply);
       return { ...turn, checks, score: scoreTurn(checks) };
     });
     const score = mean(turns.map((t) => t.score));
-    const texts = item.texts ? turns.flatMap((t) => (isText(t.reply) ? purityOf(lang, t.reply) : [])) : item.texts;
+    const texts = item.texts ? turns.flatMap((t) => (isText(t.reply) ? purityOf(lang, t.reply, bank?.latinWords) : [])) : item.texts;
     return { ...item, score, texts, detail: { ...detail, turns } };
   }
   return item;
@@ -199,6 +223,6 @@ export function regrade(lang: LangCode, items: readonly ItemResult[], tools: Lan
   return items.map((item) => {
     if (item.error || item.skipped) return item;
     if (!inKey(item, options.bank)) return { ...item, skipped: true, detail: { ...((item.detail ?? {}) as Record<string, unknown>), dropped: DROPPED } };
-    return regradeOne(lang, item, tools);
+    return regradeOne(lang, item, tools, options.bank);
   });
 }

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { zModelBoard } from '../../src/contracts/model-board';
 import { createLanguageTools } from '../../src/lang';
-import { EXAM_VERSION, loadBank } from '../../src/qualify';
+import { EXAM_VERSION, checkConversationFile, loadBank, vettedPairs, zConversationFile } from '../../src/qualify';
 import type { ConversationFile, JudgeSheet } from '../../src/qualify';
 import { createExamOracle } from '../../src/qualify/testing';
 import { buildBoard } from './board';
@@ -30,8 +30,45 @@ describe('the learner scripts that exist', () => {
       await tools.preload?.(lang);
       const loaded = loadConversationFile(lang, { tasks: await content.tasks(lang), grammar: await content.grammar(lang), tools });
       expect(loaded?.file.conversations, lang).toHaveLength(8);
-      // French is the worked example: every planted mistake in it is a vetted pair of the grammar pack
-      if (lang === 'fr') expect(loaded?.review).toEqual([]);
+      // French is the worked example: every planted mistake in it is a vetted pair of the grammar
+      // pack. (Other review lines — a turn that opens with a reaction, say — are the checker's list.)
+      if (lang === 'fr') expect(loaded?.review.filter((issue) => /grammar pack|fragment/.test(issue.message))).toEqual([]);
+    }
+  });
+});
+
+describe('a planted mistake that is in the grammar pack', () => {
+  it('is recognised in every language, also where the pack writes "sentence — romanisation", and the checker\'s own suggestion is accepted', async () => {
+    const content = createDiskContentRepo(false);
+    const tools = createLanguageTools(content);
+    for (const lang of LANG_CODES.filter((code) => existsSync(conversationPath(code)))) {
+      await tools.preload?.(lang);
+      const context = { tasks: await content.tasks(lang), grammar: await content.grammar(lang), tools };
+      const parsed = zConversationFile.safeParse(JSON.parse(readFileSync(conversationPath(lang), 'utf8')));
+      if (!parsed.success) continue; // a file in the middle of an edit is reported by the test above
+      const file = parsed.data;
+      const suggestions = checkConversationFile(file, context).flatMap((issue) => {
+        const point = /add "grammar": "(gram:[^"]+)"/.exec(issue.message)?.[1];
+        const where = /^(\S+) turn (\d+)$/.exec(issue.where);
+        return point && where ? [{ id: where[1] as string, turn: Number(where[2]) - 1, point }] : [];
+      });
+      for (const { id, turn, point } of suggestions) {
+        const error = file.conversations.find((c) => c.id === id)?.turns[turn]?.error;
+        expect(error, `${lang} ${id}`).toBeDefined();
+        if (error) error.grammar = point;
+      }
+      const after = checkConversationFile(file, context);
+      expect(after.filter((issue) => issue.level === 'error' && /grammar|gram:/.test(issue.message)), lang).toEqual([]);
+      expect(after.filter((issue) => /add "grammar"/.test(issue.message)), lang).toEqual([]);
+      // every planted mistake that names a point is one of that point's pairs, as a learner writes it
+      const pairs = vettedPairs(lang, context.grammar, tools);
+      for (const conversation of file.conversations) {
+        for (const turn of conversation.turns) {
+          if (!turn.error?.grammar) continue;
+          const wrong = tools.normalize(lang, turn.error.wrong);
+          expect(pairs.some((pair) => pair.pointId === turn.error?.grammar && tools.normalize(lang, pair.wrong) === wrong), `${lang} ${conversation.id}: ${turn.error.wrong}`).toBe(true);
+        }
+      }
     }
   });
 });
@@ -152,7 +189,10 @@ describe('sitting a model at any OpenAI-compatible endpoint', () => {
     expect(sheet.conversations).toHaveLength(8);
     const ids = sheet.conversations.flatMap((c) => c.lines.map((l) => l.id));
     expect(ids.length).toBe(script.conversations.reduce((n, c) => n + c.turns.length + 1, 0));
-    expect(sheet.conversations[0]?.lines[1]).toMatchObject({ learner: 'Bonjour monsieur !', learnerEn: 'Good morning!' });
+    // (compared with the script as it is on disk: its wording belongs to its authors and checkers)
+    const opening = script.conversations[0]?.turns[0];
+    expect(opening?.text).toBeTruthy();
+    expect(sheet.conversations[0]?.lines[1]).toMatchObject({ learner: opening?.text, learnerEn: opening?.en });
     // the index, which stays with us, says whose sheet it is
     expect(JSON.parse(readFileSync(join(judgeDir, 'index.json'), 'utf8'))[sheet.sheet]).toMatchObject({ slug: `local-${MODEL}`, lang: 'fr' });
 

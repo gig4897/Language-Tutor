@@ -4,6 +4,8 @@
  */
 import { LANGUAGES } from '@/contracts/languages';
 import type { LangCode } from '@/contracts/languages';
+import type { LanguageTools } from '@/contracts/services';
+import { foldAlternations } from './lenient';
 
 /* ───────────────────────────── cleaning replies ───────────────────────────── */
 
@@ -152,20 +154,45 @@ export function scriptProfile(lang: LangCode, text: string): ScriptProfile {
  * A script-purity observation for one generated text, or nothing for Latin-script languages
  * and for empty text. Clean = no Latin letters, no other script, no neighbour-alphabet letters.
  */
-export function purityOf(lang: LangCode, text: string): Array<{ clean: boolean; offenders?: string[] }> {
+export function purityOf(lang: LangCode, text: string, own?: ReadonlySet<string>): Array<{ clean: boolean; offenders?: string[] }> {
   if (LANGUAGES[lang].script === 'latin') return [];
-  const profile = scriptProfile(lang, text);
+  // Latin-script words the pack itself writes in this language ("Wi-Fi", "DJ", "Facebook") are
+  // how the language spells them, not a slip into another script.
+  // Nor is a capital letter standing alone: a speaker label ("A：你累吗？"), a size, T恤, X光.
+  const body = text.normalize('NFC').replace(/(?<![\p{Script=Latin}\p{M}])[A-Z](?![\p{Script=Latin}\p{M}])/gu, ' ');
+  const profile = scriptProfile(lang, own?.size ? withoutLatinWords(body, (word) => own.has(foldLatin(word))) : body);
   if (profile.letters === 0) return [];
   const clean = profile.latin === 0 && profile.foreign === 0 && profile.target > 0;
   return [clean ? { clean } : { clean, offenders: profile.offenders }];
 }
 
+const LATIN_WORD = /[\p{Script=Latin}][\p{Script=Latin}\p{M}'’-]+/gu;
+
 /** Words written in Latin letters (two letters or more). */
 export function latinWords(text: string): string[] {
-  return text.normalize('NFC').match(/[\p{Script=Latin}][\p{Script=Latin}\p{M}'’-]+/gu) ?? [];
+  return text.normalize('NFC').match(LATIN_WORD) ?? [];
+}
+
+/** A Latin-script word as it is looked up in a word list: lower case, straight apostrophe, no hyphen or apostrophe at either end. */
+export function foldLatin(word: string): string {
+  return word.toLocaleLowerCase().replace(/’/g, "'").replace(/^[-']+|[-']+$/g, '');
+}
+
+/** The text with the Latin-script words that `drop` picks taken out. */
+export function withoutLatinWords(text: string, drop: (word: string) => boolean): string {
+  return text.normalize('NFC').replace(LATIN_WORD, (word) => (drop(word) ? ' ' : word));
 }
 
 /* ───────────────────────────── English leakage ───────────────────────────── */
+
+/**
+ * A word, in the Unicode sense: a run of letters and the marks written on them, with an
+ * apostrophe allowed inside ("l'addition", "don't"). Never `[a-z]+`: that cuts "andén" into
+ * "and" + "n" and "inútil" into "in" + "til", and finds English where there is none.
+ * Zero-width joiners stay inside the word (Bengali and Devanagari conjuncts are written with them).
+ */
+const LETTERS = "[\\p{L}\\p{M}\\u200C\\u200D]";
+const LEAK_WORD = new RegExp(`${LETTERS}+(?:['’]${LETTERS}+)*`, 'gu');
 
 /** Unambiguous English function words — none is a common word of Spanish, French or Portuguese. */
 const ENGLISH_MARKERS = new Set([
@@ -175,28 +202,80 @@ const ENGLISH_MARKERS = new Set([
 ]);
 /** Marker words that ARE ordinary words in one of the Latin-script languages. */
 const NOT_ENGLISH: Partial<Record<LangCode, Set<string>>> = {
-  es: new Set(['me', 'no', 'a', 'he', 'has', 'son', 'sin']),
+  es: new Set(['me', 'no', 'a', 'he', 'has', 'son', 'sin', 'can']), // "el can": the dog
   fr: new Set(['on', 'a', 'me', 'or', 'son', 'sans', 'pour', 'are', 'in']),
   pt: new Set(['a', 'me', 'do', 'no', 'as', 'for', 'tem', 'sim', 'in']),
 };
+/**
+ * More everyday English, for telling an English word from a name when it is written with a
+ * capital inside a text in another script ("Wait", "Only", "Let's" — against "Fawzia", "Skype").
+ */
+const COMMON_ENGLISH = new Set([
+  ...ENGLISH_MARKERS,
+  'no', 'okay', 'great', 'good', 'nice', 'sure', 'well', 'so', 'now', 'let', "let's", 'wait', 'only', 'also', 'but', 'or', 'if', 'for', 'from', 'on', 'at', 'by', 'be', 'am', 'was', 'were',
+  'will', 'do', 'did', "didn't", 'my', 'me', 'we', 'he', 'she', 'his', 'her', 'our', 'their', 'there', 'where', 'when', 'why', 'who', 'which', 'one', 'two', 'three', 'first', 'next', 'then',
+  'very', 'more', 'some', 'any', 'all', 'new', 'see', 'go', 'come', 'take', 'make', 'get', 'know', 'think', 'need', 'keep', 'just', 'correction', 'note', 'reply', 'answer', 'step', 'better',
+  'welcome', 'goodbye', 'bye', 'hi', 'sir', 'madam', 'learner', 'tutor', 'i', 'a', 'an', 'as', 'must', 'may', 'might', 'could', 'has', 'had', 'been', 'being', 'about', 'because', 'after', 'before',
+]);
+
+const lower = (word: string) => word.toLocaleLowerCase().replace(/’/g, "'");
+/** Markers that are also first names: with a capital they are the name ("Bill vit près de la mer."). */
+const ALSO_A_NAME = new Set(['bill']);
+
+/** Is this (Latin-script) word an everyday English word, whatever its capitals? */
+export function isCommonEnglish(word: string): boolean {
+  const plain = foldLatin(word);
+  return COMMON_ENGLISH.has(plain) || plain.split("'").some((part) => COMMON_ENGLISH.has(part));
+}
 
 /**
- * English words in a reply that should be in the target language. For non-Latin scripts every
- * Latin-script word counts; for Spanish, French and Portuguese only unmistakable English words.
+ * In a text in another script: is this Latin-script word English (or the language romanised),
+ * as opposed to a name, an initialism, or a word the pack itself writes in Latin letters?
  */
-export function englishLeak(lang: LangCode, text: string): string[] {
-  if (LANGUAGES[lang].script !== 'latin') return latinWords(text);
+export function isForeignLatin(word: string, allowed?: ReadonlySet<string>): boolean {
+  const plain = foldLatin(word);
+  if (!plain || allowed?.has(plain)) return false;
+  return !/^\p{Lu}/u.test(word) || isCommonEnglish(plain);
+}
+
+/**
+ * English in a reply that should be in the language being learned.
+ *
+ * Spanish, French, Portuguese: only unmistakable English words count ("the", "please"), and a
+ * word is compared whole — an accented word is never cut at its accent. An English word behind
+ * an elision ("l'english") or inside a contraction ("can't") is found too.
+ *
+ * Mandarin, Hindi, Arabic, Bengali: a word in Latin letters counts when it is written small
+ * (English, or the language romanised — neither belongs in the line) or is a common English
+ * word. It does NOT count when it is a name or an initialism — it starts with a capital and is
+ * no common English word ("Fawzia", "Port Said", "KTV") — or when it is in `allowed`: the
+ * Latin-script words the pack itself uses in that language, the task's own names, and whatever
+ * the learner wrote. Whether Latin letters belong in the text at all is the script-purity
+ * check's business (`purityOf`), not this one's.
+ */
+export function englishLeak(lang: LangCode, text: string, allowed?: ReadonlySet<string>): string[] {
+  const nfc = text.normalize('NFC');
   const out: string[] = [];
+  if (LANGUAGES[lang].script !== 'latin') {
+    for (const word of latinWords(nfc)) if (isForeignLatin(word, allowed)) out.push(word);
+    return out;
+  }
   const skip = NOT_ENGLISH[lang];
-  for (const word of text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []) {
-    if (ENGLISH_MARKERS.has(word) && !skip?.has(word)) out.push(word);
+  for (const token of nfc.match(LEAK_WORD) ?? []) {
+    const word = lower(token);
+    // The whole word, then its parts on either side of an apostrophe: "it's", "l'english", "can't".
+    const hit = [word, ...(word.includes("'") ? word.split("'") : [])].find((part) => ENGLISH_MARKERS.has(part) && !skip?.has(part));
+    if (!hit || allowed?.has(hit)) continue;
+    if (ALSO_A_NAME.has(hit) && /^\p{Lu}/u.test(token)) continue;
+    out.push(hit);
   }
   return out;
 }
 
 /* ───────────────────────────── counting and comparing ───────────────────────────── */
 
-const WORD_RE = /[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*/gu;
+/** A counted word: letters, marks and digits, joined by an apostrophe or hyphen ("peut-être", "s'il"); zero-width joiners do not end it. */
+const WORD_RE = /[\p{L}\p{M}\p{N}\u200C\u200D]+(?:['’\-][\p{L}\p{M}\p{N}\u200C\u200D]+)*/gu;
 const HAN_RE = /\p{Script=Han}/gu;
 
 /** Words for spaced scripts; Han characters (plus any embedded other words) for Chinese. */
@@ -206,7 +285,75 @@ export function countWords(lang: LangCode, text: string): number {
     const other = text.replace(HAN_RE, ' ').match(WORD_RE)?.length ?? 0;
     return han + other;
   }
-  return text.match(WORD_RE)?.length ?? 0;
+  // A joiner standing alone between spaces is not a word.
+  return (text.match(WORD_RE) ?? []).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+}
+
+/**
+ * Fold a text for matching against a word list (farewells, opinion markers, reaction openers).
+ *
+ * It starts from the language tools' own lenient form — the one a learner's typed answer is
+ * compared in — so every spelling the tools already treat as the same word is the same here:
+ * Hindi nukta on borrowed sounds (ज़ / ज, फ़ / फ), chandrabindu and anusvara (हूँ / हूं), a half
+ * nasal (हिन्दी / हिंदी), ये / ए and यी / ई (गये / गए, लिये / लिए); Bengali ঙ / ং, final ও / ো, and
+ * য় / ড় / ঢ় written as one character or as letter + dot; Arabic vowel signs, tatweel and the
+ * forms of alif with hamza or madda; joiners inside a word; no-break spaces; apostrophe style.
+ * On top of that, for a list: accents are ignored in Latin script ("A bientôt" = "à bientôt"),
+ * Arabic final ى is ي and ة is ه, and punctuation is a word break.
+ *
+ * The marks of Devanagari and Bengali that are vowels stay: they are the word.
+ */
+export function foldForList(lang: LangCode, text: string, tools: LanguageTools): string {
+  let s = tools.normalize(lang, foldAlternations(lang, String(text ?? '')));
+  const script = LANGUAGES[lang].script;
+  if (script === 'latin') s = s.replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/\p{M}/gu, '');
+  else if (script === 'arabic') s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+  return s.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+}
+
+/** A word that is the whole phrase must be this long (in letters) before a proclitic is looked for in front of it. */
+const AR_MIN_STEM = 3;
+
+/**
+ * The forms an Arabic word takes with a proclitic written onto it: و / ف ("and", "so"), then
+ * ب / ل ("with", "for"), then the article — وأشوفك, ومع السلامة, برأيي, والسلامة, للقاء. A word
+ * that is the whole phrase must have three letters or more: a shorter one (لا, من) is too easily
+ * the end of another word (ولا, بمن). (`word` is already folded: no vowel signs, plain alif.)
+ */
+function withProclitics(word: string, alone: boolean): string[] {
+  if (Array.from(word).length < (alone ? AR_MIN_STEM : 2)) return [];
+  const out: string[] = [];
+  const LAM = '\u0644';
+  const hasArticle = word.startsWith(`\u0627${LAM}`);
+  // li- before the article is written لل, and before a word that itself begins with ل the three
+  // lams are written as two: ل + اللقاء = للقاء.
+  const liArticle = (stem: string) => (stem.startsWith(LAM) ? `${LAM}${stem}` : `${LAM}${LAM}${stem}`);
+  for (const conj of ['', '\u0648', '\u0641']) {
+    for (const prep of ['', '\u0628', LAM]) {
+      const body = prep === LAM && hasArticle ? liArticle(word.slice(2)) : `${prep}${word}`;
+      if (conj || prep) out.push(`${conj}${body}`);
+      if (!hasArticle) out.push(`${conj}${prep === LAM ? liArticle(word) : `${prep}\u0627${LAM}${word}`}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Does `text` contain `phrase` as whole words (anywhere, for Chinese)? Both are folded with
+ * `foldForList`. In Arabic the phrase's first word may carry a proclitic in the text, so a
+ * list need not spell out وأشوفك beside أشوفك.
+ */
+export function containsPhrase(lang: LangCode, text: string, phrase: string, tools: LanguageTools): boolean {
+  const hay = foldForList(lang, text, tools);
+  const needle = foldForList(lang, phrase, tools);
+  if (!needle) return false;
+  if (lang === 'zh') return hay.replace(/\s+/g, '').includes(needle.replace(/\s+/g, ''));
+  if (` ${hay} `.includes(` ${needle} `)) return true;
+  if (lang !== 'ar') return false;
+  const at = needle.indexOf(' ');
+  const first = at < 0 ? needle : needle.slice(0, at);
+  const rest = at < 0 ? ' ' : `${needle.slice(at)} `;
+  return withProclitics(first, at < 0).some((form) => ` ${hay} `.includes(` ${form}${rest}`));
 }
 
 /** Comparison units: characters for Chinese, words otherwise. Input should already be normalised. */

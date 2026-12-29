@@ -29,8 +29,8 @@ export type {
 } from './types';
 export { DROPPED, regrade } from './regrade';
 export type { RegradeOptions } from './regrade';
-export { buildBank, isScorableError, loadBank } from './bank';
-export type { Bank } from './bank';
+export { buildBank, isScorableError, loadBank, stripRomanTail, vettedPairs } from './bank';
+export type { Bank, VettedPair } from './bank';
 export { foldAlternations, matchAnswer, normalizeLenient } from './lenient';
 export { UNDER_REVIEW, isUnderReview } from './review';
 export type { UnderReview } from './review';

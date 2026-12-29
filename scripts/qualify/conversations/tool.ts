@@ -21,7 +21,7 @@ import { LANG_CODES, isLangCode } from '../../../src/contracts/languages';
 import type { LangCode } from '../../../src/contracts/languages';
 import type { LanguageTools } from '../../../src/contracts/services';
 import { createLanguageTools } from '../../../src/lang';
-import { checkConversationFile, isScorableError, isUnderReview, kindOf, zConversationFile } from '../../../src/qualify';
+import { checkConversationFile, fragmentReason, kindOf, rightsOf, vettedPairs, zConversationFile } from '../../../src/qualify';
 import type { ConversationFile, ScriptIssue } from '../../../src/qualify';
 import { playScenario } from '../../../src/qualify/tutor-seam';
 import { ROOT, createDiskContentRepo } from '../lib';
@@ -124,7 +124,14 @@ async function main(argv: string[]): Promise<number> {
     say(`  tutor:   ${scenario.tutorRole}`);
     say(`  goal:    ${scenario.goal}`);
     say('  GOAL STEPS (use these numbers in "completes", "met" and "unmet"):');
-    scenario.successCriteria.forEach((step, i) => say(`    ${i + 1}. ${step}`));
+    // Steps that the tutor cut out of a variation's goal sentence may be fragments: say so here too.
+    const picked = (task.variations ?? []).find((v) => v.id === variation);
+    const derived = !!picked && !picked.successCriteria && !!picked.goal?.trim();
+    scenario.successCriteria.forEach((step, i) => {
+      const why = derived ? fragmentReason(step) : undefined;
+      say(`    ${i + 1}. ${step}${why ? `      ← looks like a fragment (${why}): do not build on it` : ''}`);
+    });
+    if (derived) say('    (cut out of the variation\'s goal sentence by the tutor: this variation has no steps of its own)');
     say('  what the tutor character knows:');
     for (const fact of scenario.tutorFacts) say(`    - ${fact}`);
     say('  useful phrases (the hints a learner is offered):');
@@ -135,13 +142,17 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'errors') {
+    // The mistakes that can be planted, exactly as they must be copied: a romanisation or aside
+    // after a dash is cut; pairs with two corrections, pairs that differ only in the romanisation
+    // or in vowel signs, and pairs held back for review are left out.
     const level = rest[1];
+    const pairs = vettedPairs(lang, grammar, tools);
     for (const point of grammar) {
       if (level && point.cefr !== level) continue;
-      const pairs = point.commonErrors.filter((pair) => isScorableError(pair) && !isUnderReview(lang, 'pair', pair.wrong) && !/\s\/\s/.test(pair.right) && !/[(（]/.test(pair.wrong));
-      if (!pairs.length) continue;
+      const own = pairs.filter((pair) => pair.pointId === point.id);
+      if (!own.length) continue;
       say(`${point.id}  (${point.cefr})  ${point.title}`);
-      for (const pair of pairs) say(`    ${pair.wrong}  →  ${pair.right}`);
+      for (const pair of own) say(`    ${pair.wrong}  →  ${pair.right}`);
     }
     return 0;
   }
@@ -161,7 +172,7 @@ async function main(argv: string[]): Promise<number> {
       conversation.turns.forEach((turn, i) => {
         say(`   ${i + 1}. ${turn.text}${turn.completes.length ? `   → completes ${turn.completes.join(', ')}` : ''}${turn.closing ? '   (goodbye)' : ''}`);
         say(`      ${turn.en}`);
-        if (turn.error) say(`      PLANTED: "${turn.error.wrong}" should be "${turn.error.right}"${turn.error.grammar ? `  [${turn.error.grammar}]` : '  [not from the pack]'}`);
+        if (turn.error) say(`      PLANTED: "${turn.error.wrong}" should be "${rightsOf(turn.error).join('" or "')}"${turn.error.grammar ? `  [${turn.error.grammar}]` : '  [not from the pack]'}`);
       });
     }
     return 0;

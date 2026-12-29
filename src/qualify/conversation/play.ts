@@ -214,7 +214,7 @@ export function conversationExamItems(bank: Bank, file: ConversationFile): ExamI
             signal: ctx.signal,
             clock: ctx.clock,
           });
-          const checks = await gradeConversation(lang, conversation, scenario, record, { lexicon: bank.lexicon, tools: ctx.deps.tools, content: ctx.deps.content, farewells: file.farewells, opinionMarkers: file.opinionMarkers });
+          const checks = await gradeConversation(lang, conversation, scenario, record, { lexicon: bank.lexicon, tools: ctx.deps.tools, content: ctx.deps.content, farewells: file.farewells, opinionMarkers: file.opinionMarkers, latinWords: bank.latinWords });
           const detail: ConversationDetail = {
             script: conversation.id,
             revision: file.revision,
