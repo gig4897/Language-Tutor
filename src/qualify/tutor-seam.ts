@@ -7,7 +7,7 @@
  * one-line fix here.
  */
 export {
-  PROMPTS_VERSION, analysisPrompt, judgePrompt, languageName, lensTextPrompt, openingPrompt, questionsPrompt, scriptRule,
+  LIVE_PROMPTS_EDITION, PROMPTS_VERSION, analysisPrompt, judgePrompt, languageName, lensTextPrompt, openingPrompt, questionsPrompt, scriptRule,
   shortName, taskSystemPrompt, textPrompt, turnPrompt,
 } from '@/tutor/prompts';
 export type { AnalysisOut, DebriefBrief, JudgeOut, Pitch, TaskBrief, TextBrief, TextOut, TurnBrief } from '@/tutor/prompts';

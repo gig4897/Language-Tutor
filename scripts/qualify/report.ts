@@ -14,7 +14,7 @@ import type { LangCode } from '../../src/contracts/languages';
 import type { ModelCapabilities } from '../../src/contracts/model';
 import { CONVERSATION_LEVELS, CONVERSATION_WEIGHTS, EXAM_VERSION, SECTIONS, THRESHOLDS, UNDER_REVIEW } from '../../src/qualify';
 import type { Band, BandSummary, ConversationSummary, ItemResult, Reading, Sample, SectionId, SectionSummary, SpeedSummary, Thresholds } from '../../src/qualify';
-import { BOARD_RULES, viewOf, writeBoard } from './board';
+import { BOARD_RULES, talkOf, viewOf, writeBoard } from './board';
 import { ARCHIVE_DIR, JUDGED_PATH, README_PATH, RESCORE_PATH, RESULTS_DIR, ROOT, SNAPSHOT_INFO_PATH, describeContent, hasSnapshot } from './lib';
 import type { SnapshotInfo } from './lib';
 import { metaOf } from './models';
@@ -35,6 +35,8 @@ export interface LangResult {
   conversation?: ConversationSummary | null;
   /** The content the conversation test was played on (it is frozen apart from the paper's). */
   conversationContent?: { fingerprint: string; commit?: string };
+  /** The edition of the tutor's live instructions the conversations were played with (none recorded: 1). */
+  livePrompts?: number;
   /** Readers' judgements of the conversation test's lines. */
   readings?: Reading[];
   speed: SpeedSummary | null;
@@ -276,7 +278,7 @@ const current = (files: ModelResultFile[]) => sorted(files);
 /** Open weights: what the list says, and for a model we know nothing about, whether it ran on someone's own machine. */
 const isOpen = (file: ModelResultFile) => metaOf(file.model)?.open ?? isSelfHosted(file);
 /** Has any model sat the conversation test? Until then every recommendation is provisional. */
-const conversationSat = (files: ModelResultFile[]) => files.some((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+const conversationSat = (files: ModelResultFile[]) => files.some((f) => LANG_CODES.some((lang) => !!talkOf(f.languages[lang])));
 
 function boxed(files: ModelResultFile[], lang: LangCode, kind: 'recommended' | 'provisional', open: boolean): ModelResultFile[] {
   return current(files).filter((f) => isOpen(f) === open && verdictOf(lang, f.languages[lang])?.[kind]);
@@ -335,13 +337,13 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     const missing = LANG_CODES.filter((lang) => !scripted.includes(lang));
     out.push(`Learner scripts exist for: ${scripted.length ? scripted.map((lang) => LANGUAGES[lang].name).join(', ') : 'no language yet'}${missing.length && scripted.length ? ` (still to be written: ${missing.map((lang) => LANGUAGES[lang].name).join(', ')})` : ''}. A language without a script cannot sit the test, and no model can be recommended in it.`, '');
   }
-  const sat = current(files).filter((f) => LANG_CODES.some((lang) => !!f.languages[lang]?.conversation));
+  const sat = current(files).filter((f) => LANG_CODES.some((lang) => !!talkOf(f.languages[lang])));
   if (!sat.length) {
     out.push('**No model has sat it yet.** The verdicts on this page are the paper\'s alone: no model has been tested in conversation, so none is recommended, and the best of them are provisional (☆).');
     return out.join('\n');
   }
   const cell = (file: ModelResultFile, lang: LangCode) => {
-    const c = file.languages[lang]?.conversation;
+    const c = talkOf(file.languages[lang]);
     if (!c) return '·';
     const levels = CONVERSATION_LEVELS.map((level) => pct(c.byLevel[level])).join(' · ');
     return `${c.read ? '' : '_'}${pct(c.score)}${c.read ? '' : ' unread_'}<br><sub>${levels}</sub>`;
@@ -351,7 +353,7 @@ function conversationSection(files: ModelResultFile[], context: PageContext = {}
     '',
     table(['Model', 'Size', ...LANG_CODES.map(langName)], sat.map((file) => [`**${displayName(file)}**`, sizeLabel(file), ...LANG_CODES.map((lang) => cell(file, lang))])),
   );
-  const split = sat.flatMap((file) => LANG_CODES.flatMap((lang) => ((file.languages[lang]?.conversation?.disagreements ?? 0) > 0 ? [`${displayName(file)} · ${langName(lang)}: ${file.languages[lang]?.conversation?.disagreements}`] : [])));
+  const split = sat.flatMap((file) => LANG_CODES.flatMap((lang) => ((talkOf(file.languages[lang])?.disagreements ?? 0) > 0 ? [`${displayName(file)} · ${langName(lang)}: ${file.languages[lang]?.conversation?.disagreements}`] : [])));
   if (split.length) out.push('', `Lines on which two readers disagreed (each counted for half): ${split.join('; ')}.`);
   return out.join('\n');
 }

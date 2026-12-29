@@ -12,8 +12,8 @@ import { LANG_CODES } from '../../src/contracts/languages';
 import type { LangCode } from '../../src/contracts/languages';
 import { BOARD_LEVELS, MODEL_BOARD_PATH, zModelBoard } from '../../src/contracts/model-board';
 import type { BoardCell, BoardModel, ModelBoard } from '../../src/contracts/model-board';
-import { EXAM_VERSION, THRESHOLDS, judge, recommend } from '../../src/qualify';
-import type { Judgement, Recommendation, Thresholds } from '../../src/qualify';
+import { EXAM_VERSION, LIVE_PROMPTS_EDITION, THRESHOLDS, judge, recommend } from '../../src/qualify';
+import type { ConversationSummary, Judgement, Recommendation, Thresholds } from '../../src/qualify';
 import { ROOT } from './lib';
 import { metaOf } from './models';
 import type { LangResult, ModelResultFile } from './report';
@@ -48,6 +48,13 @@ export const BOARD_RULES: string[] = [
   'Every result is shown and any model can be used. The boxes are our advice, not a limit.',
 ];
 
+/**
+ * The conversation test of a result, if it still counts: it says how a model plays the tutor under
+ * the instructions the app gives it today, so one sat under an earlier edition is set aside.
+ */
+export const talkOf = (result: LangResult | undefined): ConversationSummary | null =>
+  result?.conversation && (result.livePrompts ?? 1) === LIVE_PROMPTS_EDITION ? result.conversation : null;
+
 export interface CellView {
   judgement: Judgement;
   recommendation: Recommendation;
@@ -63,7 +70,7 @@ export interface CellView {
  */
 export function viewOf(lang: LangCode, result: LangResult | undefined, options: { current?: boolean; thresholds?: Thresholds } = {}): CellView | null {
   if (!result || result.error || !Object.keys(result.sections).length) return null;
-  const judgement = judge(lang, result.sections, result.speed, options.thresholds ?? THRESHOLDS, result.bands, result.conversation ?? null);
+  const judgement = judge(lang, result.sections, result.speed, options.thresholds ?? THRESHOLDS, result.bands, talkOf(result));
   const current = (options.current ?? true) && result.examVersion === EXAM_VERSION;
   const complete = result.size === 'full';
   return { judgement, recommendation: recommend(judgement, { complete, current }, options.thresholds ?? THRESHOLDS), complete, current };

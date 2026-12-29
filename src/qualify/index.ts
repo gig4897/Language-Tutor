@@ -16,6 +16,7 @@
  * See README.md in this directory.
  */
 export { CONVERSATION_VERSION, EXAM_VERSION, PAPER_SEED } from './version';
+export { LIVE_PROMPTS_EDITION } from './tutor-seam';
 export { runExam, runFullExam, runPreparedExam, runQuickCheck, summarise, summariseBands } from './run';
 export { BLUEPRINTS, assembleExam, buildExam, estimate } from './build';
 export type { Blueprint, BuildOptions } from './build';

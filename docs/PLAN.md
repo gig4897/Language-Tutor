@@ -120,6 +120,8 @@ The owner's decisions on the bar:
   conversation (90 or more), scores 85 or more on both beginner and intermediate material and in
   conversation at each of A1, A2, B1 and B2, and every tutor line of those conversations has been
   read for correct, natural language.
+- **A conversation test counts for the instructions it was played with.** When the tutor's live prompts
+  change what a model says, `LIVE_PROMPTS_EDITION` goes up and the conversations are played again.
 - **Every result is shown and any model can be connected**; the recommended ones get a box.
 - **Models tested are under 250 billion parameters**, no frontier models.
 

@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { createLanguageTools } from '../../src/lang';
-import { EXAM_VERSION, THRESHOLDS, UNDER_REVIEW, isScorableError, loadBank, vettedPairs } from '../../src/qualify';
+import { EXAM_VERSION, LIVE_PROMPTS_EDITION, THRESHOLDS, UNDER_REVIEW, isScorableError, loadBank, vettedPairs } from '../../src/qualify';
 import { checkTurn } from '../../src/qualify/sections/conduct';
 import { countWords, englishLeak, purityOf } from '../../src/qualify/text';
 import type { BandSummary } from '../../src/qualify';
@@ -119,6 +119,7 @@ describe('the published page', () => {
   const band = (score: number): BandSummary => ({ score, n: 40, parts: { grammar: { score, n: 16 }, fix: { score, n: 10 }, keep: { score, n: 6 } } });
   /** A result whose quality sections all score `total`, with the given sub-scores. */
   const result = (total: number, basic?: number, intermediate?: number, extra: Partial<LangResult> = {}): LangResult => ({
+  livePrompts: LIVE_PROMPTS_EDITION,
     size: 'full', date: '2026-12-28T16:00:00.000Z', examVersion: EXAM_VERSION, promptsVersion: 'p1', seed: 's', contentFingerprint: 'aaa', contentCommit: 'fbdc877',
     sections: Object.fromEntries(['structure', 'grammar', 'correction', 'vocabulary', 'constraint', 'conduct', 'debrief'].map((id) => [id, { score: total, n: 8, metrics: {} }])),
     ...(basic !== undefined && intermediate !== undefined ? { bands: { basic: band(basic), intermediate: band(intermediate) } } : {}),

@@ -273,6 +273,10 @@ describe('checks on a whole conversation', () => {
     expect(outside.score).toBe(0);
     expect(outside.beyond).toContain('frobnitz');
     expect((await checkVocabulary('es', 'A1', scenario, [`${strange}.`], [`${madeUp(1)} ${strange}.`], env)).score).toBe(1);
+    // The Arabic list is Standard Arabic: in a scene played in Egyptian, a word it does not hold says nothing about the level.
+    const arabic = (variety: string) => checkVocabulary('ar', 'A1', { ...scenario, variety }, [], ['عايز كشري دلوقتي'], { ...env, tools: { ...env.tools, tokenize: async (_, text) => text.split(' ').map((surface) => ({ surface, isWord: true, itemIds: [] })) } });
+    expect((await arabic('egy')).score).toBe(1);
+    expect((await arabic('msa')).score).toBe(0);
     expect(scoreBeyond(0.9)).toBe(1);
     expect(scoreBeyond(0.775)).toBeCloseTo(0.5, 5);
     expect(scoreBeyond(0.65)).toBe(0);

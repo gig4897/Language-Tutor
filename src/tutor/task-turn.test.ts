@@ -88,7 +88,12 @@ describe('task realisation', () => {
     expect(sys).toContain('Never correct, praise, explain or comment on their language');
     expect(sys).toContain('Never tell them what to say');
     expect(sys).toContain('1. The learner ordered a coffee with milk');
-    expect(sys).toContain('ALLOWED WORDS');
+    // In conversation the learner's words are what to build from, never a fence: held to "only
+    // these", good models put a listed word in place of the right one.
+    expect(sys).toContain('WORDS THEY KNOW: ');
+    expect(sys).toContain('Being right comes first.');
+    expect(sys).not.toMatch(/ONLY words from|ALLOWED WORDS/);
+    expect(sys).toContain('when the learner says goodbye, let them go');
     expect(sys).toContain('Ser and estar'); // grammar seen is named by its pack title
   });
 

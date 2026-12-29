@@ -46,5 +46,7 @@ export const PAPER_SEED = '2026-12-28.2';
  *                 word; accents ignored in Latin script; an Arabic proclitic allowed on a
  *                 phrase's first word); a planted mistake may have up to three accepted
  *                 corrections; the corrected "English" check; names from the task are not English.
+ *   2026-12-29.3  in a scene played in Egyptian Arabic only words the Standard Arabic list holds are
+ *                 weighed against the level. (Sat with edition 2 of the tutor's live instructions.)
  */
-export const CONVERSATION_VERSION = '2026-12-29.2';
+export const CONVERSATION_VERSION = '2026-12-29.3';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { BOARD_LEVELS, MODEL_BOARD_PATH, zModelBoard } from '../../src/contracts/model-board';
-import { EXAM_VERSION, THRESHOLDS } from '../../src/qualify';
-import { BOARD_FILE, BOARD_RULES, boardIdOf, buildBoard, hardwareFor, viewOf } from './board';
+import { EXAM_VERSION, LIVE_PROMPTS_EDITION, THRESHOLDS } from '../../src/qualify';
+import { BOARD_FILE, BOARD_RULES, boardIdOf, buildBoard, hardwareFor, talkOf, viewOf } from './board';
 import { loadPrevious, loadResults } from './report';
 import type { LangResult, ModelResultFile } from './report';
 
@@ -11,6 +11,7 @@ const talk = (score: number, read: boolean, levels: Partial<Record<(typeof BOARD
   version: 'c1', score, byLevel: levels, read, n: 8, complete: true, lines: 50, readLines: read ? 50 : 0, readers: read ? ['ana'] : [], disagreements: 0, parts: { conduct: score, goals: score, debrief: score }, auto: { score, byLevel: levels },
 });
 const result = (total: number, basic: number, intermediate: number, extra: Partial<LangResult> = {}): LangResult => ({
+  livePrompts: LIVE_PROMPTS_EDITION,
   size: 'full', date: '2026-12-29T10:00:00.000Z', examVersion: EXAM_VERSION, promptsVersion: 'p1', seed: 's', contentFingerprint: 'aaa',
   sections: Object.fromEntries(['structure', 'grammar', 'correction', 'vocabulary', 'constraint', 'conduct', 'debrief'].map((id) => [id, { score: total, n: 8, metrics: {} }])),
   bands: { basic: band(basic), intermediate: band(intermediate) },
@@ -51,7 +52,7 @@ describe('the board for the website, from the published results', () => {
   });
 
   it('draws a box exactly where the rule says, and none solid while the conversations are unread', () => {
-    const sat = files.some((file) => LANG_CODES.some((lang) => file.languages[lang]?.conversation));
+    const sat = files.some((file) => LANG_CODES.some((lang) => talkOf(file.languages[lang])));
     expect(board.conversationPending).toBe(sat ? undefined : true);
     for (const m of board.models) {
       for (const [lang, cell] of Object.entries(m.results)) {
@@ -113,6 +114,15 @@ describe('the board, on made-up results', () => {
     expect(cells?.zh).toMatchObject({ stale: true, recommended: false, notes: ['From the short check, not the full exam.'] });
     expect(board.models[1]).toMatchObject({ id: 'qwen/qwen3.5-9b', recommendedAll: false });
     expect(board.models[1]?.results.es).toMatchObject({ score: 99, verdict: 'good', stale: true, recommended: false });
+  });
+
+  it('sets aside a conversation test sat with an earlier edition of the tutor\'s instructions', () => {
+    const old = result(0.95, 0.96, 0.93, { conversation: talk(0.97, true), livePrompts: LIVE_PROMPTS_EDITION - 1 });
+    const cell = buildBoard([model('google/gemma-4-31b-it', { fr: old, es: { ...old, livePrompts: undefined } })]).models[0]?.results;
+    for (const lang of ['fr', 'es'] as const) {
+      expect(cell?.[lang]).toMatchObject({ verdict: 'good', recommended: false, notes: ['It has not sat the conversation test.'] });
+      expect(cell?.[lang]?.conversation).toBeUndefined();
+    }
   });
 
   it('says in plain words what it takes to run an open model', () => {
