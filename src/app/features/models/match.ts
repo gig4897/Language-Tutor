@@ -63,6 +63,9 @@ export function modelParts(id: string): Parts {
   // The provider or publisher comes before the last slash: "google/", "lmstudio-community/", "models/".
   name = name.slice(name.lastIndexOf('/') + 1);
   name = name.replace(DATE_SUFFIX, '');
+  // Cloudflare's tag for the same weights served faster ("llama-3.3-70b-instruct-fp8-fast").
+  // Only this pair: "fast" on its own can name another model.
+  name = name.replace(/-fp8-fast$/, '');
   // Removing one tag can expose another ("-q4_k_m-gguf"), so repeat until nothing changes.
   for (let previous = ''; previous !== name; ) {
     previous = name;

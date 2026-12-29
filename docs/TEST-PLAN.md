@@ -99,6 +99,8 @@ failed, the last 40 lines of its output.
 2. In the app, connect a model and choose **This server's model**; pick the model.
 3. Let the model check for your language run to the end.
 4. Optional: connect a cloud model too (OpenRouter sign-in is one tap) to compare.
+5. Optional: connect your own Cloudflare Workers AI account: **Paste a key → Cloudflare Workers
+   AI**, then the account ID and token. Nothing to set on the server.
 
 You should see: a connection test that takes seconds, then a check that ends in one of three
 plain verdicts with a score. Fit is 90 or more; usable is 85 to 89.

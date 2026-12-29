@@ -76,13 +76,14 @@ async function probeServer(): Promise<ServerInfo> {
       }
       return NO_SERVER;
     }
-    const body = (await response.json()) as { ok?: boolean; sync?: boolean; model?: boolean; speech?: boolean; signup?: boolean; version?: string };
+    const body = (await response.json()) as { ok?: boolean; sync?: boolean; model?: boolean; speech?: boolean; relays?: unknown; signup?: boolean; version?: string };
     const info: ServerInfo = {
       available: body.ok === true,
       // Older servers answer { ok: true } only: they have sync and nothing else.
       sync: body.ok === true && body.sync !== false,
       model: body.model === true,
       speech: body.speech === true,
+      relays: Array.isArray(body.relays) ? body.relays.filter((id): id is string => typeof id === 'string') : [],
       signup: body.signup !== false,
       version: body.version,
     };

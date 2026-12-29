@@ -35,7 +35,8 @@ export function AddConnection({ onSaved, returnTo, className }: AddConnectionPro
   const { models: hub, server } = useServices();
   const presets = useMemo(() => hub.presets(), [hub]);
   const oauthPreset = presets.find((preset) => preset.auth === 'oauth-pkce');
-  const keyPresets = presets.filter((preset) => !preset.selfHosted && preset.auth === 'key');
+  // A provider that refuses web pages is offered only where something passes its requests on.
+  const keyPresets = presets.filter((preset) => !preset.selfHosted && preset.auth === 'key' && (!preset.needsRelay || server.relays?.includes(preset.id)));
   const ownPresets = presets.filter((preset) => preset.selfHosted);
 
   const ways = useMemo(() => {
@@ -155,7 +156,11 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
   const { models: hub } = useServices();
   const { lang, hasChosen } = useActiveLang();
   const listId = useId();
-  const [url, setUrl] = useState(baseUrl);
+  const [typedUrl, setUrl] = useState(baseUrl);
+  const [account, setAccount] = useState('');
+  // The id on its own, or found in whatever was pasted (a dashboard address holds it too).
+  const accountId = preset.account ? (new RegExp(`(?<![0-9a-z])${preset.account.pattern}(?![0-9a-z])`, 'i').exec(account)?.[0]?.toLowerCase() ?? '') : '';
+  const url = preset.account ? typedUrl.replace('{account}', accountId) : typedUrl;
   const [secret, setSecret] = useState('');
   const [reveal, setReveal] = useState(false);
   const [model, setModel] = useState(preset.models[0] ?? '');
@@ -169,6 +174,7 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
   // A different provider or server type starts a fresh form.
   useEffect(() => {
     setUrl(baseUrl);
+    setAccount('');
     setModel(preset.models[0] ?? '');
     setListed([]);
     setResult(null);
@@ -186,6 +192,10 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
   });
 
   const test = async (chosen: string = model) => {
+    if (preset.account && !accountId) {
+      setProblem(account.trim() ? `That does not look like an account ID: ${preset.account.hint}` : 'Enter your account ID first.');
+      return;
+    }
     if (keyMode === 'required' && !secret.trim()) {
       setProblem('Paste your key first.');
       return;
@@ -262,7 +272,7 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
           autoCorrect="off"
           spellCheck={false}
           placeholder="https://my-computer.my-tailnet.ts.net/v1"
-          value={url}
+          value={typedUrl}
           onChange={(event) => {
             setUrl(event.target.value);
             setListed([]);
@@ -272,9 +282,26 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
         />
       ) : null}
 
+      {preset.account ? (
+        <TextField
+          label={preset.account.label}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={account}
+          onChange={(event) => {
+            setAccount(event.target.value);
+            setListed([]);
+            edited();
+          }}
+          hint={preset.account.hint}
+        />
+      ) : null}
+
       {keyMode !== 'none' ? (
         <TextField
-          label={keyMode === 'optional' ? 'Key (only if your server needs one)' : `${shortName(preset)} key`}
+          label={keyMode === 'optional' ? 'Key (only if your server needs one)' : preset.account ? `${shortName(preset)} token` : `${shortName(preset)} key`}
           type={reveal ? 'text' : 'password'}
           autoComplete="off"
           autoCapitalize="none"
@@ -385,6 +412,7 @@ function EndpointForm({ preset, baseUrl, editableUrl = false, keyMode, label, ke
 /* ───────────────────────────── paste a key ───────────────────────────── */
 
 function KeyPath({ presets, onSaved }: { presets: ProviderPreset[]; onSaved: (connection: ModelConnection) => void }) {
+  const { server } = useServices();
   const [presetId, setPresetId] = useState(presets[0]?.id ?? '');
   const preset = presets.find((candidate) => candidate.id === presetId) ?? presets[0];
   if (!preset) return null;
@@ -416,13 +444,32 @@ function KeyPath({ presets, onSaved }: { presets: ProviderPreset[]; onSaved: (co
         {preset.blurb}{' '}
         {preset.keyUrl ? (
           <a href={preset.keyUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-4">
-            Get a key from {shortName(preset)}
+            {preset.setup ? `Open ${shortName(preset)}` : `Get a key from ${shortName(preset)}`}
             <ExternalLink className="size-3.5" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         ) : null}
       </p>
-      <EndpointForm preset={preset} baseUrl={preset.baseUrl} keyMode="required" onSaved={onSaved} />
+      {preset.setup ? (
+        <ol aria-label={`Getting a token from ${shortName(preset)}`} className="mt-4 flex list-decimal flex-col gap-2 ps-5 text-sm leading-relaxed text-ink marker:font-semibold marker:text-muted">
+          {preset.setup.map((step) => (
+            <li key={step} className="ps-1">
+              {step}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      <EndpointForm
+        preset={preset}
+        baseUrl={preset.baseUrl}
+        keyMode="required"
+        keyHint={
+          preset.needsRelay
+            ? `Stored encrypted on this device only, never synced. ${shortName(preset)} does not accept requests from a web page, so ${server.available ? 'your server' : 'this site'} passes each one on with this token and keeps no copy.`
+            : undefined
+        }
+        onSaved={onSaved}
+      />
     </>
   );
 }

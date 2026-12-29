@@ -30,7 +30,7 @@ import { judge } from '../../src/qualify';
 import { CANDIDATES, MARGIN, MAX_PARAMS_B, TOKENS, candidateUsd, estimateUsd, inScope } from './candidates';
 import type { Candidate } from './candidates';
 import { runCli } from './cli';
-import { CONVERSATION_SNAPSHOT_DIR, SNAPSHOT_INFO_PATH, contentCommit, freezeContent, hasSnapshot, openRouterCredit, restoreSnapshot } from './lib';
+import { CONVERSATION_SNAPSHOT_DIR, SNAPSHOT_INFO_PATH, contentCommit, freezeContent, hasSnapshot, neverOpened, openRouterCredit, restoreSnapshot } from './lib';
 import type { SnapshotInfo } from './lib';
 import { metaOf } from './models';
 import { loadResults } from './report';
@@ -66,7 +66,11 @@ export function langsDue(file: ModelResultFile): LangCode[] {
   });
 }
 
-const holdsConversation = (file: ModelResultFile, lang: LangCode) => !!file.languages[lang]?.items.some((item) => item.section === 'conversation');
+/** Has it talked in this language, from the first line to the last? */
+const holdsConversation = (file: ModelResultFile, lang: LangCode) => {
+  const items = file.languages[lang]?.items ?? [];
+  return items.some((item) => item.section === 'conversation') && !items.some(neverOpened);
+};
 
 /** What the conversation test costs a model already on the table, from the tokens its own paper took. */
 export function conversationUsd(file: ModelResultFile, langs: number): number {
@@ -81,6 +85,16 @@ export function stepsFor(tested: readonly ModelResultFile[]): Step[] {
   const steps: Step[] = [];
   for (const file of tested) {
     if (file.endpoint !== 'openrouter' || !inScope(metaOf(file.model))) continue;
+    // A new model whose paper was cut short (by its own spending cap, say) finishes that first.
+    const candidate = CANDIDATES.find((c) => c.id === file.model);
+    const missing = LANG_CODES.filter((lang) => !file.languages[lang]?.items.length);
+    if (candidate && missing.length && missing.length < LANG_CODES.length) {
+      const costs = Object.values(file.languages).flatMap((r) => (r?.costUsd ? [r.costUsd] : []));
+      const perLang = costs.reduce((sum, usd) => sum + usd, 0) / Math.max(1, costs.length);
+      const talk = conversationUsd(file, LANG_CODES.length);
+      steps.push({ part: candidate.group, model: file.model, ...(file.variant ? { variant: file.variant } : {}), paper: true, args: variantArgs(file.variant), usd: perLang * missing.length + talk });
+      continue;
+    }
     const langs = langsDue(file).filter((lang) => !holdsConversation(file, lang));
     if (langs.length) steps.push({ part: 'tested', model: file.model, ...(file.variant ? { variant: file.variant } : {}), paper: false, langs, args: variantArgs(file.variant), usd: conversationUsd(file, langs.length) });
   }
@@ -92,7 +106,8 @@ export function stepsFor(tested: readonly ModelResultFile[]): Step[] {
       steps.push({ part: group, model: candidate.id, ...(variant ? { variant } : {}), paper: true, args: variantArgs(variant), usd: candidateUsd(candidate) });
     }
   }
-  return steps;
+  const order: Part[] = ['tested', 'hostable', 'workstation'];
+  return steps.sort((a, b) => order.indexOf(a.part) - order.indexOf(b.part));
 }
 
 const usd = (x: number) => `$${x.toFixed(2)}`;
@@ -194,7 +209,8 @@ async function main(argv: string[]): Promise<number> {
       langs = file ? langsDue(file) : [];
     }
     if (!langs.length) {
-      say(`── ${name}: usable on paper in no language, so no conversation test`);
+      const sat = loadResults().some((f) => f.model === step.model && f.variant === step.variant && f.endpoint === 'openrouter');
+      say(sat ? `── ${name}: usable on paper in no language, so no conversation test` : `── ${name}: NOT TESTED, it could not be reached (see above)`);
       continue;
     }
     const left = await room(name, step.usd);

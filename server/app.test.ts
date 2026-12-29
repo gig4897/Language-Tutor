@@ -46,6 +46,34 @@ describe.skipIf(!HAS_DB)('API', () => {
 
   const client = (origin: string | null = ORIGIN) => new Client(h.app, origin);
 
+  it('passes a learner’s own Cloudflare requests on without an account here, for its own pages only', async () => {
+    const path = `/api/cloudflare/${'0a'.repeat(16)}/ai/v1/chat/completions`;
+    const sent: Request[] = [];
+    const relaying = await createHarness(
+      {},
+      {
+        fetch: (async (url: string, init: RequestInit) => {
+          sent.push(new Request(url, init));
+          return Response.json({ choices: [] });
+        }) as unknown as typeof fetch,
+      },
+    );
+    try {
+      const ask = (origin: string) =>
+        relaying.app.request(path, {
+          method: 'POST',
+          headers: { origin, authorization: 'Bearer mine', 'content-type': 'application/json' },
+          body: '{}',
+        });
+      expect((await ask(ORIGIN)).status).toBe(200);
+      expect(sent[0]!.headers.get('authorization')).toBe('Bearer mine');
+      expect((await ask('https://elsewhere.test')).status).toBe(403);
+      expect(sent).toHaveLength(1);
+    } finally {
+      await relaying.close();
+    }
+  });
+
   describe('basics', () => {
     it('says what this server offers', async () => {
       const res = await client().get('/api/health');
@@ -55,6 +83,7 @@ describe.skipIf(!HAS_DB)('API', () => {
         sync: true,
         model: false,
         speech: false,
+        relays: ['cloudflare'],
         signup: true,
         version: expect.stringMatching(/^\d+\.\d+\.\d+/),
       });

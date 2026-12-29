@@ -168,6 +168,10 @@ describe('finding a connected model on the board', () => {
   });
 
   it('reduces an id to family, version and size', () => {
+    // Cloudflare's names: its own prefix, and a tag for faster serving of the same weights.
+    expect(modelParts('@cf/google/gemma-4-26b-a4b-it')).toEqual(modelParts('google/gemma-4-26b-a4b-it'));
+    expect(modelParts('@cf/meta/llama-3.3-70b-instruct-fp8-fast')).toEqual(modelParts('meta-llama/llama-3.3-70b-instruct'));
+    expect(modelParts('x/some-model-9b-fast')).not.toEqual(modelParts('x/some-model-9b'));
     expect(modelParts('google/gemma-4-31b-it')).toEqual({ words: ['gemma', '4'], sizes: [31] });
     expect(modelParts('gemma4:31b-it-q4_K_M')).toEqual({ words: ['gemma', '4'], sizes: [31] });
     expect(modelParts('qwen/qwen3.5-0.8b')).toEqual({ words: ['qwen', '3', '5'], sizes: [0.8] });

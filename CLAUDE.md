@@ -15,7 +15,7 @@ Everything is built to those rules. `src/contracts/` is the only place modules m
 | `src/lang/`, `src/content/` | Tokenising, romanising, answer checking; pack loading | Data pipeline |
 | `src/data/` | IndexedDB event store, sync client, auth client | Backend + sync |
 | `server/`, `netlify/` | Hono API, Better Auth, SQL | Backend + sync |
-| `cloudflare/`, `wrangler.jsonc` | The public site on Cloudflare Workers: static files and the "no server here" stub | Backend + sync |
+| `cloudflare/`, `wrangler.jsonc` | The public site on Cloudflare Workers: static files, the "no server here" stub and the Workers AI relay | Backend + sync |
 | `scripts/packs/`, `scripts/images/`, `public/packs/`, `public/media/` | Build-time data pipeline and its output | Data pipeline |
 | `content/<lang>/` | Authored JSON content | Content teams |
 | `src/ui/`, `src/app/`, `index.html`, `public/` icons | Design system, shell, screens, PWA | UI |

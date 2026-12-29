@@ -195,6 +195,38 @@ export const PRESETS: ProviderPreset[] = [
     speech: { sttModel: 'openai/whisper-large-v3' },
   },
   {
+    // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility and …/get-started/rest-api.
+    // Checked live 2026-12-29: the API answers no CORS preflight, so requests go through whatever
+    // served the app (server/cloudflare.ts); there is no /v1/models, so the list comes from
+    // /ai/models/search (see probe.ts). Order: our own results first, then size.
+    id: 'cloudflare',
+    name: 'Cloudflare Workers AI',
+    protocol: 'openai-compatible',
+    baseUrl: 'https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1',
+    auth: 'key',
+    account: {
+      label: 'Cloudflare account ID',
+      hint: '32 letters and digits, shown on the same page as the token.',
+      pattern: '[0-9a-f]{32}',
+    },
+    needsRelay: true,
+    models: [
+      '@cf/google/gemma-4-26b-a4b-it',
+      '@cf/qwen/qwen3.8-27b',
+      '@cf/openai/gpt-oss-120b',
+      '@cf/mistralai/mistral-small-3.1-24b-instruct',
+    ],
+    keyUrl: 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai',
+    blurb:
+      'Open models run by Cloudflare on your own account. A free account includes an allowance that renews every day.',
+    selfHosted: false,
+    setup: [
+      'Open Workers AI in your Cloudflare dashboard and choose “Use REST API”.',
+      'Choose “Create a Workers AI API Token” and create it as offered. If you make one by hand instead, give it two permissions, Workers AI – Read and Workers AI – Edit, for one account only.',
+      'Copy the token and the Account ID from that page into the boxes below.',
+    ],
+  },
+  {
     // docs.ollama.com/faq (OLLAMA_ORIGINS, OLLAMA_HOST, setting variables per OS) and
     // docs.ollama.com/api/openai-compatibility. Checked against a live Ollama 0.40: with the
     // default loopback bind it answers 403 to any request whose Host header is not local, which is
@@ -272,6 +304,9 @@ export const PRESETS: ProviderPreset[] = [
  *   ollama  — "none", not "low": Gemma 4 and Qwen 3.5 can only switch thinking on or off, and
  *             Ollama maps every level except "none" to on (docs.ollama.com/api/openai-compatibility).
  *             Models that cannot switch it off get their lowest level.
+ *   cloudflare — Gemma, Qwen and GLM there think before every reply and ignore reasoning_effort;
+ *             the chat template's own switch turns it off. gpt-oss is the other way round, and
+ *             Mistral refuses both, which costs one retry each, once (checked live 2026-12-29).
  */
 export const PRESET_QUIRKS: Record<string, Quirks> = {
   openai: { tokenParam: 'max_completion_tokens', reasoningEffort: 'low', headroom: true },
@@ -279,6 +314,7 @@ export const PRESET_QUIRKS: Record<string, Quirks> = {
   openrouter: { reasoningEffort: 'low' },
   'openrouter-key': { reasoningEffort: 'low' },
   ollama: { reasoningEffort: 'none' },
+  cloudflare: { reasoningEffort: 'low', templateThinking: false },
 };
 
 export function findPreset(id: string): ProviderPreset | null {
@@ -305,7 +341,8 @@ export function presetsFor(origin: string | undefined): ProviderPreset[] {
 /** A readable default label, e.g. "claude-sonnet-5-6 via Anthropic" or "gemma3:4b on my-computer". */
 export function suggestLabel(presetId: string, model: string, baseUrl: string): string {
   const preset = findPreset(presetId);
-  const name = model || 'model';
+  // Cloudflare's own ids all begin "@cf/", which says nothing beside its name.
+  const name = model.replace(/^@cf\//, '') || 'model';
   if (preset && !preset.selfHosted) return `${name} via ${preset.name.replace(/ \(.*\)$/, '')}`;
   let host = '';
   try {

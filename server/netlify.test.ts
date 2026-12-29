@@ -18,7 +18,13 @@ describe('serverless function', () => {
     const res = await handler(new Request('https://example.netlify.app/api/health'));
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/json');
-    expect(await res.json()).toEqual({ ok: false, sync: false, model: false, speech: false });
+    expect(await res.json()).toEqual({
+      ok: false,
+      sync: false,
+      model: false,
+      speech: false,
+      relays: ['cloudflare'],
+    });
   });
 
   it('reports "no server" for everything else when the site is deployed without a database', async () => {

@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { LANG_CODES } from '../../src/contracts/languages';
 import { CANDIDATES, MARGIN, MAX_PARAMS_B, TOKENS, candidateUsd, estimateUsd, inScope } from './candidates';
 import { conversationUsd, describePlan, langsDue, stepsFor } from './ladder';
+import { neverOpened } from './lib';
 import { MODEL_META, metaOf } from './models';
 import { loadResults } from './report';
 
 describe('the wider run: who is tested and what it costs', () => {
   const tested = loadResults();
+  /** The table as it stands before anybody has talked: the tests must not depend on how far a run has got. */
+  const before = tested.map((file) => {
+    const copy = structuredClone(file);
+    for (const lang of LANG_CODES) if (copy.languages[lang]) copy.languages[lang].items = copy.languages[lang].items.filter((item) => item.section !== 'conversation');
+    return copy;
+  });
 
   it('tests only models under 250B with a published size', () => {
     expect(MAX_PARAMS_B).toBe(250);
@@ -31,7 +38,7 @@ describe('the wider run: who is tested and what it costs', () => {
       if (c.group === 'hostable') expect(c.paramsB, c.id).toBeLessThanOrEqual(36);
       else expect(c.paramsB, c.id).toBeGreaterThan(36);
       // a model that reasons, of a size run at home, is run the way it is run at home
-      if (c.group === 'hostable') expect(!!c.noThink, c.id).toBe(c.reasons);
+      if (c.group === 'hostable') expect(!!c.noThink, c.id).toBe(c.reasons && !['meta/muse-glimmer-1.5', 'liquid/lfm-2.5-24b-a2b'].includes(c.id)); // those two refuse to run without it
       // the page can name it and size it when its result arrives
       expect(metaOf(c.id), c.id).toMatchObject({ open: true, family: c.family, paramsB: c.paramsB });
     }
@@ -65,10 +72,10 @@ describe('the wider run: who is tested and what it costs', () => {
   });
 
   it('gives a conversation test only where the paper is at least usable', () => {
-    const steps = stepsFor(tested).filter((step) => step.part === 'tested');
+    const steps = stepsFor(before).filter((step) => step.part === 'tested');
     expect(steps.length).toBeGreaterThan(5);
     for (const step of steps) {
-      const file = tested.find((f) => f.model === step.model && f.variant === step.variant && f.endpoint === 'openrouter');
+      const file = before.find((f) => f.model === step.model && f.variant === step.variant && f.endpoint === 'openrouter');
       expect(file, step.model).toBeDefined();
       if (!file) continue;
       expect(step.paper).toBe(false);
@@ -92,5 +99,29 @@ describe('the wider run: who is tested and what it costs', () => {
     const text = describePlan(tested).join('\n');
     expect(text).toMatch(/Open models under 250B only/);
     expect(text).toMatch(/Not tested further .*Claude Haiku 5\.5/);
+  });
+
+  it('sits a conversation again only when it never opened, and finishes a paper that was cut short', () => {
+    const file = structuredClone(before.find((f) => f.model === 'google/gemma-3-12b-it'));
+    const es = file?.languages.es;
+    if (!file || !es) throw new Error('Gemma 3 12B has a Spanish paper');
+    const talk = (id: string, error?: string) => ({ ...es.items[0], id: `conversation:es:${id}`, section: 'conversation', detail: { record: { lines: [], debrief: null, ...(error ? { error } : {}) } } }) as (typeof es.items)[number];
+    const due = () => stepsFor([file]).find((step) => step.model === file.model);
+
+    es.items = [...es.items, talk('one'), talk('two')];
+    expect(due()?.langs).not.toContain('es');
+    // a debrief that failed is the model's own doing and stands
+    es.items = [...es.items, talk('three', 'debrief: bad-output')];
+    expect(due()?.langs).not.toContain('es');
+    es.items = [...es.items, talk('four', 'opening: unverifiable The model could not open this task')];
+    expect(es.items.filter(neverOpened)).toHaveLength(1);
+    expect(due()?.langs).toContain('es');
+
+    const candidate = CANDIDATES.find((c) => c.id === 'tencent/hy4.1-flash');
+    if (!candidate) throw new Error('listed');
+    const cut = { ...structuredClone(file), model: candidate.id, variant: undefined, languages: { es: { ...es, costUsd: 0.06 } } } as typeof file;
+    const step = stepsFor([cut]).find((s) => s.model === candidate.id);
+    expect(step).toMatchObject({ part: 'workstation', paper: true });
+    expect(step?.usd).toBeGreaterThan(0.06 * 6);
   });
 });
