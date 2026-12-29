@@ -25,7 +25,7 @@ Every model we tried is in the tables below, and any of them can be connected. T
 | --- | --- | --- |
 | Mandarin | Muse Glimmer 1.5 30B (30B), Qwen 4 35B (A3B) (35B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
 | Hindi | Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
-| Spanish | gpt-oss 20B (21B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Nemotron 3 Super 120B (120B), MiniMax M3.1 Flash 220B (220B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
+| Spanish | gpt-oss 20B (21B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 3 Next 80B (A3B) (80B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Nemotron 3 Super 120B (120B), MiniMax M3.1 Flash 220B (220B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
 | Arabic | Gemma 4 31B (reasoning off) (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol |
 | French | Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Qwen 3.5 122B (A10B) (122B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, GPT-6.2 Sol |
 | Bengali | Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B) | Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, Gemini 4 Carbon, GPT-6.2 Sol, Grok 4.7 |
@@ -39,7 +39,7 @@ The same marks are in `public/models/board.json`, which the app's models page dr
 - **Cut-offs.** Fit is now **90** and usable **85** (they were 86 and 74) — the owner's decision: "Fit should be 90 %, we want people to study accurate information. Usable can be at 85 %." The grammar floors are unchanged (0.8 for fit, 0.65 for usable).
 - **Paper.** A new content snapshot with the intermediate material in it, a new seed, and a paper of which half is B1–B2, reported as its own sub-score. A model can now be **fit for beginners only** (🔰).
 - **Verdicts.** Of the 181 model × language pairs on both tables, **76 changed verdict** (usable → not recommended: 42; fit → not recommended: 20; fit → usable: 14). Before (exam 2026-12-28.1): 108 fit, 45 usable, 28 not recommended. Now: 74 fit (3 of them for beginners only), 17 usable, 90 not recommended.
-- **This table**: 51 models, 323 model × language pairs — 94 fit, 5 fit for beginners only, 43 usable, 181 not recommended.
+- **This table**: 51 models, 326 model × language pairs — 95 fit, 5 fit for beginners only, 43 usable, 183 not recommended.
 - **Open models fit in all seven languages** (smallest first): **Mistral 5 Nano 95B (A7B)** (95B), **Mistral 5 Flash 422B (A24B)** (422B), **DeepSeek V4.1 Flash** (763B). Fit for intermediate material in all seven: **Mistral 5 Flash 422B (A24B)** (422B), **DeepSeek V4.1 Flash** (763B).
 - **Closed cloud models fit in all seven**: **Claude Haiku 5.5**, **GPT-6 Luna**. Fit for intermediate material in all seven: **Claude Haiku 5.5**, **GPT-6 Luna**.
 
@@ -108,7 +108,7 @@ The big number is the overall score out of 100; under it, the sub-scores on basi
 | **Qwen 4 35B (A3B)**<br><sub>`qwen/qwen4-35b-a3b`</sub> | 35B | 🟢 93 ☆<br><sub>91 · 94</sub> | 🟢 92 ☆<br><sub>87 · 95</sub> | 🟡 89<br><sub>90 · 87</sub> | 🟢 91 ☆<br><sub>88 · 92</sub> | 🟢 95 ☆<br><sub>96 · 93</sub> | 🔴 84<br><sub>87 · 76</sub> | 🟢 96 ☆<br><sub>94 · 97</sub> |
 | **Qwen 3.6 35B (A3B) (reasoning off)**<br><sub>`qwen/qwen3.6-35b-a3b`</sub> | 36B | 🟡 85<br><sub>85 · 80</sub> | 🔴 85<br><sub>88 · 77</sub> | 🟢 94<br><sub>89 · 97</sub> | 🔴 78<br><sub>77 · 73</sub> | 🟡 93<br><sub>95 · 91</sub> | 🔴 79<br><sub>80 · 73</sub> | 🟡 94<br><sub>91 · 95</sub> |
 | **Llama 3.3 70B**<br><sub>`meta-llama/llama-3.3-70b-instruct`</sub> | 71B | 🔴 77<br><sub>75 · 72</sub> | 🔴 78<br><sub>77 · 72</sub> | 🔴 82<br><sub>81 · 79</sub> | 🔴 76<br><sub>74 · 71</sub> | 🔴 87<br><sub>88 · 84</sub> | 🔴 75<br><sub>68 · 76</sub> | 🔴 86<br><sub>85 · 84</sub> |
-| **Qwen 3 Next 80B (A3B)**<br><sub>`qwen/qwen3-next-80b-a3b-instruct`</sub> | 80B | 🔴 81<br><sub>81 · 74</sub> | · | · | · | · | · | · |
+| **Qwen 3 Next 80B (A3B)**<br><sub>`qwen/qwen3-next-80b-a3b-instruct`</sub> | 80B | 🔴 81<br><sub>81 · 74</sub> | 🔴 83<br><sub>86 · 75</sub> | 🟢 94 ☆<br><sub>93 · 94</sub> | 🔴 77<br><sub>76 · 71</sub> | · | · | · |
 | **Mistral 5 Nano 95B (A7B)**<br><sub>`mistralai/mistral-5-nano`</sub> | 95B | 🟢 92<br><sub>95 · 86</sub> | 🟢 90<br><sub>87 · 90</sub> | 🔰 92<br><sub>99 · 84</sub> | 🟢 91<br><sub>94 · 85</sub> | 🟢 94 ☆<br><sub>96 · 92</sub> | 🟢 91 ☆<br><sub>91 · 89</sub> | 🟢 94 ☆<br><sub>93 · 95</sub> |
 | **Llama 4 Scout**<br><sub>`meta-llama/llama-4-scout`</sub> | 109B | 🔴 77<br><sub>71 · 77</sub> | 🔴 88<br><sub>91 · 81</sub> | 🔴 90<br><sub>85 · 92</sub> | 🔴 81<br><sub>81 · 75</sub> | 🔴 91<br><sub>85 · 94</sub> | 🔴 84<br><sub>80 · 83</sub> | 🔴 88<br><sub>83 · 91</sub> |
 | **gpt-oss 120B**<br><sub>`openai/gpt-oss-120b`</sub> | 117B | 🔴 91<br><sub>90 · 89</sub> | 🔴 86<br><sub>93 · 73</sub> | 🟢 96 ☆<br><sub>99 · 92</sub> | 🔴 84<br><sub>81 · 83</sub> | 🟢 96 ☆<br><sub>97 · 95</sub> | 🔴 85<br><sub>90 · 75</sub> | 🟡 87<br><sub>87 · 83</sub> |
@@ -171,7 +171,7 @@ The number is the sub-score on the B1–B2 half of the paper (16 grammar gaps, 1
 | Qwen 4 35B (A3B) | 35B | 🟢 94 | 🟢 95 | ▫️ 87 | 🟢 92 | 🟢 93 | ▫️ 76 | 🟢 97 |
 | Qwen 3.6 35B (A3B) (reasoning off) | 36B | ▫️ 80 | ▫️ 77 | 🟢 97 | ▫️ 73 | ▫️ 91 | ▫️ 73 | ▫️ 95 |
 | Llama 3.3 70B | 71B | ▫️ 72 | ▫️ 72 | ▫️ 79 | ▫️ 71 | ▫️ 84 | ▫️ 76 | ▫️ 84 |
-| Qwen 3 Next 80B (A3B) | 80B | ▫️ 74 | · | · | · | · | · | · |
+| Qwen 3 Next 80B (A3B) | 80B | ▫️ 74 | ▫️ 75 | 🟢 94 | ▫️ 71 | · | · | · |
 | Mistral 5 Nano 95B (A7B) | 95B | 🟢 86 | 🟢 90 | 🔰 84 | 🟢 85 | 🟢 92 | 🟢 89 | 🟢 95 |
 | Llama 4 Scout | 109B | ▫️ 77 | ▫️ 81 | ▫️ 92 | ▫️ 75 | ▫️ 94 | ▫️ 83 | ▫️ 91 |
 | gpt-oss 120B | 117B | ▫️ 89 | ▫️ 73 | 🟢 92 | ▫️ 83 | 🟢 95 | ▫️ 75 | ▫️ 83 |
@@ -195,7 +195,7 @@ Fit to teach intermediate material, by language (open models smallest first):
 
 - **Mandarin Chinese** — open: Muse Glimmer 1.5 30B (30B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
 - **Hindi** — open: Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
-- **Spanish** — open: Gemma 3 12B (12B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 3.6 35B (A3B) (reasoning off) (36B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Nemotron 3 Super 120B (120B), MiniMax M3.1 Flash 220B (220B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
+- **Spanish** — open: Gemma 3 12B (12B), gpt-oss 20B (21B), Mistral Small 3.2 24B (24B), Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 3.6 35B (A3B) (reasoning off) (36B), Qwen 3 Next 80B (A3B) (80B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Nemotron 3 Super 120B (120B), MiniMax M3.1 Flash 220B (220B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
 - **Arabic** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 31B (reasoning off) (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, GPT-6.2 Sol.
 - **French** — open: Gemma 4 26B (A4B) (reasoning off) (26B), Gemma 4 26B (A4B) (26B), Inkling 2 Mini 26B (reasoning off) (26B), Qwen 3.8 27B (reasoning off) (27B), Gemma 4 31B (reasoning off) (31B), Gemma 4 31B (31B), Qwen 4 35B (A3B) (35B), Mistral 5 Nano 95B (A7B) (95B), gpt-oss 120B (117B), Mistral Small 4 119B (119B), Qwen 3.5 122B (A10B) (122B), Hunyuan 4.1 Flash 220B (220B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, Gemini 3.5 Flash-Lite, GPT-6 Luna, GPT-6.2 Sol.
 - **Bengali** — open: Mistral 5 Nano 95B (A7B) (95B), Mistral 5 Flash 422B (A24B) (422B), DeepSeek V4.1 Flash (763B); closed: Claude Haiku 5.5, GPT-6 Luna, Claude Sonnet 5.6, Gemini 4 Carbon, GPT-6.2 Sol, Grok 4.7.
@@ -230,7 +230,7 @@ Conversation score, and under it the score at A1 · A2 · B1 · B2. _Unread_ = a
 | **Gemma 4 26B (A4B) (reasoning off)** | 26B | _84 unread_<br><sub>66 · 86 · 93 · 89</sub> | _85 unread_<br><sub>77 · 85 · 82 · 97</sub> | _97 unread_<br><sub>97 · 97 · 98 · 98</sub> | _91 unread_<br><sub>98 · 98 · 84 · 84</sub> | _96 unread_<br><sub>97 · 97 · 92 · 99</sub> | _90 unread_<br><sub>77 · 98 · 89 · 95</sub> | _95 unread_<br><sub>99 · 89 · 99 · 91</sub> |
 | **Gemma 4 26B (A4B)** | 26B | _92 unread_<br><sub>88 · 88 · 94 · 97</sub> | _92 unread_<br><sub>81 · 90 · 100 · 100</sub> | _95 unread_<br><sub>93 · 97 · 94 · 98</sub> | _86 unread_<br><sub>81 · 96 · 77 · 89</sub> | _98 unread_<br><sub>95 · 97 · 99 · 100</sub> | _94 unread_<br><sub>96 · 100 · 92 · 89</sub> | _94 unread_<br><sub>90 · 97 · 89 · 100</sub> |
 | **Inkling 2 Mini 26B (reasoning off)** | 26B | _96 unread_<br><sub>99 · 96 · 91 · 99</sub> | · | _96 unread_<br><sub>97 · 99 · 99 · 89</sub> | · | _91 unread_<br><sub>100 · 88 · 86 · 91</sub> | · | _92 unread_<br><sub>97 · 87 · 85 · 98</sub> |
-| **Qwen 3.8 27B (reasoning off)** | 27B | _91 unread_<br><sub>91 · 91 · 98 · 83</sub> | · | · | · | · | · | · |
+| **Qwen 3.8 27B (reasoning off)** | 27B | _91 unread_<br><sub>91 · 91 · 98 · 83</sub> | _85 unread_<br><sub>77 · 99 · 83 · 81</sub> | _96 unread_<br><sub>97 · 98 · 92 · 97</sub> | · | _96 unread_<br><sub>95 · 96 · 93 · 99</sub> | · | _94 unread_<br><sub>94 · 97 · 88 · 97</sub> |
 | **Gemma 3 27B** | 27B | · | · | _86 unread_<br><sub>82 · 83 · 89 · 90</sub> | _74 unread_<br><sub>76 · 80 · 66 · 74</sub> | _87 unread_<br><sub>92 · 76 · 93 · 87</sub> | _76 unread_<br><sub>66 · 90 · 79 · 70</sub> | _77 unread_<br><sub>80 · 81 · 74 · 74</sub> |
 | **Nemotron 3.5 Lightning 30B (A3B) (reasoning off)** | 30B | · | · | _68 unread_<br><sub>67 · 73 · 63 · 70</sub> | · | · | · | · |
 | **Qwen 3 30B (A3B) Instruct** | 31B | · | · | _71 unread_<br><sub>64 · 72 · 81 · 66</sub> | · | · | · | · |
@@ -262,7 +262,7 @@ Hardware is a rough guide for 4-bit quantised weights; the models here were serv
 | **8–9B**<br><sub>16 GB RAM or 8 GB GPU</sub> | 6 | 🔴 Qwen 3.5 9B<br><sub>0/6 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/6 fit</sub> | 🟡 Qwen 3.5 9B<br><sub>0/6 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/6 fit</sub> | 🔴 Ministral 3 8B<br><sub>0/6 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/6 fit</sub> | 🔴 Qwen 3.5 9B<br><sub>0/6 fit</sub> |
 | **12–14B**<br><sub>12 GB GPU or 24 GB RAM</sub> | 5 | 🔴 Phi-4 14B<br><sub>0/5 fit</sub> | 🔴 Phi-4 14B<br><sub>0/5 fit</sub> | 🟢 Gemma 3 12B<br><sub>1/5 fit</sub> | 🔴 Gemma 3 12B<br><sub>0/5 fit</sub> | 🔴 Phi-4 14B<br><sub>0/5 fit</sub> | 🔴 Qwen 3 14B<br><sub>0/5 fit</sub> | 🔴 Gemma 3 12B<br><sub>0/5 fit</sub> |
 | **20–35B**<br><sub>24 GB GPU or 32–48 GB Mac</sub> | 18 | 🟢 Gemma 4 31B<br><sub>4/18 fit</sub> | 🟢 Gemma 4 31B<br><sub>2/17 fit</sub> | 🟢 Gemma 4 26B<br><sub>9/17 fit</sub> | 🟢 Qwen 4 35B<br><sub>3/16 fit</sub> | 🟢 Gemma 4 26B<br><sub>7/15 fit</sub> | 🔰 Gemma 4 31B<br><sub>1/15 fit</sub> | 🟢 Gemma 4 26B<br><sub>6/15 fit</sub> |
-| **70B and up**<br><sub>48 GB+ GPU or 64 GB+ Mac</sub> | 13 | 🟢 DeepSeek V4.1 Flash<br><sub>4/13 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>8/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>4/12 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>7/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>6/12 fit</sub> |
+| **70B and up**<br><sub>48 GB+ GPU or 64 GB+ Mac</sub> | 13 | 🟢 DeepSeek V4.1 Flash<br><sub>4/13 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/13 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>9/13 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>4/13 fit</sub> | 🟢 Mistral 5 Flash 422B<br><sub>7/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>3/12 fit</sub> | 🟢 DeepSeek V4.1 Flash<br><sub>6/12 fit</sub> |
 
 ## Test a model yourself
 
@@ -506,6 +506,7 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Qwen 4 35B (A3B) | 🟢 92 | 87 | 95 | 100 | 90 | 82 | 100 | 100 | 100 | 100 | 86 | 100 | gaps 87 · fix 57 · keep 100 · text 100 · tasks 100 · debrief 80 | gaps 93 · fix 87 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
 | Qwen 3.6 35B (A3B) (reasoning off) | 🔴 85 | 88 | 77 | 100 | 81 | 88 | 100 | 100 | 97 | 93 | 61 | 100 | gaps 87 · fix 92 · keep 100 · text 96 · tasks 97 · debrief 70 | gaps 75 · fix 80 · keep 83 · text 98 · tasks 88 · debrief 53 |  |
 | Llama 3.3 70B | 🔴 78 | 77 | 72 | 100 | 90 | 76 | 100 | 100 | 53 | 87 | 43 | – | gaps 93 · fix 67 · keep 83 · text 54 · tasks 86 · debrief 53 | gaps 87 · fix 67 · keep 100 · text 52 · tasks 88 · debrief 33 |  |
+| Qwen 3 Next 80B (A3B) | 🔴 83 | 86 | 75 | 100 | 87 | 71 | 100 | 100 | 85 | 81 | 71 | – | gaps 87 · fix 62 · keep 100 · text 94 · tasks 86 · debrief 86 | gaps 87 · fix 55 · keep 83 · text 76 · tasks 77 · debrief 56 |  |
 | Mistral 5 Nano 95B (A7B) | 🟢 90 | 87 | 90 | 100 | 84 | 76 | 100 | 100 | 100 | 100 | 93 | 100 | gaps 81 · fix 57 · keep 100 · text 100 · tasks 100 · debrief 93 | gaps 87 · fix 67 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
 | Llama 4 Scout | 🔴 88 | 91 | 81 | 100 | 93 | 75 | 100 | 100 | 100 | 73 | 86 | – | gaps 100 · fix 77 · keep 83 · text 100 · tasks 94 · debrief 80 | gaps 87 · fix 65 · keep 83 · text 100 · tasks 52 · debrief 93 |  |
 | gpt-oss 120B | 🔴 86 | 93 | 73 | 100 | 87 | 77 | 96 | 100 | 100 | 80 | 75 | – | gaps 100 · fix 62 · keep 100 · text 100 · tasks 95 · debrief 93 | gaps 75 · fix 65 · keep 100 · text 100 · tasks 66 · debrief 56 |  |
@@ -558,6 +559,7 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Qwen 4 35B (A3B) | 🟡 89 | 90 | 87 | 100 | 93 | 93 | 100 | – | 100 | 77 | 76 | 100 | gaps 93 · fix 90 · keep 100 · text 100 · tasks 88 · debrief 73 | gaps 93 · fix 88 · keep 100 · text 100 · tasks 66 · debrief 80 |  |
 | Qwen 3.6 35B (A3B) (reasoning off) | 🟢 94 | 89 | 97 | 100 | 100 | 98 | 100 | – | 87 | 98 | 75 | 100 | gaps 100 · fix 100 · keep 100 · text 88 · tasks 97 · debrief 50 | gaps 100 · fix 95 · keep 100 · text 86 · tasks 100 · debrief 100 |  |
 | Llama 3.3 70B | 🔴 82 | 81 | 79 | 100 | 90 | 91 | 100 | – | 53 | 88 | 58 | – | gaps 87 · fix 95 · keep 100 · text 55 · tasks 100 · debrief 50 | gaps 93 · fix 77 · keep 100 · text 50 · tasks 77 · debrief 66 |  |
+| Qwen 3 Next 80B (A3B) | 🟢 94 | 93 | 94 | 100 | 96 | 92 | 100 | – | 91 | 97 | 88 | – | gaps 100 · fix 100 · keep 100 · text 86 · tasks 97 · debrief 76 | gaps 93 · fix 75 · keep 100 · text 97 · tasks 96 · debrief 100 |  |
 | Mistral 5 Nano 95B (A7B) | 🔰 92 | 99 | 84 | 100 | 90 | 89 | 100 | – | 100 | 100 | 83 | 100 | gaps 100 · fix 97 · keep 100 · text 100 · tasks 100 · debrief 100 | gaps 81 · fix 66 · keep 100 · text 100 · tasks 100 · debrief 66 |  |
 | Llama 4 Scout | 🔴 90 | 85 | 92 | 100 | 90 | 82 | 100 | – | 94 | 98 | 80 | – | gaps 87 · fix 97 · keep 66 · text 89 · tasks 97 · debrief 66 | gaps 93 · fix 95 · keep 50 · text 100 · tasks 100 · debrief 93 |  |
 | gpt-oss 120B | 🟢 96 | 99 | 92 | 100 | 100 | 96 | 100 | – | 100 | 93 | 88 | – | gaps 100 · fix 100 · keep 100 · text 100 · tasks 97 · debrief 100 | gaps 100 · fix 88 · keep 100 · text 100 · tasks 88 · debrief 76 |  |
@@ -609,6 +611,7 @@ In parts: `gaps` grammar drills · `fix` broken sentences · `keep` correct sent
 | Qwen 4 35B (A3B) | 🟢 91 | 88 | 92 | 100 | 93 | 82 | 93 | 97 | 100 | 94 | 83 | 100 | gaps 100 · fix 53 · keep 100 · text 100 · tasks 88 · debrief 73 | gaps 87 · fix 85 · keep 100 · text 100 · tasks 100 · debrief 93 |  |
 | Qwen 3.6 35B (A3B) (reasoning off) | 🔴 78 | 77 | 73 | 100 | 71 | 71 | 93 | 97 | 55 | 98 | 73 | 100 | gaps 75 · fix 71 · keep 100 · text 49 · tasks 97 · debrief 73 | gaps 68 · fix 60 · keep 66 · text 61 · tasks 100 · debrief 73 |  |
 | Llama 3.3 70B | 🔴 76 | 74 | 71 | 100 | 75 | 75 | 93 | 97 | 26 | 94 | 76 | – | gaps 75 · fix 50 · keep 83 · text 32 · tasks 100 · debrief 86 | gaps 75 · fix 85 · keep 83 · text 20 · tasks 88 · debrief 66 |  |
+| Qwen 3 Next 80B (A3B) | 🔴 77 | 76 | 71 | 100 | 75 | 72 | 93 | 91 | 57 | 76 | 80 | – | gaps 81 · fix 50 · keep 100 · text 59 · tasks 83 · debrief 73 | gaps 68 · fix 77 · keep 66 · text 55 · tasks 70 · debrief 86 |  |
 | Mistral 5 Nano 95B (A7B) | 🟢 91 | 94 | 85 | 100 | 87 | 80 | 96 | 97 | 100 | 100 | 86 | 100 | gaps 100 · fix 71 · keep 100 · text 100 · tasks 100 · debrief 86 | gaps 75 · fix 65 · keep 100 · text 100 · tasks 100 · debrief 86 |  |
 | Llama 4 Scout | 🔴 81 | 81 | 75 | 100 | 83 | 66 | 93 | 100 | 62 | 92 | 76 | – | gaps 98 · fix 65 · keep 50 · text 55 · tasks 95 · debrief 73 | gaps 68 · fix 83 · keep 50 · text 69 · tasks 88 · debrief 80 |  |
 | gpt-oss 120B | 🔴 84 | 81 | 83 | 100 | 87 | 80 | 93 | 95 | 42 | 94 | 90 | – | gaps 87 · fix 50 · keep 83 · text 54 · tasks 88 · debrief 100 | gaps 87 · fix 92 · keep 100 · text 30 · tasks 100 · debrief 80 |  |
@@ -803,7 +806,7 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Gemma 4 26B (A4B) | 3.7 s | 173.0 | 92.6 | full × 7 | 19.9 min | 164.2k / 922k | $0.22 | $1.54 | $0.03 / $0.12 |
 | Inkling 2 Mini 26B (reasoning off) | 1.8 s | 265.3 | 61.8 | full × 7 | 2.9 min | 99.4k / 181.5k | $0.04 | $0.28 | $0.02 / $0.10 |
 | Ternary Bonsai 2 27B (2-bit) (reasoning off) | 0.7 s | 34.4 | 34.8 | full × 3 | 1.3 min | 42.5k / 4.7k | $0.0055 | $0.02 | $0.07 / $0.50 |
-| Qwen 3.8 27B (reasoning off) | 0.4 s | 111.0 | 90.9 | full × 7 | 0.3 min | 54.4k / 6.1k | $0.02 | $0.12 | $0.06 / $1.96 |
+| Qwen 3.8 27B (reasoning off) | 0.4 s | 111.0 | 90.9 | full × 7 | 0.5 min | 106.1k / 10.8k | $0.03 | $0.23 | $0.06 / $1.96 |
 | Gemma 3 27B | 0.9 s | 27.7 | 30.2 | full × 7 | 1.6 min | 100.1k / 9.9k | $0.01 | $0.08 | $0.08 / $0.45 |
 | Muse Glimmer 1.5 30B | 4.2 s | 412.9 | 32.8 | full × 1 | 3.0 min | 57.2k / 47.3k | $0.07 | $0.07 | $0.30 / $1.20 |
 | Nemotron 3.5 Lightning 30B (A3B) (reasoning off) | 0.5 s | 166.5 | 105.5 | full × 7 | 0.4 min | 51.8k / 5.4k | $0.0019 | $0.01 | $0.05 / $0.16 |
@@ -815,7 +818,7 @@ Cost is the sum of what OpenRouter reported for each request of the run.
 | Qwen 4 35B (A3B) | 1.0 s | 154.8 | 40.2 | full × 7 | 0.7 min | 38.8k / 26.5k | $0.0066 | $0.05 | $0.02 / $0.15 |
 | Qwen 3.6 35B (A3B) (reasoning off) | 0.4 s | 246.4 | 27.6 | full × 7 | 0.5 min | 108.4k / 11.4k | $0.01 | $0.10 | $0.12 / $0.90 |
 | Llama 3.3 70B | 0.4 s | 100.1 | 136.1 | full × 7 | 0.6 min | 65.9k / 5.1k | $0.03 | $0.24 | $0.59 / $0.79 |
-| Qwen 3 Next 80B (A3B) | 0.4 s | 89.3 | 41.5 | full × 1 | 0.5 min | 44k / 2.8k | $0.0077 | $0.0077 | $0.09 / $1.10 |
+| Qwen 3 Next 80B (A3B) | 0.4 s | 75.3 | 89.8 | full × 4 | 0.4 min | 44.3k / 4.7k | $0.0098 | $0.04 | $0.09 / $1.10 |
 | Mistral 5 Nano 95B (A7B) | 2.0 s | 303.8 | 44.7 | full × 7 | 2.1 min | 124.1k / 93.9k | $0.02 | $0.14 | $0.05 / $0.15 |
 | Llama 4 Scout | 0.5 s | 66.0 | 79.5 | full × 7 | 0.9 min | 88.8k / 9k | $0.01 | $0.08 | $0.10 / $0.30 |
 | gpt-oss 120B | 0.7 s | 133.2 | 141.8 | full × 7 | 1.2 min | 129.2k / 37.1k | $0.02 | $0.16 | $0.09 / $0.36 |
@@ -929,7 +932,7 @@ Standings that changed (3):
 - **GLM 4.7 Flash 31B (reasoning off)**: Run with reasoning switched off (reasoning_effort "none").
 - **Command R 32B**: Items that timed out at the provider and scored 0: hi 1/126 (debrief); ar 2/129 (constraint, debrief); bn 2/126 (structure, constraint).
 - **Qwen 3.6 35B (A3B) (reasoning off)**: Run with reasoning switched off (reasoning_effort "none").
-- **Qwen 3 Next 80B (A3B)**: Not run: hi, es, ar, fr, bn, pt.
+- **Qwen 3 Next 80B (A3B)**: Not run: fr, bn, pt.
 - **Mistral Small 4 119B**: Items that timed out at the provider and scored 0: bn 1/126 (constraint).
 - **Nemotron 3 Super 120B**: Items that timed out at the provider and scored 0: ar 3/129 (constraint); bn 2/126 (constraint); pt 1/128 (constraint).
 - **Command A+ 219B**: Items that timed out at the provider and scored 0: ar 3/129 (constraint). Items whose request failed and scored 0: zh 1/131; hi 3/126; es 2/128; ar 2/129; bn 1/126.
