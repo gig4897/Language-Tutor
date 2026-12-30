@@ -54,9 +54,11 @@ Built and tested by AI agents in December 2026. What that does and does not esta
 - **Course content is AI-drafted and AI-cross-checked, not reviewed by a native-speaking
   teacher.** Each language has a `content/<lang>/REVIEW.md` listing what a second reviewer changed
   and what remains uncertain. It is plain JSON precisely so that people who know better can fix it.
-- **Model quality varies enormously by language.** Small local models are fit for Spanish, French
-  and Portuguese from about 8B parameters, but nothing under about 26–31B was fit for Arabic or
-  Bengali. See the table before choosing a model.
+- **Model quality varies enormously by language.** Gemma 4 31B, which runs on a 24 GB graphics
+  card, is recommended for Mandarin, Spanish, French and Portuguese. No model is recommended yet
+  for Hindi, Arabic or Bengali. Among open models under 20B, only one was fit in any language:
+  Phi-4 14B in French, on the exam alone. See the [results](docs/models/README.md) before choosing
+  a model.
 - **The pre-recorded audio is machine-generated** and was checked only by a speech recogniser.
 
 ## Run it
